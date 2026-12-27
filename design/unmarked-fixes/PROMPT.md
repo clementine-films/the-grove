@@ -18,7 +18,7 @@ PART 1 · NYU
 1. CR39: NYU deadlines the site doesn't track: picksheet, COI, contract review, SAG account, intimacy advisor, two adults with a child. Business days also have to skip NYU holidays. The nudity rider's 48 hours is live (Stage B 6). Confirm every number of days with its source before you use it.
 2. CR40: the Book's final script has no check for scene numbers or a revision date, and no file in the ZIP.
 3. CR41: no place to upload the CSI policy PDF on its row.
-4. CR45: NYU wants scout photos and the breaker panel per location, in Folder 3. Only Folder 2 has a photo row. Build it with CR24 below: the same photos are asked for twice, so one upload fills both.
+4. CR45 and CR24: NYU wants scout photos and the breaker panel per location, in Folder 3. Where the same photos are also asked for in Folder 2's Special Scene Forms, one upload fills both.
 5. CR46: contract review, for a third party or an NYU space, has no home.
 6. CR47: NYU's Equipment Rental Agreement has no home, for gear and props borrowed from their owners.
 7. CR49: the Minors Media Release has no Book row of its own. Check it against what 1.13 built.
@@ -65,7 +65,7 @@ NOT IN THIS BUILD
 
 STEP 1 · CHECK FIRST
 - Look at each item in the code and in the cloud harness. Is it still wrong? Was it solved or changed by a later decision? Would it clash with something built since? Skip what the ledger marks done.
-- Every line below is a finding from the Dec 14 and 15 audit, and much has been built since. Confirm each one in the code and on the site before you fix it, and tell me which were already right.
+- Every item in the list is a finding from the Dec 14 and 15 audit, and much has been built since. Confirm each one in the code and on the site before you fix it, and tell me which were already right.
 - Tag every row Logic or Screen in the area's own tab (Clearances & Releases, Call Sheets & Travel & Map, Locations & Scouting, Budget & Needs or Post & Delivery). Screen rows wait for their polish builds.
 - Check The Grove, Script Desk and Shot Plot for conflicts.
 - Anything that reads which shots a day has, or a shot's cast, lens or Light ID on a day, uses GroveRev.rows(day) or GroveRev.on(day, fn), so the day's current revision counts (Stage B 7). A part's pages and letters come from GroveCall's model, never a new sum (Stage B 7).
