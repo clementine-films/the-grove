@@ -55,7 +55,34 @@ SP5 the mark on a changed strip and in Scene Data · SP20 how merge suggestions 
 **Tested (cloud harness, never her account):** new: `sl1` 33 (a new draft), `sl2` 45 (keys, Sequencer, Lighting Plan, lining, Sides), `sl3` 42 (revisions, tracker, As Shot), `sl4` 17 (breakdown, versions), `sl5` 4 (Storyboard), all at 1440 and 390, `sl2` and `sl3` at 1280 too · `sl-blank` 48 (a new production) · `sl-old` 13 (saved by 8f3c3c3, with a revision, two sent sheets and an approved DPR: times, calls, Changed Since Sent and the DPR the same) · `sl-two` 10 (two editors and a gaffer; changes cross in about two seconds). Older, at 1440: slogic 50, flow18 48, drag18 97, shotrev 45, rev 136, live 180, dpr 104, sides 90, cslogic 60, toolkeys 29, sprints 28, links 43, g1 56, g2 47, g3 62, sb2 92, sb3 55, sb4 37, light18 21, lid18 72, gne18 67, ge2lid18 29, fix18 10, misc18 16, press18 2, hublogic 50, hat3 224, openundo 23, schblank 8, jbblank 5.
 **Not tested:** Safari, a real iPhone, iPad, Mac or Apple Pencil (the Pencil was made-up touches), a print on paper, the live site signed in, a real Final Draft file from a film, a new draft coming from the real Script Desk, going offline and back.
 
-## SHOT PLOT 8, REFLECTIONS: BUILT AND LIVE (Dec 26, shot-plot `shotplot-v31`, bcd7407). NEXT FOR SHOT PLOT: STEP 9, ROOM SCANS
+## SHOT PLOT 9, ROOM SCANS: BUILT AND LIVE (Dec 27, shot-plot `shotplot-v32`, d98c490). THE LAST SHOT PLOT STEP
+Her prompt: "Shot Plot · Step 9 · Room Scans". R2. All in shot-plot: `index.html`, `sw.js`, new `scan-read.js` (source in `src/`), `vendor/draco/`, `tests/`; this repo only got this note. No database rule changed. What The Grove is sent is the same (`pic`: same fingerprints).
+
+**Her answers (Dec 27).** A room already drawn is picked wall by wall, Mine or Scan; what was typed always stays and a scan that disagrees is flagged. She has an iPhone or iPad Pro. She had no real scan to give: **built and tested with made-up scans only.**
+
+### WHAT IS STORED
+- **In the plan, so it syncs:** the room's `scn {id, p (the spot of the scan's 0, 0), k (scale), rs, ph (a room scan, a photo scan), o (which scan p is for), off {wall: feet} (measured walls the scan disagrees with)}` · `wins[].sc`, `doors[].sc`, `csc`: the heights as the scan gave them · `pcs` whose id starts with `fs` came from a scan and are locked · a setup's `pm [{a, b, ft}]`: walls measured on the floor plan, as fractions of the picture. Walls, `ch`, `wins`, `doors` and `pcs` are the same fields as before, so The Grove needs nothing.
+- **On the device only:** a database of its own, `lplot-scans` (store `scan`: `<id>` = names, labels, how it lines up; `<id>|p` = the photo scan). It never goes to the account, a share link, a backup or here. It is separate from `lplot` so that no older open tab can block it. localStorage `lplot.scnu` (the photo scan under the plan) and `lplot.scndrop` (removed scans, cleared a day later so Undo works).
+- Two devices can hold two different scans of one room. Each keeps its own copy of `p` for when `o` isn't its scan, so both stay lined up.
+
+### WHERE IT IS IN THE CODE
+One block, "Step 9 · Room Scans", just before `const REOPEN`. The reader runs in a Worker, loaded on first use: `scnCall`. The window `openScan`, `scnBody`; matching walls `scnMatch`, `scnCompare`; the scale `scnScale`; onto the plan `scnApply`, `scnNew`, `scnMerge`, `scnHold`. Which scan and where `scnNow`, `scnAt`; it stays put when one wall is pushed and moves with the whole room: `scnSync`. The 3D view `S3`, `s3Build`, `s3Draw`; Look Through `scnLook`. Frames show the scan only while `SCNF` is true (Depth Of Field, Lens Comparison, Look Through); prints and anything sent never set it. The floor plan `pmAsk`, `pmFit`, `pmOff`.
+
+**Decided while building**
+- Opened: USDZ room scans (Apple's labels, as in Polycam and most RoomPlan apps), and labeled or unlabeled GLB, glTF and ZIP. A labeled GLB counts as a room scan. Photo scans are cut to 400,000 triangles, 125,000 on a phone.
+- Cabinets, appliances and plumbed-in pieces (sink, toilet, tub, shower) come in locked. Furniture that moves (bed, sofa, table, chair, TV) doesn't; nor do a fireplace or stairs. A curved wall comes in straight.
+- The Mock-Up Frames print draws the plan's walls. Drawn style keeps the plan's own room. With only a room scan, frames use the plan's walls at the scan's heights.
+- A drawn piece that the photo scan already shows isn't drawn twice. No light, dusk or night is painted over a scan.
+- New labels keep small words lowercase (Dec 22 rule): “Walls from Scan”. The older ones are in Final Fixes.
+
+**Found, and fixed here:** tests out of date: `b2` (Import has a new row), `misc6` (the cache number).
+**Found, with a home (Ledger, Final Fixes):** Tab leaves an open window for the page behind it (older than this step) · a real phone scan still to be opened.
+**Known:** `rec1` still prints the “permission-denied” line from Step 8's row in Final Fixes.
+
+**Tested (cloud harness, never her account).** New: `scan` 143 at 1440 and 1280, 127 at 390 (room scan, photo scan, both, broken files; a scan 2″ off set right by one wall; a floor plan set by two walls with a third that disagrees; a drawn and scouted room; Reflections on a scanned window at night and on a mirror; prints; 2.6 million triangles; packed scans; On Set; keys; both themes) · `scanlink` 19 at all three, with the real Grove (what leaves the device, a second device, a share link, an Editor, a Viewer) · with no signal, in `misc6`. Again at 1440, 1280 and 390: `frames` 105, 105, 90 · `loc5` 75 · `print` 150, 150, 59 · `step6` 52 · `scout` 80, 80, 85 · `refl` 68, 68, 65 · `link4` 17 · `link5` 13, 13, 12 · `link6` 17 · `link7` 24 · `link8` 21 · `g3-e2e` 17 · `old5` 16, 16, 15. At 1440: `old6` 2, `pic` 18, `b2` 204, `gear` 61, `checks` 35, `alone` 52, `rec1` 31, `loc5b` 5, `pr5` 9, `misc6` 13, `proj6` 32, `pdf6` 1, `snap` 14, `keys` 1, `scoutoff` 26. At 390: `b2ph` 58, `onset5` 1.
+**Not tested:** a scan from a real phone or app, Safari, a real iPhone or iPad (its memory and its graphics), a team plan, the live site signed in.
+
+## SHOT PLOT 8, REFLECTIONS: BUILT AND LIVE (Dec 26, shot-plot `shotplot-v31`, bcd7407). STEP 9 IS LIVE TOO, ABOVE
 Her prompt: "Shot Plot · Step 8 · Reflections". R7, GS25 (its Shot Plot half), the set ids, link7's two old checks. All in shot-plot's `index.html`, `sw.js` and `tests/`; this repo only got this note. No database rule changed. What The Grove is sent is the same (`pic`: same fingerprints).
 
 **Her answers (Dec 26).** The switch starts on in a new project and off in a plan saved before. The Medicine Cabinet / Mirror, a wall finished in mirror, and a floor-to-ceiling glass wall at night count too, beside flat mirrors, framed glass and windows at night. TVs and monitors stay out.
