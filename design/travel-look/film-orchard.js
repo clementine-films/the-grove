@@ -42,7 +42,7 @@ const PLAN1={meet:{name:'Nostrand Av',addr:'Nostrand Av & Fulton St',near:'Bed-S
    home:[{k:'start',set:2,who:['max','priya','dev'],tags:['Camera']},{k:'drop',p:'Williamsburg, BK',who:['max'],tags:['Camera'],leg:[18,'Drive']},{k:'drop',p:'Franklin Av–Eastern Pkwy',who:['dev'],leg:[12,'Drive']},{k:'home',p:'Priya’s home',near:'Ridgewood, Queens',leg:[10,'Drive']}]},
   {id:'v4',name:'Sedan',kind:'Personal',seats:4,color:'#7a3f7a',driver:'arsh',skip:true,leave:415,
    in:[{k:'start',p:'Arsh’s home',near:'Fort Greene, BK',who:['arsh']},{k:'pick',p:'Windsor Terrace, BK',who:['luz'],leg:[10,'Drive']},{k:'pick',p:'Prospect Park S',who:['tess'],leg:[10,'Drive']},{k:'set',set:1,leg:[null,'Drive']}],
-   mv:[{k:'start',set:1,who:['tess','arsh'],tags:[]},{k:'set',set:2,leg:[25,'Drive']}],
+   mv:[{k:'start',set:1,who:['tess','luz','arsh'],tags:[]},{k:'set',set:2,leg:[25,'Drive']}],
    home:[{k:'start',set:2,who:['tess','luz','arsh']},{k:'drop',p:'Prospect Park S',who:['tess'],leg:[10,'Drive']},{k:'drop',p:'Windsor Terrace, BK',who:['luz'],leg:[8,'Drive']},{k:'home',p:'Arsh’s home',near:'Fort Greene, BK',leg:[10,'Drive']}]}],
  own:{in:[{id:'g1',mode:'Subway',to:'meet',tags:['Wardrobe','Sound'],ppl:[['nell',35],['wren',35],['leo',30],['omar',30],['mo',30],['nia',25],['sam',25],['kai',null]],after:[14,'Subway']},
           {id:'g2',mode:'Subway',to:'set',ppl:[['harold',30]]}],

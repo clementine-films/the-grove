@@ -1,16 +1,9 @@
 const $=i=>document.getElementById(i),M=$('mn'),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ph=()=>innerWidth<=900,narrow=()=>innerWidth<=1100,cl=o=>JSON.parse(JSON.stringify(o));
-const clk=m=>{if(m==null||isNaN(m))return '—';m=Math.round(m);m=((m%1440)+1440)%1440;let h=Math.floor(m/60),mm=m%60;const ap=h<12?'AM':'PM';h=h%12||12;return `${h}:${String(mm).padStart(2,'0')} ${ap}`};
 const parseT=(v,near)=>{const s=String(v||'').trim().toUpperCase();if(!s)return null;const m=s.match(/^(\d{1,2})(?::?(\d{2}))?\s*(AM|PM|A|P)?$/);if(!m)return undefined;let h=+m[1],mm=+(m[2]||0);if(h>12||mm>59||h<1&&!m[3])return undefined;const ap=m[3];
  if(ap){if(h===12)h=0;if(ap[0]==='P')h+=12;return h*60+mm}const a=(h%12)*60+mm,b=a+720;return Math.abs(a-(near||420))<=Math.abs(b-(near||420))?a:b};
-const fn=id=>(PP[id]||{n:'Someone'}).n.split(' ')[0],nm=id=>(PP[id]||{n:'Someone'}).n,role=id=>(PP[id]||{}).r||'';
-const PHC={in:'#bd5103',lunch:'#8a6d1f',mv:'#2f5d8a',home:'#3c4650'};
-const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 let T0,H=[],LEGS=[];const toast=(t,un)=>{const u=$('un');u.firstElementChild.textContent=t;u.lastElementChild.style.display=un?'':'none';u.classList.add('on');clearTimeout(T0);T0=setTimeout(()=>u.classList.remove('on'),un?5000:2400)};
 // ---------- state
-function sampleDay(d){const D=DAYS0[d],ids=DAYPP[d];const crew=ids.filter(i=>!PP[i].cast),cast=ids.filter(i=>PP[i].cast);
- const P={meet:null,li:15,lo:30,sets:D.locs.map(n=>({name:n})),moveAt:D.move||null,veh:[],err:[],gear:Object.fromEntries(Object.keys(NEEDS[d]||{Props:1}).map(k=>[k,['','']])),un:{in:[],mv:[],home:[]},own:{in:[{id:'s'+d+'a',mode:'Subway',to:'set',ppl:ids.map(i=>[i,null])}],home:[{id:'s'+d+'h',mode:'Subway',to:'home',ppl:ids.map(i=>[i,null])}]}};
- if(D.move)P.own.mv=[{id:'s'+d+'m',mode:'Subway',to:'set2',ppl:ids.map(i=>[i,null]),first:[null,'Subway']}];return P}
 function fresh(m){const S={m,page:'Travel',d:m==='s4'?FILM.open2:FILM.open,ph:'in',dock:null,sel:null,open:{},find:'',md:null,pm:false,rs:false,bw:false,credit:true,ckOpen:false,
  cc:Object.assign(Object.fromEntries(Object.keys(DAYS0).map(k=>[k,DAYS0[k].onset])),{1:CC1}),lunchLeg:{},P:{1:cl(PLAN1)},notes:cl(ROUTE_NOTES),legOpt:{},first:['Director','1st AD','DP','Producer','1st AC'],goal:'best',rules:[],
  map:{1:Object.assign(cl(MAP1),{base:'street',size:'auto',z:1,x:0,y:0,lines:[],notes:[],fold:{}})},msel:null,tool:null,lineA:null,mpop:null,mfold:{}};
@@ -26,63 +19,15 @@ const back=b=>{const pg=S.page;S=JSON.parse(b);S.md=null;S.mpop=null;S.pm=false;
 function undo(){const b=H.pop();if(!b)return;RD.push(JSON.stringify(S));back(b)}
 function redo(){const b=RD.pop();if(!b)return;H.push(JSON.stringify(S));back(b)}
 $('un').lastElementChild.onclick=undo;$('uB').onclick=undo;$('uR').onclick=redo;hist();
-// ---------- the engine (works back from the calls, as the live compute() does)
-const P_=()=>S.P[S.d],Dd=()=>DAYS0[S.d];
-const callOf=(id,d)=>{d=d||S.d;if(d==1&&CALL1[id]!=null)return CALL1[id];const D=DAYS0[d];if(PP[id]&&PP[id].cast&&D.cast){const c=D.cast.find(x=>x.name===nm(id));if(c)return c.call}return D.onset};
-const setName=(P,n)=>{const s=P.sets[(n||1)-1];return s?s.name:'Set'},setLab=(P,n)=>`Set${P.sets.length>1?' '+n:''} · ${setName(P,n)}`;
-const meetOf=(P,ph)=>ph==='mv'?P.mvMeet:P.meet;
-function placeOf(P,s,ph){if(s.k==='meet'){const m=ph==='mv'?P.mvMeet:P.meet;return m?`Crew Meet · ${m.name}`:'Crew Meet'}if(s.k==='rent')return s.p;if(s.set)return setLab(P,s.set);return s.p+(s.near?' · '+s.near:'')}
-function wrapLo(P){return Dd().wrap+(+P.lo||0)}
-function runRow(v,ph){const P=P_(),st=v[ph];if(!st)return null;const cc=S.cc[S.d],on=Dd().onset;const n=st.length;const t=new Array(n).fill(null);const L=i=>(st[i].leg&&st[i].leg[0]!=null)?st[i].leg[0]:0;let lvMeet=null;
- const mi=st.findIndex(s=>s.k==='meet');const riders=[...new Set(st.flatMap(s=>s.who||[]))];const rs=v.kind==='Rideshare';
- if(ph!=='in'){t[0]=ph==='mv'?P.moveAt:wrapLo(P);for(let i=1;i<n;i++)t[i]=t[i-1]+L(i)}
- else if(v.leave!=null&&mi<0){t[0]=v.leave;for(let i=1;i<n;i++)t[i]=t[i-1]+L(i)}
- else{const target=Math.min(...riders.map(r=>callOf(r)).concat(mi>=0?[on]:[]),on);
-  if(mi>=0&&P.meet){t[mi]=cc;if(v.leave!=null){t[0]=v.leave;for(let i=1;i<=mi;i++)t[i]=t[i-1]+L(i)}else for(let i=mi;i>0;i--)t[i-1]=t[i]-L(i);
-   if(v.out!=null){t[mi+1]=v.out+L(mi+1);for(let i=mi+2;i<n;i++)t[i]=t[i-1]+L(i)}else{t[n-1]=on;for(let i=n-2;i>mi;i--)t[i]=t[i+1]-L(i+1)}lvMeet=t[mi+1]-L(mi+1)}
-  else{t[n-1]=target;for(let i=n-1;i>0;i--)t[i-1]=t[i]-L(i)}}
- const cf=[];const arr=t[n-1];const nm2=s=>s.set?setName(P,s.set):s.k==='meet'?((ph==='mv'?P.mvMeet:P.meet)||{}).name:s.p;
- st.forEach((s,i)=>{if(i>0&&s.leg&&s.leg[0]==null)cf.push({m:`${esc(nm2(st[i-1]))} → ${esc(nm2(s))} has no minutes yet.`,fx:[['Add Minutes','leg',`${v.id}:${ph}:${i}`]]});
-  if(s.k==='rent'&&v.rent&&(t[i]<v.rent.open||t[i]>v.rent.close))cf.push({m:`${esc(v.rent.house)} is open ${clk(v.rent.open)} to ${clk(v.rent.close)}. ${esc(v.name)} is there at ${clk(t[i])}.`,fx:[[ph==='home'?'Return the Day After':'Pick Up the Day Before','vset',`${v.id}:${ph==='home'?'ret:after':'pick:before'}`]]})});
- if(mi>=0&&lvMeet!=null&&lvMeet<cc+(+P.li||0))cf.push({m:`${esc(v.name)} leaves the Crew Meet at ${clk(lvMeet)}, before Load-In ends at ${clk(cc+(+P.li||0))}.`,fx:[[`Leave ${clk(cc+(+P.li||0))}`,'vout',`${v.id}:${cc+(+P.li||0)}`]]});
- if(ph==='in')for(const r of riders){const c=callOf(r);if(arr>c){const need=Math.floor((t[0]-(arr-c))/5)*5;cf.unshift({m:`${fn(r)}’s call is ${clk(c)}. ${esc(v.name)} arrives ${clk(arr)}.`,fx:[[`Leave ${clk(need)}`,'fixleave',`${v.id}:${need}`]].concat(r!==v.driver?[[`${fn(r)} Goes Own Way`,'fixown',`${v.id}:${r}`]]:[])})}}
- if(ph==='in'&&v.kind==='Rental'&&v.rent&&(S.d<v.rent.first||S.d>v.rent.last))cf.push({m:`${esc(v.name)} is rented Day ${v.rent.first} to Day ${v.rent.last}, not Day ${S.d}.`,fx:[[`Rent It Through Day ${S.d}`,'vset',`${v.id}:${S.d<v.rent.first?'first':'last'}:${S.d}`]]});
- const cap=rs?(v.xl?6:4):v.seats;if(riders.length>cap)cf.push({m:rs?`${riders.length} riders in one rideshare. A standard car seats ${cap}.`:`${riders.length} aboard. ${esc(v.name)} seats ${cap}.`,fx:rs&&!v.xl?[['Mark As a Large Car','vset',`${v.id}:xl:1`]]:[]});
- return {t,lvMeet,cf,riders,arr,typed:v.leave!=null&&ph==='in',outT:v.out!=null}}
 
-function runGroup(g,ph){const P=P_(),cc=S.cc[S.d],on=Dd().onset;const L=g.ppl.map(([id,m,at])=>{let lv=null,ar=null;
-  if(ph==='in'){const to=g.to==='meet'?cc:callOf(id);ar=to;lv=m==null?null:to-m}else if(ph==='mv'){lv=P.moveAt;ar=m==null?null:lv+m}else{lv=at!=null?at:wrapLo(P);ar=m==null?null:lv+m}return {id,m,lv,ar}});
- const miss=L.filter(x=>x.m==null);const cf=[];if(miss.length)cf.push({m:miss.length===1?`${fn(miss[0].id)}: ${esc(PP[miss[0].id].home)} → ${esc(g.to==='meet'?P.meet.name:g.to==='home'?'Home':setName(P,g.to==='set2'?2:1))} has no minutes yet.`:`${miss.length} people have no minutes yet.`,fx:[['Add Minutes','pleg',`${g.id}:${miss[0].id}`]]});
- return {L,cf}}
-// rows for a phase: vehicles, then own-way groups
 const DAYK=()=>Object.keys(DAYS0).map(Number);const dShort=d=>{const D=DAYS0[d];if(D)return D.date.split(',')[0].slice(0,3)+', '+D.short;const t=new Date('2026-12-'+(16+d)+'T12:00');return t.toLocaleDateString('en-US',{weekday:'short'})+', '+t.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 function tonightOf(v){const t=v.tonight||'home';return t==='rent'&&v.rent?v.rent.house:t==='place'?(v.tonightP||'Another Place'):(v.driver?fn(v.driver)+'’s home':'Driver’s home')}
 function lastNight(v){const r=v.rent;if(r&&S.d===r.first)return r.pick==='before'?`${v.driver?fn(v.driver)+'’s home':'Driver’s home'} · Picked Up from ${r.house}`:`At ${r.house} · Picked Up This Morning`;const pd=S.P[S.d-1];const pv=pd&&pd.veh.find(x=>x.name===v.name);return pv?tonightOf(pv):(v.driver?fn(v.driver)+'’s home':'Driver’s home')}
-function runErr(e){const t0=e.t,t1=t0!=null&&e.lg1[0]!=null?t0+e.lg1[0]:null,t2=t1!=null&&e.lg2[0]!=null?t1+e.lg2[0]:null;const cf=[];if(e.lg1[0]==null||e.lg2[0]==null)cf.push({m:`${esc(e.what)} has a leg with no minutes yet.`,fx:[['Add Minutes','errand',e.id]]});
- const P=P_();if(e.ph==='in'&&/Crew Meet/.test(e.to)&&t2!=null&&t2>S.cc[S.d])cf.push({m:`${esc(e.what)} reaches the Crew Meet at ${clk(t2)}, after crew call ${clk(S.cc[S.d])}.`,fx:[[`Leave ${clk(e.t-(t2-S.cc[S.d]))}`,'eleave',`${e.id}:${e.t-(t2-S.cc[S.d])}`]]});return {t:[t0,t1,t2],cf,riders:e.who}}
-function lunchKey(){const M=S.map[S.d];return M&&M.lunch}
-function lunchAway(){const k=lunchKey();return !!k&&!/^s\d/.test(k)}
-function lunchPlace(){const k=lunchKey(),M=S.map[S.d],P=P_();if(!k)return null;if(/^s\d/.test(k))return {name:setName(P,+k.slice(1)),addr:(LOCS0[setName(P,+k.slice(1))]||{}).address||''};if(k==='meet'&&P.meet)return {name:P.meet.name,addr:P.meet.addr};const p=M.places.find(x=>'pl:'+x.id===k);return p?{name:p.name||'Unnamed Place',addr:p.addr}:null}
-function runLunch(){const [a,b]=MEAL[S.d],L=S.lunchLeg[S.d]||{m:null,mode:'Walk'};const m=L.m;const t=[a,m!=null?a+m:null,m!=null?b-m:null,b];const cf=[];
- if(m==null)cf.push({m:`${esc(setName(P_(),1))} → ${esc((lunchPlace()||{}).name)} has no minutes yet.`,fx:[['Add Minutes','lunchleg','']]});else{const eat=b-a-2*m;if(eat<30)cf.push({m:`Only ${eat} min to eat at ${esc(lunchPlace().name)} once the ${L.mode.toLowerCase()} there and back is taken out of the ${b-a} min meal.`,fx:[['Lunch on Set','lunch','s1']]})}
- return {t,cf,riders:DAYPP[S.d],m,mode:L.mode}}
-function rows(ph){const P=P_();if(!P)return [];const R=[];
- if(ph==='lunch'){if(lunchAway())R.push({k:'l',id:'lunch',ph,run:runLunch()});return R}
- const U=((P.un||{})[ph]||[]);if(U.length)R.push({k:'u',id:'un',ph,ids:U,run:{L:[],riders:U,cf:[]}});
- for(const e of (P.err||[]))if((e.ph||'in')===ph)R.push({k:'e',id:e.id,e,ph,run:runErr(e)});
- for(const v of P.veh){if(!v[ph])continue;R.push({k:'v',id:v.id,v,ph,run:runRow(v,ph)})}
- for(const g of ((P.own||{})[ph]||[]))R.push({k:'g',id:g.id,g,ph,run:runGroup(g,ph)});return R}
-function phases(){const P=P_(),D=Dd();const L=[['in','Getting In',P.meet?'Crew Call '+clk(S.cc[S.d]):'Call '+clk(D.onset)]];if(lunchAway())L.push(['lunch','Lunch',clk(MEAL[S.d][0])]);if(P.moveAt)L.push(['mv','Company Move',clk(P.moveAt)]);L.push(['home','Going Home','Est. Wrap '+clk(D.wrap)]);return L}
 function allChecks(ph){const out=[];for(const id of ((P_().un||{})[ph]||[]))out.push({who:'Unassigned',m:`${esc(fn(id))} has no ${ph==='home'?'way home':'way in'} yet.`,fx:[[`${esc(fn(id))} Goes Own Way`,'unto',`${ph}:${id}:own`]]});for(const r of rows(ph))for(const c of r.run.cf)out.push({who:r.k==='v'?r.v.name:r.k==='l'?'Lunch':r.k==='e'?'Errand · '+r.e.what:`${r.g.mode} → ${gTo(r.g)}`,rid:r.id,...c});if(ph==='in')out.push(...gearChecks());if(!P_().sets.length)out.push({who:'Day '+S.d,m:'No location on this day’s scenes yet.',fx:[['Open Schedule','go','Schedule']]});return out}
 function dayLate(d){const k=S.d;S.d=d;let n=0;try{for(const ph of ['in','mv','home'])n+=allChecks(ph).filter(c=>/arrives/.test(c.m)).length}finally{S.d=k}return n}
-const gTo=g=>{const P=P_();return g.to==='meet'?'Crew Meet':g.to==='mvmeet'?'Crew Meet':g.to==='home'?'Home':g.to==='set2'?'Set 2':P.sets.length>1?'Set 1':'Set'};
 // ---------- a Crew Meet at someone's home
-const atMeetP=id=>{const P=P_();return !!(P.own.in||[]).find(x=>x.to==='meet'&&x.ppl.some(p=>p[0]===id))||P.veh.some(v=>(v.in||[]).some(s=>s.k==='meet')&&(v.in||[]).some(s=>(s.who||[]).includes(id)))};
 const seesHome=()=>!view();const meetAd=(x,ok)=>!x?'':!x.home||ok?x.addr:'';
 // ---------- what each department's needs ride in: its Gear row says who has them
-const holder=(k,ph)=>((P_().gear||{})[k]||['',''])[ph==='home'?1:0],needs=k=>((NEEDS[S.d]||{})[k])||[];
-const groupsG=()=>[...new Set(Object.keys(P_().gear||{}).concat(Object.keys(NEEDS[S.d]||{})))];
-const inV=(v,ph)=>groupsG().filter(k=>{const o=holder(k,ph);return o&&o!=='loc'&&(v[ph]||[]).some(s=>(s.who||[]).includes(o))});
 const gt=k=>`<span class="gt">${esc(k)}${needs(k).length?' · '+needs(k).length:''}</span>`;
 const itemsN=k=>needs(k).length?plural(needs(k).length,'Item'):'Gear';
 const cargo=(k,id)=>{const n=needs(k),o=S.cg===id;return `<div class="cgo"><button data-a="cgo" data-v="${esc(id)}" id="cg-${id.replace(/\W/g,'_')}" aria-expanded="${o}" ${n.length?'':'disabled'}>${n.length?`<span>${o?'▾':'▸'}</span>`:'<span></span>'}<b>${esc(k)}</b><span>${itemsN(k)}</span></button>${o?`<ul>${n.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${LK('Production &amp; Set Needs','Production & Set Needs','cgl-'+id.replace(/\W/g,'_'))}`:''}</div>`};

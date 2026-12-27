@@ -57,7 +57,8 @@ Sources: `film-orchard.js` in each folder holds the film (Orchard Hours). `FILM=
 | CT11 a time on two lines | In the Mock |
 | CT12 | In the Mock (the sheet is the page) |
 | CT15 PDF for each person, Print Changed | In the Mock, above the Sent list |
-| 3.24 the Personal Travel Plan as the last page | In the Mock, with a tick to leave it out |
+| 3.24 the Personal Travel Plan as the last page | Corrected Dec 27: the first version was not drawn from the approved drawing and did not read Travel. Now In the Mock, drawn from it (spec 24, the second drawing), with a tick to leave it out |
+| Call Sheets and Travel read one plan | In the Mock: `travel-look/plans.js` holds the plan and its prints, and both mocks build from it. Report To, Your Travel and each call on the sheet follow the plan. Crew at the Crew Meet are called to it; everyone else is called to set |
 | CT43 | In the Mock |
 | HT274 to HT297 | In the Mock where the words appear. The rest: Built Later |
 | Stunts crew | In the Mock: Stunts had no group on the sheet, so a stunt coordinator was missing |
@@ -70,7 +71,11 @@ Sources: `film-orchard.js` in each folder holds the film (Orchard Hours). `FILM=
 | Columns at 1440 with a panel open | In the Mock, tested at 1440 and 1280 with the panel shut and open: no box holds words wider than itself |
 | Home address rule | In the Mock: Travel, Map list, key, Days and all four prints. No pin for a home |
 | 3.1 | Changed by a later decision: the day strip |
-| 3.2, 3.3, 3.5, 3.6, 3.8 to 3.13, 3.16, 3.17, 3.19 to 3.23, 3.25, 3.26 | Already in the approved mock |
+| 3.2, 3.3, 3.5, 3.6, 3.8 to 3.13, 3.16, 3.17, 3.19, 3.25, 3.26 | Already in the approved mock |
+| 3.20 to 3.22 the Movement Plan | Corrected Dec 27, was marked done too early. Now In the Mock: route strip in the three colors, a band for each part of the day, Leaves Crew Meet and Riders, errands and rideshares as rows, rental dates, one landscape page |
+| 3.23 Driver Sheets | Corrected Dec 27, was marked done too early. Now In the Mock: two to a page, the whole day, the vehicle's own route strip, who boards and gets off, what it loads, route notes, where gear stays tonight |
+| 3.24 Personal Travel Plans | In the Mock, the same page as the one on the call sheet |
+| 3.7 colors on the prints | In the Mock: Getting In orange, Company Move blue, Going Home slate. Black & White keeps the black header |
 | 3.4 riders of a removed row | In the Mock: they wait in Unassigned (the approved mock sent them Own Way) |
 | CT28 a rideshare rider going home | In the Mock: Unassigned until you choose |
 | 3.14, CT36 Share | In the Mock: only for people who may share |
