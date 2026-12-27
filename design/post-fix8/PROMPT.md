@@ -51,6 +51,9 @@ STEP 2 · BUILD
 - Nothing I typed is lost, and Undo works on every change.
 - Log the Screen halves in the Post and Delivery tab for their polish builds.
 
+ALSO IN THIS BUILD
+- GS73, found in the Hub mock (Dec 27): Picture Lock on the Hub and the Post-Production page changes once any tool has been opened. plan() in grove-post.js counts from wrapIso() and the calendar's holidays, which read the open tool's production, and none is open on the Hub. Read both from the production's own record, so the Hub, the Post page, NEXT and the Timeline always show one date, fresh, after a tool, and after a refresh. design/harness/lockchk.mjs shows the fault.
+
 RUNNING AT THE SAME TIME
 - Script Desk or Shot Plot may be building in their own repos. Don't change the names or shape of anything they read from The Grove: shoot days, scenes, takes and the link record. Since G3 the link record also holds cand, sets, each scene's set and qs, all written by GroveRooms.tell, and Shot Plot reads them (its Step 8 is live). You can add to them. If a fix needs one changed, stop and tell me first.
 - Don't change firestore.rules. If you think you need to, stop and tell me why.

@@ -5,4 +5,4 @@ Put these in its list when it is written. Each has a row in the Reconciliation L
   - the element's note: `EL[id].notes`. Never `EL[id].notesN`: that one is Script Desk's, waiting for her answer.
   - its note in one scene: `S[scene].eld[id].n`.
   - A note that changes after it was accepted must not change a requirement she has edited. Ask her before building whether it offers the new words again.
-- **From Mock 4 (HANDOFF.md, "Found on the live site", item 2).** A scene in two parts counts twice in Development's Scenes and character counts.
+- **GS74, from Mock 4 (HANDOFF.md, entry 4 under POLISH STAGE PLAN).** A scene in two parts counts twice in Development's Scenes and character counts.

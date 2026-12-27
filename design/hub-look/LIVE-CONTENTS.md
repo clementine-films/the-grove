@@ -12,6 +12,7 @@ Read in the cloud harness on Dec 27 (board-v1798389990) from the sample, a blank
 - Five stages with the orange dot and green check → same, on every page, each opening a menu of its tools (new left, carried right, badges; footer: the stage page, Budget & Books, Production Timeline). A stage not started carries a dashed Not Started tag.
 - Pinned tools row with its ▴ ▾ → gone (rec 1). Pointing at a stage to see its tools → a click.
 - Producer Hat with its count → same.
+- Comments, beside Producer Hat inside Schedule, Sequencer and Storyboard → stays there. Not drawn in the mock (GS72 for someone with no Producer Hat).
 - Phone: header in two or three rows → one 52 px bar (☰ with the count of what's new, name, Undo, Hat, avatar). ☰ holds Jump To, Changes, Hub, the stages with their tools, Production Timeline, Budget & Books, Settings, Share, Productions. The stage row scrolls away.
 
 ## Hub

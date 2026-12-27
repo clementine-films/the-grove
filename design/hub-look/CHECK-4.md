@@ -1,4 +1,5 @@
 # Mock 4 checked against its prompt, fix-5 and the ledger (Dec 27)
+**Approved by Arsh Dhillon, Dec 27, 2:07 PM: "Approved".** The four faults below are GS73 (item 1), GS74 (2), GS75 (3) and GS76 (4).
 | Item | Mark |
 |---|---|
 | 1. One header and stage row, stage menus, Settings in the production menu (rec 1, HB18, HB20, HB22, P29) | In The Mock |
@@ -25,7 +26,7 @@ Badges on Wrap and Budget & Books count only her decisions · Development's figu
 - fix-5 2.4 and the live card's paperwork line: drawn as tags with the same words.
 - rec 36's Late group and a tick: dates from other tools can't be ticked here; they open their tool (one home).
 
-## Found on the live site (to log when the mock is approved, or sooner if she says)
+## Found on the live site
 1. **Picture lock changes with what was opened first.** Fresh on the Hub or the Post page: Feb 25 on the sample; after any tool has opened: Mar 1, as on the Timeline. `plan()` in grove-post.js counts from `wrapIso()` and the calendar's holidays, which read the open tool's production, and none is open on the Hub. Read both from the handle. Home: Stage B (11), Post.
 2. **A split scene counts twice on Development.** A scene in two parts is two records; Scenes and each character's count add both. Count by the number without " pt N". Home: Stage B, fix-8, Hub and Producer Hat.
 3. **The same date twice on the Timeline.** Casting sends Auditions and Callbacks as a typed date and as a session; Final screening comes from the Schedule's Calendar and from Post Schedule, on two different dates on the sample (Apr 4, May 14). The mock shows the owning tool's. Home: this screen's Stage C build.
