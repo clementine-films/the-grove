@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><title>The Grove · Hub, Stage Pages and Timeline Mock</title>
+<meta name="claude:search" content="An interactive mock of a film production tool: the production Hub, five stage pages with icon tiles, a header with stage menus, Jump To, a Changes panel, a Since You Were Here card and a production timeline. Switch between a sample, a team, a view-only person, a blank production and a long shoot at the bottom of the screen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,600&family=Courier+Prime:wght@400;700&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+%%BASE%%
+.btn.s{padding:4px 10px;font-size:12.5px}.btn.k{background:#111;color:#fff}.btn.k:hover{background:#333}.tag.k{background:#111;color:#fff}
+%%CSS%%
+</style></head><body>
+<header id="hd"></header><header id="pbar"></header><nav id="st" aria-label="Stages"></nav>
+<div id="menu" role="menu" aria-label="Stage tools" style="position:fixed;top:93px;z-index:60"></div><div class="pop" id="pop" hidden></div>
+<div id="bd"><aside id="sd"></aside><main id="mn"></main><aside id="dk" aria-label="Details"></aside></div>
+<div id="mdl" role="dialog" aria-modal="true"><div class="bx"></div></div><div id="drw"></div>
+<div class="undo" id="un" role="status"><span></span><button>Undo</button></div><div class="see" id="see"></div>
+<script>%%ICONS%%</script>
+<script>{
+const MARK='%%MARK%%';
+%%JS%%
+}</script></body></html>

@@ -1,0 +1,42 @@
+{
+"title": "Sample · Orchard Hours",
+"script": "Orchard Hours",
+"draft": "White Draft",
+"rc": "#ffffff",
+"by": "Nell Park",
+"dd": "Nov 2, 2026",
+"clr": [
+[
+"Radio song at the farm stand",
+"Music",
+"Not Started"
+],
+[
+"Seed company sign",
+"Logo",
+"Requested"
+],
+[
+"Family photographs",
+"Artwork",
+"Cleared"
+]
+],
+"team": {
+"dir": "Nell Park",
+"ad": "Max Reyes",
+"dp": "Leo Marsh",
+"ss": "Ivy Chen"
+},
+"scA": "6",
+"scB": "9",
+"dept": "Priya Kaur",
+"need": {
+"loc": 10,
+"clear": 5,
+"needs": 5,
+"dpr": 3,
+"postsch": 6,
+"budget": 48
+}
+}

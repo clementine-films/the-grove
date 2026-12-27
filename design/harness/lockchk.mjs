@@ -1,0 +1,3 @@
+export default async(page,ok,shot,errs)=>{const g=()=>page.evaluate(()=>{const H=GroveShell.handle();return {lock:GrovePost.lockIso(H),cal:typeof PROD!=='undefined'&&!!PROD,next:[...document.querySelectorAll('.sp-fa')].map(x=>x.innerText.replace(/\n/g,' ')).pop()}});
+ console.log('fresh',await g());await page.evaluate(()=>GroveShell.tool('tl'));await page.waitForTimeout(2500);console.log('in tl',await g());await page.evaluate(()=>GroveBoard.leave().then(()=>GroveShell.hub()));await page.waitForTimeout(1500);console.log('hub again',await g());
+ await page.reload();await page.waitForTimeout(7000);console.log('refresh',await g())};
