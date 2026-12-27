@@ -1,0 +1,62 @@
+# Grove · Stage C · 1 Shared Pieces
+
+Before anything else:
+1. Rename this chat to "Grove · Stage C · 1 Shared Pieces".
+2. Attach clementine-films/the-grove with push access. Attach clementine-films/script-desk and clementine-films/shot-plot to read only. Pull the latest main of all three.
+3. Check that Stage B is finished: One Order shows B (11), B (12) and the "Unmarked-doc Fix items" build done and live. If one isn't, tell me and stop.
+
+This is the first Stage C build: the pieces every screen shares, once, before any screen is restyled. Change the drawing, not the logic. It goes on its own branch and merges only on my yes.
+
+READ FIRST
+- HANDOFF.md: the rule at the very top, "RULE FOR EVERY MOCK AND EVERY BUILD", "Working rules (always)", and all of "POLISH STAGE PLAN": WHEN THE APPROVED LOOKS GET BUILT, the shared rules, entry 4 (the Hub, header, Jump To and Changes) and entry 6 (Post Schedule).
+- design/hub-look/: the mock, LIVE-CONTENTS.md, CHECK-4.md. It is the spec for the header, stage row, stage menus and phone bar.
+- How the shared parts look in every other approved mock: schedule-look, squeeze-look, casting-look, budget-look, callsheets-look, travel-look, people-look, locations-look, needs-look, post-look.
+- The Reconciliation Ledger (https://claude.ai/artifact/Lxabof3p1WR5PdUtZSyJCh): Summary › Your Answers, One Order › Stage C, and the Site-Wide and Hub & Shell tabs. Your Answers win over a row's State or Recommend.
+- Master Findings (https://claude.ai/artifact/4kWzcqKMzTXNjAWsozcDFv): recs 1, 2, 7, 12, 22, 23 and P4, P29, with their comment threads. Leave out text that is only a suggestion nobody accepted.
+- design/harness/README.md, and my saved preferences.
+
+THE LIST
+1. One header and one stage row on every page and tool (rec 1, fix-1 4.1, fix-5 7.1, P29): the names, ← back naming the page, Undo, Redo and Saved, Jump To, Changes with its count, Script Desk, Shot Plot, Share, the avatar, Producer Hat, the stage menus. The pinned tools row goes. Settings sits under the production's ▾.
+2. The phone bar and ☰. The stage row scrolls away; only the black bar stays.
+3. The Comments button stays where it is live, in the row's own style. GS72 (someone with no Producer Hat) is in the Hub build; if the new row fixes it, close it here and say so.
+4. Side menu, and the Page picker on a phone.
+5. Docked panel: right side, black head, scrolls on its own (rec 2, P4). GS56: on a phone, an open panel in Clearances & Releases makes the page too wide.
+6. Buttons, tags, badges, status boxes, tabs, folds and the view switch, as the mocks draw them. No partly filled status boxes.
+7. Fonts from vendor/fonts instead of Google, kept across updates. The PDF fonts there stay as they are.
+8. Text sizes: one short set (there are 38 now, 10 under 11 px). Contrast: the Hub's orange labels are 3.7:1. No gray text where black belongs.
+9. Each tool's own style names (rec 12), so one screen can't restyle another.
+10. Saving shows in one place, the header (rec 22).
+11. Touch targets a finger can hit (rec 23).
+Rec 7 (folding) is each screen's own build; here, only the fold itself.
+
+NOT IN THIS BUILD
+- What is inside any screen: its layout, tables and pages. Each has its own build after this one, Schedule first.
+- The Changes panel's list, Since You Were Here and the new Jump To lists (Recent, Today, Do), unless the header can't work without them. They belong to the Hub build. Until then the header opens what is live today.
+- Motion (Polish Later). Script Desk and Shot Plot's own look.
+
+STEP 1 · CHECK FIRST
+- Run the live site in the cloud harness, on the sample, a blank production, a view-only person and a phone, never on my account. List every control in the live header, stage row, pinned row, side menus, panels and phone header, and where each one goes. Nothing goes missing.
+- Compare the shared parts across the approved mocks. Where two differ (a panel's width, a button's size, a tag's color), list them. The newest approved mock wins unless I say otherwise.
+- Say which list items are already solved, changed by a later decision, or would clash with something built since. Check Shot Plot and Script Desk too: they link into the header and read some of the same names.
+- Ask me the open questions before building: multiple choice, a few at a time, your recommendation first and marked. Skip anything I've already answered.
+
+STEP 2 · BUILD
+- On a branch. Keep records, field names, data-a actions, ids, save and undo paths, and the redraw rules (GroveKeep.pressed, nothing saved before a person acts, teammates' changes wait for a pause).
+- Every screen not restyled yet must still work and read well with the new shared pieces around it.
+- No database rule changes. No helper sentences, no cream on main headers, no number keys, Mac keys only, 12-hour times, Title Case with small words lowercase, "Arsh Dhillon" in full.
+
+STEP 3 · TEST
+- Before you start, write down the counts of every screen's regression set, plus press18, still18, echo18, save2, openundo and live, on the code as it is. The same counts pass after. A test may change only its selectors, never what it checks.
+- Then every control twice, leave each tool and come back, at 1440, 1280 and 390, on the sample, a blank production, a view-only person and a teammate without Producer Hat. Start from where I start: mouse into things, then keys.
+- Use design/hub-look/test.mjs as the pattern for the header, stage row, menus and phone bar.
+- My test film stays out of the repo, HANDOFF.md and commit messages. Search the staged changes before every push.
+
+STEP 4 · SHOW ME
+- Laptop and phone screenshots of the Hub, a stage page and three tools, and a list of what is removed, moved, renamed or new. Say plainly what wasn't tested. Then wait for my yes.
+
+WHEN I SAY YES
+- Merge, push live, and bump the version.
+- HANDOFF.md: the date, my words, the item checklist, and the names other builds must use (one line each).
+- Ledger: the rows in Site-Wide and Hub & Shell, and this step in One Order. Anything found goes to the build that will fix it, or Final Fixes.
+- Give me the prompt for the next build: Grove · Stage C · 2 Schedule.
+- If the chat gets too long before then, tell me and give me a prompt to carry on.

@@ -1,9 +1,9 @@
 # Mock 6 checked against its prompt, fix-7 and the ledger (Dec 27)
-**Waiting for Arsh Dhillon. Not approved. The Road to Screen needs its own yes:** without it, the Post Schedule Timeline and Festival Plan's Plan Timeline both stay, and Steps keeps its chart.
+**Approved by Arsh Dhillon, Dec 27, 3:26 PM.** The Road to Screen: "Yes, approve it". The rest: "Yes, approve it all".
 
 | Item | Mark |
 |---|---|
-| 1. The Road to Screen, light (Bold 14, fix-7 10.3) | In The Mock · A Question For Her |
+| 1. The Road to Screen, light (Bold 14, fix-7 10.3) | In The Mock, approved on its own |
 | 1. It replaces Festival Plan's Plan Timeline | Changed: she answered Keep both (Dec 27) |
 | 2. The Spine, a List or Spine view on Cuts (Bold 15, fix-7 4.1) | In The Mock |
 | 3. Rec 111, the Post timeline | In The Mock (the Road and Steps) |
@@ -28,7 +28,7 @@
 - fix-7 says a cut with no export shows length and notes only. The mock also shows music, ADR and VFX that have times.
 - The approved Hub shows nothing under the tools on a blank production; the mock adds Start the Post Plan.
 - Shot Plot: no overlap. It has no post dates, pickups, ADR or VFX. VFX shots link to the Shot List's own ids.
-- The Grove: the Hub's Key Dates fold leaves when the Road comes in. If the Road isn't approved, Key Dates stays.
+- The Grove: the Hub's Key Dates fold leaves when the Road comes in.
 
 ## Found
 1. Orchard Hours' Delivery date (Mar 21, typed in Settings) is before Masters end (Apr 12), so the Road draws it red. The sample's date, not the mock.
