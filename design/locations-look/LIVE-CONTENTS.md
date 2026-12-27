@@ -94,3 +94,21 @@ Direction followed: Interface Direction recs 69 (A Location Record That Shows It
 - Still Being Scouted line (rec 69), Fixes / Scout Report / Photos in the panel (rec 69, PL35).
 - Lock's Now | After columns (rec 71), Fix List by day with merged duplicates (rec 72, PL37).
 - ⌘ Keys window with the keys below.
+
+
+# Dec 27: what changed on the live pages since Dec 21, and where it is in the mock
+Read in the cloud harness on the sample with a made-up linked plan (`design/harness/live70.mjs`), and from `grove-rooms.js`, `grove-scout.js`, `grove-people.js`. New source file: `rooms.js` (rooms, answers, contact sheet, example photos). The rooms, the questions and the drawn photos are examples; the sample has none.
+
+- Live Rooms section on the report (Room, Size, Ceiling, Windows, Doors, Outlets, Missing, Open In Shot Plot) → **Rooms**, one card a room led by a wall photo; Missing in amber; "2 Not Finished" on the fold.
+- Live lines the rooms answer (Ceiling, Windows & Mirrors, three sound lines, Breaker Box, Outlets Tested, Load-In Path, Stairs & Doors, Other Noise) → same words in a dashed box with the link mark; status stays the visit's; an old typed note stays under until cleared. Rooms that say the same thing share a line.
+- Live circuits from the House Panel in Power, read-only; only outside power is typed → same.
+- Live after Lock: the report keeps that day's answers (`rsnap`), rooms stay live → same, plus **Now …** in amber on a line that no longer matches (new, her answer Dec 27).
+- Live with no plan: no Rooms, lines typed → "The Sample, No Shot Plot Plan". Live with a plan and no rooms at a place: Rooms 0 with Open In Shot Plot → same.
+- Live for someone without the Sequencer: rooms, no photos, no Open In Shot Plot → "Ivy Chen · 2nd AD (No Sequencer)".
+- Live Rooms row when comparing (names) → name, size and ceiling. Live Owner Email row was missing from the Dec 21 mock → added.
+- Live photos: the visit's, then the rooms' with their wall → same, on the card, the report and the panel.
+- Live tech scout Answer column → **Question** tick, Answer, Fix, Owner, Set, Photos; Answer shows only on a question (or where one was already typed). Notes wrap instead of being cut off.
+- Live prints in the house look with the rooms' answers and the Answer column → same.
+- Live Lock lists only what the rooms don't have under Power Sources → same, plus a House Circuits line.
+- Helper text: HT274, HT277, HT278, HT280 gone · HT275 "Never Printed" beside Internal Notes · HT276 "Waiting on the Schedule" with Cancel · HT279 "No Sets in the Script Yet" · HT281 "No Crew in People Yet".
+- Every label follows her Dec 22 title case (small words lowercase).
