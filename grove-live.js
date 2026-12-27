@@ -303,7 +303,7 @@
   // key crew from the production's People (agreed Dec 10: + Gaffer, Wardrobe / HMU, Props)
   const KEY=[['Director',/^director$/i],['Producers',/^(co-)?producer$/i],['1st AD',{test:t=>GrovePeople.is1stAD(t)}],['DP',/^(dp|director of photography|cinematographer)$/i],['1st AC',/^1st (ac|assistant camera)$/i],
     ['Gaffer',/^gaffer$/i],['Sound Mixer',/sound mixer|production sound/i],['Script Supervisor',/script supervisor/i],['Wardrobe / HMU',/costume designer|wardrobe|key makeup|key hair|hair & makeup|hmu|makeup artist|hair stylist/i],['Props',/prop(s|erty)? master|^props$/i]];
-  function keyCrew(){const h=H();if(!h)return [];const L=h.all('pp').map(x=>x.d||{}).filter(p=>p.name);const out=[];
+  function keyCrew(){const h=H();if(!h)return [];const L=GrovePeople.named();const out=[];
     for(const [lab,re] of KEY){const n=[...new Set(L.filter(p=>(p.roles||[]).some(r=>re.test(String(r.title||'').trim())&&(lab==='1st AD'||!/assistant|2nd/i.test(r.title||'')))).map(p=>p.name))];if(n.length)out.push({r:lab,n})}return out}
   let kT=0,kLast={};
   function keep(){const h=H();if(!h||!h.isOwner()||!window.CFAccount||!CFAccount.collection)return;const pid=h.id;clearTimeout(kT);

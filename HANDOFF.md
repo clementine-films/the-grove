@@ -7,7 +7,54 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
-## STAGE B (8), CALL SHEETS AND TRAVEL LOGIC: BUILT AND LIVE (Dec 27, board-v1798367970). NEXT FOR THE GROVE: STAGE B (9), `design/people-fix8/PROMPT.md`
+## STAGE B (9), PEOPLE, CASTING AND LOCATIONS LOGIC: BUILT AND LIVE (Dec 27, board-v1798380103). NEXT FOR THE GROVE: STAGE B (10), `design/clearances-fix8/PROMPT.md`
+Her prompt: `design/people-fix8/PROMPT.md` (fix-8 tab 3, PL1 to PL38 and PL44, with GS38, GS41, CT9, CT42, IM1 to IM4, and IM9, added by her Dec 27, 5:25 AM). Logic only. No new file, no database rule changed. Shot Plot reads nothing that changed. Script Desk reads nothing that changed.
+
+**Her answers (Dec 27):** PL1 and PL13: Passed on the Roster, or a confirmed actor moved back, passed on, released or deleted in Casting, opens the role again; what is theirs stays under their name and comes back with them · PL1, crew: Passed stays only on the Roster · PL4: only people with contact access handle returned forms · IM4: a scene nobody rewrote keeps the length it had.
+
+**Built (32):** PL1 to PL6, PL7 with CT9, PL8 to PL11, PL13 to PL17, PL22, PL24 to PL26, PL28, PL29, PL32 to PL34, PL36 to PL38 (the Logic halves), GS38, GS41, CT42, IM1 to IM4, IM9. **Already right (4):** PL12, PL21 (tried with a director's account), PL27, PL31. **Not seen (1):** PL44, eight real clicks each opened Sessions the first time; GS61 is the same kind of fault, in Stage C. **Dropped:** PL35. **Screen, in the ledger:** PL18, PL19, PL20, PL30, and how PL3, PL17, PL26, PL34 and PL37 look.
+
+### USE THESE, NEVER A NEW READING
+- **`GrovePeople.creditName(p)`** → the name that prints on a sheet, Today's Calls, the Sent list and the DPR: the Credit Name, or the full name. The call sheet model's `name` is already this.
+- **`GrovePeople.all()`** and **`named()`** → everyone, cast named only on the Schedule included, crew marked Passed left out. Never `h.all('pp')`. The Roster alone uses `crewRoles(1)` inside its own file.
+- **`GrovePeople.uncast(id)`** → opens a role again. **`book(id, v)`** is the Booking box; never `set(id,'book',…)` for Passed.
+- **`GrovePeople.agentOf(p)`**, written with `setC(id,'agent',v)`: contact info now. One saved before moves the first time someone with contact access opens the production.
+- **`GrovePB.permOf(name)`**, **`GroveSpecial.pubOf(name)`** → one value, the location's `perm`.
+- **`GroveGone.kept(day, scene, part)`** → who was in a scene of a day already shot and has been untagged since. The call sheet model, `castTimes` and `dpDays` read it already. **`roleNow(entry)`** → the id a role has today, after moves between Cast and Extras.
+- **`GroveCast.bgGone(cand)`** → a background release whose person was passed on or removed. **`GroveCast.goSes(id)`** opens a session.
+- **`GroveImg.panelSec(kind, id)`** → the Images section of an element, cast member or location. **`GroveScout.photosOf(place)`**.
+- **`GroveSun.placeDay` / `placeOn`** give a time zone with the place, or no coordinates when the city typed hasn't been found. `sunAt` without a zone gives nothing, never this computer's clock.
+
+### RECORDS
+- **`pp~<id>.credit`**, **`.bookOn`** (crew: the day Passed was set; earlier shoot days keep them). The agent is in the contact part.
+- **`castwas.s[<date>]['<scene>|<part>'] {at, w:[role ids]}`**: written once per scene, the first time a day is seen as shot.
+- **`castcfg.bgLeft {cand: 1}`**: a background person deleted who had a release.
+- **`dpr~<day>.frz.nm {id: {n, c}}`**: the credit names a signed DPR was made with. A copy signed before has none and is compared with full names.
+- **`S[scene].synN`**: Script Desk's synopsis, waiting beside one typed here (IM9).
+- **`EL / CAST / LOCS [..].ims`**: image ids. **`LOCS[..].av[].sc`**: a day off that came from a scout (goes on unlock). **`locq.q[]`**: scenes of one Lock share `at`, `to` and `by`, which makes them one card.
+
+### WHAT WAS WRONG, IF IT COMES BACK
+- `toRoster` cleared only the Booking, never the actor's name, so every list kept them.
+- `takeF` let Script Desk win any field that isn't in the heading. The synopsis is now settled before the loop.
+- A scene's cast was compared by name, so a rename read as one person out and one in.
+- `sunAt0` used the browser's offset when a place had no zone.
+
+**Decided while building**
+- A new part of an intercut scene from a file is listed as Added and waits in the Boneyard, as a part from Script Desk does. The first part keeps the scene's day and notes.
+- After a bare INTERCUT, when the other set is sure of someone and this one of nobody, whoever speaks next is in this set.
+- PL16: a copy in the Brief goes only while it still reads as the Breakdown does. One she reworded stays as a requirement of its own.
+- Preview was added beside PDF on a candidate's form, so looking doesn't mark it Sent.
+
+**Found, with a home**
+- **GS66, Stage C, Schedule.** On a phone, an element's open panel makes Elements wider than the screen, and the From Locations card is squeezed beside the side menu so its lines run off the edge. Older than this build.
+- **SY58, Final Fixes.** A DPR signed on a day whose scenes were never confirmed is kept with “Today 0”, and at once says that today's records would change it: approving counts the day's scenes as shot, but the copy is made before that (`signIn` in `grove-dpr.js`). Decide first whether signing confirms the day's scenes, or asks. Older than this build.
+- **IM10, Final Fixes (Script Desk).** `icAssign`: when nobody speaks before a bare INTERCUT, both people go to the second set. The Grove's reader has the fix (`sides` in `grove-script.js`).
+- `hat2` expected the Breakdown's age range in the Brief; corrected for PL16. `hire` needs the version from before Dec 22 on 8003 and wasn't run against it. `pbk` ends on a stand-in file (`sp_standin.docx`) that isn't in the repo, after its 139 checks.
+
+**Tested (cloud harness, never her account):** new, at 1440, 1280 and 390: `b9` 36 (also with the clock in Los Angeles) · `b9loc` 27, 23 at 390 · `b9form` 13. New at 1440: `b9draft` 11 (a new production) · `b9draftold` 6 (a file imported by b5c502f). New at 1440 and 390: `b9old` 13 (saved by b5c502f, then a director with her usual access; her change reached the owner in about three seconds) · `sdsyn-e2e` 16 (Script Desk linked). Older, at 1440: gone 52, gonedays 12, ct8 78, cslogic 60, dpr 104, sddpr 57, cpl 111, cpl2 28, pbk 139, casprints 111, cast18 17, loc8 85, place 61, sl1 33, sl2 45, sl3 42, sl4 17, sl5 4, sdlogic 60, team 11, hat2 215, hat4 110, helper 33, live 180, credits 152, rights 81, clr 5, blank 7, hatblank 22, sdblank 39, schblank 8, ct8new 13, creditsblank 13; linked: sdren 11, hd 42, parts 82, needs 21, g3 17. The private test film: both drafts imported, every page of its sample opened. `sdneeds` looks for a button Script Desk has moved since v71 (the needs link itself passes in `needs-e2e`); Final Fixes.
+**Not tested:** Safari, a real iPhone, a real address lookup (the harness has no map service), and printing on paper.
+
+## STAGE B (8), CALL SHEETS AND TRAVEL LOGIC: BUILT AND LIVE (Dec 27, board-v1798367970). STAGE B (9) IS LIVE TOO, ABOVE
 Her prompt: `design/callsheets-fix8/PROMPT.md` (fix-8 tab 2, CT1 to CT39, 28 items). Logic only, no change of look. No new file, no database rule changed. Script Desk and Shot Plot read nothing that changed.
 
 **Her answers (Dec 27):** CT17: someone done before the vehicle's last set, with a vehicle that stays, is Unassigned on Going Home until a way home is chosen (anyone she puts in that vehicle stays in it) · CT28: whoever came by rideshare is Unassigned on Going Home until chosen · CT9: Credit Name is built in Stage B (9), with its box in People (PL7); the full name prints when there is none; also on Today's Calls, the Sent list and the DPR · CT15: separate PDFs per person and Print Changed go with the Call Sheets screen (Stage C), beside the Sent boxes.
@@ -1014,7 +1061,7 @@ Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `cleme
 **ONE ORDER (Logic fixes finish before any polish code; mocks continue meanwhile):**
 - Stage 0. DONE Dec 21, 6:00 AM: her answers are in the ledger Summary's "Your Answers (Dec 21)". Add SH16, SH26, SH27 and the seen-live Call Sheets bugs to Stage A (3).
 - Stage A, finish fix-1: (1) 2.5 (P13) view choices per person; (2) 2.6 (P38) light checks, logic only, after the three Schedule Clashes (Not Checked, EXT Magic Hour / Dusk defaults, Warn vs amber) and the Any time question are answered; (3) the approved Move To Fix items (SH1, SH6, SH12, SH19, SH17 after D3, BD45, BD55 / BD56, SY9, SY39); (4) 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, P20; (5) 4.15 prints with the house style mock (takes HB13, HB75, HB76, SY14); (6) 4.2 helper text (send her the list first, Equipment included, with the P21 gray-text list), 4.5 and 4.6, ONLY on screens with no approved mock; (7) 5.x speed: **DONE Dec 23** (took SH25, SH27, HB80 to HB86, PL45, PL46, CR32, PD23, SP114, lazy file loading); (8) removing a person from People: budget lines stay, marked No Longer In People (answered). 4.1 (rec 1 header) moves to polish C1 so it is built once.
-- Stage B, area bug fixes, logic only, one area per chat, each reading its prompt and ledger tab first: Schedule and Sequencer (fix-3, DONE Dec 24), Budget and Needs (fix-2, DONE Dec 24), Shoot Day (fix-4, DONE Dec 24), **Festival Sheets (added and DONE Dec 25)**, Hub and Shell (fix-5, DONE Dec 25), Call Sheets and Travel (fix-6, DONE Dec 26), Clearances and Post (fix-7, DONE Dec 26), then fix-8 tab by tab: Script, Breakdown and Sequencer (DONE Dec 27), Call Sheets and Travel (DONE Dec 27), **NEXT: Grove · Stage B · 9 People, Casting and Locations** (with GS38, GS41, CT9, CT42, IM1 to IM4 and IM9; confirm each claim in code; skip what the ledger marks covered), then the Unmarked-doc Fix items with no prompt (NYU batch and the rest, listed in One Order).
+- Stage B, area bug fixes, logic only, one area per chat, each reading its prompt and ledger tab first: Schedule and Sequencer (fix-3, DONE Dec 24), Budget and Needs (fix-2, DONE Dec 24), Shoot Day (fix-4, DONE Dec 24), **Festival Sheets (added and DONE Dec 25)**, Hub and Shell (fix-5, DONE Dec 25), Call Sheets and Travel (fix-6, DONE Dec 26), Clearances and Post (fix-7, DONE Dec 26), then fix-8 tab by tab: Script, Breakdown and Sequencer (DONE Dec 27), Call Sheets and Travel (DONE Dec 27), People, Casting and Locations (DONE Dec 27), **NEXT: Grove · Stage B · 10 Clearances** (with CR67; confirm each claim in code; skip what the ledger marks covered), then the Unmarked-doc Fix items with no prompt (NYU batch and the rest, listed in One Order).
 - Alongside A and B, SHOT PLOT (added Dec 23, reconciled with Arsh Dhillon; Stage A's order is unchanged): Shot Plot's build steps run in their own chats in the shot-plot repo, one after another. Three short Grove chats carry this repo's half; each takes its turn when no other Grove chat is running. GS and SD numbers = the ledger's "Shot Plot" tab. (1) Shot Plot step 1, bugs and math, as **1A Plan And Math (DONE Dec 23)** then **1B Saving And Links (DONE Dec 23)**; (2) **Grove G1, Link Logic (DONE)**: GS1, GS2, GS3, GS5, GS6 (Logic half), GS7 to GS14, and three items with no GS number; (3) Shot Plot step 2, as 2A Linked Plans (DONE Dec 24), 2B Screens And Keys (DONE Dec 24), 2C Prints (DONE Dec 24); (4) Shot Plot step 3, lights and gear (DONE Dec 24); (5) Grove G2, Lights And Gear (DONE Dec 25): GS15 to GS21, GS27 (Logic halves), GS46; (6) Shot Plot step 4 (also GS53, GS54) (DONE Dec 25), step 5 (DONE Dec 25), step 6 (DONE Dec 26); (7) Shot Plot step 7, R1 scout (DONE Dec 26); (8) Grove G3, Rooms (DONE Dec 26): GS23 (Logic half), GS24, GS25; (9) Shot Plot step 8, R7 reflections (DONE Dec 26); (10) **next:** Shot Plot step 9, R2 room scans.
   In the stages already listed: Stage B Shoot Day takes GS22 (once Shot Plot step 2 is live); Stage B Hub and Shell takes GS26; the Locations and Scouting mock draws a place's rooms, read-only (GS23). Stage C takes the Screen halves: Call Sheets GS20; Locations GS23; Sequencer with Frames GS4, GS6, GS16, GS21.
 - Mocks alongside A and B: Locations and Scouting, rec 70 included, APPROVED Dec 27; 2A, the Schedule and Squeeze mocks checked against their prompts, APPROVED Dec 27; **NEXT: 2B Casting, Call Sheets And Travel Check** (add the one-row-per-actor Cast table, Plays Both, the 1B backup pin); then Production & Set Needs, Hub, Storyboard, Post Schedule (Road To Screen if she approves Bold 14, the Spine), Wrap / Credits / Rights / Delivery / Festival.

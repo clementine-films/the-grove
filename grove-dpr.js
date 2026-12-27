@@ -189,9 +189,11 @@
     return z[sd].filter(s=>!c.hide[s.k]).map(s=>s.k==='appr'?(ap||null):s).filter(Boolean)}
   function freezeOf(Y){const Y0=Object.assign({},Y,{o:Object.assign({},Y.o,{appr:null,frz:null})});const cut=x=>x.map(s=>s.k==='appr'?{k:'appr',t:s.t,body:'',x:''}:s);
     let trk=null;try{trk=window.GroveLive&&GroveLive.keepDay?GroveLive.keepDay(Y.d):null}catch(x){}
-    return Object.assign({front:cut(sections_('front',Y0,false)),back:cut(sections_('back',Y0,false)),head:headHTML(Y0,false),at:Date.now(),v:2,as:1},trk?{trk}:{})}
+    return Object.assign({front:cut(sections_('front',Y0,false)),back:cut(sections_('back',Y0,false)),head:headHTML(Y0,false),at:Date.now(),v:2,as:1,nm:GP()&&GP().creditMap?GP().creditMap():{}},trk?{trk}:{})}
   // what today's data would print, against what was approved (signatures and the Approved box left out)
-  function drift(d){const Y=X(d);const z=frzOf(Y.o);if(!z||z.v!==2)return false;const f=freezeOf(Object.assign({},Y,{noAs:!z.as}));const pick=q=>JSON.stringify({a:(q.front||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),b:(q.back||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),h:q.head});return pick(f)!==pick(z)}
+  // names as they were signed: one approved before Credit Names printed has none (z.nm), so that alone never reads as a change
+  function drift(d){const z=frzOf(rec(d));if(!z||z.v!==2)return false;return GP()&&GP().namesAs?GP().namesAs(z.nm||{},()=>drift_(d,z)):drift_(d,z)}
+  function drift_(d,z){const Y=X(d);const f=freezeOf(Object.assign({},Y,{noAs:!z.as}));const pick=q=>JSON.stringify({a:(q.front||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),b:(q.back||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),h:q.head});return pick(f)!==pick(z)}
   function sections_(sd,Y,ed){return GP()&&GP().asOf?GP().asOf(Y.d,()=>sections0(sd,Y,ed)):sections0(sd,Y,ed)}
   function sections0(sd,Y,ed){const {d,o,m,f,tm,pr}=Y;const T=tm.T;const c=cfg();const out=[];const on=k=>!c.hide[k]&&relevant(d,k,Y);const S_=(k,t,body,x)=>out.push({k,t,body,x:x||''});
     if(sd==='front'){
@@ -275,7 +277,7 @@
     return Object.entries(by).map(([m,L])=>({m:+m,ids:L.map(x=>x.id),names:[...new Set(L.map(x=>x.name).filter(Boolean))],all:L.length===C.length&&C.length>1})).sort((x,y)=>y.m-x.m)}
   // SY8: cast held that day (the Day Out Of Days' H)
   function holdRows(Y,have){const out=[];try{if(typeof doodRows!=='function')return out;for(const it of doodRows(typeof schedE==='function'?schedE():dayE(),'Cast').items){const c=String(it.code[Y.d]||'').split('/')[0];if(c!=='H'||have.has(String(it.ck)))continue;
-      const key='c'+it.ck;let nm='';try{nm=GP()?GP().nameOf(GP().castPP(it.ck)):''}catch(x){}const v=k=>{const t=(Y.o.cast[key]||{})[k];return {v:t!==undefined?t:null,typed:t!==undefined,plan:null}};
+      const key='c'+it.ck;let nm='';try{nm=GP()?GP().creditName(GP().castPP(it.ck)):''}catch(x){}const v=k=>{const t=(Y.o.cast[key]||{})[k];return {v:t!==undefined?t:null,typed:t!==undefined,plan:null}};
       out.push({key,no:it.num,name:nm||it.sub||'',ch:it.name||'',status:'H',hold:true,T:Object.fromEntries(['hmu','rep','on','wrap','mi','mo','leave'].map(k=>[k,v(k)]))})}}catch(x){console.error(x)}return out}
   function castRows(Y){return GP()&&GP().asOf?GP().asOf(Y.d,()=>castRows_(Y)):castRows_(Y)}
   function castRows_(Y){const {o,m}=Y;if(!m)return [];const mi=planned(Y.d,m).m1i,mo=planned(Y.d,m).m1o;const L=[];
@@ -283,8 +285,8 @@
     const eatsAt=(x)=>mi!=null&&x.first<=mi&&x.last>=mo;
     for(const x of m.cast){const key='c'+x.ck;L.push({key,no:castNo(x.ck),name:x.name,ch:x.ch,status:x.status,T:{hmu:T(key,'hmu',x.hmu),rep:T(key,'rep',x.call),on:T(key,'on',x.onset),wrap:T(key,'wrap',x.release),mi:T(key,'mi',eatsAt(x)?mi:null),mo:T(key,'mo',eatsAt(x)?mo:null),leave:T(key,'leave',x.release)}})}
     // SY9: cast only in an Added scene still worked the day: they get a row (times typed here), and Wrap's cast record counts the day
-    try{const have=new Set(m.cast.map(x=>String(x.ck)));const A=answers(Y.d,o,m);for(const a of A.add||[]){for(const ck of ((S[a.sc]||{}).cast||[]).map(String)){if(have.has(ck)||!CAST[ck])continue;have.add(ck);
-      const key='c'+ck;let nm='';try{nm=GP()?GP().nameOf(GP().castPP(ck)):''}catch(x){}L.push({key,no:castNo(ck),name:nm||(CAST[ck].actor||''),ch:CAST[ck].ch||'',status:'',added:true,T:{hmu:T(key,'hmu',null),rep:T(key,'rep',null),on:T(key,'on',null),wrap:T(key,'wrap',null),mi:T(key,'mi',null),mo:T(key,'mo',null),leave:T(key,'leave',null)}})}}}catch(x){}
+    try{const have=new Set(m.cast.map(x=>String(x.ck)));const A=answers(Y.d,o,m);for(const a of A.add||[]){for(const ck of ((S[a.sc]||{}).cast||[]).concat(window.GroveGone?GroveGone.kept(Y.d,a.sc,'').cast:[]).map(String)){const wc=CAST[ck]||(window.GroveGone?GroveGone.wasCh(ck):{});if(have.has(ck)||!wc.ch)continue;have.add(ck);
+      const key='c'+ck;let nm='';try{nm=GP()?GP().creditName(GP().castPP(ck)):''}catch(x){}L.push({key,no:castNo(ck),name:nm||wc.actor||wc.n||'',ch:wc.ch||'',status:'',added:true,T:{hmu:T(key,'hmu',null),rep:T(key,'rep',null),on:T(key,'on',null),wrap:T(key,'wrap',null),mi:T(key,'mi',null),mo:T(key,'mo',null),leave:T(key,'leave',null)}})}}}catch(x){}
     L.push(...holdRows(Y,new Set(L.map(x=>x.key.slice(1)))));
     for(const x of m.dps){const key='d'+x.role;L.push({key,no:'FE',name:x.name,ch:x.role,status:'',T:{hmu:T(key,'hmu',x.hmu),rep:T(key,'rep',x.call),on:T(key,'on',x.onset),wrap:T(key,'wrap',x.release),mi:T(key,'mi',eatsAt(x)?mi:null),mo:T(key,'mo',eatsAt(x)?mo:null),leave:T(key,'leave',x.release)}})}
     return L}
@@ -498,7 +500,7 @@
     if(page!=='Script Progress'&&document.getElementById('dqPage')){fitShow(false);clearTimeout(window._dpFitT);window._dpFitT=setTimeout(fit,400)}}}
 
   const tparse=v=>{const t=parseT(v);if(t===undefined){toast('Type a time like 7:52 AM');return undefined}return t};
-  const api={
+  const api={drift,
     // for Budget & Books · Daily Hot Costs: the day's times, progress and media as the DPR has them
     facts(d){const Y=X(d);return {tm:Y.tm,pr:Y.pr,media:mediaOf(d),days:days()}},
     day(k){day=+k;stepOpen=null;render()},side(s){side=s==='back'?'back':'front';render()},getSide:()=>side,getDay:()=>day,open(d){day=+d;stepOpen=null;GroveShell.tool('dpr','Daily Reports')},

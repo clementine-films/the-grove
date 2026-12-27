@@ -107,17 +107,57 @@ function fillNums(hs){const at=[];hs.forEach((e,i)=>{if(e.num)at.push(i)});if(at
     if(hi-lo-1>=n&&(hi===Infinity||hi-lo-1===n||a<0)){const from=a<0?hi-n:lo+1;for(let k=0;k<n;k++)hs[a+1+k].num=String(from+k)}
     else{const base=lo||hi;for(let k=0,q=0;k<n;k++){let v;do{v=lo?base+L(q++):L(q++)+base}while(used.has(v));used.add(v);hs[a+1+k].num=v}}};
   run(-1,at[0]);for(let j=0;j<at.length;j++)run(at[j],j+1<at.length?at[j+1]:hs.length);return true}
+/* An intercut or split screen (IM2): "INTERCUT WITH …" in the heading or on a line of the scene, or a bare "INTERCUT - PHONE CALL" under the
+   second set's heading. It becomes a part per set, as Script Desk sends one: each part has its set, the people who are in it and its share
+   of the length, and the whole scene's words. The other set is the one named, else the scene just before. Who is where follows Script Desk's
+   icAssign: whoever was on the page before a bare INTERCUT is in this scene's set, and whoever the scene before leaves is still there.
+   When the other set can't be told, or nobody is in it, the scene is only marked. */
+const ICX=/^(INTERCUT(?:TING)?|SPLIT ?SCREEN)\b(?:\s+WITH)?\s*(?:--+|[:\-–—])?\s*(.*)$/i,OFFCUE=/\((?:[^)]*\b)?(V\.?\s?O\.?|O\.?\s?S\.?|O\.?\s?C\.?|ON (?:THE )?PHONE|FILTERED|PHONE|OVER PHONE)\b[^)]*\)/i;
+const ICW=new Set(['INT','EXT','THE','AND','OF','A','AN','TO','IN','AT','ON','NIGHT','DAY','WITH','PHONE','CALL','CONVERSATION']);
+const wordsOf=x=>String(x||'').toUpperCase().split(/[^A-Z0-9']+/).filter(w=>w.length>1&&!ICW.has(w)),flat=x=>' '+String(x).toUpperCase().replace(/[^A-Z0-9']+/g,' ')+' ';
+function intercuts(E,SC){
+  for(let k=0;k<SC.length;k++){const s=SC[k];if(s.side)continue;const hm=(s.mods||[]).find(m=>/^(INTERCUT|INTERCUT · PHONE|SPLIT SCREEN)$/.test(m));let at=-1,m=null;
+    for(let i=s.i+1;i<=s.end;i++)if(E[i].t!=='d'&&E[i].t!=='p'&&(m=String(E[i].x).trim().match(ICX))&&isUpper(String(E[i].x).trim().slice(0,m[1].length))){at=i;break}
+    const inHead=!!hm&&(hm!=='INTERCUT · PHONE'||/\bINTERCUT/i.test(s.slug));if(at<0&&!inHead)continue;
+    const kind=/^SPLIT/i.test(hm||m[1])?'ss':'ic';s.mods=(s.mods||[]).slice();if(!hm)s.mods.push(kind==='ss'?'SPLIT SCREEN':'INTERCUT');
+    // the other set
+    let other=s.other&&s.other.set?{ie:s.other.ie||'',set:s.other.set}:null;const said=at>=0?m[2]:'';
+    if(!other&&/^(INT|EXT|I\/E)\b/i.test(said)){const p=GroveSlug.parseHead(said);if(p.set)other={ie:p.ie,set:p.set}}
+    const named=wordsOf(said);if(!other&&named.length){const q=SC.slice(0,k).reverse().find(x=>x.set&&x.set!==s.set&&named.every(w=>wordsOf(x.set).includes(w)));if(q)other={ie:q.ie||'',set:q.set}}
+    if(!other&&!named.length){const q=SC[k-1];if(q&&q.set&&q.set!==s.set)other={ie:q.ie||'',set:q.set}}
+    if(!other)continue;
+    const A=sides(E,SC,k,[s.set,other.set]);const L=[[],[]];for(let i=s.i;i<=s.end;i++)L[A.at[i]].push(i);
+    if(!A.who.some(v=>v===0)||!A.who.some(v=>v===1))continue;
+    s.L=L[0];s.ick=kind;SC.splice(k+1,0,Object.assign({},s,{L:L[1],side:1,cont:true,ie:other.ie,set:other.set,mods:s.mods.slice(),pg:E[L[1][0]].pg}));k++}}
+function sides(E,SC,k,sets){const s=SC[k],W=sets.map(wordsOf),U=W.map((w,j)=>w.filter(x=>!W[1-j].includes(x)));
+  const sideIn=x=>{const t=flat(x),hit=[];U.forEach((w,j)=>{if(w.length&&w.every(q=>t.includes(' '+q+' '))||w.some(q=>q.length>3&&t.includes(' '+q+' ')))hit.push(j)});return hit.length===1?hit[0]:-1};
+  const sw=x=>{const m=String(x).trim().match(ICX);if(!m)return -2;const j=m[2]?sideIn(m[2]):-1;return j>=0?j:-3};
+  const nameOf=e=>{const n=cueName(e.x);return n&&!NOTCUE.test(n)?n.toUpperCase():''},off=e=>OFFCUE.test(e.x);const P=new Map();for(let i=s.i;i<=s.end;i++)if(E[i].t==='c'&&nameOf(E[i]))P.set(nameOf(E[i]),[0,0]);
+  const V=(n,j,v)=>{const o=P.get(n);if(o)o[j]+=v},inLine=x=>{const t=flat(x);return [...P.keys()].filter(n=>t.includes(flat(n)))};
+  {const q=SC.slice(Math.max(0,k-2),k).reverse().find(x=>x.set&&x.set===sets[1]);if(q)for(let i=q.i;i<=q.end;i++){const e=E[i];if(e.t==='c'){if(!off(e))V(nameOf(e),1,5)}else if(e.t==='a')inLine(e.x).forEach(n=>V(n,1,1))}}
+  let j0=s.i+1;while(j0<=s.end&&!((E[j0].t==='a'||E[j0].t==='tr')&&sw(E[j0].x)!==-2))j0++;let bare=j0<=s.end&&sw(E[j0].x)===-3;
+  if(bare)for(let i=s.i+1;i<j0;i++){const e=E[i];if(e.t==='a')inLine(e.x).forEach(n=>V(n,0,100));else if(e.t==='c'&&!off(e))V(nameOf(e),0,100)}
+  let ctx=0;bare=false;for(let i=s.i+1;i<=s.end;i++){const e=E[i];if(e.t==='a'||e.t==='tr'){const q=sw(e.x);if(q>=0){ctx=q;continue}if(q===-3){ctx=1;bare=true;continue}const j=sideIn(e.x);if(j>=0)bare=false;inLine(e.x).forEach(n=>V(n,j>=0?j:ctx,j>=0?3:bare?.02:2));if(j>=0)ctx=j}
+    else if(e.t==='c'&&nameOf(e)&&(!off(e)||/\(O\.?\s?S\.?\)/i.test(e.x)))V(nameOf(e),ctx,bare?.01:1)}
+  // nobody placed in this scene's own set, and someone surely in the other one: whoever is only heard from after a bare INTERCUT is here
+  const weak=v=>v[0]<1&&v[1]<1,V_=[...P.values()];if(V_.some(v=>v[1]>=1)&&!V_.some(v=>v[0]>=1))V_.forEach(v=>{if(weak(v)&&(v[0]||v[1]))v[0]=1});
+  const side=n=>{const v=P.get(n);return !v||!v[0]&&!v[1]?-1:v[1]>v[0]?1:0};const at={};ctx=0;let spk=-1;at[s.i]=0;
+  for(let i=s.i+1;i<=s.end;i++){const e=E[i];let j;if(e.t==='c'){const v=nameOf(e)?side(nameOf(e)):-1;j=spk=v>=0?v:ctx}else if(isDl(e))j=spk>=0?spk:ctx;
+    else{const q=sw(e.x);if(q>=0)j=ctx=q;else if(q===-3){j=ctx;ctx=1}else{const v=sideIn(e.x);if(v>=0)j=v;else{const h=new Set(inLine(e.x).map(side).filter(x=>x>=0));j=h.size===1?[...h][0]:ctx}ctx=j}spk=-1}at[i]=j}
+  return {at,who:[...P.keys()].map(side)}}
 function scenesOf(doc){const E=doc.els,R=doc.R||54;const SC=[];let auto=0;const hs=E.filter(e=>e.t==='h');const useNum=hs.length>0&&(hs.filter(e=>e.num).length>=hs.length*.6||fillNums(hs));
   E.forEach((e,i)=>{if(e.t==='h'){const p=parseSlug(e.x);const o={i,slug:e.x,ie:p.ie,set:p.set,tod:p.tod,rel:p.rel,mods:p.mods,other:p.other,day:p.day||'',pg:e.pg,end:i};
       if(useNum&&!e.num&&SC.length)Object.assign(o,{cont:true,num:SC[SC.length-1].base,base:SC[SC.length-1].base});
       else{auto++;o.num=o.base=useNum&&e.num?e.num:String(auto)}
       SC.push(o);}
     if(SC.length)SC[SC.length-1].end=i;});
+  intercuts(E,SC);
   const U=[];SC.forEach((s,k)=>{if(!s.cont||!U.length)U.push([k]);else U[U.length-1].push(k)});
-  U.forEach(g=>{if(g.length>1)g.forEach((k,j)=>{const s=SC[k];s.pt=j+1;s.pts=g.length;s.num=s.base+' pt '+s.pt;s.part=j?'head':'first'})});
-  const abs=e=>(e.pg-1)*R+e.row;const w=E.map((e,i)=>E[i+1]?Math.max(0,abs(E[i+1])-abs(e)):e.n+1);
-  SC.forEach(s=>{s.rows=0;for(let i=s.i;i<=s.end;i++)s.rows+=w[i];
-    const cast=new Map();for(let i=s.i;i<=s.end;i++)if(E[i].t==='c'){let n=cueName(E[i].x);if(n&&NOTCUE.test(n))n='';if(n&&!cast.has(n.toLowerCase()))cast.set(n.toLowerCase(),n);}s.cast=[...cast.values()];
+  U.forEach(g=>{if(g.length>1)g.forEach((k,j)=>{const s=SC[k];s.pt=j+1;s.pts=g.length;s.num=s.base+' pt '+s.pt;s.part=s.ick||(j?'head':'first')})});
+  const abs=e=>(e.pg-1)*R+e.row;
+  const w=E.map((e,i)=>E[i+1]?Math.max(0,abs(E[i+1])-abs(e)):e.n+1);
+  SC.forEach(s=>{s.rows=0;const L=s.L||Array.from({length:s.end-s.i+1},(x,q)=>s.i+q);for(const i of L)s.rows+=w[i];
+    const cast=new Map();for(const i of L)if(E[i].t==='c'){let n=cueName(E[i].x);if(n&&NOTCUE.test(n))n='';if(n&&!cast.has(n.toLowerCase()))cast.set(n.toLowerCase(),n);}s.cast=[...cast.values()];
     if((s.mods||[]).some(m=>/^(MONTAGE|SERIES OF SHOTS)$/.test(m))){const T=[...new Set(beatTods(E,s))];if(T.length){s.tods=T;if(!s.tod)s.tod=T[0]}}});
   const M=U.map((g,j)=>{const a0=abs(E[SC[g[0]].i]),nx=U[j+1],last=E[SC[g[g.length-1]].end];return {a0,a1:Math.max(a0+1,nx?abs(E[SC[nx[0]].i]):abs(last)+last.n+1),meas:0}});
   const byP={};M.forEach((s,k)=>{for(let p=Math.floor(s.a0/R);p*R<s.a1;p++){const lo=Math.max(s.a0,p*R),hi=Math.min(s.a1,(p+1)*R);if(hi>lo)(byP[p]||(byP[p]=[])).push({k,r:hi-lo,start:lo===s.a0});}});
@@ -137,7 +177,7 @@ function scenesOf(doc){const E=doc.els,R=doc.R||54;const SC=[];let auto=0;const 
   return SC.filter(s=>!/^OMITTED$/i.test(String(s.slug).trim())).map(s=>{let num=s.num;if(seen[num]){seen[num]++;num=num+'.'+seen[num]}else seen[num]=1;
     let t=s.slug,off={};for(let i=s.i;i<=s.end;i++){const e=E[i];if(i===s.i&&e.t==='h'){t=e.x;off[i]=[0,t.length];continue}if(e.t==='act')continue;t+=(e.t==='d'||e.t==='p')?'\n':'\n\n';const a=t.length;t+=e.x;off[i]=[a,t.length];}
     const br=[];let last=null;for(let i=s.i;i<=s.end;i++){const pg=E[i].pg;if(off[i]&&pg!=null&&pg!==last){br.push([off[i][0],String(pg)]);last=pg;}}
-    return {key:'h'+s.i,num,of:s.pt?s.base:'',base:s.base,pt:s.pt||0,pts:s.pts||0,part:s.part||'',tods:s.tods||[],ie:IE[s.ie]||'',loc:s.set,tod:s.todR||'',rel:s.rel||'',mods:s.mods||[],sday:s.day||'',inh:s.inh,ask:s.inh,slug:s.slug,syn:'',pages:fmt8(s.pt?s.meas:Math.max(1,s.meas)),cast:s.cast,pg:String(s.pg??''),pgEnd:String((E[s.end]||{}).pg??s.pg??''),bd:[],text:t,pgBreaks:br};});}
+    return {key:'h'+s.i+(s.side?'~'+(s.side+1):''),num,of:s.pt?s.base:'',base:s.base,pt:s.pt||0,pts:s.pts||0,part:s.part||'',tods:s.tods||[],ie:IE[s.ie]||'',loc:s.set,tod:s.todR||'',rel:s.rel||'',mods:s.mods||[],sday:s.day||'',inh:s.inh,ask:s.inh,slug:s.slug,syn:'',pages:fmt8(s.pt?s.meas:Math.max(1,s.meas)),cast:s.cast,pg:String(s.pg??''),pgEnd:String((E[s.end]||{}).pg??s.pg??''),bd:[],text:t,pgBreaks:br};});}
 
 let pdfP=null;
 function loadPdf(){if(window.pdfjsLib)return Promise.resolve();if(pdfP)return pdfP;

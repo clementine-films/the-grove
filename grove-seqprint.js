@@ -20,7 +20,7 @@
   // Director / Producer(s) only when People has no one there)
   const KEY=[['Director',/^director$/i,'Director'],['Producer',/^(co-)?producer$/i,'Producer'],['DP',/^(dp|director of photography|cinematographer)$/i],['1st AD',{test:t=>GrovePeople.is1stAD(t)}],['Gaffer',/^gaffer$/i]];
   function crew(){const h=window.GroveBoard&&GroveBoard.handle();if(!h)return [];const M=(h.doc&&h.doc.members)||{};
-    const L=(h.all?h.all('pp'):[]).map(x=>x.d||{}).filter(p=>p.name);
+    const L=window.GrovePeople?GrovePeople.named():[];
     return KEY.map(([k,re,mr])=>{let v=[...new Set(L.filter(p=>(p.roles||[]).some(r=>re.test(String(r.title||'').trim()))).map(p=>p.name))];
       if(!v.length&&mr)v=[...new Set(Object.values(M).filter(m=>m.r===mr).map(m=>m.n||m.e).filter(Boolean))];
       return [k==='Producer'&&v.length>1?'Producers':k,v]}).filter(x=>x[1].length).map(([k,v])=>`${k}: ${esc(v.join(', '))}`)}

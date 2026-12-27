@@ -125,7 +125,9 @@
       r.cast=whole||!r.ids.length?(s.cast||[]).slice():[...new Set(onDay(d,()=>r.ids.flatMap(id=>((SEQ.shots[id]||{}).cast||[]).map(Number))))].sort(castCmp);
       if(!r.cast.length&&!whole)r.cast=(s.cast||[]).slice();
       r.e8=partE8(r.sc,r.pt,d,RU);r.shots=r.ids.length||(()=>{try{const x=est(r.sc);return x.has?x.n:null}catch(er){return null}})();r.letters=r.ids.length?letters(r.ids,d):'';
-      r.lab=typeof ptLab==='function'?ptLab(r.sc,r.pt):r.sc+(r.pt?' pt '+r.pt:'');r.dps=splitList((s.d||{})['Featured Extras'])}
+      r.lab=typeof ptLab==='function'?ptLab(r.sc,r.pt):r.sc+(r.pt?' pt '+r.pt:'');r.dps=splitList((s.d||{})['Featured Extras']);
+      // someone untagged after the day was shot was still there (GS38)
+      if(window.GroveGone){const K=GroveGone.kept(d,r.sc,r.pt);if(K.cast.length)r.cast=[...new Set(r.cast.concat(K.cast))].sort(castCmp);if(K.dps.length)r.dps=[...new Set(r.dps.concat(K.dps))]}}
     // a scene shot either side of a meal is on the day once: its rows share its pages by their shots, so the day's total is right
     for(const r of scenes.filter(x=>x.again===1)){const G=scenes.filter(x=>x.sc===r.sc&&x.pt===r.pt&&(x.ids.length||x===r)),all=G[0].e8,n=G.reduce((s,x)=>s+x.ids.length,0)||1;let cum=0,was=0;G.forEach((x,i)=>{cum+=x.ids.length;const to=i===G.length-1?all:Math.min(all,Math.max(was+(all>=G.length?1:0),Math.round(all*cum/n)));x.e8=to-was;was=to});G.slice(0,-1).forEach(x=>x.more=1)}
     const prep=rows.find(r=>r.kind==='PREP');const onset=prep?prep.start:(rows[0]?rows[0].start:420);
@@ -137,17 +139,18 @@
     // DOOD status, from the Schedule
     let code={};try{for(const it of doodRows(E,'Cast').items||[]){const x=(it.code[d]||'').split('/')[0].replace(/^P/,'').replace(/D$/,'');if(x)code[it.ck]=x}}catch(er){}
     // cast
+    const gn=k=>CAST[k]||!window.GroveGone?{}:GroveGone.wasCh(k);
     const cb={};for(const r of scenes)for(const k of r.cast){const x=cb[k]||(cb[k]={first:r.start,last:r.end,scs:[]});x.first=Math.min(x.first,r.start);x.last=Math.max(x.last,r.end);x.scs.push(r.lab)}
     const cast=Object.keys(cb).sort(castCmp).map(k=>{const pp=GP()?GP().castPP(k):{id:'pp~c'+k};const pl=p.ppl[pp.id]||{};const cc=c.cast[k]||{};const x=cb[k];
       const wcall=r15(x.first-P.prep);const call=pl.call!=null?pl.call:wcall;const st=code[k]||'W';
       const rem=[];if(st==='WF'||st==='SWF')rem.push('Wraps from the show today');if(pl.way==='pickup'){const sp=GP()?GP().startSpot(pp):{at:''};const at=pl.pick||(sp.home?'':sp.at);rem.push('Picked up'+(at?', '+at:''))}
-      return {ck:k,id:pp.id,...(pp._g?{gid:pp._g}:{}),pp,name:(GP()?GP().nameOf(pp):'')||(CAST[k]||{}).actor||'',ch:(CAST[k]||{}).ch||'',status:st,first:x.first,last:x.last,scs:x.scs,
+      return {ck:k,id:pp.id,...(pp._g?{gid:pp._g}:{}),pp,name:(GP()?GP().creditName(pp):'')||(CAST[k]||{}).actor||gn(k).n||'',ch:(CAST[k]||{}).ch||gn(k).ch||'',status:st,first:x.first,last:x.last,scs:x.scs,
         call,callT:pl.call!=null,wcall,hmu:cc.hmu!=null?cc.hmu:call,hmuT:cc.hmu!=null,onset:cc.onset!=null?cc.onset:x.first,onsetT:cc.onset!=null,
         rep:pl.rep||castRep,repT:!!pl.rep,rem:cc.rem!=null?cc.rem:rem.join('; '),remT:cc.rem!=null,release:x.last,minor:!!(pp.minor)}});
     // featured extras
     const db={};for(const r of scenes)for(const role of r.dps){const x=db[role]||(db[role]={first:r.start,last:r.end,scs:[]});x.first=Math.min(x.first,r.start);x.last=Math.max(x.last,r.end);if(!x.scs.includes(r.lab))x.scs.push(r.lab)}
     const dps=Object.keys(db).sort().map(role=>{const pp=GP()?GP().dpPP(role):{id:'pp~d'+role};const pl=p.ppl[pp.id]||{};const cc=c.dp[role]||{};const x=db[role];const wcall=r15(x.first-P.prep);const call=pl.call!=null?pl.call:wcall;
-      return {role,id:pp.id,...(pp._g?{gid:pp._g}:{}),pp,name:GP()?GP().nameOf(pp):'',scs:x.scs,first:x.first,last:x.last,call,callT:pl.call!=null,wcall,hmu:cc.hmu!=null?cc.hmu:call,hmuT:cc.hmu!=null,onset:cc.onset!=null?cc.onset:x.first,onsetT:cc.onset!=null,rep:pl.rep||castRep,repT:!!pl.rep,rem:cc.rem||'',release:x.last}});
+      return {role,id:pp.id,...(pp._g?{gid:pp._g}:{}),pp,name:GP()?GP().creditName(pp):'',scs:x.scs,first:x.first,last:x.last,call,callT:pl.call!=null,wcall,hmu:cc.hmu!=null?cc.hmu:call,hmuT:cc.hmu!=null,onset:cc.onset!=null?cc.onset:x.first,onsetT:cc.onset!=null,rep:pl.rep||castRep,repT:!!pl.rep,rem:cc.rem||'',release:x.last}});
     // background: what's typed, or one row worked out from the day's scenes
     const bgScs=scenes.filter(r=>(+(S[r.sc]||{}).bg||0)>0||((S[r.sc]||{}).els||[]).some(id=>EL[id]&&EL[id].cat==='Background'));
     const startOf=list=>{const ss=scenes.filter(r=>list.includes(r.lab)||list.includes(String(r.sc)));return ss.length?Math.min(...ss.map(r=>r.start)):null};
@@ -159,7 +162,7 @@
     for(const x of GP()?GP().crewRoles():[]){if(seen.has(x.p.id))continue;seen.add(x.p.id);const pp=x.p;const pl=p.ppl[pp.id]||{};const rep=pl.rep||(meetOp?'meet':'set');
       // seen live Dec 20: with no Crew Meet the typed crew call IS when crew report to set (it used to fall back to the on-set time)
       const call=pl.call!=null?pl.call:(rep==='meet'||!meetOp?crewCall:onset);
-      crew.push({id:pp.id,pp,name:GP().nameOf(pp)||'Unnamed',title:(pp.roles||[]).map(r=>r.title).filter(Boolean).join(' / '),dept:((pp.roles||[])[0]||{}).dept||'OTHER',depts:(pp.roles||[]).map(r=>r.dept||'OTHER'),
+      crew.push({id:pp.id,pp,name:GP().creditName(pp)||'Unnamed',title:(pp.roles||[]).map(r=>r.title).filter(Boolean).join(' / '),dept:((pp.roles||[])[0]||{}).dept||'OTHER',depts:(pp.roles||[]).map(r=>r.dept||'OTHER'),
         titles:(pp.roles||[]).map(r=>r.title||''),call,callT:pl.call!=null,rep,repT:!!pl.rep,wrapE:pl.wrapE!=null?pl.wrapE:null,off:!!pl.off,
         exc:!!(pl.x||pl.call!=null||pl.rep||pl.off||pl.wrapE!=null),release:pl.wrapE!=null?pl.wrapE:release})}
     // places

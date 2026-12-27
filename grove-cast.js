@@ -93,7 +93,7 @@
   // 1.8 home 12: the crowd lives here. Walk-ons added in Clearances join WALK-ONS; ones made there before this show here too
   const WALK='b:WALK-ONS';
   function legacyBg(){const h=H();if(!h)return [];const C=new Set(cands().map(c=>c.id));return h.all('clr').filter(r=>r.d&&r.d.kind==='bg'&&String(r.id).startsWith('clr~bg')).map(r=>({id:'cand~'+String(r.id).slice(6),r}))
-    .filter(x=>!C.has(x.id)).map(x=>({id:x.id,bg:true,legacy:1,name:x.r.d.n||'',roles:[WALK],bst:'Confirmed',days:x.r.d.days||'',minor:!!x.r.d.minor,home:''}))}
+    .filter(x=>!C.has(x.id)&&!(cfg().bgLeft||{})[x.id]).map(x=>({id:x.id,bg:true,legacy:1,name:x.r.d.n||'',roles:[WALK],bst:'Confirmed',days:x.r.d.days||'',minor:!!x.r.d.minor,home:''}))}
   const bgFor=rk=>cands().filter(c=>c.bg&&(c.roles||[]).includes(rk)).concat(rk===WALK?legacyBg():[]);
   const bgDays=c=>{const own=String(c.days||'').trim();if(own&&typeof own==='string'){const L=own.split(/[,\s]+/).flatMap(t=>{const m=/^(\d+)[–-](\d+)$/.exec(t);if(m){const a=[];for(let i=+m[1];i<=+m[2];i++)a.push(i);return a}return /^\d+$/.test(t)?[+t]:[]});if(L.length)return L}
     const r=roleOf((c.roles||[])[0]);return r?r.days:[]};
@@ -263,20 +263,20 @@
       <label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="cl-ck" style="width:16px" ${dis} ${(c.info||{}).bg?'checked':''} onchange="GroveCast.info('${id}','bg',this.checked)"><b>Willing to do background</b></label>
       <label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="cl-ck" style="width:16px" ${dis} ${c.minor?'checked':''} onchange="GroveCast.cset('${id}','minor',this.checked)"><b>Under 18</b></label>`;
     const fm=c.form||{};const kept=!!pv.form;let GI=window.GroveInfo;
-    if(GI)info=`<div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${fm.wait?`<button class="cl-btn s o" onclick="GroveInfo.review('${id}')">Review ${fm.wait} answer${fm.wait===1?'':'s'}</button>`:kept?`<button class="cl-btn s" onclick="GroveInfo.review('${id}')">Answers</button>`:''}<button class="cl-btn s" onclick="GroveInfo.pdf('${id}',1)">PDF</button>${ed?`<button class="cl-btn s" onclick="GroveInfo.upload('${id}')">${GI.busy(id)?'Reading…':'Upload filled PDF'}</button>`:''}${fm.on||fm.got?`<span style="margin-left:auto">${[fm.on?'Sent '+e(md(fm.on)):'',fm.got?'Returned '+e(md(fm.got)):''].filter(Boolean).join(' · ')}</span>`:''}</div>`+info;
+    if(GI)info=`<div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${!ce?'':fm.wait?`<button class="cl-btn s o" onclick="GroveInfo.review('${id}')">Review ${fm.wait} answer${fm.wait===1?'':'s'}</button>`:kept?`<button class="cl-btn s" onclick="GroveInfo.review('${id}')">Answers</button>`:''}<button class="cl-btn s" onclick="GroveInfo.pdf('${id}',0)">Preview</button><button class="cl-btn s" onclick="GroveInfo.pdf('${id}',1)">PDF</button>${ed&&ce?`<button class="cl-btn s" onclick="GroveInfo.upload('${id}')">${GI.busy(id)?'Reading…':'Upload filled PDF'}</button>`:''}${fm.on||fm.got?`<span style="margin-left:auto">${[fm.on?'Sent '+e(md(fm.on)):'',fm.got?'Returned '+e(md(fm.got)):''].filter(Boolean).join(' · ')}</span>`:''}</div>`+info;
     if(c.pid&&s.round===4)info+=`<div class="full"><button class="cl-a" onclick="GroveShell.tool('people','Info Forms')">Info Forms</button></div>`;
     if(RP){const nm=GrovePeople.nameOf(RP);const st=RP.start||{};const home=st.v||'';
       info=info.replace(/<label class="full"><span>Conflicts in the shoot window<\/span>[\s\S]*?<\/label><label class="full"><span>Special skills<\/span>[\s\S]*?<\/label>/,(()=>{const L=GrovePeople.avOf(RP);const t=L.map(x=>e(typeof avText==='function'?avText(x):'')+(x.note?' · '+e(x.note):'')).concat(String(RP.conf||'').trim()?[e(RP.conf)]:[]).join('<br>');
           return `<label class="full"><span>Conflicts in the shoot window</span><span class="cl-fact">${window.GroveGo?GroveGo.fact(t||'Available every day',{t:'people',p:'Roster',f:'#gpp-av .avadd select',o:{run:['GrovePeople.at',RP.id]},title:'Availability · People › Roster'}):t}</span></label>`})()+rf('Special skills',RP.skills,'Special skills',1))
         .replace(/<label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="cl-ck" style="width:16px" [^>]*GroveCast\.cset\('[^']*','minor'[^>]*><b>Under 18<\/b><\/label>/,rf('Under 18',RP.minor?'Yes':'No','Under 18',1));
       var nameH=`<h2 class="nm cl-nmf">${window.GroveGo?GroveGo.fact(e(nm||'Not named'),{t:'people',p:'Roster',f:`.gp-f input|${RP.kind==='dp'?'Name':'Actor'}`,o:{run:['GrovePeople.at',RP.id]},title:'People › Roster'}):e(nm)}</h2>`;
-      var g2H=`${cc?rf('Cell',RC.cell,'Cell')+rf('Email',RC.email,'Email'):''}${rf('Union',RP.union,'Union status')}${cc?rf('Agent / manager',RP.agent,'Agent'):''}${rf('Home base',home,'Starts from')}${sel('Hire','hire',[['','Local'],['Travels','Travels']])}`}
+      var g2H=`${cc?rf('Cell',RC.cell,'Cell')+rf('Email',RC.email,'Email'):''}${rf('Union',RP.union,'Union status')}${cc?rf('Agent / Manager',GrovePeople.agentOf(RP),'Agent'):''}${rf('Home base',home,'Starts from')}${sel('Hire','hire',[['','Local'],['Travels','Travels']])}`}
     return `<div class="clp"><div class="hd">${RP?nameH:`<input class="nm" aria-label="Name" ${dis} value="${e(c.name||'')}" placeholder="Name" onchange="GroveCast.cset('${id}','name',this.value)">`}<button class="cl-btn" aria-label="Close" onclick="GroveCast.pick(null)">✕</button></div>
       <div style="font-weight:700;margin-top:-10px">${e(roleLabel(r))}${s.out?` · ${s.out}`:''}</div>
       <div class="steps">${ROUNDS.map((w,i)=>`<button type="button" class="${!s.out&&i===s.round?'on':!s.out&&i<s.round?'past':''}" ${dis} onclick="GroveCast.round('${id}','${K}',${i})">${w}</button>`).join('')}</div>
       <div class="chips"><span class="cs-lbl" style="margin:0">Choice</span><span class="cs-ymn" role="group">${[1,2,3,''].map(n=>`<button type="button" class="${String(s.choice||'')===String(n)?'on k':''}" ${dis} onclick="GroveCast.rst('${id}','${K}','choice','${n}')">${n||'–'}</button>`).join('')}</span></div>
       ${(()=>{try{const fh=window.GroveHat?GroveHat.fitHTML('person',c,rk,'GroveCast.fit',ed):'';return fh?sec('fit','Requirements',`<div class="full"><div class="ef-line" style="margin:0 0 6px">${e(GroveHat.fitText('person',c,rk))}</div>${fh}</div>`,true):''}catch(x){return ''}})()}
-      <div class="g2">${RP?g2H:`${cc?pin('Cell','cell')+pin('Email','email'):''}${sel('Union','union',UNION)}${cc?pin('Agent / manager','agent'):''}${inp('Home base','home','e.g. Corona, Queens')}${sel('Hire','hire',[['','Local'],['Travels','Travels']])}`}
+      <div class="g2">${RP?g2H:`${cc?pin('Cell','cell')+pin('Email','email'):''}${sel('Union','union',UNION)}${cc?pin('Agent / Manager','agent'):''}${inp('Home base','home','e.g. Corona, Queens')}${sel('Hire','hire',[['','Local'],['Travels','Travels']])}`}
         <label class="full"><span>Also reading for</span><select ${dis} onchange="GroveCast.also('${id}','${K}',this.value)"><option value="">–</option>${others.map(o=>`<option value="${e(o.rk)}" ${also===o.rk?'selected':''}>${e(roleLabel(o))}</option>`).join('')}</select></label></div>
       ${sec('links','Links',url('Headshot','head')+url('Résumé','res')+url('Reel','reel')+url('Self-tape','tape'),true)}
       ${sec('days','Shoot days',r.days.map(d=>`<div class="cs-row"><b style="width:150px">${e(dayTxt(d))}</b><span class="cs-ymn" role="group">${[['free','Free'],['no','Conflict'],['','Not asked']].map(([k,l])=>`<button type="button" class="${dayOf(c,d,RP)===k?'on '+(k==='free'?'y':k==='no'?'n':'k'):''}" ${dis} onclick="GroveCast.cday('${id}',${d},'${k}')">${l}</button>`).join('')}</span></div>`).join('')||'<div class="full">Not on a shoot day yet.</div>',true)}
@@ -358,7 +358,7 @@
       return `<details class="cs-role" ${op?'open':''} ontoggle="GroveCast.tog('${e(key)}',this.open)"><summary><span class="car">▸</span> ${e(roleLabel(r))}</summary><div class="cs-g2 cs-bd">
         <label><span>Days on set</span><input disabled value="${r.days.length||''}"></label>${r.kind==='bg'?'':f('Gender','gender')+f('Age range','age')}
         <label class="full"><span>Description</span><textarea ${dis} onchange="GroveCast.roleSet('${K}','desc',this.value)">${e(o.desc||'')}</textarea></label>${r.kind==='bg'?'':f('Special requirements','req',true)}
-        ${r.kind==='bg'?'':`<div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="cs-lbl" style="margin:0">Sides</span><input ${dis} aria-label="Sides scenes" placeholder="Scenes, e.g. 5" value="${e(o.sides||'')}" style="width:140px" onchange="GroveCast.roleSet('${K}','sides',this.value)">${typeof PROD!=='undefined'&&PROD&&PROD.sd&&PROD.sd.kind!=='fd'?`<a class="cs-lk" href="https://clementine-films.github.io/script-desk/" target="_blank" rel="noopener">Open in Script Desk${AR}</a>`:''}</div>`}
+        ${r.kind==='bg'?'':`<div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="cs-lbl" style="margin:0">Sides</span><input ${dis} aria-label="Sides scenes" placeholder="Scenes, e.g. 5" value="${e(o.sides||'')}" style="width:140px" onchange="GroveCast.roleSet('${K}','sides',this.value)">${typeof PROD!=='undefined'&&PROD&&PROD.sd&&PROD.sd.kind!=='fd'?`<a class="cs-lk" href="https://clementine-films.github.io/script-desk/" onclick="event.preventDefault();GroveCast.sidesGo('${K}')">Open in Script Desk${AR}</a>`:''}</div>`}
         <label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="cl-ck" style="width:16px" ${dis} ${o.skip?'':'checked'} onchange="GroveCast.roleSet('${K}','skip',!this.checked)"><b>In the breakdown</b></label></div></details>`}).join('');
     const left=`<div class="cs-right" style="gap:8px">${grp('bproj','Project','',proj,true)}${grp('broles','Roles',String(R.length),`<div style="padding:0 16px 8px">${rl||'No roles yet.'}</div>`,true)}</div>`;
     const right=`<div class="cl-g" style="width:470px;flex:none;padding:16px 18px;box-sizing:border-box"><div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><b style="font-size:14px;flex:1">Breakdown</b><button class="cl-btn o" onclick="GroveCast.copyBd(this)">Copy text</button><button class="cl-btn" onclick="GroveCast.print(['bd'])">Print</button></div><div class="cs-txt">${bdText(true).join('\n\n')}</div></div>`;
@@ -402,7 +402,9 @@
   
   // the prints' own data (grove-castpr.js draws them): a session with its slots in order, open ones too
   const spl=t=>String(t||'').split(/\s+·\s+/).join('\n');
-  function sesData(th){const s=get(selS)||sessions()[0]||{};const tape=s.kind==='Self-tapes';const rn=rk=>{const r=rk?roleOf(rk):null;return r?nice(r.name):''};
+  // the open session, else the next one to come (what Sessions itself opens on)
+  const curSes=()=>{const L=sessions();return (selS&&L.find(s=>s.id===selS))||L.find(s=>s.date>=today())||L[L.length-1]};
+  function sesData(th){const s=curSes()||{};const tape=s.kind==='Self-tapes';const rn=rk=>{const r=rk?roleOf(rk):null;return r?nice(r.name):''};
     return {th,tape,cb:s.kind==='Callbacks',date:s.date||'',from:tape?'':fmtT(s.start),to:tape?'':fmtT(s.end),place:spl(s.place),reader:s.reader||'',dir:crewBy(/^director$/i),prod:crewBy(/^producer$/i),
       sl:slotKeys(s).map(k=>{const x=(s.sl||{})[k]||{};const c=x.c?get(x.c):null;const t=slotT(k);const o={t:t!=null?fmtT(t):'',n:c?live(c,x.rk).name||'Not Named':'',id:x.c||'',r:rn(x.rk),sides:x.rk?(cfg().roles[x.rk]||{}).sides||'':'',note:x.note||''};
         if(c&&x.w){o.w=whoName(x.w);o.wid=x.w;o.wr=rn(x.wrk)}return o}).filter(o=>o.n||o.t)}}
@@ -428,7 +430,7 @@
     const L=forRole(r.rk).filter(c=>active(c,r.rk)||(cast&&stOf(c,r.rk).out==='Released'&&+stOf(c,r.rk).choice)).map(c=>candData(c,r)).sort(byCh);
     const top=L.filter(x=>x.ch).slice(0,3),conf=cast?L.find(x=>x.round===4):null;
     return GrovePages.cand({th,role:nice(r.name),id:r.kind==='cast'?r.id:'',days:r.days,sc:r.scs,cast:cast?(st.who||(conf||{}).n||''):'',next:cast?L.find(x=>x.ch&&x!==conf&&x.n!==st.who)||null:null,priv:canContact()&&!!LK.o.priv,links:!!LK.o.links,top,rest:L.filter(x=>!top.includes(x))})}
-  function printItems(){const s=get(selS)||sessions()[0];const R=roles();const r=R.find(x=>x.rk===selRole)||R[0];const its=[];const add=(k,l,fn,file,x)=>its.push(Object.assign({k,l,fn,foot:file,file,house:1},x||{}));
+  function printItems(){const s=curSes();const R=roles();const r=R.find(x=>x.rk===selRole)||R[0];const its=[];const add=(k,l,fn,file,x)=>its.push(Object.assign({k,l,fn,foot:file,file,house:1},x||{}));
     if(s){const tape=s.kind==='Self-tapes';if(!tape)add('room','Room Schedule',prRoom,'Room Schedule');if(!tape)add('sign',s.kind==='Callbacks'?'Callback Sign-In':'Audition Sign-In',prSign,s.kind==='Callbacks'?'Callback Sign-In':'Audition Sign-In');
       if(window.GroveInfo){const m=new Set(slotKeys(s).map(k=>((s.sl||{})[k]||{}).c).filter(Boolean)).size;add('form',m?`Audition Forms · ${m} and 1 Blank`:'Audition Form · 1 Blank',prForm,'Audition Form')}}
     add('bd','Casting Breakdown',prBd,'Casting Breakdown');
@@ -452,18 +454,20 @@
     if(now&&(other||!(was&&GP.sameName(was,now)))){const r=GP.recast(p.id,was?GP.nameOf(p):'',c.name);same=r==='back';p=GP.get(p.id)||p}
     if(!has(p.name))GP.set(p.id,'name',c.name||'');if(c.union&&!has(p.union))GP.set(p.id,'union',c.union);if(c.minor&&!(same&&p.minor!=null))GP.set(p.id,'minor',true);
     if(c.home&&!(same&&p.start&&(p.start.v||p.start.m==='addr')))GP.set(p.id,'start.v',c.home);
-    const pv=priv(c.id);const ct=GP.contact(p.id)||{};if(canContactEdit())for(const k of ['cell','email','gName','gCell','gEmail','gRel','dob'])if(pv[k]&&!has(ct[k]))GP.setC(p.id,k,pv[k]);if(pv.agent&&!has(p.agent))GP.set(p.id,'agent',pv.agent);
+    const pv=priv(c.id);const ct=GP.contact(p.id)||{};if(canContactEdit())for(const k of ['cell','email','agent','gName','gCell','gEmail','gRel','dob'])if(pv[k]&&!has(k==='agent'?GP.agentOf(p):ct[k]))GP.setC(p.id,k,pv[k]);
     const sz=p.sizes||{};for(const k in pv.sizes||{})if(pv.sizes[k]&&!has(sz[k]))GP.set(p.id,'size.'+k,pv.sizes[k]);const i=c.info||{};if(i.conf&&!has(p.conf))GP.set(p.id,'conf',i.conf);if(i.skills&&!has(p.skills))GP.set(p.id,'skills',i.skills);
     for(const d in c.days||{})if(c.days[d]==='no')avDay(p.id,d,true)}
   const PRIVF=['cell','email','agent','gName','gCell','gEmail','gRel','dob'];
-  function toRoster(c,rk,round,out){const r=roleOf(rk);if(!r||r.kind==='bg')return;const p=rosterOf(r);if(!p)return;const GP=GrovePeople;
+  function toRoster(c,rk,round,out,was){const r=roleOf(rk);if(!r||r.kind==='bg')return;const p=rosterOf(r);if(!p)return;const GP=GrovePeople;
     if(round===4&&!out){rosterFill(c,p);GP.set(p.id,'book','Confirmed');
       const cur=get(c.id);cur.pid=p.id;cur.roles=[rk];cur.st={[rk]:cur.st[rk]};put('cand',cur);
       for(const o of forRole(rk))if(o.id!==c.id&&stOf(o,rk).round===4&&!stOf(o,rk).out)setSt(o.id,rk,{round:3,out:'Released'});
       const h=H();if(h)h.note('people',`${c.name} cast as ${r.name}`);return}
-    const mine=c.pid===p.id||(GP.nameOf(p)===c.name&&c.name);
-    if(round===3&&!out){if(!GP.nameOf(p)||mine)GP.set(p.id,'book','Offer out')}
-    else if(mine&&(p.book==='Confirmed'||p.book==='Offer out'))GP.set(p.id,'book',out==='Passed'?'Passed':'')}
+    const nm=GP.nameOf(p);const mine=c.pid===p.id||(nm&&nm===c.name);
+    // PL13: moved back a round, passed on or released: the role opens again, and what is theirs stays under their name (they come back with it)
+    const off=mine&&nm&&(out||was===4||p.book==='Confirmed');if(off)GP.uncast(p.id);
+    if(round===3&&!out){if(!nm||mine)GP.set(p.id,'book','Offer out')}
+    else if(!off&&(p.book==='Confirmed'&&mine||p.book==='Offer out'&&(mine||!nm&&!forRole(rk).some(o=>o.id!==c.id&&stOf(o,rk).round===3&&!stOf(o,rk).out))))GP.set(p.id,'book','')}
   function bgRelease(c,on){const h=H();if(!h)return;const id='clr~bg'+c.id.slice(5);const r=roleOf((c.roles||[])[0]);const cur=h.get(id);
     if(on&&!cur&&h.canEdit(['clear']))h.put(id,{t:'clr',ar:'clear',w:['clear'],d:{kind:'bg',n:c.name||'',as:r?nice(r.name):'Background',days:r?r.days.join(', '):'',minor:bgKid(c),st:1,at:Date.now()}});
     else if(on&&cur&&h.canEdit(['clear'])&&cur.d&&cur.d.n!==c.name)h.put(id,{t:'clr',ar:'clear',w:['clear'],d:Object.assign({},cur.d,{n:c.name||''})})}
@@ -540,11 +544,14 @@
       for(const o of forRole(rk)){const s=stOf(o,rk);if(s.round===4&&!s.out)continue;if(s.nt)continue;setSt(o.id,rk,Object.assign({nt:today()},s.out?{}:{out:'Released'}))}render()},
     rst(id,k,f,v){setSt(id,uq(k),{[f]:f==='choice'?(v?+v:''):v});render()},
     res(id,k,f,v){const rk=uq(k);const c=get(id);if(!c)return;setSt(id,rk,{[f]:stOf(c,rk)[f]===v?'':v});render()},
-    round(id,k,n){const rk=uq(k);const c=setSt(id,rk,{round:n,out:'',on:today()});if(c)toRoster(c,rk,n,'');render()},
-    out(id,k,w){const rk=uq(k);const c0=get(id);if(!c0)return;const was=stOf(c0,rk);const out=was.out===w?'':w;const c=setSt(id,rk,{out,on:today()});if(c)toRoster(c,rk,was.round,out);render()},
+    round(id,k,n){const rk=uq(k);const w0=stOf(get(id)||{},rk);const c=setSt(id,rk,{round:n,out:'',on:today()});if(c)toRoster(c,rk,n,'',w0.out?null:w0.round);render()},
+    out(id,k,w){const rk=uq(k);const c0=get(id);if(!c0)return;const was=stOf(c0,rk);const out=was.out===w?'':w;const c=setSt(id,rk,{out,on:today()});if(c)toRoster(c,rk,was.round,out,was.out?null:was.round);render()},
     also(id,k,v){const rk=uq(k);cupd(id,c=>{c.roles=[rk].concat(v?[v]:[]);c.st=c.st||{};if(v&&!c.st[v])c.st[v]={round:stOf(c,rk).round>1?1:stOf(c,rk).round,out:'',choice:'',aud:'',cb:'',on:today()};for(const x in c.st)if(!c.roles.includes(x))delete c.st[x]});render()},
     cdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent=btn.textContent==='×'?'Remove?':'Delete? Click again';return}const h=H();if(!h||!canEdit())return;
-      for(const s of sessions()){let ch=false;for(const k in s.sl||{}){if(s.sl[k].c===id){delete s.sl[k];ch=true}else if(s.sl[k].w===id){delete s.sl[k].w;delete s.sl[k].wrk;ch=true}}if(ch)put('cses',s)}h.remove(id);if(selC===id)selC=null;render()},
+      for(const s of sessions()){let ch=false;for(const k in s.sl||{}){if(s.sl[k].c===id){delete s.sl[k];ch=true}else if(s.sl[k].w===id){delete s.sl[k].w;delete s.sl[k].wrk;ch=true}}if(ch)put('cses',s)}
+      const c=get(id);if(c&&c.bg){if(h.get('clr~bg'+id.slice(5))){const k=cfg();k.bgLeft=Object.assign({},k.bgLeft||{},{[id]:1});putCfg(k)}}
+      else if(c)for(const rk of c.roles||[]){const s=stOf(c,rk),r=roleOf(rk),p=r&&rosterOf(r);if(s.round===4&&!s.out&&p&&c.pid===p.id)GrovePeople.uncast(p.id)}
+      h.remove(id);if(selC===id)selC=null;render()},
     bst(id,v){const c=cupd(id,x=>{x.bst=v});if(c)bgRelease(c,v==='Confirmed');render()},
     bgFree(id){cupd(id,x=>{x.free=x.free==='y'?'n':x.free==='n'?'':'y'});render()},
     newSes(){if(!canEdit())return;modal(`<h2>New session</h2><div class="gp-g"><div class="gp-f"><label>Kind</label><select id="csNK">${KINDS.map(k=>`<option ${k==='Auditions'?'selected':''}>${k}</option>`).join('')}</select></div><div class="gp-f"><label>Date</label><input type="date" id="csND"></div></div><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveCast.newSesGo()">Add</button></div>`)},
@@ -562,6 +569,13 @@
     // for the Roster, the hub and the sample
     // each part of the crowd marked a minor that has nobody in it yet
     bgKids(){try{return roles().filter(r=>r.kind==='bg'&&r.minor).map(r=>({rk:r.rk,name:r.name}))}catch(x){return []}},
+    // PL15: a background person's release whose person was passed on or taken out of Casting
+    bgGone(cid){const c=get(cid);return c?c.bst!=='Confirmed':!!(cfg().bgLeft||{})[cid]},
+    // the Roster passed on a confirmed actor: the same here. wasCast = they were un-cast here before the two went together
+    passedOn(pid){for(const c of cands())if(c.pid===pid)for(const rk of c.roles||[]){const s=stOf(c,rk);if(s.round===4&&!s.out)setSt(c.id,rk,{out:'Passed',on:today()})}},
+    wasCast(pid,n){const p=GrovePeople.get(pid);if(!p||p.book==='Confirmed')return false;const L=cands().filter(c=>c.pid===pid&&!c.bg&&String(c.name||'').trim()===n);const on=c=>(c.roles||[]).some(rk=>{const s=stOf(c,rk);return s.round===4&&!s.out});return L.length>0&&!L.some(on)},
+    // PL17: the Breakdown's sides open in Script Desk at their scene
+    sidesGo(k){const rk=uq(k),o=cfg().roles[rk]||{},r=roleOf(rk);const sc=String(o.sides||'').split(/[\s,;–-]+/).find(x=>S[x])||((r&&r.scs)||[])[0];sdGo(sc)},
     bgConfirmed(){try{return cands().filter(c=>c.bg&&c.bst==='Confirmed').map(c=>{const r=roleOf((c.roles||[])[0]);return {id:c.id,name:c.name,role:r?r.name:'',rk:r?r.rk:'',days:bgDays(c),home:c.home||'',minor:bgKid(c),cell:priv(c.id).cell||'',gd:priv(c.id).gName||'',need:r?+r.need||0:0,scs:r?r.scs:[]}})}catch(x){return []}},
     // a walk-on added in Clearances on the day: a confirmed background person on WALK-ONS, on that day (Clearances keeps the release)
     walkOn(name,day){if(!canEdit())return null;const c=cfg();if(!roles().some(r=>r.rk===WALK)){c.extra.push({rk:WALK,name:'WALK-ONS'});putCfg(c)}

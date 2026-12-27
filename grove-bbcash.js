@@ -371,7 +371,7 @@
     let prev={};for(const k of ks){if(k>=d)break;const Ak=hotActual(k,bud);for(const [c] of HC)if(Ak[c].v!=null)prev[c]=r2((prev[c]||0)+(bud[c]-Ak[c].v))}
     const lab=k=>`Day ${ks.indexOf(k)+1} of ${ks.length}${DAYS[k].iso?' · '+wmd(DAYS[k].iso):''}`;
     let F=null;try{F=window.GroveDPR&&GroveDPR.facts(d)}catch(z){}
-    let ppl=[];try{ppl=H().all('pp').map(r=>r.d||{}).filter(p=>p.name).map(p=>({n:p.name,r:((p.roles||[])[0]||{}).title||p.role||''}))}catch(z){}
+    let ppl=[];try{ppl=GrovePeople.named().map(p=>({n:p.name,r:((p.roles||[])[0]||{}).title||p.role||''}))}catch(z){}
     const appr=o.by||((ppl.find(p=>/^producer$/i.test(p.r))||{}).n)||'';
     let h=`<div class="bb-bar"><select class="bb-fld" style="font-weight:900" onchange="GroveBBCash.hday(this.value)">${ks.map(k=>`<option value="${k}" ${k===d?'selected':''}>${e(lab(k))}</option>`).join('')}</select>${i>0?`<button class="bb-btn s" onclick="GroveBBCash.hday(${ks[i-1]})">${e(lab(ks[i-1]))}</button>`:''}<div class="r">${window.GroveDPR?`<button class="bb-btn s" onclick="GroveDPR.open(${d})">DPR Day ${i+1}</button>`:''}</div></div>`;
     let tB=0,tA=0,tP=0;let tIn=0;const rows=HC.map(([k,l])=>{const no=A[k].v==null;const v=no?0:r2(bud[k]-A[k].v);tB+=bud[k];if(!no){tA+=A[k].v;tIn+=bud[k]}tP+=prev[k]||0;

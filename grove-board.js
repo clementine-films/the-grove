@@ -149,7 +149,10 @@
   // production last took in. Works on the open tool's data; the caller saves.
   function sdTake(){if(!H||!PROD||!PROD.sd||SCN)return false;const src=H.get('sdsrc');const d=src&&src.d;
     if(!d||!d.o||d.id!==PROD.sd.id||d.h===PROD.sdApplied)return GroveSD.foldCats();
-    const fd=PROD.sd.kind==='fd';const pre=dataSnap();undoBusy=true;let r;try{r=GroveSD.merge(fd?fdChoices(d.o,PROD.fdc||{}):d.o,fd?'Script':'Script Desk')}finally{undoBusy=false}
+    const fd=PROD.sd.kind==='fd';if(fd&&PROD.fdc)PROD.fdc=fdRen(d.o,PROD.fdc);
+    // the cast of the days already shot is kept before the draft changes any scene (GS38)
+    try{if(window.GroveGone)GroveGone.sync()}catch(x){console.error(x)}
+    const pre=dataSnap();undoBusy=true;let r;try{r=GroveSD.merge(fd?fdChoices(d.o,PROD.fdc||{}):d.o,fd?'Script':'Script Desk')}finally{undoBusy=false}
     PROD.sdApplied=d.h;PROD.sd=Object.assign({},PROD.sd,{title:d.o.title||PROD.sd.title||'',draft:d.o.draft||'',at:Date.now()},fd?{file:d.o.file||PROD.sd.file||''}:{});
     // anything removed: keep the board as it was first (at most one such copy every 30 min)
     if(r.removed){const V=versions();const lastV=V.find(v=>v.auto&&v.sd);if(!lastV||Date.now()-lastV.at>30*60000)V.unshift({id:'v'+Date.now().toString(36),name:fd?'Before new script draft':'Before Script Desk update',at:Date.now(),auto:true,sd:true,st:JSON.parse(pre)});
@@ -160,7 +163,8 @@
   // an imported script has no Script Desk to re-tag in, so the Board remembers, by character name, who is a Day
   // Player ('dp') or not a character at all ('x'); every import (and re-import) applies those choices
   const ck=n=>String(n).toUpperCase().replace(/\s*\(.*?\)\s*/g,'').trim();
-  function fdChoices(o,fdc){const out=JSON.parse(JSON.stringify(o));for(const s of out.scenes||[]){const keep=[],dps=[];
+  function fdRen(o,fdc){for(const r of o.ren||[]){const a=ck(r.from),b=ck(r.to);if(fdc[a]&&!fdc[b])fdc=Object.assign({},fdc,{[b]:fdc[a]})}return fdc}
+  function fdChoices(o,fdc){fdc=fdRen(o,fdc);const out=JSON.parse(JSON.stringify(o));for(const s of out.scenes||[]){const keep=[],dps=[];
       for(const n of s.cast||[]){const v=fdc[ck(n)];if(v==='dp')dps.push(n[0].toUpperCase()+n.slice(1).toLowerCase());else if(v!=='x')keep.push(n)}
       s.cast=keep;if(dps.length)s.bd=(s.bd||[]).concat([['Featured Extras',dps]])}return out}
   function castAs(k,v){if(!PROD||!PROD.sd||PROD.sd.kind!=='fd')return;const c=CAST[k];const key=c?ck(c.ch):ck(k);if(!key)return;

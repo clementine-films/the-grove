@@ -54,8 +54,9 @@
   const ppl=()=>{try{return GrovePeople.all()}catch(x){return []}};
   const nds=()=>{const h=H();return h?h.all('nd').map(r=>Object.assign({id:r.id},r.d||{})).filter(n=>!n.cut):[]};
   const VEH=/\b(van|truck|vehicle|car|suv|minivan|cargo|pickup)\b/i,EQ=/camera|grip|electric|lighting|sound|g&e|lens/i;
-  // a location's permission type (Locations). Earlier work: the old "Public location" switch.
-  function permOf(n,B){const o=(typeof LOCS!=='undefined'&&LOCS[n])||{};if(PERM.includes(o.perm))return o.perm;B=B||PB();if((B.pub||{})[n])return PERM[2];return PERM[0]}
+  // a location's permission type (Locations): the one value that says a place is public (PL28). Never picked there = the old "Public location"
+  // switch in the Book, then a permit linked to the place
+  function permOf(n,B){const o=(typeof LOCS!=='undefined'&&LOCS[n])||{};if(PERM.includes(o.perm))return o.perm;B=B||PB();const sw=(B.pub||{})[n];if(sw!=null)return sw?PERM[2]:PERM[0];return window.GroveSpecial&&GroveSpecial.permitsOf(n).length?PERM[2]:PERM[0]}
   function vendors(){const m=new Map();for(const d of nds()){if(d.src!=='rent'||!d.from)continue;const v=String(d.from).trim();const o=m.get(v)||{n:v,eq:false,prop:false,veh:false};const t=(d.dept||'')+' '+(d.n||'');
       if(VEH.test(t))o.veh=true;else if(d.gear||EQ.test(t))o.eq=true;else o.prop=true;m.set(v,o)}return [...m.values()].filter(o=>o.eq||o.prop)}
   function lenders(){const m=new Map();for(const d of nds()){if(d.src!=='borrow')continue;const who=String(d.from||(()=>{try{const p=d.own&&GrovePeople.get(d.own);return p?GrovePeople.nameOf(p):''}catch(x){return ''}})()||'').trim();if(!who)continue;m.set(who,(m.get(who)||0)+1)}return [...m.keys()]}

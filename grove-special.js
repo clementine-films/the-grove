@@ -341,7 +341,7 @@
   const NYU_RF=()=>[];
   function trigList(){const nyu=isNYU();return [['ALWAYS','Always'],...(nyu?[['L3','Level 3']]:[]),['PUB','Public location'],...(nyu?CODES.map(c=>[c,catS(c)+' tag']):SAFE.map(([k,n])=>[k,n+' flag']))]}
   const trigLab=k=>(trigList().find(x=>x[0]===k)||[k,k])[1];
-  const pubLoc=()=>locked().some(n=>{try{return GroveClear.permitsFor(n).length>0}catch(x){return false}});
+  const pubLoc=()=>locked().some(n=>pubOf(n));
   function fired(x){if(x.t==='ALWAYS')return [null];if(x.t==='PUB')return pubLoc()?[null]:[];if(x.t==='L3')return prodLevel()===3?[null]:[];return Object.keys(S).filter(sc=>items(sc).some(i=>i.cat===x.t))}
   function rfDates(x){const f=fired(x);if(!f.length)return [];if(x.a==='sc')return f.filter(Boolean).map(sc=>{const d=dayOf(sc);const iso=d&&DAYS[d]&&DAYS[d].iso;return {sc,d:iso?bback(iso,+x.n||0):''}});const base=x.a==='co'?checkout():day1();return [{sc:null,d:base?bback(base,+x.n||0):''}]}
   const allRF=()=>NYU_RF().concat(PB().rf||[]);
@@ -405,11 +405,11 @@
   // ---------- API
   const _grp=(k,t,c,b,op)=>K().grp(k,t,c,b,'',op);const _steps=r=>stepsHTML(r,rowSt(r),canBook());
   const findP=(sc,key)=>facts().find(p=>p.sc===sc&&p.key===key);
-  // only real permits count (not an insurance certificate kept on the Permits page); "Public location" is her switch, on by itself when a permit is linked
+  // only real permits count (not an insurance certificate kept on the Permits page); whether a place is public is its Permission Type in Locations (PL28)
   const permitsOf=n=>{try{return GroveClear.permitsFor(n).filter(p=>!/insurance|certificate|coi/i.test((p.kind||'')+' '+(p.n||'')))}catch(x){return []}};
-  const pubOf=n=>{const pb0=((PB()||{}).pub||{})[n];return pb0!=null?!!pb0:permitsOf(n).length>0};
+  const pubOf=n=>{if(window.GrovePB&&GrovePB.permOf)return GrovePB.permOf(n)==='Public';const pb0=((PB()||{}).pub||{})[n];return pb0!=null?!!pb0:permitsOf(n).length>0};
   if(window.GroveGo&&GroveGo.view)GroveGo.view('clear','special',()=>({tab}),o=>{({tab=tab}=o)});
-  window.GroveSpecial={nyuVerified,pubOf,_grp,_steps,RISK,RISKM,RISK_SHORT,SAFE,SAFEM,XT,catS,items,tagsOf,norm,prodLevel,scLevel,sceneHTML,dayMark,facts,waiting,dismissed,bookRows,rowSt,stepsOf,html,schools,rfDates,
+  window.GroveSpecial={nyuVerified,pubOf,permitsOf,_grp,_steps,RISK,RISKM,RISK_SHORT,SAFE,SAFEM,XT,catS,items,tagsOf,norm,prodLevel,scLevel,sceneHTML,dayMark,facts,waiting,dismissed,bookRows,rowSt,stepsOf,html,schools,rfDates,
     paDue,rmDue,reviewDue,day1,checkout,retDate,pageName,isNYU,bback,fmt,upOf,
     level(k,sc){const x=items(sc).find(i=>i.k===k);return x&&x.lv?'L'+x.lv:null},
     // scene panel
@@ -440,7 +440,7 @@
     note(key,v){mut(o=>{const x=Object.assign({d:{}},o.rows[key]||{});x.note=String(v||'');o.rows[key]=x})},
     gen(v){mut(o=>{o.gen=String(v||'')})},irm(v){mut(o=>{o.irm=v||''})},
     coi(n,on,k){mut(o=>{if(k==='v')o.vcoi=Object.assign({},o.vcoi,{[n]:on?1:0});else o.coi=Object.assign({},o.coi,{[n]:on?1:0})})},
-    pubL(n,on){mut(o=>{o.pub=Object.assign({},o.pub,{[n]:on?1:0})})},
+    pubL(n,on){const h=GroveBoard.handle();if(typeof LOCS!=='undefined'&&LOCS[n]&&h&&h.canEdit(['loc'])){if(on||pubOf(n))GrovePeople.locSet(n,'perm',on?'Public':GrovePB.PERM[0],1);return}if(typeof LOCS!=='undefined'&&(LOCS[n]||{}).perm){toast('Permission type is set in Locations');render();return}mut(o=>{o.pub=Object.assign({},o.pub,{[n]:on?1:0})})},
     pap(n,on){mut(o=>{o.vpap=Object.assign({},o.vpap,{[n]:on?1:0})})},
     keyDate(k,v){try{GroveTeam.keyDate(k,v);setTimeout(rr,300)}catch(x){}},
     up(key){if(!canBook())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let u='';const n=String(f.name||'').slice(0,120);

@@ -13,7 +13,13 @@
   function tzOff(iso,tz){try{const d=new Date(iso+'T12:00:00Z');const p={};
       for(const x of new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d))p[x.type]=+x.value;
       return (Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-d.getTime())/36e5}
-    catch(x){return -isoD(iso).getTimezoneOffset()/60}}
+    catch(x){return null}}
+  /* CT42: a place's clock is the place's, never this computer's. Its time zone comes with the look-up; a place saved without one gets it from
+     its state (and, in a state with two, from which side it is on). No zone known = no light times */
+  const E='America/New_York',C='America/Chicago',M='America/Denver',PT='America/Los_Angeles';
+  const STZ={AL:C,AK:'America/Anchorage',AZ:'America/Phoenix',AR:C,CA:PT,CO:M,CT:E,DE:E,DC:E,FL:[E,-85.0,C],GA:E,HI:'Pacific/Honolulu',ID:[M,-115.5,PT],IL:C,IN:[E,-86.6,C],IA:C,KS:[C,-101.4,M],KY:[E,-86.2,C],LA:C,ME:E,MD:E,MA:E,MI:[E,-87.6,C],MN:C,MS:C,MO:C,MT:M,NE:[C,-101.2,M],NV:PT,NH:E,NJ:E,NM:M,NY:E,NC:E,ND:[C,-101.7,M],OH:E,OK:C,OR:[PT,-117.7,M,1],PA:E,RI:E,SC:E,SD:[C,-100.6,M],TN:[E,-85.2,C],TX:[C,-104.9,M],UT:M,VT:E,VA:E,WA:PT,WV:E,WI:C,WY:M};
+  const stOf=t=>{const q=String(t||'').split(/[,\n]/).map(x=>x.replace(/\b\d{4,}(-\d+)?\b/g,'').trim()).filter(Boolean).reverse();for(const p of q){const U=p.toUpperCase();if(STZ[U])return U;const k=Object.keys(ST).find(k=>ST[k].toUpperCase()===U);if(k)return k}return ''};
+  function zoneOf(tz,lng,...texts){if(tz)return tz;for(const t of texts){const z=STZ[stOf(t)];if(!z)continue;if(!Array.isArray(z))return z;if(lng==null)return z[0];return z[3]?(lng>z[1]?z[2]:z[0]):(lng<z[1]?z[2]:z[0])}return ''}
 
   // ---------- places
   // the town and region inside what was typed ("123 Main St, Warwick, NY 10990" → Warwick + NY)
@@ -35,25 +41,29 @@
   function after(){try{render();if(typeof saveSoon==='function')saveSoon()}catch(x){}}
   function setCity(v){const c=cal();c.city=v;render();geocode(v).then(g=>{if(g&&cal().city===v){Object.assign(cal(),{lat:g.lat,lng:g.lng,tz:g.tz,geoQ:v});after()}})}
   // look up anything typed but not yet placed (runs quietly; nothing changes if the look-up fails)
-  let busy=false;
+  let busy=false;const again=new Set();   // a place saved without its time zone is looked up again, once a session
+  const newYork=c=>/^new york(\s*(city)?\s*(,.*)?)$|^nyc\b/i.test(String(c.city||'').trim());
+  // the coordinates kept are another city's: the one typed hasn't been found
+  const cityOff=c=>c.geoQ==null?!!c.city&&c.lat===40.7128&&!newYork(c):c.city!==c.geoQ;
   function resolve(){if(busy||typeof PROD==='undefined'||!PROD)return;const jobs=[];const c=cal();
     if(c.city&&c.geoQ!==c.city&&!(c.geoQ==null&&c.lat!==40.7128))jobs.push([c.city,g=>{const k=cal();if(k.city===c.city)Object.assign(k,{lat:g.lat,lng:g.lng,tz:g.tz,geoQ:k.city})},()=>{}]);
     else if(c.geoQ==null&&c.lat!==40.7128)c.geoQ=c.city;
+    if(c.city&&c.geoQ===c.city&&!c.tz&&c.lat!=null&&!again.has('c|'+c.city)){again.add('c|'+c.city);jobs.push([c.city,g=>{const k=cal();if(k.city===c.city&&g.tz)k.tz=g.tz},()=>{}])}
     for(const n in LOCS){const L=LOCS[n];if(!L)continue;const a=String(L.address||'').trim();
-      if(!a){if(L.geo)delete L.geo;continue}if(L.geo&&L.geo.q===a)continue;
+      if(!a){if(L.geo)delete L.geo;continue}if(L.geo&&L.geo.q===a){if(L.geo.lat!=null&&!L.geo.tz&&!again.has(n+'|'+a)){again.add(n+'|'+a);jobs.push([a,g=>{const o=LOCS[n];if(o&&o.geo&&o.geo.q===a&&g.tz)o.geo=Object.assign({},o.geo,{tz:g.tz})},()=>{}])}continue}
       jobs.push([a,g=>{if(LOCS[n]&&String(LOCS[n].address||'').trim()===a)LOCS[n].geo={q:a,lat:g.lat,lng:g.lng,tz:g.tz,name:g.name}},()=>{if(LOCS[n])LOCS[n].geo={q:a}}])}
     if(!jobs.length)return;busy=true;
     (async()=>{let ch=false;for(const [q,ok,no] of jobs){const g=await geocode(q);if(g){ok(g);ch=true}else if(townOf(q)&&((townOf(q).name+'|'+townOf(q).region).toLowerCase() in tried))no()}busy=false;if(ch)after()})()}
-  const locPlace=n=>{const L=LOCS[n];return L&&L.geo&&L.geo.lat!=null?{lat:L.geo.lat,lng:L.geo.lng,tz:L.geo.tz,label:n}:null};
-  const prodPlace=()=>{const c=cal();return {lat:c.lat,lng:c.lng,tz:c.tz||'',label:c.city||''}};
+  const locPlace=n=>{const L=LOCS[n];return L&&L.geo&&L.geo.lat!=null?{lat:L.geo.lat,lng:L.geo.lng,tz:zoneOf(L.geo.tz,L.geo.lng,L.geo.name,L.address),label:n}:null};
+  const prodPlace=()=>{const c=cal();if(cityOff(c))return {lat:null,lng:null,tz:'',label:c.city||''};return {lat:c.lat,lng:c.lng,tz:zoneOf(c.tz,c.lng,c.city)||(c.geoQ==null&&newYork(c)?E:''),label:c.city||''}};
   function placeDay(k){for(const r of BOARD[k]||[])if(r.t==='STRIP'&&S[r.sc]){const p=locPlace(S[r.sc].loc);if(p)return p}return prodPlace()}
   function placeOn(iso){const k=dayOnIso(iso);return k?placeDay(k):prodPlace()}
   const placeSc=sc=>(S[sc]&&locPlace(S[sc].loc))||null;
 
   // ---------- the light of one date at one place, in local minutes
-  function full(iso,pl){const z=a=>sunAt(iso,pl.lat,pl.lng,a,pl.tz);
+  function full(iso,pl){pl=pl||{};const z=a=>sunAt(iso,pl.lat,pl.lng,a,pl.tz);
     const [rise,set]=z(90.833),[gE,gS]=z(84),[bD,bS]=z(94),[cD,cK]=z(96),[nD,nK]=z(102),[aD,aK]=z(108);
-    const T={aD,nD,cD,bD,rise,gE,gS,set,bS,cK,nK,aK};
+    const T={aD,nD,cD,bD,rise,gE,gS,set,bS,cK,nK,aK};if(pl.lat==null||!pl.tz)T.none=1;
     if(rise!=null)for(const k of ['aD','nD','cD','bD'])if(T[k]!=null&&T[k]>rise)T[k]-=1440;
     if(set!=null)for(const k of ['bS','cK','nK','aK'])if(T[k]!=null&&T[k]<set)T[k]+=1440;
     return T}
@@ -88,7 +98,7 @@
   function check(sc,d,a,b){const s=S[sc];if(!s||!real(s))return null;const dn=String(s.dn||'').trim().toUpperCase();if(!LIT.includes(dn))return null;
     const cheat=CHEAT.test(dn),nm=dn.toLowerCase(),iso=DAYS[d]&&DAYS[d].iso;
     if(!iso)return {st:'NS',cheat,dn,why:'Set the first shoot day in the Calendar to work out the light'};
-    const pl=placeSc(sc)||placeDay(d);if(!pl||pl.lat==null||pl.lng==null||isNaN(+pl.lat))return {st:'NS',cheat,dn,why:'No place to work out the light from'};
+    const pl=placeSc(sc)||placeDay(d);if(!pl||pl.lat==null||pl.lng==null||isNaN(+pl.lat)||!pl.tz)return {st:'NS',cheat,dn,why:'No place to work out the light from'};
     const W=need(full(iso,pl),dn);if(!W||!W.length)return {st:'NS',cheat,dn,why:`No ${nm} at ${pl.label||'this place'} on this date`};
     const ok=inWin(W,a,b);return {st:ok?'PASS':cheat?'WARN':'FAIL',cheat,dn,win:winTxt(W),place:pl.label||'',a,b,
       why:`Runs ${clock(m24(a))} – ${clock(m24(b))}; ${nm} is ${winTxt(W)}${pl.label?' at '+pl.label:''}`}}
@@ -99,7 +109,7 @@
     return out.sort((x,y)=>RK[y.st]-RK[x.st])}
   // the latest a day can wrap "by SUNSET" or "by DUSK": civil dusk, never sunset + 30 min. null = can't be worked out (no date).
   function wrapLim(d,val){const D=DAYS[d];if(!D)return null;if(String(val).toUpperCase()==='DUSK'){if(!D.iso)return null;const T=full(D.iso,placeDay(d));return T.cK!=null?T.cK:null}
-    if(D.iso){const T=full(D.iso,placeDay(d));if(T.set!=null&&!D.sunManual)return T.set}return D.sunManual||D.iso?D.sunset:null}
+    if(D.iso){const T=full(D.iso,placeDay(d));if(!D.sunManual)return T.set!=null?T.set:null}return D.sunManual?D.sunset:null}
   const inWin=(W,a,b)=>W.some(([p,q])=>(a>=p-1&&b<=q+1)||(a+1440>=p-1&&b+1440<=q+1));
   // real-light scenes sitting outside their light, on a metrics() result
   function misfits(m){const out=[];for(const d in m.days){const iso=DAYS[d]&&DAYS[d].iso;if(!iso)continue;const seen={};
@@ -114,7 +124,7 @@
     'Blue hour':'Enough to see and move. Cool, even, low light.','Golden hour':'Low, warm, soft sun. Long shadows.','Daylight':'Full natural light.'};
   function phases(T){const cut=[[T.aD,1],[T.nD,2],[T.cD,3],[T.bD,4],[T.gE,5],[T.gS,4],[T.bS,3],[T.cK,2],[T.nK,1],[T.aK,0]];
     const out=[];let cur=0,at=-1440;const known=cut.filter(c=>c[0]!=null);
-    if(!known.length)return [{p:0,a:0,b:1440}];
+    if(T.none)return [];if(!known.length)return [{p:0,a:0,b:1440}];
     // before the first known moment the phase is one step darker than what that moment begins
     cur=Math.max(0,Math.min(5,known[0][1]+(cut.indexOf(known[0])<5?-1:1)));at=Math.min(0,known[0][0]);
     for(const [t,p] of known){if(t>at)out.push({p:cur,a:at,b:t});cur=p;at=Math.max(at,t)}
@@ -148,7 +158,7 @@
      <table class="suntb sunmo"><thead><tr><th>Morning</th><th></th><th>Evening</th><th></th></tr></thead><tbody>${[['Astronomical dawn',T.aD,'Golden hour starts',T.gS],['Nautical dawn',T.nD,'Sunset',T.set],['Civil dawn · blue hour starts',T.cD,'Blue hour starts',T.bS],['Blue hour ends',T.bD,'Civil dusk · blue hour ends',T.cK],['Sunrise',T.rise,'Nautical dusk',T.nK],['Golden hour ends',T.gE,'Astronomical dusk',T.aK]].map(r=>`<tr><td>${r[0]}</td><td><b>${c(r[1])}</b></td><td>${r[2]}</td><td><b>${c(r[3])}</b></td></tr>`).join('')}</tbody></table></div>`}
   const setLC=(k,v)=>{if(!LC)return;LC[k]=v;draw()};
   function dayLC(k){if(!LC||!k||!DAYS[k])return;LC.iso=DAYS[k].iso||LC.iso;LC.pk='p';for(const r of BOARD[k]||[])if(r.t==='STRIP'&&S[r.sc]&&locPlace(S[r.sc].loc)){LC.pk='l:'+S[r.sc].loc;break}draw()}
-  function typedLC(v){if(!LC||!v.trim())return;geocode(v).then(g=>{if(!LC)return;if(g){LC.typed={lat:g.lat,lng:g.lng,tz:g.tz,name:g.name,label:g.name};LC.pk='t';draw()}else toast('Place not found. Try "Town, State".')})}
+  function typedLC(v){if(!LC||!v.trim())return;geocode(v).then(g=>{if(!LC)return;if(g){LC.typed={lat:g.lat,lng:g.lng,tz:zoneOf(g.tz,g.lng,g.name),name:g.name,label:g.name};LC.pk='t';draw()}else toast('Place not found. Try "Town, State".')})}
 
   // ---------- suggestions
   let SG={key:null,groups:[]},sugList=[];const sgOpen={};

@@ -76,16 +76,34 @@
   // the shot panel's Images section
   function shotSec(x){return `<div class="sec"><h3>Images</h3><div class="upg"><div><div class="upl">Reference image</div>${slot('ref',x.id)}</div><div><div class="upl">Diagram</div>${slot('dia',x.id)}</div></div></div>`}
 
+  /* PL33: the pictures of an element, a cast member or a location, on their Schedule panel: ims = [image ids] on its own record. A location
+     shows its scouting photos too (added and removed in Scouting) */
+  const own=(t,o)=>t==='el'?EL[o]:t==='cast'?CAST[o]:LOCS[o],AREA={el:['sched','seq'],cast:['sched','seq'],loc:['loc','sched']};
+  const canPic=t=>{const h=H();return !!h&&h.canEdit(AREA[t])};
+  function panelSec(t,o){const x=own(t,o)||{},ed=canPic(t),key=t+':'+o,J=v=>esc(JSON.stringify(String(v)));const L=(x.ims||[]).filter(has);let S0=[];try{if(t==='loc'&&window.GroveScout&&GroveScout.photosOf)S0=GroveScout.photosOf(o).filter(id=>!L.includes(id)&&has(id))}catch(e){}
+    if(!ed&&!L.length&&!S0.length)return '';
+    const pic=(id,mine)=>`<button type="button" class="pic" aria-label="View image" onclick="GroveImg.picView('${t}',${J(o)},'${id}',${mine?1:0})"><img data-img="${id}" alt=""></button>`;
+    return `<div class="sec"><h3>Images</h3>${L.length||S0.length?`<div class="uppg">${L.map(id=>pic(id,1)).join('')}${S0.map(id=>pic(id,0)).join('')}</div>`:''}${ed?`<div style="margin-top:6px"><button class="btn sm" ${busy[key]?'disabled':''} onclick="GroveImg.picAdd('${t}',${J(o)})">${busy[key]?'Shrinking…':'Upload'}</button></div>`:''}</div>`}
+  function picAdd(t,o){if(!canPic(t)||!own(t,o))return;const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='image/*,application/pdf,.pdf';i.onchange=()=>picTake(t,o,[...(i.files||[])]);i.click()}
+  async function picTake(t,o,files){const key=t+':'+o;let bad='';busy[key]=true;render();const got=[];for(const f of files){try{const p=await shrink(f,'photo');if(p)got.push([p,f]);else bad='This image is too detailed to keep at a readable size. Export a simpler or smaller version and try again.'}catch(e){bad='This file can’t be opened here. Save it as JPG or PNG and try again.'}}
+    busy[key]=false;const h=H(),x=own(t,o);if(h&&x&&got.length){const add=()=>{for(const [p,f] of got){const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);h.put('img~'+id,{t:'img',ar:AREA[t][0],w:AREA[t],d:{u:p.u,w:p.w,h:p.h,n:String(f.name||'').slice(0,120),k:'pic',at:Date.now()}});x.ims=(x.ims||[]).concat(id)}saveSoon()};h.joinStep?h.joinStep(add):add()}
+    render();if(bad)toast(bad);if(h)h.flush()}
+  function picView(t,o,id,mine){if(!has(id))return;const r=rec(id);const ed=mine&&canPic(t);const nm=t==='el'?(EL[o]||{}).name:t==='cast'?castName((CAST[o]||{}).ch||''):o;
+    const b=modal(`<div class="upv"><div class="hd"><h2>${esc(nm||'')}</h2><button type="button" class="x" aria-label="Close" onclick="closeModal()">×</button></div><div class="im"><img data-img="${id}" alt=""></div>
+      <div class="ft"><span>${esc(r.d.n||'')}${r.d.n?' · ':''}${r.d.w} × ${r.d.h} px</span>${ed?`<button type="button" class="btn" onclick="if(this.dataset.ok){GroveImg.picDel('${t}',${esc(JSON.stringify(String(o)))},'${id}')}else{this.dataset.ok=1;this.textContent='Confirm remove'}">Remove</button>`:''}</div></div>`);b.classList.add('upbox');fill(b)}
+  function picDel(t,o,id){const x=own(t,o);if(!x||!canPic(t))return;x.ims=(x.ims||[]).filter(y=>y!==id);if(!x.ims.length)delete x.ims;drop(id);saveSoon();closeModal();render()}
+
   // fill pictures after each draw
   function fill(root){(root||document).querySelectorAll('img[data-img]').forEach(im=>{const s=src(im.dataset.img);if(s&&im.getAttribute('src')!==s)im.src=s})}
   Object.assign(window,{upTake:take,upChoose:choose,upRemove:remove,upView:view,upSlot:slot,upShotSec:shotSec});
-  window.GroveImg={urlOf,src,has,rec,fill,slot,shrink,getRef,setRef,drop,label,NAME};
+  window.GroveImg={panelSec,picAdd,picTake,picView,picDel,urlOf,src,has,rec,fill,slot,shrink,getRef,setRef,drop,label,NAME};
 
   // a shot or Light ID that is deleted takes its images with it
   const _sd=window.seqDel;window.seqDel=function(id){const x=SEQ.shots[id];if(x){drop(x.ref);drop(x.dia)}return _sd.apply(this,arguments)};
   const _ld=window.lpDel;window.lpDel=function(L){const k=SEQ.key[L];if(k)drop(k.img);return _ld.apply(this,arguments)};
 
   const css=`
+.uppg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.uppg .pic{padding:0;border:1px solid #111;background:#fff;aspect-ratio:4/3;cursor:zoom-in}.uppg .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .upg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.upl{font-size:12px;font-weight:700;margin-bottom:4px}
 .ups{display:flex;flex-direction:column;width:100%;box-sizing:border-box}
 .ups.empty{align-items:center;justify-content:center;gap:2px;aspect-ratio:4/3;border:1.5px dashed #111;background:#fffdf8;color:#111;font:900 12px Lato,sans-serif;cursor:pointer}

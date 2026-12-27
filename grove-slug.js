@@ -43,7 +43,7 @@
     return out}
   // a heading that names the other set of an intercut / split screen: "INT. KITCHEN - NIGHT - INTERCUT - EXT. BOOTH - NIGHT",
   // "INT. KITCHEN / INTERCUT WITH INT. ROOM 9 - NIGHT". The scene is read from the part before; the other set comes back in .other
-  const ICIN=/^(.+?)\s*(?:[-–—\/]|--)?\s*\b(INTERCUT(?:\s+WITH)?|SPLIT ?SCREEN(?:\s+WITH)?)\s*[:\-–—]?\s*((?:INT|EXT|I\/E)\b\.?.*)$/i;
+  const ICIN=/^(.+?)\s*(?:--+|[-–—\/])?\s*\b(INTERCUT(?:\s+WITH)?|SPLIT ?SCREEN(?:\s+WITH)?)\s*(?:--+|[:\-–—])?\s*((?:INT|EXT|I\/E)\b\.?.*)$/i;
   function parseHead(x){x=String(x||'').replace(/\s+/g,' ').trim();
     {const m=x.match(ICIN);if(m&&/^(INT|EXT|EST|I\/E)\b/i.test(x)){const r=parseHead(m[1]),o=parseHead(m[3]);const md=/^SPLIT/i.test(m[2])?'SPLIT SCREEN':'INTERCUT';
       if(!r.tod&&o.tod)r.tod=o.tod;if(!r.mods.includes(md)&&!r.mods.includes('INTERCUT · PHONE'))r.mods.push(md);r.other={ie:o.ie,set:o.set,tod:o.tod};return r;}}
@@ -53,8 +53,9 @@
     // split into pieces on dashes and trailing (…) groups, keeping each piece's own text
     const segs=[];let r=rest;
     for(let g=0;g<12&&r;g++){const pm=r.match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(pm&&pm[1].trim()){segs.unshift({t:pm[2],par:1});r=pm[1].trim();continue}
-      const k=Math.max(r.lastIndexOf(' - '),r.lastIndexOf(' – '),r.lastIndexOf(' — '),r.lastIndexOf(' -- '));
-      if(k>0){segs.unshift({t:r.slice(k).replace(/^\s*(--|[-–—])\s*/,'')});r=r.slice(0,k).trim();continue}break}
+      // a dash with a space on each side; a double or a long dash needs none ("ROOM--DAY", "ROOM—DAY"), and a hyphen inside a word is never one (IM3)
+      let k=-1,n=0;for(const q of r.matchAll(/\s-\s|\s*(?:--+|—)\s*|\s+–\s*|\s*–\s+|–(?=\D)/g))if(q.index>0){k=q.index;n=q[0].length}
+      if(k>0){segs.unshift({t:r.slice(k+n).trim()});r=r.slice(0,k).trim();continue}break}
     let set=r,dayT='';const res={ie,set:'',tod:'',rel:'',mods:[]};const keep=[];
     // walk from the end: known pieces are taken, the first unknown one and everything before it is the set
     let i=segs.length-1;for(;i>=0;i--){const c=classify(segs[i].t,segs[i].par);if(!c)break;if(c.tod&&!res.tod)res.tod=c.tod;if(c.rel&&!res.rel)res.rel=c.rel;if(c.day&&!res.day){res.day=c.day;dayT=c.dayT}for(const md of c.mods)if(!res.mods.includes(md))res.mods.unshift(md)}

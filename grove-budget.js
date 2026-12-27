@@ -530,7 +530,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     h+=`</tbody></table></div>`;if(rows.length&&ed)h+=`<div><select class="bb-fld" aria-label="Copy this account's lines to" onchange="GroveBB.copyAcct(this.value);this.value=''"><option value="">Copy lines to…</option>${acctOptsAll(chart(),L)}</select></div>`;return h}
 
   // ---------- the "+" pop-up at detail level: built-in items (or a person's phases), new item, group
-  function people(){const h=H(),out=[];try{for(const r of h.all('pp')){if(window.GroveGone&&!GroveGone.live(r.id))continue;const d=r.d||{};if(d.kind==='crew'){const nm=d.name||'';(d.roles||[]).forEach(x=>out.push({id:r.id,name:nm,role:x.title||'',dept:x.dept||'',kind:'crew',union:d.union||''}))}
+  function people(){const h=H(),out=[];try{for(const r of h.all('pp')){if(window.GroveGone&&!GroveGone.live(r.id))continue;const d=r.d||{};if(window.GrovePeople&&GrovePeople.passed(d))continue;if(d.kind==='crew'){const nm=d.name||'';(d.roles||[]).forEach(x=>out.push({id:r.id,name:nm,role:x.title||'',dept:x.dept||'',kind:'crew',union:d.union||''}))}
         else if(d.kind==='cast'){const c=(typeof CAST!=='undefined'&&CAST[d.ck])||{};out.push({id:r.id,name:d.name||c.actor||'',role:c.ch||d.role||'',kind:'cast',ck:d.ck,sup:castSup(d.ck),hire:GroveHire.ofCast(d.ck),union:d.union||''})}else if(d.role)out.push({id:r.id,name:d.name||'',role:d.role,kind:'dp',hire:GroveHire.ofRole(d.role),union:d.union||''})}}catch(x){}
     try{for(const k in CAST)if(!out.find(p=>p.kind==='cast'&&String(p.ck)===String(k)))out.push({id:'cast:'+k,name:CAST[k].actor||'',role:CAST[k].ch||'',kind:'cast',ck:k,sup:castSup(k),hire:GroveHire.ofCast(k),union:''})}catch(x){}
     return out.filter(p=>p.name||p.role)}

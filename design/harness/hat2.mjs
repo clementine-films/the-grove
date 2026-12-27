@@ -147,8 +147,8 @@ export default async (page,ok,shot,errs)=>{
   await click(pan+' .hb-tq button:has-text("Keep it as is")');ok('tier changes logged',await P(o=>o.log.filter(l=>/^June ·/.test(l.t)).length>=4));
   // requirements: dotted from Casting, Enter adds Essential, click cycles, ✕ Sure?
   ok('Role description · its requirements',/Role description · its requirements/.test(await txt(pan)));
-  ok('dotted requirement from the Casting breakdown',await ev(()=>/Age 28 – 35/.test(document.querySelector('.hb-pan .hb-req.sg').textContent)));
-  await click(pan+' .hb-req.sg:has-text("Age 28") button:text-is("Accept")');ok('accepted as Essential',await E('June').then(x=>x.req.some(r=>r.sg==='cast:age'&&r.lv==='E')));
+  // PL16 (Dec 27): a role's age range and special requirements live in the Casting breakdown only, never offered or copied here
+  ok('the Breakdown\u2019s age isn\u2019t offered here',!/Age 28/.test(await txt(pan)));
   const rq=pan+' input[aria-label="Add a requirement"]';
   await page.fill(rq,'Climbs a 12 ft orchard ladder');await page.press(rq,'Enter');await w(600);
   ok('Return adds an Essential',await E('June').then(x=>x.req.some(r=>r.n==='Climbs a 12 ft orchard ladder'&&r.lv==='E')));
@@ -158,7 +158,7 @@ export default async (page,ok,shot,errs)=>{
   await click(pan+' .hb-req:has-text("Hair color") button:not(.hb-x)');ok('again: Preferred → Open',await E('June').then(x=>x.req.find(r=>r.n==='Hair color').lv==='O'));
   await click(pan+' .hb-req:has-text("Hair color") button:not(.hb-x)');ok('again: Open → Essential',await E('June').then(x=>x.req.find(r=>r.n==='Hair color').lv==='E'));
   await click(pan+' button[aria-label="Remove Hair color"]');ok('✕ asks Sure?',/Sure\?/.test(await txt(pan)));await click(pan+' button[aria-label="Remove Hair color"]');ok('removed',await E('June').then(x=>!x.req.some(r=>r.n==='Hair color')));
-  ok('row shows the Essentials count',await ev(()=>/2 Essential/.test(document.querySelector('.hb-erow.op').textContent)));
+  ok('row shows the Essentials count',await ev(()=>/1 Essential/.test(document.querySelector('.hb-erow.op').textContent)));
   // Plan B
   ok('Plan B came filled from Casting',await ev(()=>document.querySelector('.hb-pan input[aria-label="Plan B"]').value.includes('Nora Whitfield')));
   await click(pan+' .hb-pbk button:text-is("A lesser version")');await fill(pan+' input[aria-label="Plan B"]','Rewrite June older');ok('lesser version',await E('June').then(x=>x.pb.k==='less'&&x.pb.v==='Rewrite June older'));

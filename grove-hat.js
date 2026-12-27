@@ -284,10 +284,12 @@
     if(x.clc){const c=clears().find(z=>z.id===x.clc);if(c)return [c.plan||'Listed','Clearances · '+c.n]}
     if(x.pid){const c=crew().find(z=>z.id===x.pid);if(c)return ['On the crew',`People · ${c.t}`]}
     return null}
+  /* PL16: a role's age range and special requirements live in the Casting breakdown only. A copy accepted here before Dec 27 goes when it still
+     reads as the Breakdown does; one reworded here is a requirement of its own */
+  function castCopies(o){let ch=false;for(const x of o.el){if(!(x.req||[]).some(r=>/^cast:/.test(r.sg||'')))continue;const R=(castcfg().roles||{})['c:'+x.ck]||{};const same=new Set([words('Age '+T(R.age))].concat(String(R.req||'').split(/(?<=[.;])\s+/).map(T).filter(Boolean).map(s=>words(s.replace(/\.$/,'')))));
+      x.req=x.req.filter(r=>!/^cast:/.test(r.sg||'')||!same.has(words(r.n)));x.req.forEach(r=>{if(/^cast:/.test(r.sg||''))delete r.sg});ch=true}return ch}
   // suggested requirements (dotted until accepted), from facts only
   function reqSug(x,o){const out=[];const no=new Set(x.reqNo||[]);const have=new Set((x.req||[]).map(r=>r.sg).filter(Boolean));const add=(k,n,why)=>{if(!no.has(k)&&!have.has(k))out.push({k,n,why})};
-    if(x.ck){const R=(castcfg().roles||{})['c:'+x.ck]||{};if(T(R.age))add('cast:age','Age '+T(R.age),'From the Casting breakdown');
-      String(R.req||'').split(/(?<=[.;])\s+/).map(T).filter(Boolean).forEach((s,i)=>add('cast:req:'+i,s.replace(/\.$/,''),'From the Casting breakdown'))}
     if(x.lk||x.srv.sc.length&&x.home==='LOCATIONS')(x.srv.sc||[]).forEach(sc=>{const s=SCN()[sc]||{};const dn=String(s.dn||'').toUpperCase();if(/DUSK|DAWN|MAGIC|SUNSET|SUNRISE/.test(dn)){const d=scDay(sc);add('light:'+sc,`Sc ${sc} ${dn.toLowerCase()} light${d?', '+dayName(d):''}`,'From the Board · real light')}});
     if(x.home==='LOCATIONS')sdOffers(o||rec(),x).forEach(f=>out.push(f));
     return out}
@@ -411,7 +413,7 @@
   // called whenever Script Desk's copy or the Brief changes, and when Scouting reads requirements
   let niT=0;function needsSoon(){clearTimeout(niT);niT=setTimeout(needsIn,400)}
   function needsIn(){try{if(typeof PROD==='undefined'||!PROD||!H()||!sdCopy())return;if(canEdit()){const o=rec();if(needSync(o)){put(o);if(ON())soon();else safe(()=>{if(GroveBoard.tool()==='loc'&&window.GroveScout&&GroveScout.redraw)GroveScout.redraw()})}}needsOut()}catch(x){}}
-  {let hk=null;GroveBoard.opened(()=>{const h=H();if(!h||hk===h)return;hk=h;gnLast=null;h.on(ids=>{if(ids.includes('sdsrc')||ids.includes('phb'))needsSoon();if(ids.some(i=>/^scand~/.test(i)||i==='phb'||i==='board'||i==='sched'))placeSoon()});needsSoon();placeSoon()})}
+  {let hk=null;GroveBoard.opened(()=>{const h=H();if(!h||hk===h)return;hk=h;gnLast=null;try{if(canEdit()){const o=rec();if(castCopies(o))h.quiet(()=>put(o))}}catch(x){console.error(x)}h.on(ids=>{if(ids.includes('sdsrc')||ids.includes('phb'))needsSoon();if(ids.some(i=>/^scand~/.test(i)||i==='phb'||i==='board'||i==='sched'))placeSoon()});needsSoon();placeSoon()})}
   // sets that come to share a place (Scouting, the Schedule) get one place element in the Brief
   let plT=0;function placeSoon(){clearTimeout(plT);plT=setTimeout(()=>{try{if(typeof PROD==='undefined'||!PROD||!H()||!canEdit())return;const o=rec();if(!o.el.some(x=>x.home==='LOCATIONS'))return;if(placeSync(o)){put(o);if(ON())soon();else safe(()=>{if(GroveBoard.tool()==='loc'&&window.GroveScout&&GroveScout.redraw)GroveScout.redraw()})}}catch(x){}},600)}
   // Plan B candidates from facts

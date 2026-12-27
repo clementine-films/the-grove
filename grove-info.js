@@ -14,12 +14,14 @@
   const H=()=>window.GroveBoard&&GroveBoard.handle();
   const TYPES=['Short text','Long text','Phone','Email','Date','Yes/No','Choose one','Choose any','Signature','Section note','Agreement terms','Page break'];
   const IST=['Not sent','Sent','Returned'];
+  // the choices the person's record has (PL5, PL6). OLD = what a form saved before Dec 27 still offers
+  const UNI='SAG-AFTRA Member; SAG-AFTRA Eligible; EQUITY; Non-Union',NYU='NYU Student; NYU Alumnus; Non-NYU',OLD={union:'SAG-AFTRA; SAG-AFTRA eligible; Non-union; Other',nyuAff:'Tisch Grad Film; NYU Alum; Not NYU'};
   const Q=(inc,sec,f,t,req,map,opt)=>({inc:!!inc,sec,f,t,req:!!req,map:map||'',opt:opt||''});
   const DEF={cast:[
     Q(1,'Contact','Full legal name','Short text',1,'name'),Q(1,'Contact','Preferred name','Short text',0,'pref'),Q(1,'Contact','Pronouns','Short text',0,'pronouns'),Q(1,'Contact','Character','Short text',1,''),
     Q(1,'Contact','Phone','Phone',1,'cell'),Q(1,'Contact','Email','Email',1,'email'),Q(1,'Contact','Address (For Transportation Planning)','Long text',1,'addr'),
     Q(1,'Emergency contact','Name','Short text',1,'emName'),Q(1,'Emergency contact','Relationship','Short text',1,'emRel'),Q(1,'Emergency contact','Phone','Phone',1,'emCell'),
-    Q(1,'Representation and union','Agent or manager (name, phone, email)','Long text',0,'agent'),Q(1,'Representation and union','Union status','Choose one',1,'union','SAG-AFTRA; SAG-AFTRA eligible; Non-union; Other'),
+    Q(1,'Representation and union','Agent or manager (name, phone, email)','Long text',0,'agent'),Q(1,'Representation and union','Union status','Choose one',1,'union',UNI),
     Q(1,'Minors','Will you be under 18 on any shoot date?','Yes/No',1,'minor'),Q(1,'Minors','Date of birth','Date',0,'dob'),Q(1,'Minors','Parent or guardian name','Short text',0,'gName'),Q(1,'Minors','Relationship to you','Short text',0,'gRel'),Q(1,'Minors','Parent or guardian phone','Phone',0,'gCell'),Q(1,'Minors','Parent or guardian email','Email',0,'gEmail'),
     Q(1,'Wardrobe','Height','Short text',0,'size.height'),Q(1,'Wardrobe','Shirt or top size','Short text',0,'size.shirt'),Q(1,'Wardrobe','Pants (waist and inseam)','Short text',0,'size.pants'),Q(1,'Wardrobe','Dress size','Short text',0,'size.dress'),Q(1,'Wardrobe','Shoe size','Short text',0,'size.shoe'),
     Q(1,'Hair and makeup','Current hair length and color','Short text',0,''),Q(1,'Hair and makeup','Tattoos or piercings (and where)','Long text',0,''),Q(1,'Hair and makeup','Skin, product, latex or adhesive sensitivities','Long text',0,''),
@@ -29,21 +31,21 @@
     Q(1,'Credits and promo','Name as it should appear in the credits','Short text',1,'credit'),Q(0,'Credits and promo','Social handles or website','Short text',0,''),
     Q(1,'Signature','Signature','Signature',1,''),Q(1,'Signature','Date','Date',1,'')],
    crew:[
-    Q(1,'Contact','Full Name','Short text',1,'name'),Q(1,'Contact','Name as it should appear in the credits (if different)','Short text',0,'credit'),Q(1,'Contact','Pronouns','Short text',0,'pronouns'),Q(1,'Contact','Crew Position','Short text',1,''),Q(0,'Contact','Department','Short text',0,''),
+    Q(1,'Contact','Full Name','Short text',1,'name'),Q(1,'Contact','Name as it should appear in the credits (if different)','Short text',0,'credit'),Q(1,'Contact','Pronouns','Short text',0,'pronouns'),Q(1,'Contact','Crew Position','Short text',1,'role'),Q(0,'Contact','Department','Short text',0,'dept'),
     Q(1,'Contact','Phone','Phone',1,'cell'),Q(1,'Contact','Email','Email',1,'email'),Q(1,'Contact','Address (For Transportation Planning)','Long text',1,'addr'),
     Q(1,'Emergency contact','Name','Short text',1,'emName'),Q(1,'Emergency contact','Relationship','Short text',1,'emRel'),Q(1,'Emergency contact','Phone','Phone',1,'emCell'),
-    Q(0,'Background','NYU affiliation','Choose one',1,'','Tisch Grad Film; NYU Alum; Not NYU'),Q(0,'Background','Program and year','Short text',0,''),Q(0,'Background','Prior credits, reel or resume link','Long text',0,''),
+    Q(0,'Background','NYU affiliation','Choose one',1,'nyuAff',NYU),Q(0,'Background','Program and year','Short text',0,''),Q(0,'Background','Prior credits, reel or resume link','Long text',0,''),
     Q(0,'Gear and certifications','Gear you can bring','Long text',0,''),Q(1,'Gear and certifications','Certifications or training (first aid, grip and electric, lifts, etc.)','Long text',0,''),
     Q(1,'Gear and certifications','Valid driver\'s license?','Yes/No',0,'license'),Q(1,'Gear and certifications','If you have a valid Driver\'s license, are you comfortable driving a car / van with gear and / or crew?','Yes/No',0,'drive'),
     Q(1,'Logistics','Dietary restrictions, preferences, and food allergies','Long text',1,'notes'),Q(1,'Logistics','Availability and conflicts during the shoot window (N/A if available all days)','Long text',1,''),Q(0,'Logistics','Transportation','Choose one',0,'','Have a car and can drive; Can drive, no car; Public transit')]};
   DEF.aud=[Q(1,'Contact','Full name','Short text',1,'name'),Q(1,'Contact','Phone','Phone',1,'cell'),Q(1,'Contact','Email','Email',1,'email'),
-    Q(1,'Representation and union','Union status','Choose one',1,'union','SAG-AFTRA; SAG-AFTRA eligible; Non-union; Other'),Q(1,'Representation and union','Agent or manager (name, phone, email)','Long text',0,'agent'),
+    Q(1,'Representation and union','Union status','Choose one',1,'union',UNI),Q(1,'Representation and union','Agent or manager (name, phone, email)','Long text',0,'agent'),
     Q(1,'Availability and skills','Conflicts during the shoot window','Long text',1,'conf'),Q(1,'Availability and skills','Special skills','Long text',0,'skills'),Q(1,'Availability and skills','Willing to do background?','Yes/No',0,'bg'),
     Q(1,'Minors','Will you be under 18 on any shoot date?','Yes/No',1,'minor'),Q(1,'Minors','Date of birth','Date',0,'dob'),Q(1,'Minors','Parent or guardian name','Short text',0,'gName'),Q(1,'Minors','Relationship to you','Short text',0,'gRel'),Q(1,'Minors','Parent or guardian phone','Phone',0,'gCell'),Q(1,'Minors','Parent or guardian email','Email',0,'gEmail')]
     .concat([['Height','height'],['Shirt or top size','shirt'],['Pants (waist and inseam)','pants'],['Dress size','dress'],['Shoe size','shoe']].map(([f,k])=>Object.assign(Q(1,'Wardrobe',f,'Short text',0,'size.'+k),{sz:1})));
   const MAPL={conf:'Conflicts',skills:'Special skills',bg:'Willing to do background',name:'Name',pref:'Preferred name',pronouns:'Pronouns',cell:'Cell',email:'Email',addr:'Home address',emName:'Emergency contact',emRel:'Emergency relation',emCell:'Emergency cell',agent:'Agent or manager',union:'Union',minor:'Minor',gName:'Guardian',gCell:'Guardian cell',gEmail:'Guardian email',gRel:'Guardian relationship',dob:'Date of birth',
-    'size.height':'Height','size.shirt':'Shirt','size.pants':'Pants','size.dress':'Dress','size.shoe':'Shoe',notes:'Notes (dietary, allergies)',credit:'Credit',license:'Driver’s license',drive:'Comfortable driving'};
-  const CONTACT=['cell','email','addr','emName','emRel','emCell','gName','gCell','gEmail','gRel','dob'];
+    'size.height':'Height','size.shirt':'Shirt','size.pants':'Pants','size.dress':'Dress','size.shoe':'Shoe',notes:'Notes (dietary, allergies)',credit:'Credit Name',role:'Crew Position',dept:'Department',nyuAff:'NYU Affiliation',license:'Driver’s license',drive:'Comfortable driving'};
+  const CONTACT=['cell','email','addr','emName','emRel','emCell','gName','gCell','gEmail','gRel','dob','agent'];
   let kind='cast',view='Questions';const open=new Map();const busy={};
 
   const e=t=>esc(t);
@@ -54,6 +56,10 @@
   const canEdit=()=>{const h=H();return !!h&&['e','o'].includes(h.level('people'))};
   const canContact=()=>{const h=H();return !!h&&h.sensCan('contact','e')};
   function cfg(){const h=H();const r=h&&h.get('ifq');const c=r&&r.d?JSON.parse(JSON.stringify(r.d)):{};for(const k of ['cast','crew','aud'])if(!c[k])c[k]=DEF[k].map((q,i)=>Object.assign({id:(k==='aud'?'d':k[1])+(i+1)},q));
+    // PL5, PL6: a form saved before offers People's own choices, and files Crew Position, Department and NYU affiliation
+    const plain=x=>String(x||'').replace(/\s+/g,' ').trim().toLowerCase();
+    for(const q of c.crew)if(!q.map){const m=/^crew position$/i.test(q.f||'')?'role':/^department$/i.test(q.f||'')?'dept':/^nyu affiliation$/i.test(q.f||'')?'nyuAff':'';if(m)q.map=m}
+    for(const k of ['cast','crew','aud'])for(const q of c[k])if(OLD[q.map]&&plain(q.opt)===plain(OLD[q.map]))q.opt=q.map==='union'?UNI:NYU;
     // P39 (Dec 21): a saved form from before asks "phone and email" in one box: it becomes phone, and email, relationship and date of birth join it
     for(const k of ['cast','aud']){const L=c[k];if(!Array.isArray(L))continue;const i=L.findIndex(q=>q.map==='gCell'&&/phone and email/i.test(q.f||''));if(i<0)continue;
       L[i]=Object.assign({},L[i],{f:'Parent or guardian phone',t:'Phone'});const has=m=>L.some(q=>q.map===m);const sec=L[i].sec;
@@ -107,7 +113,7 @@
     const gs=[];for(const p of P)if(!gs.includes(p.g))gs.push(p.g);const h0=H();
     gs.forEach((g,gi)=>{const R=P.filter(p=>p.g===g);h+=grp('s:'+kind+':'+g,g.toLowerCase().replace(/\b\w/g,m=>m.toUpperCase()).replace(/^Ad /,'AD '),String(R.length),tbl([0,190,90,130,330],['Name','As','Sent','Status',''],R.map(p=>{const s=c.st[p.id]||{};const st=stOf(c,p.id);const wait=s.wait;const has=!!(h0.sens&&h0.sens('ifa~'+p.id));
       return `<tr><td><b>${e(p.n)}</b></td><td>${e(p.as)}</td><td>${e(md(s.on||''))}</td><td><select class="cl-scs s${st}" aria-label="Status" ${ed?'':'disabled'} onchange="GroveInfo.st('${p.id}',+this.value)">${IST.map((w,i)=>`<option value="${i+1}" ${st===i+1?'selected':''}>${w}</option>`).join('')}</select></td>
-        <td class="act">${wait?`<button class="cl-btn s o" onclick="GroveInfo.review('${p.id}')">Review ${wait} answer${wait===1?'':'s'}</button> `:has?`<button class="cl-btn s" onclick="GroveInfo.review('${p.id}')">Answers</button> `:''}<button class="cl-btn s" onclick="GroveInfo.pdf('${p.id}',1)">PDF</button>${ed?` <button class="cl-btn s" onclick="GroveInfo.upload('${p.id}')">${busy[p.id]?'Reading…':'Upload filled PDF'}</button>`:''}</td></tr>`}).join('')),true)});
+        <td class="act">${!canContact()?'':wait?`<button class="cl-btn s o" onclick="GroveInfo.review('${p.id}')">Review ${wait} answer${wait===1?'':'s'}</button> `:has?`<button class="cl-btn s" onclick="GroveInfo.review('${p.id}')">Answers</button> `:''}<button class="cl-btn s" onclick="GroveInfo.pdf('${p.id}',1)">PDF</button>${canForm()?` <button class="cl-btn s" onclick="GroveInfo.upload('${p.id}')">${busy[p.id]?'Reading…':'Upload filled PDF'}</button>`:''}</td></tr>`}).join('')),true)});
     return h}
 
   // the PDF: blank, or with what is already known about one person
@@ -129,7 +135,9 @@
     catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
 
   // a returned PDF: read the answers, keep them, and let her accept the ones that go into the person's record
-  function upload(pid){if(!canEdit())return;const kind=kOf(pid);const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;busy[pid]=true;render();let r=null;
+  // PL4: a returned form holds contact info, so only someone allowed to change contact info uploads, reads and accepts one
+  const canForm=()=>canEdit()&&canContact();
+  function upload(pid){if(!canForm())return;const kind=kOf(pid);const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;busy[pid]=true;render();let r=null;
       try{r=await GroveForms.read(new Uint8Array(await f.arrayBuffer()))}catch(x){console.error(x)}busy[pid]=false;
       const n=r?Object.values(r.vals).filter(v=>Array.isArray(v)?v.length:String(v).trim()).length:0;
       if(!r||!n){render();toast('No typed answers were found in this PDF. A handwritten form is typed into the person’s record.');return}
@@ -141,10 +149,10 @@
   const yes=v=>/^y/i.test(String(v||''));
   function ansText(q,v){if(Array.isArray(v)){const o=String(q.opt||'').split(';').map(x=>x.trim());return v.map(i=>o[i]||'').filter(Boolean).join(', ')}return String(v||'')}
   function cur(pid,m){if(isC(pid)){try{return GC().fget(pid,m)}catch(x){return ''}}let p={},ct={};try{p=GrovePeople.get(pid)||{};ct=GrovePeople.contact(pid)||{}}catch(x){}if(m==='name')return GrovePeople.nameOf(p)||p.name||'';if(CONTACT.includes(m))return ct[m]||'';if(m.startsWith('size.'))return (p.sizes||{})[m.slice(5)]||'';
-    if(m==='minor')return p.minor?'Yes':'No';if(m==='license')return p.drives?(p.drives==='no'?'No':'Yes'):'';if(m==='drive')return p.drives==='yes'?'Yes':p.drives==='nc'?'No':'';if(m==='union')return p.union||'';return p[m]||''}
-  function norm(m,v){if(m==='union'){const t=String(v).toLowerCase();return /eligible/.test(t)?'SAG-AFTRA Eligible':/non/.test(t)?'Non-Union':/sag/.test(t)?'SAG-AFTRA Member':''}if(m==='minor'||m==='license'||m==='drive'||m==='bg')return v?(yes(v)?'Yes':'No'):'';return String(v||'').trim()}
-  function changes(pid,vals,c){const out=[],k=kOf(pid);for(const q of qsOf(c||cfg(),k)){const m=mapOf(q,k);if(!m||vals[q.id]==null)continue;const nv=norm(m,ansText(q,vals[q.id]));if(!nv)continue;const was=cur(pid,m);if(String(was).trim()!==nv)out.push({q,m,nv,was})}return out}
-  function review(pid,vals){const h=H();const c=cfg();const kind=kOf(pid);const kept=isC(pid)?GC().fkept(pid):h.sens&&h.sens('ifa~'+pid);vals=vals||(kept&&kept.vals)||{};const P=whoOf(pid,kind)||{n:''};const Ch=changes(pid,vals,c);const ed=canEdit();
+    if(m==='minor')return p.minor?'Yes':'No';if(m==='license')return p.drives?(p.drives==='no'?'No':'Yes'):'';if(m==='drive')return p.drives==='yes'?'Yes':p.drives==='nc'?'No':'';if(m==='union')return p.union||'';if(m==='role'||m==='dept')return ((p.roles||[])[0]||{})[m==='role'?'title':'dept']||'';return p[m]||''}
+  function norm(m,v){if(m==='union'){const t=String(v).toLowerCase();return /equity|\baea\b/.test(t)?'EQUITY':/eligible/.test(t)?'SAG-AFTRA Eligible':/non/.test(t)?'Non-Union':/sag/.test(t)?'SAG-AFTRA Member':''}if(m==='nyuAff'){const t=String(v).toLowerCase();return /^\s*(non|not)\b/.test(t)?'Non-NYU':/alum/.test(t)?'NYU Alumnus':/student|tisch|grad/.test(t)?'NYU Student':''}if(m==='dept')return String(v||'').trim().toUpperCase();if(m==='minor'||m==='license'||m==='drive'||m==='bg')return v?(yes(v)?'Yes':'No'):'';return String(v||'').trim()}
+  function changes(pid,vals,c){const out=[],k=kOf(pid);for(const q of qsOf(c||cfg(),k)){const m=mapOf(q,k);if(!m||vals[q.id]==null)continue;const nv=norm(m,ansText(q,vals[q.id]));if(!nv)continue;const was=cur(pid,m);if((m==='role'?String(was).trim().toLowerCase()!==nv.toLowerCase():String(was).trim()!==nv))out.push({q,m,nv,was})}return out}
+  function review(pid,vals){if(!canContact())return;const h=H();const c=cfg();const kind=kOf(pid);const kept=isC(pid)?GC().fkept(pid):h.sens&&h.sens('ifa~'+pid);vals=vals||(kept&&kept.vals)||{};const P=whoOf(pid,kind)||{n:''};const Ch=changes(pid,vals,c);const ed=canEdit();
     const rest=qsOf(c,kind).filter(q=>vals[q.id]!=null&&ansText(q,vals[q.id]).trim()&&!Ch.some(x=>x.q.id===q.id)&&!['Signature'].includes(q.t));
     const b=modal(`<div class="clp if-rv" style="padding:0;gap:14px"><div class="hd"><h2>${e(P.n)}</h2><button class="cl-btn" aria-label="Close" onclick="closeModal()">✕</button></div>
       ${Ch.length?`<table class="cl-t"><colgroup><col style="width:36px"><col style="width:170px"><col><col></colgroup><thead><tr><th></th><th>Goes to</th><th>Answer</th><th>Now</th></tr></thead><tbody>${Ch.map((x,i)=>`<tr><td><input type="checkbox" class="cl-ck ifc" data-i="${i}" checked ${ed?'':'disabled'} aria-label="Accept"></td><td><b>${e(MAPL[x.m]||x.m)}</b></td><td style="white-space:pre-wrap">${e(x.nv)}</td><td class="${x.was?'was':''}" style="white-space:pre-wrap">${e(x.was||'')}</td></tr>`).join('')}</tbody></table>
@@ -152,10 +160,10 @@
       ${rest.length?`<details ${Ch.length?'':'open'}><summary>${Ch.length?'Other answers':'Answers'}</summary><table class="cl-t" style="margin-top:8px"><colgroup><col style="width:44%"><col></colgroup><tbody>${rest.map(q=>`<tr><td><b>${e(q.f)}</b></td><td style="white-space:pre-wrap">${e(ansText(q,vals[q.id]))}</td></tr>`).join('')}</tbody></table></details>`:''}
       ${!Ch.length&&!rest.length?'<div>No answers kept.</div>':''}</div>`);
     review._=Ch;const bx=document.querySelector('#mdl .mbox');if(bx){bx.style.maxWidth='760px';bx.style.width='92vw'}}
-  function accept(pid){const Ch=review._||[];const on=[...document.querySelectorAll('#mdl .ifc')].filter(x=>x.checked).map(x=>+x.dataset.i);let lic=null,drv=null;
+  function accept(pid){if(!canForm())return;const Ch=review._||[];const on=[...document.querySelectorAll('#mdl .ifc')].filter(x=>x.checked).map(x=>+x.dataset.i);let lic=null,drv=null;
     if(isC(pid)){const P={};for(const i of on)P[Ch[i].m]=Ch[i].nv;GC().fset(pid,P);GC().fmark(pid,{wait:0});closeModal();render();return}
     for(const i of on){const {m,nv}=Ch[i];
-      if(CONTACT.includes(m))GrovePeople.setC(pid,m,nv);else if(m==='minor')GrovePeople.set(pid,'minor',nv==='Yes');else if(m==='license')lic=nv;else if(m==='drive')drv=nv;else GrovePeople.set(pid,m,nv)}
+      if(CONTACT.includes(m))GrovePeople.setC(pid,m,nv);else if(m==='role'||m==='dept')GrovePeople.role(pid,0,m==='role'?'title':'dept',nv);else if(m==='minor')GrovePeople.set(pid,'minor',nv==='Yes');else if(m==='license')lic=nv;else if(m==='drive')drv=nv;else GrovePeople.set(pid,m,nv)}
     if(lic!=null||drv!=null){const p=GrovePeople.get(pid)||{};const hasL=lic!=null?lic==='Yes':(p.drives&&p.drives!=='no');const ok=drv!=null?drv==='Yes':p.drives==='yes';GrovePeople.set(pid,'drives',!hasL?'no':ok?'yes':'nc')}
     const c=cfg();if(c.st[pid]){delete c.st[pid].wait;putCfg(c)}closeModal();render()}
 

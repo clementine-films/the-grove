@@ -295,7 +295,12 @@
   function fixes(){const out=[];
     for(const c of scands())if(c.stage==='Locked'){const A=ansOf(c);for(const [k,gl] of GROUPS)for(const l of lines(c,k))if(l.s==='p'&&!paperF(k,l))out.push({k:['r',c.id,k,l.id].join('|'),fix:probT(c,l,A),loc:c.loc||c.name,from:'Scout report · '+gl,own:l.fo||'',by:l.fb||'',done:!!l.fd})}
     for(const t of techs())for(const n of t.notes||[])if(n.fix)out.push({k:['t',t.id,n.id].join('|'),fix:n.n,loc:t.loc||'',from:'Tech scout · '+n.dept,own:n.own||'',by:n.by||'',done:!!n.done});
-    for(const f of cfg().fx)out.push({k:'m|'+f.id,fix:f.n,loc:f.loc||'',from:'Added',own:f.own||'',by:f.by||'',done:!!f.done,mine:true});return out}
+    for(const f of cfg().fx)out.push({k:'m|'+f.id,fix:f.n,loc:f.loc||'',from:'Added',own:f.own||'',by:f.by||'',done:!!f.done,mine:true});
+    // PL37: the same problem at the same place, from the scout's report and from a tech scout, is one fix: whatever is done to it is done to each
+    const nm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),by=new Map(),L=[];
+    for(const f of out){const k=f.loc+'|'+nm(f.fix);const g=nm(f.fix)&&by.get(k);if(!g){by.set(k,f);L.push(f);continue}
+      g.ks=(g.ks||[g.k]).concat(f.k);g.done=g.done||f.done;g.own=g.own||f.own;g.by=g.by||f.by;g.mine=g.mine&&f.mine;if(!g.from.split(' + ').includes(f.from))g.from+=' + '+f.from}
+    return L}
   function fixHTML(){const F=fixes(),ed=canEdit(),dis=ed?'':'disabled';const CR=crew();const places=Object.keys(LOCS).sort();
     let h=top('Scouting',vseg(),`<button class="cl-btn" onclick="GroveScout.print(['fix'])">Print</button>`);
     const todo=F.filter(f=>!f.done),done=F.filter(f=>f.done);
@@ -316,14 +321,21 @@
     return {address:c.address||'',contact:[c.owner,c.oPh,c.oEm].filter(Boolean).join(' · '),holding:noteOf(c,'space','Cast holding'),bath:noteOf(c,'safe','Bathrooms'),hosp:noteOf(c,'safe','Nearest hospital'),parking:noteOf(c,'park','Vehicles'),trains:noteOf(c,'park','Transit'),
       notes:[noteOf(c,'paper','House rules')].concat(probs).filter(Boolean).join(' · ')}}
   const LF=[['address','Address'],['contact','Owner / contact'],['holding','Holding'],['bath','Bathroom'],['hosp','Nearest hospital'],['parking','Parking'],['trains','Nearest trains'],['notes','Internal notes']];
+  // PL26: what the location already says for a line of the Lock. The scout's answer is ticked only where it says nothing (notes are added to)
+  const recHas=(n,k)=>k==='notes'?false:k==='contact'?['ownn','ownp','ownem'].some(x=>recV(n,x)):!!String(recV(n,k)||'').trim();
+  // PL34: the location that takes this name when it locks: the one place these sets sit on, not locked, used by no other scene or place
+  function renFrom(id,name,picked){if(!name||LCS()[name])return '';const mine=new Set(sets().filter(x=>picked.includes(x.set)).flatMap(x=>x.scs).map(String));const at=[...new Set([...mine].map(k=>(S[k]||{}).loc).filter(Boolean))];const from=at.length===1?at[0]:'';
+    return from&&LCS()[from]&&LCS()[from].stage!=='Locked'&&Object.keys(S).every(k=>S[k].loc!==from||mine.has(k))&&!scands().some(o=>o.id!==id&&!o.v&&o.loc===from)?from:''}
+  const setsOn=()=>[...document.querySelectorAll('#mdl .scLS:checked')].map(x=>x.value);
+  function lockTo(id){const n=(document.getElementById('scLN')||{}).value;if(n==null)return;const at=renFrom(id,n,setsOn())||n;document.querySelectorAll('#mdl .scLF').forEach(x=>{x.checked=!recHas(at,x.value)})}
   function lockHTML(id){const c=get(id);if(!c)return;const X=sets().filter(x=>(c.sets||[]).includes(x.set));const F=lockFacts(c);const key=X.length?placeOf(X[0].set):null;
     const others=key?groupOf(key).C.filter(o=>o.id!==id&&o.stage!=='Dropped'&&o.stage!=='Locked'):[];const cur=[...new Set(X.flatMap(x=>x.locs))];const np=GROUPS.flatMap(g=>lines(c,g[0]).filter(l=>l.s==='p'&&!paperF(g[0],l))).length;const PW=(GR()?GR().typed(c):c.pwr||[]).filter(p=>p.name);
     const names=[...new Set(cur.concat([c.name]))].filter(Boolean);
     const sec=(t,r)=>`<div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="sc-lbl" style="margin:0">${t}</span><span style="margin-left:auto">${r||''}</span></div>`;
     modal(`<div class="clp" style="padding:0;gap:8px"><div class="hd"><h2>Lock ${e(c.name)}</h2><button class="cl-btn" aria-label="Close" onclick="closeModal()">✕</button></div>
       ${sec('Sets')}<div class="sc-chips">${X.map(x=>`<label class="cl-chip" style="padding:4px 9px;font-size:12px;display:inline-flex;gap:6px;align-items:center;width:auto"><input type="checkbox" class="cl-ck scLS" style="width:16px" value="${e(x.set)}" checked> ${e(x.set)}</label>`).join('')||'No sets chosen yet.'}</div>
-      ${sec('To Shooting Locations')}<div>${names.length>1?`<label class="sc-ck" style="width:auto"><b>Shooting location</b><select id="scLN" style="width:auto;flex:1">${names.map(n=>`<option ${n===cur[0]?'selected':''}>${e(n)}</option>`).join('')}</select></label>`:''}
-        ${LF.filter(([k])=>F[k]).map(([k,l])=>`<label class="sc-ck" style="width:auto"><input type="checkbox" class="cl-ck scLF" style="width:16px" value="${k}" checked><b>${l}</b><i style="font-style:normal">${e(F[k])}</i></label>`).join('')}</div>
+      ${sec('To Shooting Locations')}<div>${names.length>1?`<label class="sc-ck" style="width:auto"><b>Shooting location</b><select id="scLN" style="width:auto;flex:1" onchange="GroveScout.lockTo('${id}')">${names.map(n=>`<option ${n===cur[0]?'selected':''}>${e(n)}</option>`).join('')}</select></label>`:''}
+        ${LF.filter(([k])=>F[k]).map(([k,l])=>`<label class="sc-ck" style="width:auto"><input type="checkbox" class="cl-ck scLF" style="width:16px" value="${k}" ${recHas(renFrom(id,cur[0]||c.name,X.map(x=>x.set))||cur[0]||c.name,k)?'':'checked'}><b>${l}</b><i style="font-style:normal">${e(F[k])}</i></label>`).join('')}</div>
       ${PW.length?sec('To the Lighting Plan')+`<div><label class="sc-ck" style="width:auto"><input type="checkbox" class="cl-ck" id="scLP" style="width:16px" checked><b>Power sources</b><i style="font-style:normal">${PW.map(p=>e(p.name)+(p.kind==='ext'?' (external)':p.a?` ${e(p.a)} A`:'')).join(' · ')}</i></label></div>`:''}
       ${others.length?sec('Other candidates')+`<div>${others.map(o=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0"><b style="flex:1">${e(o.name)}</b><select class="scLO" data-id="${o.id}" style="width:auto;font:inherit;border:1.5px solid #c9c0b0;padding:4px 6px"><option>On Hold</option><option selected>Dropped</option></select></div>`).join('')}</div>`:''}
       <div class="ft"><span style="align-self:center">${np?`<span class="cl-tg a" style="margin:0">${np} PROBLEM${np===1?'':'S'} ${np===1?'GOES':'GO'} TO THE FIX LIST</span>`:''}</span><button class="cl-btn" style="margin-left:auto" onclick="closeModal()">Cancel</button><button class="cl-btn o" onclick="GroveScout.lockGo('${id}')">Lock</button></div></div>`)}
@@ -331,9 +343,15 @@
   function lockGo(id){const c=get(id);if(!c||!canEdit())return;const picked=[...document.querySelectorAll('#mdl .scLS:checked')].map(x=>x.value);const F=lockFacts(c);const patch={};document.querySelectorAll('#mdl .scLF:checked').forEach(x=>patch[x.value]=F[x.value]);if(patch.contact!=null){patch.ownN=c.owner||'';patch.ownP=c.oPh||'';patch.ownE=c.oEm||''}
     const name=((document.getElementById('scLN')||{}).value||[...new Set(sets().filter(x=>picked.includes(x.set)).flatMap(x=>x.locs))][0]||c.name||'').trim();if(!name){toast('Name the place first');return}
     const sendP=!!(document.getElementById('scLP')||{}).checked;const oth=[...document.querySelectorAll('#mdl .scLO')].map(x=>[x.dataset.id,x.value]);
+    // PL34: locked under a new name, the location these sets sit on takes that name, unless other scenes use it too
+    {const from=renFrom(id,name,picked);if(from){const ls=locSel;renameLoc(from,name);locSel=ls}}
+    // notes are added to what is there, never put in its place
+    if(patch.notes!=null){const now=String((LOCS[name]||{}).notes||'').trim();const add=patch.notes.split(' · ').filter(x=>x&&!now.includes(x)).join(' · ');patch.notes=[now,add].filter(Boolean).join('\n')}
+    // PL32: a day the scout marked no is a day the place can't be used, on the Schedule too
+    {const av=((LOCS[name]||{}).av||[]).filter(a=>a.sc!==id);for(const d in c.free||{}){const iso=((typeof DAYS!=='undefined'&&DAYS[d])||{}).iso;if(c.free[d]==='n'&&iso&&!av.some(a=>a.kind==='out'&&a.from<=iso&&(a.to||a.from)>=iso))av.push({kind:'out',from:iso,to:iso,time:null,note:'',sc:id})}if(av.length||((LOCS[name]||{}).av||[]).length)patch.av=av}
     LOCS[name]=Object.assign({},LOCS[name]||{},patch,{stage:'Locked'});
     // scenes of these sets that sit somewhere else wait for the Schedule, the same as assigning a scene in Locations
-    const q=LQ().slice();const who=(CFAccount.user()||{}).displayName||'';let moved=0;for(const x of sets())if(picked.includes(x.set))for(const sc of x.scs)if(S[sc]&&S[sc].loc!==name){const i=q.findIndex(y=>y.sc===sc);if(i>=0)q.splice(i,1);q.push({sc,to:name,from:S[sc].loc||'',by:who,at:Date.now()});moved++}
+    const q=LQ().slice();const who=(CFAccount.user()||{}).displayName||'';let moved=0;const at=Date.now();for(const x of sets())if(picked.includes(x.set))for(const sc of x.scs)if(S[sc]&&S[sc].loc!==name){const i=q.findIndex(y=>y.sc===sc);if(i>=0)q.splice(i,1);q.push({sc,to:name,from:S[sc].loc||'',by:who,at});moved++}
     const h=H();if(moved)h.put('locq',{t:'locq',ar:'base',w:['loc','sched'],d:{q}});
     // People 56 (1.8 home 15): the scouted minutes become Travel's remembered drive times for the locked place
     try{const T=window.GroveTravel;const mins=v=>{v=String(v||'').toLowerCase();if(!v.trim())return null;let m=0,hit=false;const h_=/(\d+(?:\.\d+)?)\s*h/.exec(v),n_=/(\d+)\s*m/.exec(v);if(h_){m+=Math.round(+h_[1]*60);hit=true}if(n_){m+=+n_[1];hit=true}if(!hit&&/^\s*\d+\s*$/.test(v))return +v;return hit?m:null};
@@ -439,9 +457,9 @@
     free(id,d){if(fzd(id))return;cupd(id,c=>{c.free=Object.assign({},c.free||{});const v=c.free[d]||'';if(v==='y')c.free[d]='n';else if(v==='n')delete c.free[d];else c.free[d]='y'});render()},
     stage(id,st){const c=get(id);if(!c||!canEdit()||c.stage===st)return;if(st==='Locked'){lockHTML(id);return}const was=c.stage;
       cupd(id,x=>{x.stage=st;if(was==='Locked'){for(const p of x.pwr||[])delete p.sent;takeBack(x);delete x.rsnap}});
-      if(was==='Locked'){if(c.loc&&LOCS[c.loc]){LOCS[c.loc]=Object.assign({},LOCS[c.loc],{stage:st});saveSoon()}const q=PQ().filter(y=>y.cand!==id);if(q.length!==PQ().length)setPQ(q);
+      if(was==='Locked'){if(c.loc&&LOCS[c.loc]){{const o=Object.assign({},LOCS[c.loc],{stage:st});if((o.av||[]).some(a=>a.sc===id))o.av=o.av.filter(a=>a.sc!==id);LOCS[c.loc]=o}saveSoon()}const q=PQ().filter(y=>y.cand!==id);if(q.length!==PQ().length)setPQ(q);
         try{if(!allLocked()&&window.GroveTL)GroveTL.setLock('loc','',{undo:true})}catch(x){}}render()},
-    lock:lockHTML,lockGo,
+    lock:lockHTML,lockGo,lockTo,
     openSP(id,p,r){const c=get(id);if(c&&GR())GR().open(c.loc||c.name,p,r)},
     blob(u){const [m,b]=u.split(','),s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:(m.match(/data:([^;]+)/)||[])[1]||'image/jpeg'})},
     cdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();const c=get(id);if(!h||!canEdit()||!c||inUse(c))return;
@@ -463,10 +481,11 @@
     note(id,n2,f,v){tupd(id,t=>{const n=(t.notes||[]).find(x=>x.id===n2);if(n)n[f]=v});render()},
     noteAdd(id,dept,v){tupd(id,t=>{t.notes=(t.notes||[]).concat([{id:'n'+nid(),dept,n:String(v).trim(),set:'',fix:false,own:'',by:'',done:false,ph:[]}])});open.set('d:'+dept,true);render();setTimeout(()=>{const i=document.querySelector(`.cl-add[aria-label="Add a note to ${dept}"]`);if(i)i.focus()},30)},
     noteDel(id,n2){tupd(id,t=>{t.notes=(t.notes||[]).filter(x=>x.id!==n2)});render()},
-    fix(k,f,v){const p=String(k).split('|');
+    fix(k,f,v){const g=f==='n'?null:fixes().find(x=>x.k===k);for(const q of g&&g.ks||[k])this._fix(q,f,v);render()},
+    _fix(k,f,v){const p=String(k).split('|');
       if(p[0]==='r')cupd(p[1],c=>{const l=lines(c,p[2]).find(x=>x.id===p[3]);if(l)l[{own:'fo',by:'fb',done:'fd'}[f]]=v});
       else if(p[0]==='t')tupd(p[1],t=>{const n=(t.notes||[]).find(x=>x.id===p[2]);if(n)n[f]=v});
-      else{const c=cfg();const x=c.fx.find(y=>y.id===p[1]);if(x){x[f]=v;putCfg(c)}}render()},
+      else{const c=cfg();const x=c.fx.find(y=>y.id===p[1]);if(x){x[f]=v;putCfg(c)}}},
     fixAdd(v){const c=cfg();c.fx.push({id:'f'+nid(),n:String(v).trim(),loc:'',own:'',by:'',done:false});putCfg(c);render();setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a fix"]');if(i)i.focus()},30)},
     fixDel(k){const c=cfg();c.fx=c.fx.filter(y=>y.id!==String(k).split('|')[1]);putCfg(c);render()},
     print(on){GroveLook.open(printItems(),on,'Scouting')},
@@ -476,6 +495,7 @@
     tile(){try{const X=sets();if(!X.length)return '';const C=scands();const n=X.filter(x=>setInfo(x,C).n===4).length;return `${n} of ${X.length} sets locked`}catch(x){return ''}},
     newRep,GROUPS,
     // People 65: the candidate that stands for a place (its own, or the one made from Locations); for the way back, the page
+    photosOf(n){const c=scands().find(x=>x.loc===n)||scands().find(x=>!x.loc&&x.name===n);return c?photos(c):[]},
     allLocked,candOf(n){const c=scands().find(x=>x.loc===n)||scands().find(x=>!x.loc&&x.name===n);return c?c.id:null},
     state:()=>({view,rep,cmp,selT,flt}),restore(o){if(!o)return;view=o.view||'Sets to Find';rep=o.rep||null;cmp=o.cmp||null;selT=o.selT||null;flt=o.flt||'All'},
     seed(h,o){const P=(id,t,d)=>h.put(id,{t,ar:'loc',w:['loc'],d});for(const c of o.cands||[]){const d=Object.assign({},c);const id=d.id;delete d.id;P(id,'scand',d)}

@@ -87,7 +87,10 @@
   // a scene saved before the last copy was kept (no sdv): what's typed here isn't wiped by a copy that has nothing there
   const BLANKS=['syn','story','pg'];
   function takeF(s,sd,x,n){const was=s.sdv||null;const chg=[];
-    for(const f of ['pg','ie','dn','set','syn','e8','mods','story']){const nv=sd[f];
+    // IM9: a synopsis typed here stays; a different one from Script Desk waits beside it (s.synN) until it is used or dismissed
+    const txt=v=>String(v||'').replace(/\s+/g,' ').trim(),synOwn=txt(s.syn)&&txt(s.syn)!==txt(sd.syn)&&(!was||txt(s.syn)!==txt(was.syn));
+    if(synOwn&&txt(sd.syn)&&(!was||txt(was.syn)!==txt(sd.syn)))s.synN=sd.syn;else if(s.synN&&(!synOwn||txt(s.synN)!==txt(sd.syn)))delete s.synN;
+    for(const f of ['pg','ie','dn','set','syn','e8','mods','story']){const nv=sd[f];if(f==='syn'&&synOwn)continue;
       const same1=f==='set'?(a,b)=>dash(a)===dash(b):same;
       if(!was){if(!same1(s[f],nv)&&!(BLANKS.includes(f)&&(nv==null||nv==='')&&s[f])){s[f]=JSON.parse(JSON.stringify(nv));}continue}
       const mine=!same1(s[f],was[f]);const theirs=!same1(was[f],nv);
@@ -97,7 +100,7 @@
       s[f]=JSON.parse(JSON.stringify(nv));chg.push(LBL[f]||f)}
     for(const f of ['rel','ask','of','part','base','pt','pts','once','tods']){if(sd[f])s[f]=sd[f];else delete s[f]}
     s.sdv=JSON.parse(JSON.stringify(sd));return chg}
-  function renameScene(a,b){a=String(a);b=String(b);if(!S[a]||S[b])return;S[b]=S[a];delete S[a];
+  function renameScene(a,b){a=String(a);b=String(b);if(!S[a]||S[b])return;S[b]=S[a];delete S[a];if(window.GroveGone)GroveGone.sceneMoved(a,b);
     // (the two-step move goes through '__mv' names: matchScenes moves the paperwork itself, all numbers at once)
     if(window.GroveLinks&&!/^__mv/.test(a+'\n'+b)&&!b.startsWith('__mv'))try{GroveLinks.sceneRen(a,b)}catch(x){console.error(x)}
     for(const d in BOARD)for(const r of BOARD[d]||[])if(r.t==='STRIP'&&String(r.sc)===a)r.sc=typeof r.sc==='number'&&String(+b)===b?+b:b;
@@ -184,7 +187,7 @@
   /* renames made in Script Desk (Dec 16, P10): o.ren = [{c, tc, from, to, at}] (c 'cast' or a category's name). The cast member
      keeps its number, actor and contacts; the element keeps its id, details and every link; a Featured Extra's or Background tag's
      people, casting and release follow. Applied once each (link.ren keeps what was taken in). */
-  function applyRen(L,notes){if(!Array.isArray(L)||!L.length)return;const done=[];
+  function applyRen(L,notes,lbl){if(!Array.isArray(L)||!L.length)return;const done=[];
     for(const r of L){if(!r||!r.from||!r.to)continue;
       if(r.c==='cast'){if(r.tc&&r.tc!=='cast')continue;const a=castKey(r.from),b=castKey(r.to);if(!a||!b||a===b)continue;
         const ka=Object.keys(CAST).find(k=>castKey(CAST[k].ch)===a);const kb=Object.keys(CAST).find(k=>castKey(CAST[k].ch)===b);
@@ -193,7 +196,7 @@
       if(Object.values(EL).some(x=>x!==e&&x.cat===c&&x.name.toLowerCase()===String(r.to).toLowerCase()))continue;
       const was=e.name;e.name=String(r.to).trim();e.name=e.name[0].toUpperCase()+e.name.slice(1);delete e.gnm;done.push(was+' → '+e.name);
       try{if(window.GroveLinks)GroveLinks.elRenamed(e,was)}catch(x){console.error(x)}}
-    if(done.length&&notes)notes.push('Script Desk: renamed '+list(done))}
+    if(done.length&&notes)notes.push((lbl||'Script Desk')+': renamed '+list(done))}
 
   /* A draft that was reviewed before it came in (rec 54, grove-draft.js). GroveSD.decide(D, fn) runs fn (which takes the draft in) with
      D = {pair:{sid: the scene here}, keep:[cut scenes that stay], f:{scene: [what was ignored: head, syn, e8, cast, text]}, look: gets at = {number before: number now}}, scenes named by
@@ -206,7 +209,7 @@
     {const no=new Set(((typeof PROD!=='undefined'&&PROD&&PROD.sd)||{}).no||[]);if(no.size)o=Object.assign({},o,{scenes:(o.scenes||[]).filter(x=>!no.has(x.sid))})}
     if(D)for(const k in S){S[k]._rk=k;B0[k]=JSON.parse(JSON.stringify(S[k]));if(SCRIPTS[k])T0[k]=JSON.parse(JSON.stringify(SCRIPTS[k]))}
     const noPg=[];const out={notes:[],removed:false};const added=[],upd=[],cut=[],held=[],castGone=[],moved=[],elGone=[];
-    foldCats();if(window.GroveHire)o=GroveHire.applyMoves(o);applyRen(o.ren,out.notes);
+    foldCats();if(window.GroveHire)o=GroveHire.applyMoves(o);applyRen(o.ren,out.notes,lbl);
     // a name changed here and not yet taken in by Script Desk: its old name still finds the same cast member
     const names={};for(const k in CAST)if(CAST[k].gch)names[castKey(CAST[k].gch.from)]=+k;for(const k in CAST)names[castKey(CAST[k].ch)]=+k;
     {const sdCast=new Set();for(const x of o.scenes||[])for(const nm of x.cast||[])sdCast.add(castKey(nm));for(const k in CAST)if(CAST[k].gch&&sdCast.has(castKey(CAST[k].ch)))delete CAST[k].gch;
@@ -412,6 +415,9 @@
   // a tag is added on Return, or when a suggestion is picked from the list (never from half-typed text left behind)
   function modPick(sc,el){const v=String(el.value||'').trim().toUpperCase();if(v&&(window.GroveSlug?GroveSlug.MODS:[]).includes(v))modAdd(sc,v)}
   function modRm(sc,i){const s=S[sc];if(!s)return;modsSet(sc,(s.mods||[]).filter((x,j)=>j!==i))}
+  // what Script Desk has for a scene's synopsis, beside the one typed here: ✦ uses it, ✕ keeps hers and isn't asked again
+  function synBox(sc){const s=S[sc];if(!s||!s.synN)return '';const K=esc2(String(sc).replace(/'/g,"\\'"));return `<div class="csug" data-syn="1"><button class="cacc" title="Use the Script Desk synopsis" onclick="GroveSD.synTake('${K}',1)">✦ ${esc2(s.synN)}</button><button class="crej" title="Keep this one" aria-label="Keep this one" onclick="GroveSD.synTake('${K}',0)">✕</button></div>`}
+  function synTake(sc,ok){const s=S[sc];if(!s||!s.synN)return;if(ok)s.syn=s.synN;delete s.synN;render();saveSoon()}
   function seen(sc){const s=S[sc];if(!s)return;delete s.sdChg;render();saveSoon()}
   {const st=document.createElement('style');st.textContent=`.hdtag{display:inline-block;border:1px solid #111;color:#111;background:rgba(255,255,255,.65);font-size:9.5px;font-weight:700;padding:0 4px;border-radius:3px;margin-right:5px;vertical-align:1px}
     .sdchg{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bd5103;margin-right:5px;vertical-align:1px}.sdchgbox{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff4ec;border-left:4px solid #bd5103;padding:6px 8px;margin-bottom:8px}
@@ -426,8 +432,8 @@
           else if(loc!=null)GroveData.putPersonal('_defaults',k,loc)}}catch(e){done=false}};
     const tm=setInterval(()=>{if(done)clearInterval(tm);else go()},3000);setTimeout(go,800)}
   // Unlink: every scene, cast member and element becomes the production's own, with everything on it as it is (its script text too)
-  function plain(){for(const k in S){const s=S[k];if(s.src!=='sd')continue;s.src='hand';for(const f of ['sdEls','sdc','sdv','sdHd','sdChg','rmd','ask','gEd','ssx'])delete s[f];if(s.cut)delete s.cut;
+  function plain(){for(const k in S){const s=S[k];if(s.src!=='sd')continue;s.src='hand';for(const f of ['sdEls','sdc','sdv','sdHd','sdChg','rmd','ask','gEd','ssx','synN'])delete s[f];if(s.cut)delete s.cut;
       for(const f of ['risk','safe'])for(const t of s[f]||[])if(t.src==='sd')t.src='g'}
     for(const k in CAST){const c=CAST[k];delete c.sd;delete c.gch;delete c.gmv;delete c.minSd}for(const e of Object.values(EL)){delete e.sd;delete e.gnm;delete e.gmv;delete e.al;delete e.minSd}for(const k in SUGC)delete SUGC[k]}
-  window.GroveSD={decide,sdNum,castKey,scripts,refs,leave,plain,foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
+  window.GroveSD={synBox,synTake,decide,sdNum,castKey,scripts,refs,leave,plain,foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
 })();

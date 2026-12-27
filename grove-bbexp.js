@@ -65,7 +65,7 @@
   const FORMAP={'EXPENDABLES':'ELECTRIC','CRAFT SERVICE & CATERING':'CATERING & CRAFTY','VEHICLES':'TRANSPORTATION','LIGHTING':'ELECTRIC','GRIP & ELECTRIC':'GRIP','SFX':'SET OPERATIONS','VIDEO VILLAGE':'CAMERA'};
   const forOf=d=>{const k=String(d||'').toUpperCase();return FORMAP[k]||(DEPT_ACCT[k]?k:d||'')};
   const title=t=>String(t||'').toLowerCase().replace(/(^|[\s&·])(\w)/g,(m,a,b)=>a+b.toUpperCase());
-  function people(){try{return (H().all('pp')||[]).filter(r=>r.d&&(!window.GroveGone||GroveGone.live(r.id))&&r.d.name&&r.d.kind!=='vendor').map(r=>({id:r.id,name:r.d.name,dept:((r.d.roles||[])[0]||{}).dept||'',title:((r.d.roles||[])[0]||{}).title||(r.d.kind==='cast'?'Cast':r.d.role||'')}))}catch(z){return []}}
+  function people(){try{return GrovePeople.named().filter(p=>p.kind!=='vendor').map(p=>({id:p.id,name:p.name,dept:((p.roles||[])[0]||{}).dept||'',title:((p.roles||[])[0]||{}).title||(p.kind==='cast'?'Cast':p.role||'')}))}catch(z){return []}}
   function forDept(f){if(!f)return '';if(DEPT_ACCT[f])return f;const p=people().find(z=>z.id===f);return p?p.dept:''}
   function forName(f){if(!f)return '';if(DEPT_ACCT[f])return title(f);const p=people().find(z=>z.id===f);return p?p.name:''}
   function forAcct(f){const d=forDept(f);return DEPT_ACCT[d]||''}
