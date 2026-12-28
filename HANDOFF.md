@@ -17,7 +17,7 @@ The report names each failure and its home. Before starting, a build looks up it
 - The Plan Timeline stays in Festival Plan, restyled as Mock 6 draws it (rec 130, her answer Dec 27: keep both). The Road to Screen shows festival deadlines only.
 - She sees laptop and phone screenshots before anything merges.
 
-## STAGE B (13) PART 2, UNMARKED ITEMS: BUILT AND LIVE (Dec 28, board-v1798447757). STAGE B IS FINISHED. NEXT FOR THE GROVE: STAGE C (1), SHARED PIECES, `design/shared-pieces/PROMPT.md`
+## STAGE B (13) PART 2, UNMARKED ITEMS: BUILT AND LIVE (Dec 28, board-v1798448417). STAGE B IS FINISHED. NEXT FOR THE GROVE: STAGE C (1), SHARED PIECES, `design/shared-pieces/PROMPT.md`
 Her prompt: `design/unmarked-fixes/PART-2.md`. Logic only. No tool file added, no database rule changed, nothing Script Desk or Shot Plot reads changed.
 **Already right:** CR10, CR23, CT7, PD69. **Built:** CR9, CR22, CR25, CR35, CR55, CT13, CT30, CT31, CT33, PL47, PD41, PD42, PD43, PD50, PD65, PD67.
 **Screen halves, for Stage C:** CT13, CT31, CT33 (Call Sheets; Travel and Map), PL47 (Locations and Scouting). Their logic is live; only how they look is left.
@@ -31,6 +31,7 @@ Her prompt: `design/unmarked-fixes/PART-2.md`. Logic only. No tool file added, n
 **Tested:** `un13` 54 (1440, 1280, 390, on both sample films), `un13old` 15 (a production saved, signed, sent and locked by 7b798b9 on 8003), `un13two` 12, `un13blank` 11; older: cpl 112, credits 152, creditlock 8, sign 148, rights 81, cslogic 60, ct8 78, hat3 224, hublogic 50, tlsteps 91, pbk 147, bud2 188, blogic 61, deliv 90, fest 130, fest11 36, s10 69, loc8 85, dprlock 17, g2 47, slogic 50, nyu13 47, helper (1280 and 390), clr. Corrected: `saf` (a specialist is on the crew list once, under Stunts).
 **The sample's own travel plan (CT30):** `jb.mjs` takes it off for the older tests, which bring their own; `KEEPTRV=1` keeps it.
 **Not tested / failing, with their homes (Final Fixes, After All Builds):** `tmap` needs a file, `yr.js`, that isn't in the repo, so the Travel map's own test was not rerun · `s10`'s Crowd Notice step can lose a click when two tests run at once; alone it passes.
+**For Stage C, Credits (GS77, older than this build):** in the Credit List a name with wide letters loses its last one in its box (the name is right in prints). Cause: the box is sized by the number of characters.
 
 ## OLDER DRAFTS (Arsh Dhillon, Dec 28, 2026, agreed 12:21 AM): BUILT AND LIVE, with scriptdesk-v75
 She wrote synopses on Draft 1 after importing Draft 2, then linked Draft 1 here. An older draft never sends, so what she linked was a stale copy, and Draft 2 wrote over it as soon as it opened.
