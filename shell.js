@@ -549,7 +549,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   function openChange(i){const b=$('gPrompt');const c=b&&(b._changes||[])[i];closePrompt();if(!c)return;const t=c.ar==='seq'?'seq':'sched';tool(t);
     if(c.men&&window.GroveComments)GroveComments.show(t,c.on)}
 
-  function tool(id,pg){shut();if(id==='fin'){if(window.GroveBBCash)GroveBBCash.openFin();if(window.GroveBB)GroveBB.go('Cash Flow & Financing');id='budget'}const t=D().tool(id);if(!t||!t.live||!H)return;if(AL()&&GroveAlone.away(id,pg))return;const b=$('gPrompt');if(b)b.remove();
+  function tool(id,pg){shut();if(id==='fin'){if(window.GroveBBCash)GroveBBCash.openFin();if(window.GroveBB)GroveBB.go('Cash Flow & Financing');id='budget'}const t=D().tool(id);if(!t||!t.live||!H)return;if(AL()&&GroveAlone.away(id,pg))return;if(window.GroveSide&&view==='tool'&&GroveBoard.tool()!==id)GroveSide.close();const b=$('gPrompt');if(b)b.remove();
     const was=view==='tool'?GroveBoard.tool():null;if(was){if(was!==id)prev={tool:was,page:curPage()}}
     else if(!landing){if(view==='hub')prev={v:'hub'};else if(view==='stage')prev={v:'stage',stage};else if(view==='team'&&window.GroveTeam&&GroveTeam.here())prev=GroveTeam.here()}
     view='tool';at({pid:H.id,view:'tool'});$('gShell').hidden=true;/* one header at a time, so its marks are never drawn on a hidden one */{const g=$('gShell').querySelector('.gtop');if(g)g.remove()}if(H.hold)H.hold();GroveBoard.show(H,id,pg)}

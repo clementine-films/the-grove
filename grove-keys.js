@@ -51,6 +51,8 @@
     L.sort((a,b)=>z(b)-z(a)||(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?1:-1));const top=L[0];
     if(top.id==='gJump'){top.hidden=true;return true}
     if(top.id==='gPrompt'&&window.GroveShell){GroveShell.closePrompt();return true}
+    // a panel's own ✕ first: the Shot List's and Lighting Plan's is not a button, and Esc then pressed the first chip's ✕ (it took the shot's Type off)
+    if(top.matches('.panel')){const pc=top.querySelector('.pclose');if(pc&&vis(pc)){pc.click();return true}}
     const btn=[...top.querySelectorAll('button,a,[role=button]')].find(b=>vis(b)&&(/^(close|cancel)/i.test(b.getAttribute('aria-label')||b.title||'')||/^(✕|×|✖|Close|Cancel|Done)$/.test(b.textContent.trim())||b.matches('[data-cancel],.x,.close,.cls')));
     if(btn){btn.click();return true}
     if(top.classList.contains('menu')||top.hasAttribute('hidden')){top.hidden=true;return true}

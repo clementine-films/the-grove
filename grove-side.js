@@ -12,7 +12,7 @@
   const count=b=>{const c=b.querySelector('.badge,.cnt');return c?c.textContent.trim():''};
   let sig='';
   function toggleBtn(side,w){let b=side.querySelector(':scope>.gsd-t');const shut=w.classList.contains('collapsed');
-    if(!b){b=document.createElement('button');b.type='button';b.className='gsd-t';b.onclick=()=>GroveShell.side();side.prepend(b)}
+    if(!b){b=document.createElement('button');b.type='button';b.className='gsd-t';b.onclick=()=>{if(auto){auto=false;kept=true;document.querySelector('.wrap').classList.remove('collapsed')}else GroveShell.side()};side.prepend(b)}
     const t=shut?'›':'‹';if(b.textContent!==t){b.textContent=t;b.title=shut?'Show the Menu':'Hide the Menu';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(!shut))}}
   // the Page picker, drawn from the side menu as it stands
   function picker(side){const box=document.querySelector('#gStgRow .gz-pk');if(!box)return;const navs=[...side.querySelectorAll('.nav')];
@@ -31,9 +31,30 @@
   function room(){const r=$('gStgRow'),m=$('main');if(!r||!m)return;const h=MQ.matches&&!r.hidden&&r.getClientRects().length?r.offsetHeight:0;if(h!==H0){H0=h;document.documentElement.style.setProperty('--gtop',h+'px')}follow()}
   function follow(){const r=$('gStgRow'),m=$('main');if(!r||!m)return;r.style.transform=MQ.matches&&m.scrollTop>0?`translateY(${-Math.min(m.scrollTop,H0+4)}px)`:''}
   function paint(){const side=$('side'),w=document.querySelector('.wrap');if(!side||!w)return;if(side.querySelector('.nav'))toggleBtn(side,w);picker(side);room()}
+  // ---- a panel never covers the page: tables wider than what is left tighten to fit (print previews and day grids keep their own box)
+  const KEEP='.prprev,.prpage,.page,.dq-stage,.sd-pv,.pgw,.cl-pg,.wbp,#prbody,.dood,.gcal,.bd,.bn,.scgrid';
+  const pan=()=>{const p=$('panel');return !!(p&&p.classList.contains('open'))||document.body.classList.contains('gcmopen')};
+  // the last step, for the widest tables on a small laptop: the side menu closes to its edge while the panel is open, and comes back with it
+  let auto=false,kept=false;const wr=()=>document.querySelector('.wrap');
+  function tuck(on){const w=wr();if(!w)return false;if(on){if(kept||w.classList.contains('collapsed'))return false;auto=true;w.classList.add('collapsed');return true}if(auto&&w.classList.contains('collapsed')&&localStorage.getItem('g.side')!=='0')w.classList.remove('collapsed');auto=false;kept=false}
+  function fit(again){const m=$('main');if(!m)return;const T=[...m.querySelectorAll('table')].filter(t=>!t.closest(KEEP)&&!t.parentElement.closest('table'));
+    if(MQ.matches||!pan()){for(const t of T)if(t.classList.contains('gz-fit'))t.classList.remove('gz-fit','gz-fit2');if(auto||kept)tuck(false);return}
+    let left=false;
+    const c=getComputedStyle(m),room=m.getBoundingClientRect().left+m.clientWidth-parseFloat(c.paddingRight)+1;
+    for(const t of T){if(!t.getClientRects().length)continue;const over=()=>{let b=room;for(let x=t.parentElement;x&&x!==m;x=x.parentElement){if(/auto|scroll|hidden/.test(getComputedStyle(x).overflowX)){b=Math.min(b,x.getBoundingClientRect().left+x.clientLeft+x.clientWidth+1);break}}return t.getBoundingClientRect().right>b};
+      t.classList.remove('gz-fit','gz-fit2');if(over()){t.classList.add('gz-fit');if(over()){t.classList.add('gz-fit2');if(over())left=true}}}
+    if(left&&again!==1&&tuck(true))fit(1)}
+  // the Board draws its own columns; drawn again only when the room for it has changed
+  let bw=0;function board(){if(MQ.matches||typeof bdRoom!=='function'||typeof schTab==='undefined'||page!=='Schedule'||schTab!=='Board'||!document.querySelector('#main .dayblock'))return;const r=bdRoom();if(r&&Math.abs(r-bdAvail)>1&&r!==bw){bw=r;if(window.GroveKeep&&GroveKeep.pressed&&GroveKeep.pressed())return void setTimeout(()=>{bw=0;board()},120);render();bw=0}}
+  const refit=()=>{fit();board()};
+  // ---- leaving a page or tool closes its panel, by the panel's own ✕ (Esc: closeTop in grove-keys.js)
+  const xOf=()=>{const p=$('panel');return p&&p.classList.contains('open')?[...p.querySelectorAll('.pclose,.x,[aria-label="Close"]')].find(b=>b.getClientRects().length&&/^\s*[✕×✖]\s*$/.test(b.textContent)):null};
+  function close(){const x=xOf();if(x)x.click();return !!x}
+  document.addEventListener('click',ev=>{const n=ev.target.closest&&ev.target.closest('#side .nav');if(n&&!n.classList.contains('on'))close()},true);
   function start(){const side=$('side'),m=$('main'),w=document.querySelector('.wrap');if(!side||!m)return;
     new MutationObserver(()=>paint()).observe(side,{childList:true,subtree:true,characterData:true});
     new MutationObserver(()=>paint()).observe(w,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(()=>fit()).observe(m,{childList:true,subtree:true});new MutationObserver(refit).observe($('panel'),{attributes:true,attributeFilter:['class']});new MutationObserver(refit).observe(document.body,{attributes:true,attributeFilter:['class']});new MutationObserver(refit).observe(w,{attributes:true,attributeFilter:['class']});let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(refit,120)});
     m.addEventListener('scroll',follow,{passive:true});MQ.addEventListener('change',()=>{H0=-1;sig='';paint()});addEventListener('resize',()=>room());
     // a finger that starts on the stage row or the picker still scrolls the page
     let y0=null;document.addEventListener('touchstart',ev=>{y0=MQ.matches&&ev.touches.length===1&&ev.target.closest&&ev.target.closest('#gStgRow')?ev.touches[0].clientY:null},{passive:true});
@@ -41,5 +62,5 @@
     if(window.ResizeObserver)new MutationObserver(()=>{const r=$('gStgRow');if(r&&!r._gso){r._gso=new ResizeObserver(()=>room());r._gso.observe(r)}}).observe(document.body,{childList:true});
     paint()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-  window.GroveSide={paint,room};
+  window.GroveSide={paint,room,fit,close};
 })();
