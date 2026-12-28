@@ -1538,7 +1538,7 @@
           {t:`Change sc ${top} so it doesn’t rest on it`,kind:'asked',kd:'Swap a prop',rx:{sc:top,blk:[{k:'rem',v:'nd:'+n.id}]},kk:'prop',by:'d',rows:[['story','Sc '+top,`Weight ${scW(o,top)} · ${WTN[scW(o,top)]}`],['ppl','People',`Check with ${dirN()}`]]}],cell:['Gear & Needs',d0||'prep']})})})},
   // cards and drives: cards free to reuse against what a shoot day uses · drives named against the copies wanted
   function media(o,F,out){const nx=F.dk.filter(d=>F.dIso(d)&&F.dIso(d)>=F.td)[0];const by=nx?F.dCall(nx):null;const who=crewWith(/\b(dit|media manager|loader|data wrangler|2nd ac|second ac)\b/i)||dpFull()||'';
-    const copies=safe(()=>GrovePost.copies(),null);const drv=safe(()=>GrovePost.drives(),[])||[];
+    const drv=safe(()=>GrovePost.drives(),[])||[];const copies=safe(()=>GrovePost.copies()||(drv.length?GrovePost.need():null),null);
     if(copies&&drv.length<copies&&(nx||F.dk.length))out.q.push({id:'drives',t:`The footage needs ${plural(copies,'copy','copies')} and ${drv.length?plural(drv.length,'drive')+' '+(drv.length===1?'is':'are'):'no drive is'} named`,f:'Name the drives in the Post Schedule’s Hand-off',o:who,go:['postsch','Hand-off'],by});
     if(!nx)return;const own=cardsOwned();if(!own)return;const shot=F.dk.filter(d=>F.dIso(d)&&F.dIso(d)<=F.td).map(d=>[d,cardsUsed(d)]).filter(r=>r[1]>0);if(!shot.length)return;
     const per=Math.max(...shot.map(r=>r[1]));const held=cardsHeld();const free=Math.max(0,own-held.length);if(free>=per)return;
@@ -1577,8 +1577,8 @@
   const camCards=d=>{if(!safe(()=>H().get('os~'+d),null))return [];return (safe(()=>GroveOnset.feed(+d).cards,[])||[]).filter(c=>c.fmt!=='Film')};
   const dprMedia=d=>{const r=safe(()=>H().get('dpr~'+d),null);const m=(r&&r.d&&r.d.media)||{};const nv=k=>m[k]!=null&&m[k]!==''?parseFloat(m[k])||0:null;return {cards:nv('cards'),bk:nv('bk'),drv:m.drv||''}};
   const cardsUsed=d=>{const m=dprMedia(d);return m.cards!=null?m.cards:camCards(d).length};
-  // cards whose footage isn't on enough drives yet (copies wanted, or every drive when no number is typed)
-  function cardsHeld(day){const cols=(safe(()=>GrovePost.drives(),[])||[]);const ks=cols.length?cols.map(x=>x.k):['d1','d2'];const need=Math.min(ks.length,safe(()=>GrovePost.copies(),null)||ks.length)||ks.length;
+  // cards whose footage isn't on enough drives yet (the copies wanted in Post Schedule's Hand-off, one rule for every tool)
+  function cardsHeld(day){const ks=(safe(()=>GrovePost.cols(),[])||[]).map(x=>x.k);const need=safe(()=>GrovePost.need(),2);
     const L=(safe(()=>GroveOnset.cardsAll(),[])||[]).filter(c=>day==null||String(c.d)===String(day)).filter(c=>{const tk=c.x||{};return ks.filter(k=>tk[k]).length<need});L.need=need;return L}
   const STB=[['none','Nobody suitable found yet'],['no','Found, but they said no or went quiet'],['dir','Found, but the director hasn’t chosen'],['cost','Found, but it costs more than the line'],['days','Found, but not free on the days needed']];
   // the Stuck item's options, in the Brief's order. A Preferred trait may loosen; an Essential or an ethical element never does.

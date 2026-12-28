@@ -355,7 +355,7 @@
     const n=document.querySelector(`.tl-cv .tl-it[data-id="${CSS.escape(id)}"]`);if(n){if(a&&a.classList&&a.classList.contains('tl-it'))n.focus({preventScroll:true});n.scrollIntoView({block:'nearest',inline:'nearest'})}return true}
 
   // ---------- the Schedule's Calendar shows the shoot-related milestones (Pre-Production and Physical Production lanes)
-  function calItems(){const h=H();if(!h||!h.canSee('tl'))return [];try{return items(h).filter(x=>!x.ro&&x.d&&(x.stage==='pre'||x.stage==='phys')).map(x=>({name:x.name,iso:x.d,iso2:x.d2,firm:x.firm,done:x.done,id:x.id}))}catch(x){return []}}
+  function calItems(){const h=H();if(!h||!h.canSee('tl'))return [];try{return items(h).filter(x=>x.d&&(x.bk||(!x.ro&&(x.stage==='pre'||x.stage==='phys')))).map(x=>({name:x.name,iso:x.d,iso2:x.d2,firm:x.firm,done:x.done,id:x.id}))}catch(x){return []}}
   // what's next, for the Hub, stage pages (and later The Squeeze): milestones and program dates not done
   function upcoming(h){try{if(!h.canSee('tl'))return [];return items(h).filter(x=>x.d&&!x.done&&(!x.ro||x.src==='Program calendar')&&!x.win).map(x=>[x.name,x.d])}catch(x){return []}}
 

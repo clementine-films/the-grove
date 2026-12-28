@@ -469,7 +469,9 @@
     const L=[];if(ref)L.push(`${ref} last year’s`);if(np)L.push(`${np} not posted`);if(!ref&&!np&&rd)L.push(`${rd} rule${rd===1?'':'s'} to check`);return L.join(' · ')||'All checked'}
 
   // ---------- Industry people (People & Vendors) for contacts, recommended-by and attending
-  function industry(){try{return window.GroveHome&&GroveHome.industry?GroveHome.industry():[]}catch(x){return []}}
+  // they're in the signed-in person's own account: read once here too, so a production opened straight from a link has them
+  let indOn=false;function industry(){if(!indOn&&window.GroveHome&&GroveHome.loadAccount&&window.CFAccount&&CFAccount.user&&CFAccount.user()){indOn=true;Promise.resolve(GroveHome.loadAccount()).then(()=>{if(window.GroveFest&&GroveFest.redraw)GroveFest.redraw()}).catch(()=>{indOn=false})}
+    try{return window.GroveHome&&GroveHome.industry?GroveHome.industry():[]}catch(x){return []}}
 
   // ---------- library page (Home › Rules & Requirements › Festivals)
   let q='',flt='',SW={acct:true,film:false},cur=null,addOpen=false,hl=null,shut={};

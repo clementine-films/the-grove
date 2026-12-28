@@ -140,14 +140,18 @@
     return []}
   const WHERE={pcast:['Print cast list','GroveWrap.printCast()'],ptime:['DPRs',`GroveShell.tool('dpr')`],budget:['Budget & Books',`GroveShell.tool('budget');GroveBB.tab('Print & Reports')`]};
   // performers: cast and featured extras (background too on Micro-Budget, where everyone signs)
+  const bgToo=()=>agreement()==='MICRO';
   function performers(){const L=[];const P=window.GrovePeople;if(!P||typeof CAST==='undefined')return L;
     Object.keys(CAST).sort((x,y)=>(+x||0)-(+y||0)).forEach(k=>{let p=null;try{p=P.castPP(k)}catch(x){}const nm=p?P.nameOf(p):'';if(!nm)return;L.push({pid:p.id,key:'c'+k,name:nm,role:(CAST[k]||{}).ch||'',union:p.union||'',kind:GroveHire.ofCast(k)})});
     try{P.dpRoles().forEach(r=>{const p=P.dpPP(r);if(p&&p.name)L.push({pid:p.id,key:'d'+r,name:p.name,role:r,union:p.union||'',kind:GroveHire.ofRole(r)||'Featured Extra'})})}catch(x){}
+    if(bgToo()&&window.GroveClear&&H().canSee('clear'))for(const r of safe(()=>GroveClear.rows(),[]))if(r.g==='Background'&&r.id&&r.n&&!r.nn&&!r.gone)L.push({pid:r.id,key:'b'+r.id,name:r.n,role:r.as&&r.as!=='Background'?r.as:'Background',union:'',kind:'Background',days:(r.days||[]).map(Number)});
     return L}
   // the days each performer worked: shoot days already past (or with a DPR filed) where the DPR lists them
   function worked(){const out={},t=today();if(!window.GroveDPR)return out;
     for(const d of days()){const iso=isoOf(d);if(!(GroveDPR.filed(d)||(iso&&iso<t)))continue;let rows=[];try{rows=GroveDPR.castTimes(d)}catch(x){continue}
       for(const r of rows)(out[r.key]=out[r.key]||[]).push({d,iso,T:r.T})}
+    // background have no row of times on the DPR: the days they were booked that have been shot
+    for(const p of performers())if(p.days)for(const d of p.days){const iso=isoOf(d);if(iso&&iso<t)(out[p.key]=out[p.key]||[]).push({d,iso,T:null})}
     return out}
   const runs=ks=>{const out=[];for(let i=0;i<ks.length;i++){let j=i;while(j+1<ks.length&&ks[j+1]===ks[j]+1)j++;out.push(j>i+1?`${ks[i]}–${ks[j]}`:j>i?`${ks[i]}, ${ks[j]}`:`${ks[i]}`);i=j}return out.join(', ')};
   function unionHTML(){const ag=agreement();if(!ag)return `<div class="wr-top"><h1>Union</h1></div><div class="wr-empty">No union agreement on this production.</div>`;
@@ -161,8 +165,8 @@
     const add=ed?`<tr><td></td><td colspan="3"><input class="wr-add" aria-label="Add an item" placeholder="Add an item…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveWrap.unAdd(this.value)"></td></tr>`:'';
     let g=grp('pk','Closing packet',items.length?`${nd} of ${items.length} done`:'',tbl([44,null,110,170],['','','Done',''],items.map(row).join('')+add),'',2);
     if(P.length){const sag=pid=>window.GroveClear&&H().canSee('clear')?safe(()=>GroveClear.sagFor(pid),[]):[];
-      const rows=P.map(p=>{const w=Wk[p.key]||[];const typed=w.filter(x=>Object.values(x.T).some(v=>v&&v.typed)).length;
-        return `<tr><td><b>${e(p.name)}</b></td><td>${e(p.role)}${['Principal','Supporting'].includes(p.kind)?'':tag(p.kind.toUpperCase(),'k')}</td><td>${e(p.union||'')}</td><td>${w.length?`Day${w.length>1?'s':''} ${runs(w.map(x=>x.d))}`:''}</td><td>${w.length?`${typed} of ${w.length} typed`:''}</td></tr>`}).join('');
+      const rows=P.map(p=>{const w=Wk[p.key]||[];const typed=w.filter(x=>x.T&&Object.values(x.T).some(v=>v&&v.typed)).length;
+        return `<tr><td><b>${e(p.name)}</b></td><td>${e(p.role)}${['Principal','Supporting'].includes(p.kind)?'':tag(p.kind.toUpperCase(),'k')}</td><td>${e(p.union||'')}</td><td>${w.length?`Day${w.length>1?'s':''} ${runs(w.map(x=>x.d))}`:''}</td><td>${w.length&&!p.days?`${typed} of ${w.length} typed`:''}</td></tr>`}).join('');
       g+=grp('perf','Performers',P.length,tbl([null,190,170,120,120],['Name','Role','Union','Days worked','Times on DPRs'],rows),'',2)}
     return o+`<div class="wr-gs">${g}</div>`}
 
@@ -173,7 +177,8 @@
   /* Close-Out (approved Dec 21, design/print-group3). Two different questions, two shapes: WHEN = everything with a date in one
      closed box (Late beside Due This Week); WHAT KIND OF JOB = everything else, one section each. An item prints once.
      Things going back are one line with the count; the items themselves print on Returns. */
-  function closeDoc(){const R=rec(),F=facts(),t=today(),cp=GroveHouse.cap;
+  // mon0: for someone who may not see money (a Wrap Book recipient), what's owed and its amounts are left out
+  function closeDoc(mon0){const R=rec(),F=facts();if(mon0)F.money=[];const t=today(),cp=GroveHouse.cap;
     const D=[],later=I(new Date(D0(t).getFullYear(),D0(t).getMonth(),D0(t).getDate()+7)),secs=[];const date=(d,n,x)=>{if(!D0(d))return false;D.push({d,n,x:x||''});return true};
     const dl=R.dl.filter(x=>!x.done&&!date(x.d,x.n)).map(x=>({n:x.n}));
     const nOut=F.out.length+(F.school?1:0),rl=[];if(nOut){const ds=F.out.map(r=>r.ret).concat(F.school?[F.school.back]:[]).filter(Boolean).sort();const n=`Return ${plural(nOut,'thing')} still out`;if(!date(ds[0],n,'See Returns'))rl.push({n,d:'See Returns'})}
@@ -195,7 +200,7 @@
   function src(kind){return ()=>{const c=th();let out='',lbl='';const w=typeof wmCfgB==='function'?wmCfgB():{};
     if(kind==='cast'){lbl='Cast List';const P=performers(),Wk=worked();
 out=GroveHouse.plain({title:'Cast List',right:GroveHouse.cnt(P.length,'Performer')+(AG[agreement()]||''),none:'No One Named Yet',secs:[{cols:[['Name','minmax(0,1.2fr)'],['Role','minmax(0,1fr)'],['Union','minmax(0,1fr)'],['Days Worked','minmax(0,1.1fr)'],['First Day','70px'],['Last Day','70px']],g:[['Principal and Supporting',['Principal','Supporting']],['Day Players',['Day Player']],['Featured Extras and Background',['Featured Extra','Background']]].map(([g,K])=>[g,P.filter(p=>K.includes(p.kind))]).filter(g=>g[1].length).map(([g,Q])=>[g,Q.map(p=>{const W=Wk[p.key]||[];return [{b:p.name},GroveHouse.tc(p.role),p.union,W.length?`${W.length}, Day${W.length>1?'s':''} ${runs(W.map(x=>x.d))}`:'None Yet',W[0]?md(W[0].iso):'',W.length?md(W[W.length-1].iso):'']})])}]})}
-    else{lbl='Close-Out';out=closeDoc()}
+    else{lbl='Close-Out';out=closeDoc(kind==='close0')}
     return {h:out,sel:out?[[kind,lbl]]:[],opt:{bw:!!w.bw,prep:''},file:typeof groveFile==='function'?groveFile(lbl):lbl}}}
 
   // ---------- money: refunds and sales post a credit to Expenses; a settled loss posts its cost

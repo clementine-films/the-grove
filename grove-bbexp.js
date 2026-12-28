@@ -77,7 +77,13 @@
   function estimates(x){return every(x).filter(r=>r.est)}
   // BD52: a purchase made for a need goes back when the need does: its Return By and Returned are the need's
   function ofNeed(r){if(r.for&&FORMAP[r.for])r=Object.assign({},r,{for:FORMAP[r.for]});if(!r.nd||r.ret||!window.GroveNeeds)return r;let n=null;try{n=GroveNeeds.backOf(r.nd)}catch(z){}return n?Object.assign({},r,{retBy:n.by,retDone:n.done}):r}
-  function every(x){x=x||X();return x.ex.map(r=>r.kind==='mile'?Object.assign({},r,{kind:'',amt:num(r.amt)!=null?num(r.amt):mileAmt(r.mi,x),desc:r.desc&&r.desc!=='Mileage'?r.desc:mileDesc(r)}):r).concat(dprRows(x)).map(ofNeed).sort((a,b)=>(a.dt||'0').localeCompare(b.dt||'0')||(a.at||0)-(b.at||0))}
+  // lines Wrap's Close-Out writes: a refund or sale counts only while its item is still marked Returned or Sold there (someone who
+  // can't edit Budget may change that), and a settled loss has no receipt to ask for (its paper is the Loss & Damage report)
+  function wrEnd(){const h=H(),r=h&&h.get('wrap');return r&&r.d?r.d.end||{}:null}
+  function ofWrap(L){const E=wrEnd();return L.map(r=>{const w=String(r.wr||'');if(w.startsWith('ld:'))return Object.assign({},r,{nr:!r.rc});if(!E||!w.startsWith('end:'))return r;const v=E[w.slice(4)];
+    return v!=='ret'&&v!=='sold'?null:Object.assign({},r,{desc:String(r.desc||'').replace(/ · (sold|returned)$/,v==='sold'?' · sold':' · returned')})}).filter(Boolean)}
+  const noRc=r=>!r.rc&&!r.ret&&!r.nr;
+  function every(x){x=x||X();return ofWrap(x.ex).map(r=>r.kind==='mile'?Object.assign({},r,{kind:'',amt:num(r.amt)!=null?num(r.amt):mileAmt(r.mi,x),desc:r.desc&&r.desc!=='Mileage'?r.desc:mileDesc(r)}):r).concat(dprRows(x)).map(ofNeed).sort((a,b)=>(a.dt||'0').localeCompare(b.dt||'0')||(a.at||0)-(b.at||0))}
   // what each entry shows: tags, owed back
   function look(r,x){const c=cardOf(x,r.card);const T=[];if(r.est){T.push('ESTIMATE');return T}if(r.dep)T.push('DEPOSIT');if(r.ret)T.push('RETURN');if((x.recur||{})[recKey(r)])T.push('RECURRING');
     if(r.retBy&&!r.retDone&&!r.ret)T.push('RETURN BY');
@@ -88,7 +94,7 @@
     for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];if(a.ven.trim().toLowerCase()!==b.ven.trim().toLowerCase()||Math.abs(a.amt-b.amt)>0.004)continue;
       const da=D(a.dt),db=D(b.dt);if(da&&db&&Math.abs(db-da)>3*864e5)continue;if(a.card===b.card&&(a.desc||'').trim().toLowerCase()!==(b.desc||'').trim().toLowerCase())continue;const k=[a.id,b.id].sort().join('|');if(x.ok[k]||(x.recur||{})[recKey(a)])continue;out.push({k,a,b})}return out}
   const recKey=r=>String(r.ven||'').trim().toLowerCase()+'|'+(Math.round(r.amt*100)/100)
-  function checks(x){const L=[];for(const d of dups(x))L.push({kind:'dup',d});for(const r of entries(x)){if(!r.ven&&!r.desc&&!(+r.amt))continue;if(!r.rc&&!r.ret)L.push({kind:'rc',r});if(!r.acct)L.push({kind:'acct',r});if(r.retBy&&!r.retDone&&!r.ret)L.push({kind:'retby',r})}for(const m of stmChecks(x))L.push(m);return L}
+  function checks(x){const L=[];for(const d of dups(x))L.push({kind:'dup',d});for(const r of entries(x)){if(!r.ven&&!r.desc&&!(+r.amt))continue;if(noRc(r))L.push({kind:'rc',r});if(!r.acct)L.push({kind:'acct',r});if(r.retBy&&!r.retDone&&!r.ret)L.push({kind:'retby',r})}for(const m of stmChecks(x))L.push(m);return L}
   function actual(x){x=x||X();const A={};for(const r of entries(x)){if(!r.acct)continue;A[r.acct]=Math.round(((A[r.acct]||0)+r.amt)*100)/100}return A}
   // Committed: vendor payments not paid yet, and what needs have ordered with no receipt yet
   function open(x){x=x||X();const O={};for(const r of estimates(x))if(r.acct)O[r.acct]=Math.round(((O[r.acct]||0)+(num(r.amt)||0))*100)/100;for(const v of x.vp){if(v.paid||v.kind==='REFUNDABLE'||!v.acct)continue;O[v.acct]=Math.round(((O[v.acct]||0)+(num(v.amt)||0))*100)/100}return O}
@@ -102,7 +108,7 @@
 
   // ---------- page
   let sub='Ledger',filt='All',showPaid=false;
-  function html(){addCss();migrate();setTimeout(()=>{if(window.GroveImg)GroveImg.fill(document.getElementById('main'))},0);const x=X(),ed=B().canEdit();const E=entries(x),ck=checks(x);const miss=E.filter(r=>!r.rc&&!r.ret).length;
+  function html(){addCss();migrate();setTimeout(()=>{if(window.GroveImg)GroveImg.fill(document.getElementById('main'))},0);const x=X(),ed=B().canEdit();const E=entries(x),ck=checks(x);const miss=E.filter(noRc).length;
     let h=`<div class="bb-bar"><h1 class="bb-h1">Expenses</h1>${seg(['Ledger','Cards','Vendor Payments'],sub,'GroveBBX.sub')}<div class="r">${ed?`<button class="bb-btn o" onclick="GroveBBX.add()">+ Expense</button>`:''}</div></div>
       <div class="bb-card bb-stats">${stat('Actual to date',money(total(x)))}${stat('Owed back',money(owed(x)),owed(x)?'bad':'')}${stat('Receipts missing',miss,miss?'bad':'')}${stat('Needs attention',ck.length,ck.length?'bad':'')}</div>`;
     if(sub==='Ledger')h+=checksHTML(x,ck)+ledgerHTML(x,E,ed);else if(sub==='Cards')h+=cardsHTML(x,E,ed);else h+=vpHTML(x,ed);
@@ -134,7 +140,7 @@
         return `<tr class="bb-xr" ${go} style="${ed?'cursor:pointer':''}"><td style="width:128px;white-space:nowrap">${e(md(r.dt)||'')}</td><td style="width:170px;font-weight:700">${e(r.ven||'')}</td>
         <td class="desc">${e(r.desc||'')}${words.length?' · '+words.join(' · '):''} ${T.filter(t=>PROB.includes(t)).map(t=>t==='RETURN BY'?`<span class="bb-tag" style="background:${TC[t]}">RETURN BY ${e(md(r.retBy).toUpperCase())}</span>`:tag(t)).join('')}</td>
         <td style="width:150px">${e(String(r.for||'').toLowerCase().replace(/(^|[\s&])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/^Ad /,'AD '))}</td><td style="width:200px">${r.acct?e(acctName(r.acct)||r.acct):tag('NO ACCOUNT')}</td><td style="width:190px">${e(cardName(c))}</td>
-        <td style="width:150px" onclick="event.stopPropagation()">${r.ret?'':r.est?rcCell(r,ed):r.rc?`<span style="display:inline-flex;gap:6px;align-items:center"><b title="Receipt in">✓</b>${r.img&&window.GroveImg&&GroveImg.has(r.img)?`<button class="bb-rc" title="View receipt photo" onclick="GroveBBX.photoView('${r.id}')"><img data-img="${e(r.img)}" alt="Receipt" style="width:22px;height:22px;object-fit:cover;border:1px solid #111"></button>`:''}</span>`:rcCell(r,ed)}</td>
+        <td style="width:150px" onclick="event.stopPropagation()">${r.ret||r.nr?'':r.est?rcCell(r,ed):r.rc?`<span style="display:inline-flex;gap:6px;align-items:center"><b title="Receipt in">✓</b>${r.img&&window.GroveImg&&GroveImg.has(r.img)?`<button class="bb-rc" title="View receipt photo" onclick="GroveBBX.photoView('${r.id}')"><img data-img="${e(r.img)}" alt="Receipt" style="width:22px;height:22px;object-fit:cover;border:1px solid #111"></button>`:''}</span>`:rcCell(r,ed)}</td>
         <td class="n" style="width:110px">${r.amt===''||r.amt==null?'':sm(r.amt)}</td>
         <td style="width:30px;text-align:right" onclick="event.stopPropagation()"><button class="bb-more" aria-label="More" onclick="GroveBBX.menu('${r.id}',event)">⋯</button>${mOpen===r.id?menuHTML(r,x):''}</td></tr>`}
       return `<tr class="bb-xe"><td style="width:128px">${inp(r,'dt',r.dt,'','','date')}</td><td style="width:170px">${inp(r,'ven',r.ven,'','Vendor')}</td>
@@ -172,7 +178,7 @@
     const since=Math.round(mine.filter(r=>!last||(r.dt||'')>last).reduce((s,r)=>s+r.amt,0)*100)/100;const fl=num(c.float)||0;
     return {spent,topped,left:Math.round((fl+topped-spent)*100)/100,since,mine}}
   function cardsHTML(x,E,ed){const th=B().theme();const sug=sugFloat(x);
-    const rows=x.cards.map(c=>{const mine=E.filter(r=>r.card===c.id);const ch=Math.round(mine.reduce((s,r)=>s+r.amt,0)*100)/100;const rc=mine.filter(r=>r.rc).length,mi=mine.filter(r=>!r.rc&&!r.ret).length;
+    const rows=x.cards.map(c=>{const mine=E.filter(r=>r.card===c.id);const ch=Math.round(mine.reduce((s,r)=>s+r.amt,0)*100)/100;const rc=mine.filter(r=>r.rc).length,mi=mine.filter(noRc).length;
       const ow=c.kind==='PERSONAL'?Math.round(mine.filter(r=>!r.reimb&&r.amt>0).reduce((s,r)=>s+r.amt,0)*100)/100:0;const P=c.kind==='PETTY'?pettyState(x,c,E):null;
       const inp=(f,v,ph,w)=>`<input class="bb-ci" data-k="cd.${c.id}.${f}" value="${e(v||'')}" placeholder="${ph}" ${ed?'':'disabled'} style="${w?'width:'+w:''}" onchange="GroveBBX.card('${c.id}','${f}',this.value)">`;
       const fl=c.float!=null&&c.float!=='';
@@ -184,7 +190,7 @@
         <td class="n">${money(ch)}</td><td class="n">${rc||''}</td><td class="n ${mi?'bb-bad':''}">${mi||''}</td><td class="n ${ow?'bb-bad':''}">${ow?money(ow):leftH}</td>
         <td style="width:210px;text-align:right">${P&&ed&&fl?`<button class="bb-btn s" ${P.since>0?'':'disabled'} title="Refill by the receipts returned since the last top-up" onclick="GroveBBX.topUp('${c.id}')">Top up ${P.since>0?money(P.since):''}</button>`:''}${ed&&!mine.length?`<button class="bb-more" style="visibility:visible" aria-label="Delete card" onclick="GroveBBX.cardDel('${c.id}')">✕</button>`:''}
           ${ed?`<button class="bb-btn s" style="margin-left:6px" title="Import a card statement (.csv) and match it to the ledger" onclick="GroveBBX.stmPick('${c.id}')">Statement</button>`:''}</td></tr>${pet}`}).join('');
-    const miss=E.filter(r=>!r.rc&&!r.ret).length;
+    const miss=E.filter(noRc).length;
     const tops=(x.top||[]).slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||''));
     let h=sec('cards','Cards',`${x.cards.length}${miss?` · ${miss} missing receipt${miss===1?'':'s'}`:''}`,`<table class="bb-t"><thead><tr>${['Card','','Belongs to','Held by','Charged','Receipts','Missing','Owed back · left',''].map((c,i)=>`<th style="background:${th};${i>=4&&i<=7?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="9" style="padding:16px 10px;font-weight:700">No cards yet.</td></tr>`}</tbody></table>${ed?`<div style="padding:10px 14px;display:flex;gap:8px;align-items:center"><button class="bb-btn s" onclick="GroveBBX.cardAdd()">+ Card</button></div>`:''}`);
     if(tops.length)h+=sec('tops','Top-ups',tops.length,`<table class="bb-t"><thead><tr>${['Date','Card','Amount',''].map((c,i)=>`<th style="background:${th};${i===2?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${tops.map(t=>`<tr><td>${e(wmd(t.dt))}</td><td style="font-weight:700">${e(cardName(cardOf(x,t.card)))}</td><td class="n">${money(+t.amt||0)}</td><td style="width:30px">${ed?`<button class="bb-more" style="visibility:visible" aria-label="Remove top-up" onclick="GroveBBX.topDel('${t.id}')">✕</button>`:''}</td></tr>`).join('')}</tbody></table>`,'',false);

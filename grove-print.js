@@ -141,8 +141,10 @@
 
   // Main: the sections from prPages() → finished page elements (still in the measuring host; caller moves them).
   // "Preparing Pages" with a progress bar, on screen while any print or preview is being laid out
-  let busyN=0,busyT=0;
-  function busy(frac,label){let el=document.getElementById('prBusy');if(!el){el=document.createElement('div');el.id='prBusy';el.setAttribute('role','status');el.innerHTML='<span>Preparing Pages</span><div class="tr"><div class="br"></div><div class="sl"></div></div>';document.body.appendChild(el)}
+  let busyN=0,busyT=0,hushN=0;
+  // pages laid out only to be counted (the Wrap Book) don't show the card
+  async function hush(fn){hushN++;try{return await fn()}finally{hushN--}}
+  function busy(frac,label){if(hushN&&!jobN)return;let el=document.getElementById('prBusy');if(!el){el=document.createElement('div');el.id='prBusy';el.setAttribute('role','status');el.innerHTML='<span>Preparing Pages</span><div class="tr"><div class="br"></div><div class="sl"></div></div>';document.body.appendChild(el)}
     clearTimeout(busyT);el.hidden=false;const tx=label||'Preparing Pages',sp=el.firstElementChild;if(sp.textContent!==tx)sp.textContent=tx;if(frac!=null)el.querySelector('.br').style.transform=`scaleX(${Math.max(.05,Math.min(1,frac))})`}
   function idle(){clearTimeout(busyT);busyT=setTimeout(()=>{if(busyN>0)return;const el=document.getElementById('prBusy');if(el){el.hidden=true;el.querySelector('.br').style.transform='scaleX(.05)'}},350)}
   const paint=()=>new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,150)});   // never waits on a window that isn't being drawn
@@ -206,7 +208,7 @@
   function bwToggle(){const w=typeof wmCfgB==='function'?wmCfgB():{};return `<label class="gp-bw"><input type="checkbox" ${w.bw?'checked':''} onchange="GrovePrint.setBW(this.checked)"> Printing in B&amp;W</label><label class="gp-bw"><input type="checkbox" ${w.mark===false?'':'checked'} onchange="GrovePrint.setMark(this.checked)"> Clementine Films credit</label>`}
   function setMark(v){const w=wmCfgB();w.mark=!!v;wmSave(w);render()}
   function setBW(v){const w=wmCfgB();w.bw=!!v;wmSave(w);render()}
-  window.GrovePrint={filesHere,build,send,job,step,gray,bwToggle,setBW,setMark,busy(on){if(on){busyN++;busy(null)}else{busyN=Math.max(0,busyN-1);idle()}},
+  window.GrovePrint={hush,filesHere,build,send,job,step,gray,bwToggle,setBW,setMark,busy(on){if(on){busyN++;busy(null)}else{busyN=Math.max(0,busyN-1);idle()}},
     // fill the preview area with the real pages
     async preview(el,get){const my=++seq;const {h,sel,opt}=(get||prOpts)();if(!sel.length){el.innerHTML='<div class="hempty">Tick a report to see it here.</div>';return}
       const pages=await build(h,opt);if(my!==seq)return;

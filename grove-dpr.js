@@ -357,10 +357,21 @@
   function post(){document.querySelectorAll('#dqPage textarea.dqx').forEach(grow);over()}
 
   // ---------- Script Progress (every scene, across days)
-  function progHTML(){const ks=days();const st={};for(const k of ks){const A=answers(k);for(const r of A.rows){const x=st[r.sc]=st[r.sc]||[];x.push({d:k,st:r.st||'Scheduled',typed:!!r.typed,log:1})}for(const r of A.add)(st[r.sc]=st[r.sc]||[]).push({d:k,st:'Added',typed:true});for(const sc of A.re)(st[sc]=st[sc]||[]).push({d:k,st:'Retake',typed:true})}
+  function progData(){const ks=days();const st={};for(const k of ks){const A=answers(k);for(const r of A.rows){const x=st[r.sc]=st[r.sc]||[];x.push({d:k,st:r.st||'Scheduled',typed:!!r.typed,log:1})}for(const r of A.add)(st[r.sc]=st[r.sc]||[]).push({d:k,st:'Added',typed:true});for(const sc of A.re)(st[sc]=st[sc]||[]).push({d:k,st:'Retake',typed:true})}
     const all=Object.keys(S).sort((x,y)=>(typeof scCmp==='function'?scCmp(x,y):String(x).localeCompare(String(y),undefined,{numeric:true})));
     const fin=sc=>{const L=st[sc]||[];if(L.some(x=>x.st==='Omitted'))return 'Omitted';if(L.some(x=>x.st==='Shot'||x.st==='Added'))return 'Shot';if(L.some(x=>x.st==='Part'))return 'Part';return L.length?'Not shot yet':'Unscheduled'};
-    const n=k=>all.filter(sc=>fin(sc)===k).length;
+    const n=k=>all.filter(sc=>fin(sc)===k).length;return {all,st,fin,n}}
+  // the Wrap Book's page of it
+  function progDoc(){const {all,st,fin,n}=progData(),U=GroveHouse,K={Shot:'s3',Part:'s2','Not shot yet':'s1',Omitted:'sx',Unscheduled:'s0'};if(!all.length)return '';
+    return U.plain({title:'Script Progress',right:U.cnt(all.length,'Scene')+`${n('Shot')} Shot`,secs:[{cols:[['Scene','60px'],['Set','minmax(0,1.6fr)'],['Pages','60px'],['Status','104px'],['By Day','minmax(0,1.6fr)']],g:[['',all.map(sc=>{const s=S[sc]||{};return [{b:sc},[s.ie,s.set].filter(Boolean).join(' '),pages(s.e8||0),{st:U.ttl(fin(sc)),k:K[fin(sc)]},(st[sc]||[]).map(x=>`Day ${dn(x.d)}: ${U.ttl(x.st)}`)]})]]}]})}
+  // who worked a day as the DPR has it: its crew and cast (added cast in, people held or taken off out), as they stood that day.
+  // One that's approved is read from the copy kept when it was signed
+  function onIt(d){const G=GP(),as=fn=>G&&G.asOf?G.asOf(d,fn):fn();return as(()=>{const Y=X(d);if(!Y.m)return [];const C=castRows_(Y);const pid=r=>{const k=String(r.key).slice(1);try{return ((r.key[0]==='c'?G.castPP(k):G.dpPP(k))||{}).id||''}catch(x){return ''}};
+      const held=new Set(C.filter(r=>r.hold).map(pid));const out=new Set(crewRows(Y).map(r=>r.id).concat(C.filter(r=>!r.hold).map(pid)).filter(Boolean));const z=frzOf(Y.o);if(!z)return [...out];
+      const el=document.createElement('div');el.innerHTML=[...(z.front||[]),...(z.back||[])].filter(s=>s.k==='cast'||s.k==='crew').map(s=>s.body).join('');const cells=new Set([...el.querySelectorAll('td,b,span,div')].map(x=>x.textContent.trim().toLowerCase()).filter(Boolean));if(!cells.size)return [...out];
+      const on=p=>[G.creditName(p),G.nameOf(p),((z.nm||{})[p.id]||{}).c].some(n=>n&&cells.has(String(n).trim().toLowerCase()));
+      return G.all().filter(p=>p&&p.id&&p.kind!=='vendor'&&!held.has(p.id)&&on(p)).map(p=>p.id)})}
+  function progHTML(){const {all,st,fin,n}=progData();
     return `<div class="dp-top"><div><h1>Script Progress</h1></div></div>
       <div class="dp-sum">${['Shot','Part','Not shot yet','Omitted','Unscheduled'].map(k=>`<div><span>${k}</span><b>${n(k)}</b></div>`).join('')}</div>
       <table class="dp-t"><thead><tr><th style="width:60px">Sc</th><th>Set</th><th style="width:80px">Pages</th><th style="width:130px">Status</th><th>By Day</th></tr></thead><tbody>${all.map(sc=>{const s=S[sc]||{};return `<tr><td><b>${e(sc)}</b></td><td>${e([s.ie,s.set].filter(Boolean).join(' '))}</td><td>${pages(s.e8||0)}</td><td><b>${e(fin(sc))}</b></td><td>${(st[sc]||[]).map(x=>x.log&&window.GroveGo?`<span class="dp-dl ${x.typed?'':'w'}">${GroveGo.fact(`Day ${dn(x.d)}: ${e(x.st)}`,logDest(x.d,sc))}</span>`:`<a class="dp-dl ${x.typed?'':'w'}" onclick="GroveDPR.open(${x.d})">Day ${dn(x.d)}: ${e(x.st)}</a>`).join(' ')}</td></tr>`}).join('')}</tbody></table>`}
@@ -547,6 +558,7 @@
         const ks=days();const foot=e(`${PROD.title||''}  ·  Daily Production Report  ·  Day ${dn(d)} of ${ks.length}  ·  Rev ${r.n}`);const w=wmCfgB();
         pages=await GrovePrint.build(`<section class="prpage portrait" data-foot="${foot}">${sheetHTML('front',Y2,false)}</section><section class="prpage portrait" data-foot="${foot}">${sheetHTML('back',Y2,false)}</section>`,{bw:!!w.bw,prep:''})}else pages=await build(d);await GrovePrint.send(pages,typeof groveFile==='function'?groveFile('DPR',rn?[d,'Rev '+rn]:[d]):'DPR','port')},
     signedOff(d){const h=H();const r=h&&h.get('dpr~'+d);return signedOff(r&&r.d)},SIGN,
+    onIt:d=>onIt(+d),progDoc,
     castTimes(d){const Y=X(d);return castRows(Y).map(r=>({key:r.key,no:r.no,name:r.name,ch:r.ch,T:r.T}))},filed(d){const h=H();const r=h&&h.get('dpr~'+d);return !!(r&&r.d&&dprFiled(d,r.d))||dprFiled(d,null)},
     // tests
     X,answers,progress,times,build,printHTML,confirmed,cfg,carry,

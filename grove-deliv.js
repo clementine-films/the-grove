@@ -161,7 +161,8 @@
   const isNYU=()=>safe(()=>GroveClear.rows().some(r=>r.g==='Producer Role'),false);
   function sitePaper(k){
     if(k==='chain'){const c=safe(()=>GroveRights.cleared(),null);if(!c)return {ok:false,d:'Rights & Chain of Title',go:"GroveShell.tool('rights','Chain')",home:'Rights & Chain of Title'};return {ok:c.open===0,d:c.line,go:"GroveShell.tool('rights','Chain')",home:'Rights & Chain of Title'}}
-    if(k==='cue'){const F=safe(()=>GroveMusic.facts(),[])||[];const s=F.find(x=>x.cues>0);const go="GroveShell.tool('clear','Music')";if(!s)return {ok:false,d:'No cues yet',go,home:'Clearances › Music'};const nd=safe(()=>GroveMusic.needs(),0),ex=safe(()=>GroveMusic.exported(),false);return {ok:!nd&&ex&&!s.stale,d:`${s.cues} cue${s.cues===1?'':'s'}${nd?` · ${nd} need${nd===1?'s':''} something`:''}${s.stale?' · out of date':ex?'':' · not exported yet'}${s.sent?' · sent':''}`,go,home:'Clearances › Music'}}
+    if(k==='cue'){// every sheet with cues, read together
+      const F=(safe(()=>GroveMusic.facts(),[])||[]).filter(x=>x.cues>0);const s=F.length?{cues:F.reduce((n,x)=>n+x.cues,0),stale:F.some(x=>x.stale),sent:F.every(x=>x.sent)}:null;const go="GroveShell.tool('clear','Music')";if(!s)return {ok:false,d:'No cues yet',go,home:'Clearances › Music'};const nd=safe(()=>GroveMusic.needs(),0),ex=safe(()=>GroveMusic.exported(),false);return {ok:!nd&&ex&&!s.stale,d:`${s.cues} cue${s.cues===1?'':'s'}${nd?` · ${nd} need${nd===1?'s':''} something`:''}${s.stale?' · out of date':ex?'':' · not exported yet'}${s.sent?' · sent':''}`,go,home:'Clearances › Music'}}
     if(k==='credits'){const f=safe(()=>GroveCredits.facts(),null);const go="GroveShell.tool('credits','Sign-Off')";if(!f||!f.lines)return {ok:false,d:'No credit list yet',go,home:'Credits'};return {ok:!!f.locked,d:f.locked?`v${f.version} signed by producer and director`:'Not signed yet',go,home:'Credits'}}
     if(k==='rel'||k==='la'||k==='prole'){const R=(safe(()=>GroveClear.rows(),[])||[]).filter(r=>!r.nn);const go=k==='la'?"GroveShell.tool('loc','Shooting Locations')":"GroveShell.tool('clear','Releases')";
       if(k==='prole'){const r=R.find(x=>x.g==='Producer Role');if(!r)return null;return {ok:(+r.st||1)>=3,d:(+r.st||1)>=3?'Signed':(+r.st||1)===2?'Sent':'Not sent',go,home:'Clearances & Releases'}}
@@ -239,15 +240,19 @@
     PKP.forEach(([k,n])=>out.push(['k:'+k,'Press Kit · '+n]));return out}
 
   // ---------- Deliveries
+  // deliveries Festival Plan drafted when a festival accepted the film, waiting here for someone who can edit Delivery (PD55, PD56)
+  const waiting=h=>{h=h||H();return h?h.all('dvd').filter(r=>r.d&&!r.d.st&&r.d.fid).sort((x,y)=>(x.d.at||0)-(y.d.at||0)):[]};
+  const waitH=()=>{const W=waiting(),ed=canEdit();return W.map(r=>`<div class="dv-card dv-wt"><b>${e(r.d.n||'Festival')}</b><em>Draft</em>${r.d.due?`<span>Due ${e(md(r.d.due))}</span>`:''}<span>${(r.d.rows||[]).map(x=>e((byName(x.n)||x).n)).join(', ')}</span>${ed?`<span class="dv-wb">${btn('Confirm',`GroveDeliv.draftOk(${a(r.id)})`,{or:1,s:1})}${btn('Dismiss',`GroveDeliv.draftNo(${a(r.id)})`,{s:1})}</span>`:''}</div>`).join('')};
   function delivHTML(){const o=rec(),ed=canEdit();if(newOn)return newHTML(o);
     const D=o.dl.find(x=>x.id===selId(o))||o.dl[0];
     const card=d=>{const its=d.items;const rd=its.filter(it=>['ready','sent','acc'].includes(stOf(o,it))).length;const fx=its.reduce((s,it)=>s+itemFlags(o,it).length,0);
       return `<button type="button" class="dv-card${D&&d.id===D.id?' on':''}" onclick="GroveDeliv.pick(${a(d.id)})"><b>${e(d.n||'Delivery')}</b>${dueOf(d)?`<span${isLate(o,d)?' class="dv-op"':''}>Due ${e(md(dueOf(d)))}${isLate(o,d)?' · Late':''}</span>`:''}<span>${rd} of ${its.length} Ready</span>${fx?`<em>${fx} to fix</em>`:''}${noLaurels(festOf(d))?'<em>No Laurels Allowed</em>':''}</button>`};
     let h=top('Deliveries',o.dl.length>1||cmp?btn(cmp?'Close compare':'Compare','GroveDeliv.cmp()'):'')+clearedH();
     if(cmp&&o.dl.length)return h+compareHTML(o);
-    h+=`<div class="dv-list">${o.dl.map(card).join('')}${ed?`<button type="button" class="dv-card add" onclick="GroveDeliv.newOpen()">+ Delivery</button>`:''}</div>`;
-    h+=`<select class="dv-in dv-dpick" aria-label="Delivery" onchange="GroveDeliv.pick(this.value)">${o.dl.map(d=>`<option value="${e(d.id)}" ${D&&d.id===D.id?'selected':''}>${e(d.n||'Delivery')}${dueOf(d)?' · due '+e(mdS(dueOf(d))):''}</option>`).join('')}</select>`;
-    if(!D)return h+`<div class="dv-empty">No deliveries yet.</div>`;
+    const wt=waitH();if(wt)h+=`<div class="dv-list dv-wl">${wt}</div>`;
+    h+=`<div class="dv-list${o.dl.length?'':' dv-wl'}">${o.dl.map(card).join('')}${ed?`<button type="button" class="dv-card add" onclick="GroveDeliv.newOpen()">+ Delivery</button>`:''}</div>`;
+    if(o.dl.length)h+=`<select class="dv-in dv-dpick" aria-label="Delivery" onchange="GroveDeliv.pick(this.value)">${o.dl.map(d=>`<option value="${e(d.id)}" ${D&&d.id===D.id?'selected':''}>${e(d.n||'Delivery')}${dueOf(d)?' · due '+e(mdS(dueOf(d))):''}</option>`).join('')}</select>`;
+    if(!D)return h+(wt?'':`<div class="dv-empty">No deliveries yet.</div>`);
     h+=`<div class="dv-hd"><div class="dv-ht"><input class="dv-nm" aria-label="Recipient" value="${e(D.n)}" ${dis()} onchange="GroveDeliv.dset(${a(D.id)},'n',this.value)"><div class="dv-meta"><label>Due <select class="dv-in" aria-label="Due" ${dis()} onchange="GroveDeliv.dueKind(${a(D.id)},this.value)"><option value="b" ${D.due?'':'selected'}>From the delivery date</option><option value="o" ${D.due?'selected':''}>Its own date</option></select></label>${D.due?inp('Due date',D.due,`GroveDeliv.dset(${a(D.id)},'due',this.value)`,{type:'date'}):`<span class="dv-bk">${inp('Days before',D.bk||0,`GroveDeliv.dset(${a(D.id)},'bk',this.value)`,{cls:'n'})}<select class="dv-in" aria-label="Kind of days" ${dis()} onchange="GroveDeliv.dset(${a(D.id)},'bb',this.value)"><option value="" ${D.bb?'':'selected'}>days before</option><option value="1" ${D.bb?'selected':''}>business days before</option></select>${GroveDates.keyFact(GroveDates.delivery(H())?(dueOf(D)?md(dueOf(D)):''):'Set the delivery date','deliv')}</span>`}<label>Recipient folder ${inp('Recipient folder',D.fold,`GroveDeliv.dset(${a(D.id)},'fold',this.value)`,{ph:'Link or location',cls:'w'})}</label>${T(D.fold)&&/^https?:/i.test(T(D.fold))?`<a class="dv-a" href="${e(T(D.fold))}" target="_blank" rel="noopener">Open</a>`:''}</div></div>
       <div class="dv-ha">${ed?btn('Save as template',`GroveDeliv.tplSave(${a(D.id)})`):''}<div class="dv-dd">${btn('Download ▾','GroveDeliv.dlm()',{or:1})}${dlMenu?`<div class="dv-ddm">${btn('Delivery requirements · PDF',`GroveDeliv.print('list',${a(D.id)})`)}${btn('Delivery paper · PDF',`GroveDeliv.print('paper',${a(D.id)})`)}${btn('Delivery paper · ZIP',`GroveDeliv.zip(${a(D.id)})`)}</div>`:''}</div>${ed?`<button type="button" class="dv-x" aria-label="Remove delivery" onclick="GroveDeliv.ddel(${a(D.id)},this)">✕</button>`:''}</div></div>`;
     const opts=srcOpts(o),FS=festOf(D);
@@ -319,7 +324,7 @@
 
   // ---------- Press Kit
   const TECH=[['rt','Runtime (min:sec)'],['ar','Aspect ratio'],['snd','Sound'],['lang','Language'],['ctry','Country'],['yr','Year'],['fmt','Shot on']];
-  function techAuto(k){if(k==='rt'){const r=lockRt();const c=safe(()=>GroveCredits.length(),null);return r!=null?ms(r):''}if(k==='yr'){const y=safe(()=>GroveRights.firstYear(),null);return String(y||new Date().getFullYear())}return ''}
+  function techAuto(k){if(k==='rt'){const r=lockRt();return r!=null?ms(r):''}if(k==='yr'){const y=safe(()=>GroveRights.firstYear(),null);return String(y||new Date().getFullYear())}return ''}
   function techVals(o){const t=o.pk.tech||{};const out={};TECH.forEach(([k])=>out[k]=k in t?t[k]:techAuto(k));return out}
   function bios(o){if(Array.isArray(o.pk.bios))return o.pk.bios;const P=people();const out=[];const add=(p,r)=>{if(p&&nameOf(p)&&!out.some(b=>b.pid===p.id))out.push({id:'b'+p.id,pid:p.id,n:nameOf(p),r,t:''})};
     P.filter(p=>p.kind==='crew'&&titles(p).some(t=>/^director$/i.test(t))).forEach(p=>add(p,'Director'));
@@ -336,7 +341,8 @@
   const rng=k=>{const r=WT[k];return r?`${r[0].toLocaleString()}${r[1]?'–'+r[1].toLocaleString():'+'} words`:''};
   // press clips wait for the first public screening that has happened
   // Festival Plan owns screening and award history once it has any (agreed Dec 8); the press kit reads it
-  const fpScr=()=>safe(()=>window.GroveFest?GroveFest.screenings():null,null);// Festival Plan's, and any typed here before it held them (rec 128): never listed twice
+  // an award without Use Laurel stays out of the kit (hers, Dec 27)
+  const fpScr=()=>safe(()=>{const F=window.GroveFest?GroveFest.screenings():null;return F?F.filter(x=>x.k!=='Award'||x.laurel):null},null);// Festival Plan's, and any typed here before it held them (rec 128): never listed twice
   const typedScr=(o,F)=>(o.pk.scr||[]).filter(x=>!(F||[]).some(y=>y.d===x.d&&(T(y.n).toLowerCase().includes(T(x.n).toLowerCase())||T(x.n).toLowerCase().includes(T(y.n).toLowerCase()))));
   const scrOf=o=>{const F=fpScr();return F?F.concat(typedScr(o,F)):o.pk.scr||[]};
   // only what has happened prints: a screening from its date on, an award once its date (if it has one) has passed
@@ -549,7 +555,7 @@
   .dv-cfl{font:900 11px Lato,sans-serif;text-transform:capitalize}.dv-cfb{border:0;background:none;padding:0;cursor:pointer;font:600 22px "EB Garamond",serif;color:#111}.dv-op{font-weight:900;color:#b00012}
   .dv-list{display:flex;gap:10px;flex-wrap:wrap}
   .dv-card{border:1.5px solid #111;background:#fff;padding:10px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:200px;font:13px Lato,sans-serif;color:#111;cursor:pointer;text-align:left}
-  .dv-card b{font:600 19px "EB Garamond",serif}.dv-card em{font-style:normal;font-weight:900;color:#b00012}.dv-card.on{border-color:#bd5103;box-shadow:4px 4px 0 #bd5103}.dv-card.add{justify-content:center;font-weight:900;border-style:dashed;min-height:70px}
+  .dv-card b{font:600 19px "EB Garamond",serif}.dv-card em{font-style:normal;font-weight:900;color:#b00012}.dv-card.on{border-color:#bd5103;box-shadow:4px 4px 0 #bd5103}.dv-card.dv-wt{cursor:default;border-style:dashed;max-width:340px}.dv-card.dv-wt em{color:#8a3a00}.dv-list.dv-wl{display:flex!important}.dv-wb{display:flex;gap:8px;margin-top:6px}.dv-card.add{justify-content:center;font-weight:900;border-style:dashed;min-height:70px}
   .dv-dpick{display:none}
   .dv-hd{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid #111;padding-bottom:8px}.dv-ht{flex:1 1 380px;min-width:0}
   .dv-nm{font:600 26px "EB Garamond",serif;border:1.5px solid transparent;background:transparent;padding:0 2px;width:100%;color:#111}.dv-nm:focus{outline:0;border-color:#bd5103;background:#fff}.dv-nm.s{font-size:22px}
@@ -666,7 +672,7 @@
     tplDel(id,b){if(!conf(b))return;mut(o=>{o.tpl=o.tpl.filter(x=>x.id!==id)});newTpl='';newSel={};newOwn=[]},
     dset(id,k,v){mut(o=>{const d=findD(o,id);if(!d)return false;if(k==='bk'){const n=Math.max(0,parseInt(v,10)||0);if(n)d.bk=n;else delete d.bk}else if(k==='bb'){if(v)d.bb=1;else delete d.bb}else d[k]=k==='due'?v:T(v);if(k==='n'&&!d.n)d.n='Delivery'})},
     dueKind(id,v){mut(o=>{const d=findD(o,id);if(!d)return false;if(v==='o')d.due=dueOf(d)||(window.GroveTime?GroveTime.isoDay():'');else{d.due='';delete d.due}})},
-    ddel(id,b){if(!conf(b))return;mut(o=>{o.dl=o.dl.filter(x=>x.id!==id);o.sent=o.sent.filter(x=>x.dl!==id);if(o.sel===id)o.sel=(o.dl[0]||{}).id||''})},
+    ddel(id,b){if(!conf(b))return;mut(o=>{o.dl=o.dl.filter(x=>x.id!==id);o.sent=o.sent.filter(x=>x.dl!==id);if(o.pk.cov&&o.pk.cov[id]){o.pk.cov=Object.assign({},o.pk.cov);delete o.pk.cov[id]}if(o.sel===id)o.sel=(o.dl[0]||{}).id||''})},
     iadd(dl,v){const b=byName(v);mut(o=>{const d=findD(o,dl);if(!d)return false;if(b&&d.items.some(x=>x.k===b.k))return false;const it=mkItem(o,b?b.k:'',b?b.n:v,'');d.items.push(it);needPapers(o,[it])});setTimeout(()=>{const x=main.querySelector('input[aria-label="Add an item"]');if(x)x.focus()},40)},
     iset(id,k,v){mut(o=>{const it=findI(o,id);if(!it)return false;if(k==='st'){it.st=v;if(v!=='rej'){delete it.rr;delete it.sub}}else if(k==='src'){it.src=v;needPapers(o,[it])}else{it[k]=T(v);if(k==='n'&&!it.n)return false}})},
     idel(id,b){if(!conf(b))return;mut(o=>{o.dl.forEach(d=>d.items=d.items.filter(x=>x.id!==id))})},
@@ -737,9 +743,22 @@
     wbHTML(){const o=rec();return (o.dl.length?reqHTML(o.dl):'')+pwHTML()},
     binderFiles:allPaperFiles,
     // other tools
-    sub(h){try{const o=rec(h);if(!o.dl.length)return 'Deliveries · assets · press kit';const n=o.dl.reduce((s,d)=>s+d.items.filter(it=>stOf(o,it)==='need').length,0);return `${o.dl.length} deliver${o.dl.length===1?'y':'ies'}${n?` · ${n} needed`:''}`}catch(x){return 'Deliveries · assets · press kit'}},
+    sub(h){try{const o=rec(h);const W=waiting(h).length;if(W)return `${W} draft${W===1?'':'s'} to confirm`;if(!o.dl.length)return 'Deliveries · assets · press kit';const n=o.dl.reduce((s,d)=>s+d.items.filter(it=>stOf(o,it)==='need').length,0);return `${o.dl.length} deliver${o.dl.length===1?'y':'ies'}${n?` · ${n} needed`:''}`}catch(x){return 'Deliveries · assets · press kit'}},
     due(h){try{const o=rec(h);return o.dl.reduce((s,d)=>s+d.items.reduce((t,it)=>t+itemFlags(o,it).length,0),0)}catch(x){return 0}},
     has(){try{return rec().dl.length>0}catch(x){return false}},
+    draftOk(id){const h=H(),r=h&&h.get(id);if(!canEdit()||!r||!r.d||r.d.st)return;const d=r.d;const go=()=>{const nd=GroveDeliv.draft(d.n,d.due,d.rows,d.fid);if(!nd)return;h.put(id,{t:'dvd',ar:'base',w:['fest','deliv'],d:Object.assign({},d,{st:'ok'})})};h.joinStep?h.joinStep(go):go();render()},
+    draftNo(id){const h=H(),r=h&&h.get(id);if(!canEdit()||!r||!r.d||r.d.st)return;h.put(id,{t:'dvd',ar:'base',w:['fest','deliv'],d:Object.assign({},r.d,{st:'no'})});render()},
+    waiting:h=>waiting(h).length,
+    // what this film has ready for one festival, in Festival Plan's panel: the press kit's parts, the synopsis that fits its limit, the screener and master
+    forFest(S){const o=rec();const t=o.pk.t||{},out=[];const pk=(sg,f)=>({t:'deliv',p:'Press Kit',f,o:{run:['GroveDeliv.pkSeg',sg]},title:'Press Kit · Delivery'});
+      const miss=[['log','Logline'],['syS','Short Synopsis'],['stmt','Director’s Statement'],['bios','Bios'],['files','Stills']].filter(([k])=>!pkOk(o,k)).map(x=>x[1]);out.push({n:'Press Kit',t:miss.length?miss.join(', ')+' to add':'Ready',go:pk('Text','textarea')});
+      const W=(S.rows||[]).filter(r=>r.state!=='un').map(r=>String(r.value||'')).join(' · ');const lim=re=>{const m=new RegExp(re+'[^.;·\\d]{0,40}?(\\d[\\d,]*)[\\s-]*(words?|characters?)','i').exec(W)||new RegExp('(\\d[\\d,]*)[\\s-]*(words?|characters?)[^.;·\\d]{0,20}?'+re,'i').exec(W);if(!m)return null;return {n:+m[1].replace(/,/g,''),ch:/^char/i.test(m[2])}};
+      const len=(v,L4)=>L4.ch?T(v).length:words(v);
+      {const L4=lim('synopsis');if(L4){const u=L4.ch?'characters':'words';const f=[['syL','Long Synopsis'],['syS','Short Synopsis'],['sum','Summary'],['log','Logline']].map(([k,n])=>[k,n,k==='log'?GroveDetails.get('logline'):t[k]]).filter(x=>T(x[2]));const ok=f.find(x=>len(x[2],L4)<=L4.n);
+        out.push({n:'Synopsis',t:ok?`${ok[1]}, ${len(ok[2],L4)} of ${L4.n} ${u}`:f.length?`None fits ${L4.n} ${u}`:'Not written yet',go:pk('Text','#dvTsyS')})}}
+      for(const [re,k,n,seg] of [['statement','stmt','Director’s Statement','Text']]){const L4=lim(re);if(L4&&T(t[k]))out.push({n,t:`${len(t[k],L4)} of ${L4.n} ${L4.ch?'characters':'words'}`,go:pk(seg,'#dvT'+k)})}
+      for(const [k,n] of [['screener','Screener'],['master','Screening Master']]){const x=o.as.find(z=>AS_RE[k].test(z.n||''));const F=x?assetFlags(o,x):[];out.push({n,t:x?(F.length?F[0].t:'Ready'):'Not made yet',go:{t:'deliv',p:'Assets',f:'.dv-as',title:'Assets · Delivery',...(x?{o:{run:['GroveDeliv.asel',x.id]}}:{})}})}
+      return out},
     // Festival Plan (later): draft a delivery from a festival's rule rows; read the press kit and screening history
     draft(n,due,rows,fid){if(!canEdit())return '';const id=nid(),o=rec();const seen=new Set();const items=(rows||[]).map(r=>{const b=byName(r.n);if(b&&seen.has(b.k))return null;if(b)seen.add(b.k);return mkItem(o,b?b.k:'',b?b.n:r.n,r.spec||'')}).filter(Boolean);
       needPapers(o,items);o.dl.push(Object.assign({id,n:T(n)||'Festival',due:due||'',fold:'',items,dr:1},fid?{fid}:{}));if(put(o)===false||!rec().dl.some(d=>d.id===id))return '';setMySel(id);return id},

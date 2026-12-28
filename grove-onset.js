@@ -59,8 +59,8 @@
   const defCfg=()=>({cams:[{id:'A',fmt:(typeof SEQ!=='undefined'&&SEQ.t&&SEQ.t.fmt==='Film')?'Film':'Digital',lvl:'simple'}],tk:5,xp:0,who:{},er:{steward:'',kit:'',school:''},pk:{},snd:{rec:'',rate:''}});
   // drive columns for the Cards table: the drives named in Post Schedule › Hand-off (each keeps its own key d1, d2, d3…),
   // or Drive 1 · Drive 2 when none are named. need = the copies typed there (2 when nothing is typed, as before).
-  function drives(){const D=window.GrovePost&&GrovePost.drives?GrovePost.drives():[];return D.length?D.map(x=>({k:x.k,n:x.n||'Drive'})):[{k:'d1',n:'Drive 1'},{k:'d2',n:'Drive 2'}]}
-  const need=()=>{const n=window.GrovePost&&GrovePost.copies?GrovePost.copies():null;return n||2};
+  function drives(){return window.GrovePost&&GrovePost.cols?GrovePost.cols():[{k:'d1',n:'Drive 1'},{k:'d2',n:'Drive 2'}]}
+  const need=()=>window.GrovePost&&GrovePost.need?GrovePost.need():2;
   const onN=x=>drives().filter(D=>x&&x[D.k]).length;
   function cfg(){const h=H();const r=h&&h.get('oscfg');const c=Object.assign(defCfg(),r&&r.d?clone(r.d):{});if(!c.cams.length)c.cams=defCfg().cams;if(!c.xv&&c.xp===1)c.xp=0;return c}
   function putCfg(c){const h=H();if(h&&canEdit())h.put('oscfg',{t:'oscfg',ar:'onset',w:['onset'],d:c})}
@@ -769,6 +769,8 @@
   // Wrap's Close-Out: one entry per day that has anything left (a day not started yet has nothing)
   function wrapFacts(){const h=H();const out=[];const t=(()=>{const x=new Date(),p=n=>String(n).padStart(2,'0');return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`})();for(const d of days()){if(!(h&&h.get('os~'+d)))continue;const iso=(DAYS[d]||{}).iso||'';if(!iso||iso>=t)continue;const o=rec(d);let F;try{F=feed(d)}catch(x){continue}
       const miss=missing(d,o,F,true);for(const c of F.cards)if(c.fmt!=='Film'&&c.chk&&c.on<need())miss.push(`Card ${c.n} · on ${c.on} of ${need()} drives`);
+      // the sound card is held to the same number of drives
+      {const s=sound(d,o),n=String((s.h||{}).card||'').trim();if(n){const k=onN(sdk(d,s));if(k<need())miss.push(`Sound card ${n} · on ${k} of ${need()} drives`)}}
       const loss=o.eq.loss.map((x,i)=>({k:d+':'+(x.id||i),item:String(x.item||'').trim(),kind:x.kind||'Lost',what:x.what||''})).filter(x=>x.item);
       const inc=o.inc.map((x,i)=>({id:x.id,i:i+1,t:x.t,what:x.what||x.desc||''}));
       if(miss.length||loss.length||inc.length)out.push({d,iso:(DAYS[d]||{}).iso||'',miss,loss,inc})}
@@ -776,7 +778,7 @@
   const api={
     // the Wrap Book: a day's filled form as letter pages (every incident of the day for 'inc')
     async wrapPages(f,d){const pd=day,pi=incSel;day=+d;try{if(f==='inc'){let P=[];for(const x of rec(d).inc){incSel=x.id;P=P.concat(await out(wrapStyle(formHTML('inc',d,'filled',1)),'x',true))}return P}
-      return await out(wrapStyle(formHTML(f,d,'filled',1)),'x',true)}finally{day=pd;incSel=pi}},
+      return await out(wrapStyle(formHTML(f,d,'filled',1)),'x',true)}finally{if(day===+d)day=pd;incSel=pi}},
     // Post Schedule › Hand-off: every camera card and sound card, and its drive ticks
     cardsAll(){const h=H();const out=[];const c=cfg();for(const d of days()){const r=h&&h.get('os~'+d);if(!r)continue;const o=rec(d);
         for(const cm of c.cams){if(cm.fmt==='Film')continue;for(const n of usedCards(o,cm.id)){const x=((o.cards[cm.id]||{})[n])||{};out.push({d,kind:'cam',cam:cm.id,n,x})}}

@@ -85,11 +85,12 @@
   const G=[['front','Front'],['script','Script'],['days','Schedule & days'],['shots','Shots'],['set','On set'],['locs','Locations'],['paper','Paperwork'],['union','Union'],['things','Gear & things'],['money','Money'],['people','People']];
   const ON=['cont','cam','snd','eq','loc','inc'];
   const SEC=[
-    {k:'close',g:'front',n:'Close-Out',src:'Wrap',tool:'wrap',has:()=>'What was still open',fp:()=>recJ('wrap'),pages:()=>fromSrc(GroveWrap._src('close'))},
+    {k:'close',g:'front',n:'Close-Out',src:'Wrap',tool:'wrap',has:()=>'What was still open',fp:()=>recJ('wrap'),pages:o=>fromSrc(GroveWrap._src(o&&o.mon0?'close0':'close'))},
     {k:'lined',g:'script',n:'Lined Script',src:'Shot List Sequencer',tool:'seq',has:()=>typeof SCRIPTS!=='undefined'&&Object.keys(SCRIPTS).length?'Whole script, lined':'',fp:()=>recJ('script','shot','seq'),pages:()=>fromSrc(GroveSeqPrint.srcFor({sel:['lined']}))},
     {k:'strip',g:'days',n:'Final stripboard',src:'Schedule',tool:'sched',has:()=>days().length?plural(days().length,'day'):'',fp:()=>recJ('day','board','scene','sched'),pages:()=>{applyCal();return withDays(E=>build(`<section class="prpage landscape">${prReport('strip',E)}</section>`))}},
     {k:'call',g:'days',n:'Master call sheets',src:'Call Sheets',tool:'call',has:()=>{const D=days();return D.length>1?`Days ${D[0]}–${D.at(-1)}`:D.length?`Day ${D[0]}`:''},fp:()=>recJ('cs','cslay','day','board'),pages:()=>daysPages(d=>GroveSheets.pagesFor(d,['_master']),days())},
     {k:'dpr',g:'days',n:'DPRs',src:'DPRs',tool:'dpr',has:()=>{const D=dprDays();return D.length?plural(D.length,'day'):''},fp:()=>recJ('dpr','dprcfg'),pages:()=>daysPages(d=>GroveDPR.build(d),dprDays())},
+    {k:'prog',g:'days',n:'Script Progress',src:'DPRs',tool:'dpr',has:()=>{const n=typeof S==='undefined'?0:Object.keys(S).length;return n&&dprDays().length?plural(n,'scene'):''},fp:()=>recJ('dpr','os','scene','day'),pages:()=>build(GroveDPR.progDoc())},
     {k:'story',g:'shots',n:'Shot list · story order',src:'Shot List Sequencer',tool:'seq',has:()=>seqOn()?plural(H().all('shot').length,'shot'):'',fp:()=>recJ('shot','seq'),pages:()=>fromSrc(GroveSeqPrint.srcFor({sel:['days'],order:'storyall'}))},
     {k:'order',g:'shots',n:'Shooting order · each day',src:'Shot List Sequencer',tool:'seq',has:()=>seqOn()?'Each sequenced day':'',fp:()=>recJ('shot','seq'),pages:()=>fromSrc(GroveSeqPrint.srcFor({sel:['days'],order:'shoot'}))},
     {k:'lp',g:'shots',n:'Lighting Plan',src:'Shot List Sequencer · with diagrams',tool:'seq',has:()=>{const s=typeof SEQ!=='undefined'?Object.keys(SEQ.key||{}).length:0;return s?plural(s,'Light ID'):''},fp:()=>recJ('seq','img'),pages:()=>fromSrc(GroveSeqPrint.srcFor({sel:['lp'],plots:true}))},
@@ -141,7 +142,7 @@
     const D=n=>days().filter(d=>(typeof BOARD!=='undefined'?(dayBoard()[d]||[]):[]).some(r=>r.sc!=null&&S[r.sc]&&S[r.sc].loc===n));
     return U().plain({title:'Locations',right:U().cnt(L.length,'Location'),secs:[{cols:[['Location','minmax(0,1.1fr)'],['Address','minmax(0,1.4fr)'],['Owner or Contact','minmax(0,1.1fr)'],['Shoot Days','82px'],['Release','96px']],g:[['',L.map(n=>{const o=LOCS[n];return [{b:n},o.address||'',String(o.contact||'').split(' · '),D(n).join(', '),{st:U().ttl((window.GroveClear&&GroveClear.locSt?GroveClear.locSt(n):o.rel)||'Not Signed')}]})]]}]})}
   function permitsHTML(){const P=safe(()=>GroveClear.permits(),[]);if(!P.length)return '';
-    return U().plain({title:'Permits',right:U().cnt(P.length,'Permit'),secs:[{cols:[['Permit','minmax(0,1.2fr)'],['Issued By','minmax(0,1fr)'],['What It Covers','minmax(0,1.1fr)'],['Status','90px'],['Valid','104px'],['Permit Number','96px']],g:[['',P.map(p=>[{b:p.n,l:[p.kind&&p.kind!=='Permit'?p.kind:'']},p.by||'',(p.locs||[]).concat(p.days?[(/^\d+$/.test(String(p.days).trim())?'Day ':'Days ')+p.days]:[]),{st:U().ttl(p.stN||'')},[...new Set([md(p.from),md(p.to)])].filter(Boolean).join(' to '),p.num||''])]]}]})}
+    return U().plain({title:'Permits',right:U().cnt(P.length,'Permit'),secs:[{cols:[['Permit','minmax(0,1.2fr)'],['Issued By','minmax(0,1fr)'],['What It Covers','minmax(0,1.1fr)'],['Status','90px'],['Valid','104px'],['Permit Number','96px'],['Copy','minmax(0,0.9fr)']],g:[['',P.map(p=>[{b:p.n,l:[p.kind&&p.kind!=='Permit'?p.kind:'']},p.by||'',(p.locs||[]).concat(p.days?[(/^\d+$/.test(String(p.days).trim())?'Day ':'Days ')+p.days]:[]),{st:U().ttl(p.stN||'')},[...new Set([md(p.from),md(p.to)])].filter(Boolean).join(' to '),p.num||'',p.file?'In the Book':p.link||''])]]}]})}
   function relHTML(){const L=safe(()=>GroveClear.relLog(),[]);if(!L.length)return '';const G2=['Cast','Featured Extras','Background','Locations','Crew Deal Memos'],people=g=>['Cast','Featured Extras','Background'].includes(g),n=L.reduce((s,r)=>s+r.count+(r.ag?1:0),0),ok=L.filter(r=>r.st==='Signed').length+L.filter(r=>r.ag&&r.ag.st===3).length;
     // a person's performer agreement prints right under their media release, only where one exists
     return U().plain({title:'Releases Log',right:U().cnt(n,'Paper')+(ok===n?'All Signed':`${ok} Signed`),secs:[{cols:[['Name','minmax(0,1.3fr)'],['As','minmax(0,1fr)'],['Paper','minmax(0,1.1fr)'],['Status','96px'],['Signed','70px'],['Copy','86px']],g:G2.map(g=>[g,L.filter(r=>r.g===g).flatMap(r=>[[{...(r.gone?{l:['No Longer In People']}:{}),b:r.id?r.n:r.n.replace(' more background · not named in Casting yet',' More Background, Not Named Yet')},g==='Locations'?'':U().tc(r.as),people(g)?'Media Release':g==='Locations'?'Location Release':'Deal Memo',{st:U().ttl(r.st)},r.st==='Signed'?md(r.on):'',r.file?'In the Book':'']].concat(r.ag?[[{b:r.n},U().tc(r.as),r.ag.form,{st:['Not Sent','Sent','Signed'][r.ag.st-1]},r.ag.st===3?md(r.ag.on):'',r.ag.file?'In the Book':'']]:[]))]).filter(g=>g[1].length)}]})}
@@ -153,6 +154,9 @@
 
   // ---------- versions and signatures
   const final=R=>R.v.length&&!R.open?R.v[R.v.length-1]:null;
+  // a recipient whose book holds no money section (they may not see money, or none is ticked for them) gets the Close-Out without
+  // what's owed. The signed book keeps both ways ('close' in the money store, 'close0' beside it)
+  const mon0=(R,rc)=>!!rc&&SEC.some(s=>s.money&&visible(s)&&safe(()=>s.has(),''))&&!chosen(R,rc).some(k=>byK[k].money);
   const nextN=R=>R.v.length+(R.open||!R.v.length?1:0)||1;
   function sigsOf(R){const F=final(R);return F?F.sig||{}:R.d.sig||{}}
   function fps(keys,v){const was=FPV;FPV=v||2;try{const o={};for(const k of keys)o[k]=hash(safe(()=>byK[k].fp(),''));return o}finally{FPV=was}}
@@ -163,11 +167,12 @@
      changes, the book prints as the next draft, unsigned (1.1). */
   const NOKEEP=k=>!!byK[k].sign||k==='perm';const SENS={close:'money',top:'money',cost:'money',exp:'money',fin:'money',contacts:'contact',call:'contact'};const SP1=500000,SPN=8;
   const wid=(F,k)=>'wbs~'+F.n+'~'+k;
+  const kept0=F=>{const r=F&&H()&&H().get(wid(F,'close0'));return r&&r.d&&r.d.at===F.at?r.d:null};
   function keptOf(F,k){const h=H();if(!F||!h||NOKEEP(k))return null;const s=SENS[k];
     if(!s){const r=h.get(wid(F,k));return r&&r.d&&r.d.at===F.at?r.d:null}
     if(!h.sensCan(s,'v'))return null;const a0=safe(()=>h.sens(wid(F,k)+'~0'),null);if(!a0||a0.at!==F.at)return null;let p='';for(let i=0;i<a0.of;i++){const x=safe(()=>h.sens(wid(F,k)+'~'+i),null);if(!x||x.at!==F.at)return null;p+=x.p}return {n:F.n,at:F.at,z:a0.z,p}}
   // the final as it stands now: what changed since, and which of those can't be printed as signed
-  function stands(R){const F=final(R);if(!F)return {F:null,ch:[],bad:[]};const ch=changed(R);return {F,ch,bad:ch.filter(k=>!keptOf(F,k))}}
+  function stands(R,rc){const F=final(R);if(!F)return {F:null,ch:[],bad:[]};const ch=changed(R),m0=mon0(R,rc);return {F,ch,bad:ch.filter(k=>k==='close'&&m0?!kept0(F):!keptOf(F,k))}}
   const flow=(s,T)=>new Response(s.pipeThrough(T));
   async function squeeze(t){if(!window.CompressionStream)return {z:'p',p:t};const b=new Uint8Array(await flow(new Blob([t]).stream(),new CompressionStream('gzip')).arrayBuffer());let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return {z:'g',p:btoa(s)}}
   async function unsqueeze(o){if(o.z!=='g')return o.p;const s=atob(o.p),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return flow(new Blob([b]).stream(),new DecompressionStream('gzip')).text()}
@@ -178,13 +183,34 @@
         if(fps([k],2)[k]!==F.fp[k])continue;const s=SENS[k];
         if(!s){if(o.p.length>6e6)continue;h.quiet(()=>h.put(wid(F,k),{t:'wbs',ar:byK[k].tool,w:[byK[k].tool],d:{n:F.n,at:F.at,z:o.z,p:o.p}}))}
         else if(h.sensCan(s,'e')){const of=Math.ceil(o.p.length/SP1);if(of>SPN)continue;for(let j=0;j<of;j++)h.quiet(()=>h.sensPut(wid(F,k)+'~'+j,s,{at:F.at,of,z:o.z,p:o.p.slice(j*SP1,(j+1)*SP1)}))}}catch(x){console.warn('wrap book keep',k,x)}}
+    if(L.includes('close'))try{const P=await byK.close.pages({mon0:1})||[];if(P.length&&fps(['close'],2).close===F.fp.close){const o=await squeeze(P.map(p=>p.outerHTML).join(''));if(o.p.length<6e6)h.quiet(()=>h.put(wid(F,'close0'),{t:'wbs',ar:'wrap',w:['wrap'],d:{n:F.n,at:F.at,z:o.z,p:o.p}}))}}catch(x){console.warn('wrap book keep',x)}
     if(prog)prog();if(h.flush)h.flush()}
+
+  // ---------- how many pages each section makes. Laid out one at a time while nobody is typing, kept until the section changes
+  let CNT={},cntP='',cntOn=false,frontN=2,cntAt=0;
+  ['pointerdown','keydown','wheel','touchmove'].forEach(t=>window.addEventListener(t,()=>{cntAt=Date.now()},{capture:true,passive:true}));
+  const cKey=(k,m0)=>k+(m0?'0':'')+'|'+hash(safe(()=>byK[k].fp(),''))+(opt().bw?'b':'');
+  const cntLoad=()=>{const id=H()?H().id:'';if(cntP===id)return;cntP=id;CNT={};try{CNT=JSON.parse(sessionStorage.getItem('g.wbn.'+id)||'{}')}catch(x){}};
+  const nOf=(k,m0)=>{cntLoad();const v=CNT[cKey(k,m0)];return v==null?null:v};
+  const nSum=(L,m0)=>{let n=0;for(const k of L){const v=nOf(k,m0&&k==='close');if(v==null)return null;n+=v}return n};
+  const nTxt=n=>n==null?'':plural(n,'page');
+  const bookN=(L,m0)=>{const n=L.length?nSum(L,m0):null;return n==null?null:n+frontN};
+  async function fileN(L){let n=0;for(const f of L){if(!/^data:application\/pdf/.test(f.u)){n++;continue}try{await loadPdf();const p=await pdfjsLib.getDocument({data:b64(f.u)}).promise;n+=p.numPages;try{p.destroy()}catch(z){}}catch(x){n++}}return n}
+  async function pagesN(k,m0){const x=byK[k];if(x.files)return fileN(x.files());if(k==='perm')return (await build(permitsHTML())).length+await fileN(files('perm'));return ((await x.pages({mon0:m0}))||[]).length}
+  const cntHere=()=>typeof PROD!=='undefined'&&!!PROD&&!!window.GroveBoard&&GroveBoard.tool()==='wrap'&&page==='Wrap Book';
+  async function countAll(){if(cntOn||!cntHere()||!storesIn())return;cntOn=true;const id=H().id;try{const R=rec();const todo=listed().map(k=>[k,false]);if(R.rc.some(x=>mon0(R,x)))todo.push(['close',true]);
+      for(const [k,m0] of todo){if(nOf(k,m0)!=null)continue;while(cntHere()&&(document.hidden||busyB||Date.now()-cntAt<900))await new Promise(r=>setTimeout(r,250));if(!cntHere()||H().id!==id)return;
+        const key=cKey(k,m0);let n=0;try{n=await GrovePrint.hush(()=>pagesN(k,m0))}catch(x){console.warn('wrap book count',k,x)}if(!H()||H().id!==id)return;CNT[key]=n;try{sessionStorage.setItem('g.wbn.'+id,JSON.stringify(CNT))}catch(x){}fillN()}}finally{cntOn=false}}
+  // the numbers go into the page where they stand (no redraw under someone's cursor)
+  function fillN(){const R=rec(),rc=pick?R.rc.find(x=>x.id===pick):null,sel=chosen(R,rc),set=(q,t)=>document.querySelectorAll(q).forEach(x=>{if(x.textContent!==t)x.textContent=t});const dot=t=>t?' · '+t:'';
+    for(const k of listed())set(`[data-wbn="${k}"]`,dot(nTxt(nOf(k,rc&&k==='close'&&mon0(R,rc)))));for(const [g] of G)set(`[data-wbg="${g}"]`,dot(nTxt((L=>L.length?nSum(L,rc&&mon0(R,rc)):null)(sel.filter(k=>byK[k].g===g)))));
+    set('[data-wbt]',dot(nTxt(bookN(sel,rc&&mon0(R,rc)))));for(const x of R.rc)set(`[data-wbr="${x.id}"]`,dot(nTxt(bookN(chosen(R,x),mon0(R,x)))))}
 
   // ---------- the page
   const open=new Map([['days',true],['set',true]]);let pick=null;
   const css=`
   .wb{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
-  .wb-c{background:#fff;border:1px solid #ddd6c9}.wb-c h3{font:600 20px "EB Garamond",serif;margin:0;padding:12px 16px 6px}
+  .wb-c{background:#fff;border:1px solid #ddd6c9}.wb-c h3{font:600 20px "EB Garamond",serif;margin:0;padding:12px 16px 6px}.wb-c h3 .wb-n{font:700 13px Lato,sans-serif}
   .wb-st{padding:0 16px 12px;font-weight:700}.wb-st b{font:600 22px "EB Garamond",serif;margin-right:6px}
   .wb-g{border-top:1px solid #ddd6c9}.wb-g>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:baseline;padding:10px 16px;font-weight:900;font-size:13.5px}.wb-g>summary::-webkit-details-marker{display:none}
   .wb-g>summary .car{display:inline-block;width:12px;flex:none;transition:transform .12s}.wb-g[open]>summary .car{transform:rotate(90deg)}.wb-g>summary .c{font-size:12px;white-space:nowrap;flex:none}
@@ -243,15 +269,16 @@
     if(F&&ch.length)o+=`<div class="wb-chg"><b>Changed since final:</b> ${ch.map(k=>e(byK[k].n)).join(' · ')}<span class="r">${ed&&isOwner()?`<button class="wr-btn o" onclick="GroveWBook.v2()">Make v${F.n+1}</button>`:''}</span></div>`;
     if(rc)o+=`<div class="wb-chg"><b>${e(rc.n)}</b><select class="wr-fld" aria-label="Who" ${ed?'':'disabled'} onchange="GroveWBook.rcSet(${a(rc.id)},'who',this.value)"><option value="">Outside The Grove</option>${Object.entries((h.doc&&h.doc.members)||{}).map(([u,m])=>`<option value="${e(u)}" ${rc.who===u?'selected':''}>${e(m.n||m.e||'Member')}${m.r?' · '+e(m.r):''}</option>`).join('')}</select><span class="r"><button class="wr-btn" onclick="GroveWBook.pick(null)">Back to the whole book</button></span></div>`;
     // sections
-    let s=`<div class="wb-c"><h3>Sections</h3>`;
+    setTimeout(()=>{fillN();countAll()},0);
+    let s=`<div class="wb-c"><h3>Sections<span class="wb-n" data-wbt></span></h3>`;
     if(!shown.length)s+=`<div class="wb-emp">Nothing to put in yet.</div>`;
     for(const [g,gn] of G){const ks=shown.filter(k=>byK[k].g===g);if(!ks.length)continue;const non=ks.filter(k=>sel.includes(k)).length;
-      s+=`<details class="wb-g" data-g="${g}" ${open.get(g)?'open':''} ontoggle="GroveWBook.tog('${g}',this.open)"><summary><span class="car">▸</span>${e(gn)}<span class="c">${non} of ${ks.length}</span></summary>${ks.map(k=>{const x=byK[k];const ck=sel.includes(k);const lock=rc&&rc.who&&!memberSees(x,rc.who);
-        return `<div class="wb-r" data-k="${k}" data-g="${g}" ${ed&&!rc?'draggable="true" tabindex="0"':''}><span class="hd" aria-hidden="true">${ed&&!rc?'⋮⋮':''}</span><input type="checkbox" aria-label="${e(x.n)}" ${ck?'checked':''} ${ed&&!lock?'':'disabled'} onchange="GroveWBook.tick('${k}',this.checked)"><span class="nm"><b>${e(x.n)}</b><small>${e(x.src)}</small></span><span>${x.money?'<span class="wb-tg">MONEY</span>':''}${x.contacts?'<span class="wb-tg">CONTACTS</span>':''}${x.sign?'<span class="wb-tg g">SIGNED COPIES</span>':''}</span><span class="ct">${e(has[k])}</span></div>`}).join('')}</details>`}
+      s+=`<details class="wb-g" data-g="${g}" ${open.get(g)?'open':''} ontoggle="GroveWBook.tog('${g}',this.open)"><summary><span class="car">▸</span>${e(gn)}<span class="c">${non} of ${ks.length}<span data-wbg="${g}"></span></span></summary>${ks.map(k=>{const x=byK[k];const ck=sel.includes(k);const lock=rc&&rc.who&&!memberSees(x,rc.who);
+        return `<div class="wb-r" data-k="${k}" data-g="${g}" ${ed&&!rc?'draggable="true" tabindex="0"':''}><span class="hd" aria-hidden="true">${ed&&!rc?'⋮⋮':''}</span><input type="checkbox" aria-label="${e(x.n)}" ${ck?'checked':''} ${ed&&!lock?'':'disabled'} onchange="GroveWBook.tick('${k}',this.checked)"><span class="nm"><b>${e(x.n)}</b><small>${e(x.src)}</small></span><span>${x.money?'<span class="wb-tg">MONEY</span>':''}${x.contacts?'<span class="wb-tg">CONTACTS</span>':''}${x.sign?'<span class="wb-tg g">SIGNED COPIES</span>':''}</span><span class="ct">${e(has[k])}<span data-wbn="${k}"></span></span></div>`}).join('')}</details>`}
     s+=`</div>`;
     // finalize, recipients, versions
     let r=`<div class="wb-c"><h3>Finalize</h3><div class="wb-st"><b>${F?`Final · v${F.n}`:'Draft'}</b>${F?e(dt(F.at)):'Final once the producer signs'}</div><div class="wb-sig">${sigBox('Director',R)}${sigBox('Producer',R)}</div>${F&&!ch.length&&ed&&isOwner()?`<div class="wb-dl"><button class="wr-btn" onclick="GroveWBook.v2()">Make v${F.n+1}</button></div>`:''}</div>`;
-    r+=`<div class="wb-c"><h3>Recipients</h3>${R.rc.map(x=>{const k=chosen(R,x);return `<div class="wb-rc ${pick===x.id?'on':''}" onclick="if(!event.target.closest('label,button'))GroveWBook.pick(${a(x.id)})"><span><b>${e(x.n)}</b><small>${x.sel?plural(k.length,'section'):'Whole book'}</small></span><label><input type="checkbox" ${x.sent?'checked':''} ${ed?'':'disabled'} onchange="GroveWBook.sent(${a(x.id)},this.checked)"> Sent</label><button class="wr-btn" onclick="GroveWBook.pdf(${a(x.id)})">PDF</button>${ed?`<button class="wb-x" aria-label="Delete" onclick="GroveWBook.rcDel(${a(x.id)},this)">✕</button>`:''}</div>`}).join('')}
+    r+=`<div class="wb-c"><h3>Recipients</h3>${R.rc.map(x=>{const k=chosen(R,x);return `<div class="wb-rc ${pick===x.id?'on':''}" onclick="if(!event.target.closest('label,button'))GroveWBook.pick(${a(x.id)})"><span><b>${e(x.n)}</b><small>${x.sel?plural(k.length,'section'):'Whole book'}<span data-wbr="${e(x.id)}"></span></small></span><label><input type="checkbox" ${x.sent?'checked':''} ${ed?'':'disabled'} onchange="GroveWBook.sent(${a(x.id)},this.checked)"> Sent</label><button class="wr-btn" onclick="GroveWBook.pdf(${a(x.id)})">PDF</button>${ed?`<button class="wb-x" aria-label="Delete" onclick="GroveWBook.rcDel(${a(x.id)},this)">✕</button>`:''}</div>`}).join('')}
       ${ed?`<input class="wb-add" aria-label="Add a recipient" placeholder="Add a recipient…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveWBook.rcAdd(this.value)">`:''}
       <div class="wb-dl"><button class="wr-btn o" ${sel.length?'':'disabled'} onclick="GroveWBook.pdf(${rc?a(rc.id):'null'})">Download PDF</button><button class="wr-btn" onclick="GroveWBook.zip(${rc?a(rc.id):'null'})">Download ZIP</button><button class="wr-btn" ${sel.length?'':'disabled'} onclick="GroveWBook.preview(${rc?a(rc.id):'null'})">Preview</button></div></div>`;
     if(R.v.length)r+=`<div class="wb-c"><h3>Versions</h3>${R.v.slice().reverse().map(v=>`<div class="wb-v"><b>v${v.n}</b><span>${e(dt(v.at))} · ${['Director','Producer'].filter(x=>(v.sig||{})[x]).join(' and ')||'Producer'}</span><span></span><input aria-label="Final copy link, v${v.n}" placeholder="Link to the saved PDF" value="${e(v.link||'')}" ${ed?'':'disabled'} onchange="GroveWBook.link(${v.n},this.value)"></div>`).join('')}</div>`;
@@ -259,7 +286,7 @@
 
   // ---------- building the book
   // after the final, a book whose tools changed is no longer the signed one: it prints as the next draft, unsigned, naming what changed
-  function cover(R,rc,toc){const {F:F0,ch,bad}=stands(R);const F=bad.length?null:F0;const S=bad.length?{}:sigsOf(R);const n=F?F.n:F0?F0.n+1:nextN(R);
+  function cover(R,rc,toc){const {F:F0,ch,bad}=stands(R,rc);const F=bad.length?null:F0;const S=bad.length?{}:sigsOf(R);const n=F?F.n:F0?F0.n+1:nextN(R);
     const who=s=>s.for||((((H().doc||{}).members||{})[s.by]||{}).n)||'';const sg=r=>{const s=S[r];return `<div>${s?`<img src="${e(s.img)}" alt="">`:''}<b>${r}</b><span>${s?e((who(s)?who(s)+' · ':'')+dLong(s.at)):''}</span></div>`};
     return `<section class="prpage portrait"><div class="wb-cv" style="--th:${th()}"><div class="wb-crl"></div><h1 class="wb-ct">${e(title())}</h1><div class="wb-ck">Wrap Book</div>
       <div class="wb-cst">${F?`Final · v${n} · ${e(dLong(F.at))}`:`Draft · v${n} · ${e(dLong())}`}</div>${bad.length?`<div class="wb-cfor">Changed since v${F0.n} was signed: ${ch.map(k=>e(byK[k].n)).join(' · ')}</div>`:''}${rc?`<div class="wb-cfor">Prepared for ${e(rc.n)}</div>`:''}<div class="wb-csg">${sg('Director')}${sg('Producer')}</div></div></section>`+
@@ -268,17 +295,17 @@
   // the money and contact stores a book reads (and the pages kept there) are here before it's made
   const stores=()=>{const h=H();return Promise.all(['money','contact'].map(k=>h&&h.sensCan(k,'v')?h.sensLoad(k):0))};
   const storesIn=()=>{const h=H();return !h||['money','contact'].every(k=>!h.sensCan(k,'v')||(h._sensIn||{})[k])};
-  async function book(rcId,prog){await stores();const R=rec();const rc=rcId?R.rc.find(x=>x.id===rcId):null;const st=stands(R),asIs=st.F&&!st.bad.length?st.F:null;const keys=asIs?chosenOf(R,rc,asIs):chosen(R,rc);const out=[];const toc=[];
-    for(let i=0;i<keys.length;i++){const k=keys[i];if(prog)prog(i,keys.length,byK[k].n);GrovePrint.step(i,keys.length);let P=[];try{const kp=asIs&&st.ch.includes(k)?keptOf(asIs,k):null;P=kp?await keptPages(kp):await byK[k].pages()||[]}catch(x){console.warn('wrap book',k,x)}if(P.length){toc.push({k,n:P.length});out.push(P)}}
+  async function book(rcId,prog){await stores();const R=rec();const rc=rcId?R.rc.find(x=>x.id===rcId):null;const st=stands(R,rc),m0=mon0(R,rc),asIs=st.F&&!st.bad.length?st.F:null;const keys=asIs?chosenOf(R,rc,asIs):chosen(R,rc);const out=[];const toc=[];
+    for(let i=0;i<keys.length;i++){const k=keys[i];if(prog)prog(i,keys.length,byK[k].n);GrovePrint.step(i,keys.length);let P=[];try{const kp=asIs&&st.ch.includes(k)?(k==='close'&&m0?kept0(asIs):keptOf(asIs,k)):null;P=kp?await keptPages(kp):await byK[k].pages({mon0:m0})||[]}catch(x){console.warn('wrap book',k,x)}if(P.length){toc.push({k,n:P.length});out.push(P)}}
     GrovePrint.step();
     // the front (cover + contents) first with blank numbers to learn its length, then again with them
     let front=await GrovePrint.build(cover(R,rc,toc.map(t=>({k:t.k}))),opt());let at=front.length+1;const T2=toc.map(t=>{const o={k:t.k,p:at};at+=t.n;return o});
-    front=await GrovePrint.build(cover(R,rc,T2),opt());const pages=front.concat(...out);
+    front=await GrovePrint.build(cover(R,rc,T2),opt());frontN=front.length;const pages=front.concat(...out);
     // one numbering for the whole book, in each page's own footer
     pages.forEach((p,i)=>{const n=p.querySelector('.pgf .pn'),m=p.querySelector('.pgf [data-pn]');if(n)n.textContent=i?`${i+1} of ${pages.length}`:'';if(m)m.textContent=`Page ${i+1} of ${pages.length}`});
     return {pages,file:fname(R,rc)}}
   // the ZIP holds the uploaded papers and the binders as they are now: it's the final's only while none of those changed
-  function fname(R,rc,z){const st=stands(R),F0=st.F;const F=F0&&!(z?st.ch.filter(k=>byK[k].files||byK[k].binder||k==='perm'):st.bad).length?F0:null;const v='v'+(F?F.n:F0?F0.n+1:nextN(R))+(F?'':'_Draft');let f=typeof groveFile==='function'?groveFile('Wrap Book',null,v):'Wrap Book';
+  function fname(R,rc,z){const st=stands(R,rc),F0=st.F;const F=F0&&!(z?st.ch.filter(k=>byK[k].files||byK[k].binder||k==='perm'):st.bad).length?F0:null;const v='v'+(F?F.n:F0?F0.n+1:nextN(R))+(F?'':'_Draft');let f=typeof groveFile==='function'?groveFile('Wrap Book',null,v):'Wrap Book';
     if(rc)f+='_'+rc.n.split(/\s+/).filter(Boolean).map(x=>x[0]).join('').toUpperCase();return f}
   async function pdf(rcId){if(busyB)return;busyB=true;GrovePrint.busy(true);try{const {pages,file}=await book(rcId);if(!pages.length){toast('Nothing ticked');return}
       await GrovePrint.send(pages,file,'port')}
@@ -295,10 +322,13 @@
       parts.push(new Uint8Array(h.buffer),nm,d);const z=new DataView(new ArrayBuffer(46));z.setUint32(0,0x02014b50,true);z.setUint16(4,20,true);z.setUint16(6,20,true);z.setUint16(8,0x0800,true);z.setUint32(16,c,true);z.setUint32(20,d.length,true);z.setUint32(24,d.length,true);z.setUint16(28,nm.length,true);z.setUint32(42,off,true);cen.push(new Uint8Array(z.buffer),nm);off+=30+nm.length+d.length}
     const cs=cen.reduce((s,x)=>s+x.length,0);const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
     return new Blob([...parts,...cen,new Uint8Array(end.buffer)],{type:'application/zip'})}
+  const T_=v=>String(v||'').trim();
   const clean=s=>String(s||'').replace(/[\\/:*?"<>|#&']/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
   function zipFiles(rcId){const R=rec();const rc=rcId?R.rc.find(x=>x.id===rcId):null;const keys=chosen(R,rc);const out=[];const seen=new Set();
     const add=(dir,f)=>{const ext=/^data:application\/pdf/.test(f.u)?'.pdf':/^data:image\/png/.test(f.u)?'.png':'.jpg';let base=clean(f.file?f.file.replace(/\.[a-z0-9]+$/i,''):'')||clean(f.n)||'File';let nm=`${dir}/${base}${ext}`;let i=2;while(seen.has(nm))nm=`${dir}/${base} ${i++}${ext}`;seen.add(nm);out.push({name:nm,data:b64(f.u)})};
-    keys.forEach((k,i)=>{const x=byK[k];const dir=`${p2(i+1)} ${clean(x.n)}`;if(x.binder){out.push({dir,binder:true,bfn:x.bfn||''});return}if(x.files)for(const f of x.files())add(dir,f);if(k==='perm')for(const f of files('perm'))add(dir,f)});
+    keys.forEach((k,i)=>{const x=byK[k];const dir=`${p2(i+1)} ${clean(x.n)}`;if(x.binder){out.push({dir,binder:true,bfn:x.bfn||''});return}if(x.files)for(const f of x.files())add(dir,f);if(k==='perm'){for(const f of files('perm'))add(dir,f);
+        // a permit kept elsewhere goes in as its link
+        const L=safe(()=>GroveClear.permits(),[]).filter(p=>!p.file&&T_(p.link));if(L.length)out.push({name:`${dir}/Permit Links.txt`,data:new TextEncoder().encode(L.map(p=>`${p.n||'Permit'}\r\n${T_(p.link)}\r\n`).join('\r\n'))})}});
     return out}
   // the chain of title binder goes in as its own folder (the index PDF plus every linked paper)
   async function zipAll(rcId){await stores();await GrovePrint.filesHere();const F=zipFiles(rcId);const out=[];for(const f of F){if(f.binder){try{(await (f.bfn&&window[f.bfn]?window[f.bfn]:GroveRights).binderFiles(f.dir)).forEach(x=>out.push(x))}catch(x){console.warn('binder',x)}}else out.push(f)}return out}

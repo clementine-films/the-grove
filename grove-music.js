@@ -335,12 +335,15 @@
     hset(k,v){if(!canEdit())return;const c=cfg(),s=sheet(c);if(k==='n'){s.n=String(v).trim()}else if(k==='dur'){const t=tP(v);if(t===undefined){toast('Type a runtime like 14:52 (min:sec)');rerender();return}if(t==null)delete s.h.dur;else s.h.dur=t}
       else{const t=String(v).trim();if(t)s.h[k]=t;else delete s.h[k]}putCfg(c);rerender()},
     slog(){if(!canEdit())return;const d=(document.getElementById('muSd')||{}).value||today(),to=((document.getElementById('muSt')||{}).value||'').trim(),cut=((document.getElementById('muSc')||{}).value||'').trim();
-      if(!to){const i=document.getElementById('muSt');if(i)i.focus();return}const c=cfg(),s=sheet(c);const x=hdr(s);s.sent.push({id:nid(),d,to,cut,as:x.cls,snap:snapOf(cuesOf(s.id))});putCfg(c);rerender()},
+      if(!to){const i=document.getElementById('muSt');if(i)i.focus();return}const c=cfg(),s=sheet(c);const x=hdr(s);s.sent.push({id:nid(),d,to,cut,as:x.cls,snap:snapOf(cuesOf(s.id))});
+      // a sheet logged as sent since picture lock last changed is made on this lock, like an Excel export
+      const L=(post()||{}).lock||{},ch=L.on?(L.at?isoD(new Date(L.at)):L.iso||''):(L.was&&L.was.un)||'';if(!ch||d>=ch)s.exp={at:Date.now(),lk:lockSig(),snap:snapOf(cuesOf(s.id)),cls:x.cls};putCfg(c);rerender()},
     sdel(id,b){if(!canEdit()||!sure(b))return;const c=cfg(),s=sheet(c);s.sent=s.sent.filter(x=>x.id!==id);putCfg(c);rerender()},
     sheetGo(id){cur=id;psel=null;rerender()},
     sheetAdd(){if(!canEdit())return;const c=cfg();const id='s'+nid();c.sheets.push({id,n:'Sheet '+(c.sheets.length+1),h:{},sent:[],exp:null});putCfg(c);cur=id;rerender()},
     sheetDel(b){if(!canEdit())return;if(b&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete? Click again';return}const c=cfg();const s=sheet(c);if(s.id==='main')return;c.sheets=c.sheets.filter(x=>x.id!==s.id);const h=H();for(const q of all('clq'))if(q.s===s.id)h.remove(q.id);putCfg(c);cur='main';rerender()},
-    print(){GrovePrint.print(src).then(()=>{markExported();rerender()},()=>{})},
+    // printing never counts as exported: the browser doesn't say whether a print was canceled (hers, Dec 27)
+    print(){GrovePrint.print(src)},
     excel,
     seed(h,o){for(const x of o.cues||[]){const d=Object.assign({},x);const id=d.id;delete d.id;h.put(id,{t:'clq',ar:'clear',w:['clear'],d})}if(o.cfg)h.put('clmus',{t:'clmus',ar:'clear',w:['clear'],d:o.cfg})}};
 })();

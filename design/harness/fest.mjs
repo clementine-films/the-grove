@@ -17,7 +17,7 @@ export default async (page,ok,shot,errs)=>{
   let r=await R();ok('early fields saved',r.early.rtT==='Under 15 minutes'&&r.film.focus.length===2&&await page.evaluate(()=>GroveDetails.get('genre'))==='Drama'&&r.early.hold.startsWith('No public'));
   ok('runtime caps strip',await page.locator('.fp-cap').count()>=5);
   const fd=page.locator('details.fp-g:has(summary:has-text("Student"))');for(let k=0;k<2;k++){await fd.locator('summary').click();await w(250)}
-  for(let k=0;k<2;k++){await fd.locator('summary').click();await w(300);ok('Student fold toggles #'+(k+1),(await fd.getAttribute('open'))!==null===(k===0))}
+  for(let k=0;k<2;k++){await fd.locator('summary').click();await w(300);ok('Student fold toggles #'+(k+1),(await fd.getAttribute('open'))!==null===(k===1))}
   await shot('f1-early');
   // Festivals: picker twice, add targets by clicking
   await ev(()=>GroveFest.go('Festivals'));await w(500);
@@ -54,7 +54,7 @@ export default async (page,ok,shot,errs)=>{
   ok('online lane in Later',await page.locator('.fp-lane:has-text("Online")').count()===1);
   await shot('f3-timeline');
   for(let k=0;k<2;k++){await page.locator('.fp-wif input[aria-label="What-if value"]').fill('2027-06-15');await page.locator('.fp-wif input[aria-label="What-if value"]').press('Tab');await w(600);
-    ok('what-if shows the change #'+(k+1),await page.locator('.fp-wif.on .fp-dlt').isVisible());if(k===0){await shot('f4-whatif');await click('.fp-wif button:text-is("Discard")');ok('discard leaves the plan',!(await R()).plans[0].lock)}else{await click('.fp-wif button:text-is("Keep")');ok('keep moves the lock',(await R()).plans[0].lock==='2027-06-15')}}
+    ok('what-if shows the change #'+(k+1),await page.locator('.fp-wif.on .fp-dlt').isVisible());if(k===0){await shot('f4-whatif');await click('.fp-wif button:text-is("Discard")');ok('discard leaves the plan',!(await R()).plans[0].lock)}else{await click('.fp-wif button:text-is("Keep")');ok('keep moves the lock, in Post Schedule',await ev(()=>GroveFest._in.lockIso()==='2027-06-15'))}}
   await page.locator('.fp-wif select[aria-label="What if"]').selectOption('rt');await w(300);await page.locator('.fp-wif input[aria-label="What-if value"]').fill('45:00');await page.locator('.fp-wif input[aria-label="What-if value"]').press('Tab');await w(600);
   ok('runtime what-if',await page.locator('.fp-wif.on').count()===1);await click('.fp-wif button:text-is("Discard")');
   // compare + new plan
@@ -74,7 +74,7 @@ export default async (page,ok,shot,errs)=>{
   await page.locator('select[aria-label="Waiting on"]').selectOption({label:'Savannah'});await w(400);
   W=await WK();ok('timeline shows the offer waiting',W.find(x=>x.n==='Urbanworld').st==='offer');
   await page.locator('table.fp-subs tr.fp-r').nth(0).locator('select[aria-label="Status"]').selectOption({value:'Accepted'});await w(800);
-  r=await R();ok('accepted drafts a delivery',!!r.subs.find(s=>s.fid==='urbanworld-film-festival').dlv);ok('delivery exists in Delivery',await ev(()=>GroveDeliv._rec().dl.some(d=>/Urbanworld/.test(d.n))));
+  r=await R();ok('accepted drafts a delivery, to confirm in Delivery',await ev(()=>GroveDeliv.waiting()===1));await ev(()=>GroveDeliv.draftOk(GroveBoard.handle().all('dvd')[0].id));await w(400);ok('delivery exists in Delivery',await ev(()=>GroveDeliv._rec().dl.some(d=>/Urbanworld/.test(d.n))));
   ok('accepted logs the screening',r.scr.some(s=>s.fid==='urbanworld-film-festival'));
   await fillL('Recommended by','Dana Ruiz');ok('recommended-by saved',(await R()).subs.some(s=>s.by==='Dana Ruiz'));
   await page.locator('input[aria-label="Point person"]').fill('Arsh Sekhon');await page.locator('input[aria-label="Point person"]').press('Tab');await w(400);ok('point person',(await R()).pt.who==='Arsh Sekhon');

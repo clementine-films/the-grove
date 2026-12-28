@@ -3,7 +3,7 @@
 import {start,signUp,signIn,OLD,NEW} from './lib7.mjs';import fs from 'fs';
 const W=+(process.env.W||1440);const out='out-cplold';fs.mkdirSync(out,{recursive:true});let n=0,f=0;const T=(t,c,x)=>{c?n++:f++;console.log(c?'ok':'FAIL',t);if(!c)console.log('   ',JSON.stringify(x))};
 const mail=`own${Date.now()}@example.com`,mail2=`post${Date.now()}@example.com`,mail3=`view${Date.now()}@example.com`;const w=(p,ms)=>p.waitForTimeout(ms);
-let {browser,ctx,page:p,errs}=await start({W});await signUp(p,OLD,mail);T('the version before really is the old one',await p.evaluate(()=>!GroveShell.fresh));
+let {browser,ctx,page:p,errs}=await start({W});await signUp(p,OLD,mail);T('the version before really is the old one',!/lockBar/.test(await p.evaluate(async()=>(await fetch('grove-post.js')).text())));
 await p.evaluate(()=>GroveHome.sample());await p.waitForFunction(()=>GroveShell.handle()&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await w(p,4000);
 const tool=async(q,a,b,ms)=>{await q.evaluate(([a,b])=>GroveShell.tool(a,b||undefined),[a,b]);await w(q,ms||1800);await q.mouse.click(700,5)};
 await tool(p,'postsch','Hand-off');await tool(p,'rights','Owner & Sources');await p.evaluate(()=>GroveBoard.handle().sensLoad('money'));await tool(p,'credits','Credit List');await tool(p,'onset','Location Condition');await tool(p,'deliv','Deliveries');await tool(p,'clear','Permits');

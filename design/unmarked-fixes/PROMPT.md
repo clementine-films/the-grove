@@ -89,7 +89,10 @@ STEP 1 · CHECK FIRST
 - A rental is a vehicle when GrovePB.isVeh(need) says so; a special scene's Book folder name is GrovePB.folder(cat, sub) (Stage B 10).
 - A PDF gets its fonts from GroveForms.fonts, so a name in any alphabet prints. Printed, exported and signed credits hold only cleared songs; the Credit List shows them all (Stage B 10).
 - What a deal memo promises is GroveClear.memoCredit(person): the credit it was sent with (Stage B 10).
-- Whatever Stage B (11) added to this list is in its section of HANDOFF.md, under the names other builds must use. Read it first.
+- How many copies of the footage are needed, and on which drives, is GrovePost.need() and GrovePost.cols(), never post.copies itself (Stage B 11).
+- Picture Lock and every Post date come from GrovePost.plan(null, h), which works on the production handed to it. Only GrovePost.lockTo(iso) moves the lock from another tool (Stage B 11).
+- A festival acceptance makes a drafted delivery that isn't due until it's confirmed: GroveDeliv.waiting() counts them. Who worked a day is GroveDPR.onIt(day) (Stage B 11).
+- The rest of what Stage B (11) added is in its section of HANDOFF.md. Read it first.
 - Something already signed, sent or locked must not read as changed only because this build stores something differently.
 - A new inner tab, picked day or picked item goes in the file's GroveGo.view line, so a refresh comes back to it (Stage B 4).
 - Show me the split and what you found. Then ask me anything with more than one good answer as multiple choice, one at a time, with your recommendation first and marked (Recommended).

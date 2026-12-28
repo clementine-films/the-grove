@@ -7,7 +7,7 @@ export default async (page,ok,shot,errs)=>{
   ok('only what exists is offered',await ev(()=>{const L=GroveWBook.listed();return L.includes('close')&&!L.includes('dpr')&&!L.includes('perm')&&!L.includes('top')}));ok('one day reads Day 1',await ev(()=>!/Days 1–1/.test(document.getElementById('main').textContent)));
   await shot('b1');
   for(let i=0;i<2;i++){await page.locator('.wb-dl .wr-btn',{hasText:'Download PDF'}).click();await page.waitForFunction(()=>document.querySelectorAll('#prbody .pgx').length>=3,null,{timeout:60000});ok('PDF on a blank production '+(i+1),true);await ev(()=>{document.body.classList.remove('printing');document.getElementById('prbody').innerHTML=''})}
-  await page.locator('.wb-dl .wr-btn',{hasText:'Download ZIP'}).click();await w(600);ok('ZIP with nothing in it says so',await ev(()=>/No signed copies/.test(document.body.textContent)));
+  await page.locator('.wb-dl .wr-btn',{hasText:'Download ZIP'}).click();await w(600);ok('ZIP with nothing signed holds only the title binder’s index',await ev(async()=>(await GroveWBook.zipAll(null)).every(f=>/Document Index\.pdf$/.test(f.name))));
   await page.locator('.wb-sig>div',{hasText:'Producer'}).locator('button',{hasText:'Sign in person'}).click();await w(400);
   const c=page.locator('#gsPad');const b=await c.boundingBox();await page.mouse.move(b.x+20,b.y+40);await page.mouse.down();await page.mouse.move(b.x+200,b.y+80,{steps:8});await page.mouse.up();
   await page.locator('#mdl button',{hasText:'Place'}).click();await w(1000);ok('final on a blank production',await ev(()=>GroveWBook.rec().v.length===1));

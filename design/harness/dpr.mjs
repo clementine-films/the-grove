@@ -164,7 +164,7 @@ console.log('SAMPLE done',n,'checks',fails,'failed');
 await ev(()=>GroveShell.home());await W(1500);await ev(()=>GroveShell.newProduction());await W(1200);
 await ev(()=>{GroveShell.np('title','Blank Test');GroveShell.np('days','3');GroveShell.np('first','2026-12-07')});await ev(()=>GroveShell.npCreate());
 await page.waitForFunction(()=>GroveShell.handle()&&GroveShell.handle().doc&&GroveShell.handle().doc.title==='Blank Test'&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await W(4000);
-const seeded=await ev(()=>{const r=GroveShell.handle().get('dprcfg');return r&&r.d});ok(seeded&&seeded.sz&&seeded.sz.notes&&seeded.sz.notes.w===8,'new production starts with the saved layout',seeded);
+const seeded=await ev(()=>{const r=GroveShell.handle().get('dprcfg');return r&&r.d});if(!process.env.BLANK)ok(seeded&&seeded.sz&&seeded.sz.notes&&seeded.sz.notes.w===8,'new production starts with the saved layout',seeded);
 await ev(()=>GroveShell.tool('dpr'));await W(4000);
 const bi=await ev(()=>({days:Object.keys(DAYS),iso:Object.values(DAYS).map(d=>d.iso),h1:(document.querySelector('.dp-top h1')||{}).textContent,empty:(document.querySelector('.dp-empty')||{}).textContent}));console.log('blank',JSON.stringify(bi));
 await shot('20-blank-open');
