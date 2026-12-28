@@ -36,7 +36,7 @@
 
   // P13 (fix-1 2.5): each person's view choices live in their own account (GroveMine), not in the shared records.
   // The shared 'sched' / 'seq' records keep whatever they already held for these keys; a view change never writes them.
-  const VIEWP=['layout','layouts','lyMig1','boneClosed','brkOpen','pr'],VIEWQ=['lay','pr','pwrPrint'];
+  const VIEWP=['layout','layouts','lyMig1','boneClosed','brkOpen','pr','dayFold','sugX'],VIEWQ=['lay','pr','pwrPrint'];
   const pickV=(o,K)=>{const out={};for(const k of K)if(o&&o[k]!==undefined)out[k]=o[k];return JSON.parse(JSON.stringify(out))};
   function keepShared(o,K,rec){const r=Object.assign({},o);const was=rec||{};for(const k of K){if(was[k]!==undefined)r[k]=was[k];else delete r[k]}return r}
   const mineJ={};

@@ -20,7 +20,7 @@ export default async (page,ok,shot,errs)=>{
     await ev(()=>{const all=Object.keys(S);moveMany(all,'bone');render()});await w(800);s=await st()}
   const B='.ph1 .brkbtn';const btnOn=()=>ev(()=>{const b=document.querySelector('.ph1 .brkbtn');return b?b.classList.contains('on'):null});
   ok('nothing scheduled → button shows, bar tucked away',!s.bar&&await btnOn()===false&&s.bone===s.nsc);
-  ok('button sits right after Try a scenario',await ev(()=>{const b=document.querySelector('.ph1 .brkbtn');return !!b&&/Try a scenario/.test(b.previousElementSibling.textContent)}));
+  ok('button sits right after Try a scenario',await ev(()=>{const b=document.querySelector('.ph1 .brkbtn');return !!b&&/Try a scenario/i.test(b.previousElementSibling.textContent)}));
   await page.locator(B).click();await w(400);ok('click → bar opens, button lit',(await st()).bar&&await btnOn()===true);
   await page.locator(B).click();await w(400);ok('click again → bar tucked away',!(await st()).bar&&await btnOn()===false);
   await page.locator(B).click();await w(400);s=await st();
@@ -54,9 +54,9 @@ export default async (page,ok,shot,errs)=>{
   await typeIn('brkppd','4');s=await st();ok(`Pages Per Day 4 → ${await want(32)} days`,s.n===await want(32)&&whole(s));
   await typeIn('brkppd','3.5');s=await st();ok(`3.5 → ${await want(28)} days`,s.n===await want(28)&&whole(s));
   await page.locator('#brkbar .seg button',{hasText:'Even'}).click();await w(500);s=await st();ok('Even on a page target keeps the day count',s.n===await want(28)&&whole(s)&&s.on.join()==='Even');
-  await page.locator('.schtabs button',{hasText:'Calendar'}).click();await w(500);ok('hidden off the Board (bar and button)',!(await st()).bar&&await btnOn()===null);
-  await page.locator('.schtabs button',{hasText:'Board'}).first().click();await w(500);s2=await st();ok('back on the Board: bar, values, mode kept',s2.bar&&s2.vn===String(s.n)&&s2.on.join()==='Even'&&JSON.stringify(s2.days)===JSON.stringify(s.days));
-  await page.locator('#brkppd').click();await page.locator('.schtabs button',{hasText:'Board'}).first().click();await w(400);ok('3.5 reads back as 3 4/8 once left',(await st()).vp==='3 4/8');
+  if((process.env.W||1440)<700)await page.locator('.gz-pk-x').selectOption({label:'Calendar'});else await page.locator('.schtabs button',{hasText:'Calendar'}).click();await w(500);ok('hidden off the Board (bar and button)',!(await st()).bar&&await btnOn()===null);
+  await ((process.env.W||1440)<700?page.locator('.gz-pk-x').selectOption({label:'Board'}):page.locator('.schtabs button',{hasText:'Board'}).first().click());await w(500);s2=await st();ok('back on the Board: bar, values, mode kept',s2.bar&&s2.vn===String(s.n)&&s2.on.join()==='Even'&&JSON.stringify(s2.days)===JSON.stringify(s.days));
+  await page.locator('#brkppd').click();await ((process.env.W||1440)<700?page.locator('.gz-pk-x').selectOption({label:'Board'}):page.locator('.schtabs button',{hasText:'Board'}).first().click());await w(400);ok('3.5 reads back as 3 4/8 once left',(await st()).vp==='3 4/8');
   if(!blank){await ev(()=>GroveShell.tool('budget'));await w(2000);await ev(()=>GroveShell.tool('sched','Schedule'));await w(2000);await ev(()=>{page='Schedule';schTab='Board';render()});await w(600);
     s2=await st();ok('leave the tool and come back: kept',s2.bar&&s2.on.join()==='Even'&&JSON.stringify(s2.days)===JSON.stringify(s.days))}
   await w(1500);await reload();await ev(()=>{page='Schedule';schTab='Board';render()});await w(800);s2=await st();
@@ -92,8 +92,8 @@ export default async (page,ok,shot,errs)=>{
   const first=await ev(()=>String(BONE[0]));const src=await page.locator(`#bonebox tr.strip[data-sc="${first}"] td.hd`).boundingBox();const dst=await page.locator('tr.dh[data-day="1"]').boundingBox();
   await page.mouse.move(src.x+src.width/2,src.y+src.height/2);await page.mouse.down();await page.mouse.move(src.x+40,src.y+30,{steps:4});await page.mouse.move(dst.x+200,dst.y+dst.height/2,{steps:8});await w(200);await page.mouse.up();await w(600);
   ok('drag from the Boneyard onto Day 1 at 70%',await ev(sc=>BOARD[1].some(r=>r.t==='STRIP'&&String(r.sc)===sc)&&!BONE.some(x=>String(x)===sc),first));}
-  await page.locator('.schtabs button',{hasText:'Calendar'}).click();await w(400);ok('zoom leaves other tabs alone',await ev(()=>getComputedStyle(document.getElementById('main')).getPropertyValue('--bz').trim()===''));
-  await page.locator('.schtabs button',{hasText:'Board'}).first().click();await w(400);ok('back on the Board: still 70%',(await Z()).t==='70%');
+  await ((process.env.W||1440)<700?page.locator('.gz-pk-x').selectOption({label:'Calendar'}):page.locator('.schtabs button',{hasText:'Calendar'}).click());await w(400);ok('zoom leaves other tabs alone',await ev(()=>getComputedStyle(document.getElementById('main')).getPropertyValue('--bz').trim()===''));
+  await ((process.env.W||1440)<700?page.locator('.gz-pk-x').selectOption({label:'Board'}):page.locator('.schtabs button',{hasText:'Board'}).first().click());await w(400);ok('back on the Board: still 70%',(await Z()).t==='70%');
   await w(1200);await reload();await ev(()=>{page='Schedule';schTab='Board';render()});await w(800);z=await Z();ok('refresh keeps 70%',z.t==='70%'&&z.v==='0.7');
   await page.locator('.bzoom button').nth(1).click();await w(250);await page.locator('.bzoom button').nth(1).click();await w(300);z=await Z();ok('+ twice → 100%',z.t==='100%'&&z.v==='1'&&z.w===w100);
   // ---- the hint line is gone; keyboard works on day headers and banners as well as strips

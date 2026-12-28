@@ -2,7 +2,7 @@
    Closing a box, hiding a column, picking a layout or a delivery card changes only YOUR view: it is saved in your own
    account for that production (users/{uid}/grove/pl_<production id>, field `v`), so it follows you from laptop to phone
    and never changes a teammate's screen. Shared lists stay with the film.
-     v = { sched:{layout,layouts,lyMig1,boneClosed,brkOpen,pr},  seq:{lay,pr,pwrPrint},
+     v = { sched:{layout,layouts,lyMig1,boneClosed,brkOpen,pr,dayFold,sugX},  seq:{lay,pr,pwrPrint},
            bb:{shut,gopen,sopen,secs,adv},  deliv:{sel},  sug:{<scene>:1 closed} }
    GroveMine.get(pid,k) → the saved value (or undefined); GroveMine.put(pid,k,v) saves it (a moment later, one write).
    Opening a tool writes nothing: a tool only puts a value back when it differs from what it read. */

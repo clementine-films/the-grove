@@ -1,7 +1,7 @@
 // Step 2 · 7 Safety (Dec 13). Hazard flags, specialists, safety officer, day load. Every control twice, leave/return, refresh.
 export default async (page,ok,shot,errs)=>{
   const w=ms=>page.waitForTimeout(ms);const ev=(f,a)=>page.evaluate(f,a);
-  const click=async(sel,n)=>{for(let k=0;k<3;k++){try{const l=page.locator(sel).nth(n||0);await l.scrollIntoViewIfNeeded({timeout:4000});await l.click({timeout:4000});break}catch(x){if(k===2)throw x;await w(500)}}await w(500)};
+  const click=async(sel,n)=>{for(let k=0;k<3;k++){try{const l=page.locator(sel).nth(n||0);await l.evaluate(x=>{const s=x.closest('.sk-sec.shut,.sk-fs.shut');if(s)s.querySelector('.sk-fd').click()},null,{timeout:4000});await l.scrollIntoViewIfNeeded({timeout:4000});await l.click({timeout:4000});break}catch(x){if(k===2)throw x;await w(500)}}await w(500)};
   const reload=async()=>{await page.reload();await page.waitForFunction(()=>window.GroveBoard&&GroveBoard.tool&&GroveShell.handle(),null,{timeout:40000});await w(4000);await outside()};
   const outside=async()=>{await ev(()=>{GroveShell.handle().doc.settings.school='Other'})};
   const sched=async()=>{await outside();await ev(()=>GroveShell.tool('sched','Schedule'));await w(2000);await ev(()=>{schTab='Board';render()});await w(500)};
@@ -11,7 +11,7 @@ export default async (page,ok,shot,errs)=>{
   ok('Day 1 has a scene',!!sc);
   // ---- day panel
   await ev(()=>pickDay(1));await w(600);
-  ok('day panel: Load line',await ev(()=>{const s=document.getElementById('sfDay');return !!s&&/Load/.test(s.textContent)&&/(Light|Average|Heavy)/.test(s.textContent)&&/average day/.test(s.textContent)}));
+  ok('day panel: Load line',await ev(()=>{const s=document.getElementById('sfDay');return !!s&&/Load/.test(s.textContent)&&/(Short|Average|Heavy)/.test(s.textContent)&&/average day/i.test(s.textContent)}));
   const ad=await ev(()=>{const o=GroveSafety.officer(1);return o&&o.title});console.log('default officer title',ad);
   ok('safety officer defaults to the 1st AD',/1st AD/i.test(ad||''));
   await shot('s01-day-panel');

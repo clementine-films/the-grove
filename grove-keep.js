@@ -90,8 +90,14 @@
   // a module that redraws itself later (a timer, a data load) calls GroveKeep.later() around it
   // a redraw asked for while one is running (a field's blur saving as the page is rebuilt) runs right after it
   function wrapGlobal(name){const f=window[name];if(typeof f!=='function'||f.__kept)return;let again=false;
-    const w=function(){if(depth){again=true;return}const self=this,args=arguments;const out=around(()=>f.apply(self,args));
+    const w=function(){if(depth){again=true;return}const self=this,args=arguments;if(name==='render'){if(holds()){owed=()=>w.apply(self,args);return}owed=null}const out=around(()=>f.apply(self,args));
       if(again){again=false;setTimeout(()=>w(),0)}return out};w.__kept=true;window[name]=w}
+  // GS61: on the Schedule, a field that saves because something else was pressed redraws only after that click has landed, by mouse
+  // or by finger. The button pressed is never replaced under the press.
+  let press=false,owed=null;const pay=()=>{press=false;const f=owed;owed=null;if(f)f()};
+  const holds=()=>{const t=press&&window.event&&window.event.type;try{return (t==='change'||t==='blur'||t==='focusout')&&window.GroveBoard&&GroveBoard.tool()==='sched'}catch(x){return false}};
+  window.addEventListener('mousedown',e=>{if(!e.button)press=true},true);window.addEventListener('mouseup',()=>{if(press)setTimeout(pay,0)},true);
+  window.addEventListener('click',()=>{press=false},true);window.addEventListener('blur',e=>{if(e.target===window)pay()},true);window.addEventListener('dragend',pay,true);
   function install(){wrapGlobal('render')}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
   // ---- typing in a search box never waits on a redraw: the list follows a moment after the last letter. Return, Tab, Esc and
