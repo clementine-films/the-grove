@@ -657,7 +657,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   function npSet(path,v,redraw){const ks=path.split('.');let o=np;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v;if(redraw)drawNP()}
   async function npCreate(){const t=(np.title||'').trim();if(!t){$('gnT').focus();$('gnErr').textContent='Type a title first.';return}
     const days=Math.max(0,Math.min(200,parseInt(np.days,10)||0));const go=$('gnGo');go.disabled=true;go.textContent='Creating…';
-    const places=np.places.map(p=>({country:p.country.trim(),state:p.state.trim(),city:p.city.trim()})).filter(p=>p.country||p.state||p.city);
+    const places=np.places.map(p=>({id:'pl'+Math.random().toString(36).slice(2,9),country:p.country.trim(),state:p.state.trim(),city:p.city.trim()})).filter(p=>p.country||p.state||p.city);
     const sdm=np.sd&&(np.scripts||[]).find(s=>s.id===np.sd);const fd=np.fd||null;let pid;
     try{pid=await D().create({title:t,places,start:np.start,days:days||null,first:np.first||''})}
     catch(x){go.disabled=false;go.textContent='Create production';$('gnErr').textContent=x&&x.code==='permission-denied'?'Your account storage refused it. The new security rules may not be published yet.':'Couldn’t create it. Check your connection.';return}
@@ -665,7 +665,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     // starting days, and the first shoot day on the calendar
     if(days||sdm||fd){const st=emptyState();if(days){st.DAYS={};st.BOARD={};for(let k=1;k<=days;k++){st.DAYS[k]={date:'',call:420,sunset:1020,crew:null};st.BOARD[k]=freshDay()}}
       if(np===null&&days&&places)void 0;
-      const first=h.doc.settings.first;if(first){st.P.cal=Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],city:'New York, NY',lat:40.7128,lng:-74.006,events:[],deadlines:[]},st.P.cal||{},{start:first})}
+      const first=h.doc.settings.first;if(first){st.P.cal=Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],events:[],deadlines:[]},st.P.cal||{},{start:first})}
       await GroveBoard.seed(h,st,{sd:null})}
     if(window.GroveRemind)await GroveRemind.seedNew(h);
     if(window.GroveSheets)GroveSheets.seedNew(h);

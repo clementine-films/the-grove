@@ -113,7 +113,7 @@
   function boundsOf(lls,pad){if(!lls.length)return null;let n=-90,s=90,w=180,ea=-180;for(const p of lls){n=Math.max(n,p.la);s=Math.min(s,p.la);w=Math.min(w,p.lo);ea=Math.max(ea,p.lo)}
     const dl=Math.max(.0016,(n-s)),dn=Math.max(.002,(ea-w));pad=pad??.22;return {n:n+dl*pad,s:s-dl*pad,w:w-dn*pad,e:ea+dn*pad}}
   const dist=(a,b)=>{const R=6371000,t=Math.PI/180;const x=(b.lo-a.lo)*t*Math.cos((a.la+b.la)/2*t),y=(b.la-a.la)*t;return Math.sqrt(x*x+y*y)*R};
-  function homeView(){let la=40.7128,lo=-74.006;try{const c=((typeof P!=='undefined'&&P)||{}).cal||{};if(c.lat&&c.lng){la=+c.lat;lo=+c.lng}}catch(x){}return {n:la+.012,s:la-.012,w:lo-.02,e:lo+.02}}
+  function homeView(){let la=40.7128,lo=-74.006;try{const c=GroveSun.cities().find(x=>x.lat!=null);if(c){la=+c.lat;lo=+c.lng}}catch(x){}return {n:la+.012,s:la-.012,w:lo-.02,e:lo+.02}}
   function fitAll(M){const S_=M.pins.filter(p=>p.ll).map(p=>p.ll);if(!S_.length){/* no set found yet: the area around what was, never one building (CT34) */const P_=M.places.filter(p=>p.ll).map(p=>p.ll);const b=boundsOf(P_);if(!b)return homeView();const la=(b.n+b.s)/2,lo=(b.w+b.e)/2,h=Math.max((b.n-b.s)/2,.02),w=Math.max((b.e-b.w)/2,.027);return {n:la+h,s:la-h,w:lo-w,e:lo+w}}
     const near=M.places.filter(p=>p.ll&&!p.ty.includes('hosp')&&S_.some(s=>dist(s,p.ll)<350)).map(p=>p.ll);return boundsOf(S_.concat(near),.12)}
 

@@ -4,7 +4,7 @@ export default async function(page,ok,shot){const w=t=>page.waitForTimeout(t);co
   await ev(()=>{GroveShell.np('title','Blank Test')});await ev(()=>GroveShell.npCreate());
   await page.waitForFunction(()=>GroveShell.handle()&&GroveShell.handle().doc&&GroveShell.handle().doc.title==='Blank Test'&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await w(3000);
   ok('hub header row has Timeline',await ev(()=>!!document.querySelector('.sp-tlb')));
-  for(const r of [1,2]){await ev(()=>GroveShell.tool('tl'));await w(1200);ok('empty roadmap '+r,await ev(()=>/Add a milestone/.test(document.querySelector('.main').textContent)));ok('no first shoot day note '+r,await ev(()=>!!document.querySelector('.tl-note')));await ev(()=>GroveShell.hub());await w(800)}
+  for(const r of [1,2]){await ev(()=>GroveShell.tool('tl'));await w(1200);ok('empty roadmap '+r,await ev(()=>/No milestones yet/.test(document.querySelector('.main').textContent)));ok('no first shoot day note '+r,await ev(()=>!!document.querySelector('.tl-note')));await ev(()=>GroveShell.hub());await w(800)}
   await ev(()=>GroveShell.tool('tl'));await w(1000);await shot('b1-empty');
   for(const p of ['Month','Plan','Print','Roadmap'])for(const r of [1,2]){await ev(p=>go(p),p);await w(900);ok(p+' renders '+r,await ev(()=>document.querySelector('.main').textContent.length>20))}
   await ev(()=>go('Plan'));await w(600);ok('plan asks for first shoot day',await ev(()=>/first shoot day/.test(document.querySelector('.main').textContent)));

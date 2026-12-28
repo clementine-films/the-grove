@@ -17,6 +17,15 @@ The report names each failure and its home. Before starting, a build looks up it
 - The Plan Timeline stays in Festival Plan, restyled as Mock 6 draws it (rec 130, her answer Dec 27: keep both). The Road to Screen shows festival deadlines only.
 - She sees laptop and phone screenshots before anything merges.
 
+## LIGHT PLACES (Arsh Dhillon, Dec 28, 2026, agreed 1:02 AM): BUILT AND LIVE
+Every production started on New York for its light times, whatever city was in Settings. Now the cities are the ones in Settings, Where You're Shooting, and nothing starts on New York.
+- **Order:** a location's address (its scout report's while it is being scouted) → the city in Settings. With two or more cities, a location with no address found gets a **City** choice under Address (Locations, and its scout report); until it is picked its light is Not Checked and says which location (her answer). A scene with no location uses the day's place.
+- **Decided here, she can change it:** cities within about 40 miles, in one time zone, count as one (under 3 minutes apart), so there is nothing to pick.
+- No city: Not Checked. The Calendar's typed box is gone; it shows the cities, a link to Settings. A place typed there before moves to Settings by itself, once, from an Owner's page; New York there was only the start, so it isn't carried.
+- The Light window lists the cities and the locations with an address, and links to where the place is changed. On a phone its table scrolls inside it.
+**USE THESE:** `GroveSun.placeDay(d)` / `placeOn(iso)`, `GroveSun.cities()`, `oneCity()`, `needsCity(n)`. Never `P.cal.city / lat / lng / tz` (deleted). **Stored:** `P.cal.geos` {name: {lat,lng,tz}}, `LOCS[n].cty` {i: the place's id, q: its name}, `doc.places[].id`.
+**Tested:** `lplace` 33 (1440, 1280, 390); b9 36, b9loc 27, loc8 86, sl1 33, cslogic 60, blogic 61, tlsteps 91, live 180, sdblank, schblank, blank, tlblank (its check looked for words the Timeline no longer uses: corrected). Place look-ups are faked in the harness; the real one was not reached.
+
 ## STAGE B (13) PART 2, UNMARKED ITEMS: BUILT AND LIVE (Dec 28, board-v1798448417). STAGE B IS FINISHED. NEXT FOR THE GROVE: STAGE C (1), SHARED PIECES, `design/shared-pieces/PROMPT.md`
 Her prompt: `design/unmarked-fixes/PART-2.md`. Logic only. No tool file added, no database rule changed, nothing Script Desk or Shot Plot reads changed.
 **Already right:** CR10, CR23, CT7, PD69. **Built:** CR9, CR22, CR25, CR35, CR55, CT13, CT30, CT31, CT33, PL47, PD41, PD42, PD43, PD50, PD65, PD67.

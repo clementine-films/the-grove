@@ -3,7 +3,7 @@
    Sun angles used:  sunrise / sunset 0.833° below the horizon · golden hour +6° to −4° · blue hour −4° to −6° ·
    civil twilight to −6° · nautical to −12° · astronomical to −18°.
    A place is {lat,lng,tz}: a shooting location once its address resolves to a town (only the town and region are
-   sent to the geocoder, never the street), otherwise the production's one place from the Calendar. */
+   sent to the geocoder, never the street), otherwise a city from Settings. */
 (function(){
   'use strict';
   const ST={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
@@ -39,26 +39,66 @@
     catch(x){down[key]=1;return null}   // offline: try again next session, record nothing
     return tried[key]}
   function after(){try{render();if(typeof saveSoon==='function')saveSoon()}catch(x){}}
-  function setCity(v){const c=cal();c.city=v;render();geocode(v).then(g=>{if(g&&cal().city===v){Object.assign(cal(),{lat:g.lat,lng:g.lng,tz:g.tz,geoQ:v});after()}})}
   // look up anything typed but not yet placed (runs quietly; nothing changes if the look-up fails)
   let busy=false;const again=new Set();   // a place saved without its time zone is looked up again, once a session
-  const newYork=c=>/^new york(\s*(city)?\s*(,.*)?)$|^nyc\b/i.test(String(c.city||'').trim());
-  // the coordinates kept are another city's: the one typed hasn't been found
-  const cityOff=c=>c.geoQ==null?!!c.city&&c.lat===40.7128&&!newYork(c):c.city!==c.geoQ;
-  function resolve(){if(busy||typeof PROD==='undefined'||!PROD)return;const jobs=[];const c=cal();
-    if(c.city&&c.geoQ!==c.city&&!(c.geoQ==null&&c.lat!==40.7128))jobs.push([c.city,g=>{const k=cal();if(k.city===c.city)Object.assign(k,{lat:g.lat,lng:g.lng,tz:g.tz,geoQ:k.city})},()=>{}]);
-    else if(c.geoQ==null&&c.lat!==40.7128)c.geoQ=c.city;
-    if(c.city&&c.geoQ===c.city&&!c.tz&&c.lat!=null&&!again.has('c|'+c.city)){again.add('c|'+c.city);jobs.push([c.city,g=>{const k=cal();if(k.city===c.city&&g.tz)k.tz=g.tz},()=>{}])}
-    for(const n in LOCS){const L=LOCS[n];if(!L)continue;const a=String(L.address||'').trim();
+  /* The cities are the ones in Settings, Where You're Shooting (agreed with Arsh Dhillon, Dec 28 2026): nothing starts on New York any more.
+     A location's address comes first. One without uses the city; with two or more cities it uses the one picked on it (LOCS[n].cty =
+     {i: the place's id, q: its name}), and until then its light is Not Checked. Cities close enough to share their light (about 40 miles,
+     under 3 minutes) count as one. P.cal.geos = {name: {lat,lng,tz}}, looked up once. */
+  const H_=()=>{try{return GroveBoard.handle()}catch(x){return null}};
+  const nameOf=p=>[p.city,p.state||p.country].map(x=>String(x||'').trim()).filter(Boolean).join(', ');
+  const nrm=q=>{const t=townOf(q)||{name:'',region:''};return [t.name.toLowerCase(),(ST[t.region.toUpperCase()]||t.region).toLowerCase()]};
+  const sameCity=(a,b)=>{const [n,r]=nrm(a),[m,s]=nrm(b);return !!n&&n===m&&(!r||!s||r===s)};
+  const newYork=q=>/^new york(\s*(city)?\s*(,.*)?)$|^nyc\b/i.test(String(q||'').trim());
+  // a place typed in the Calendar before the cities moved to Settings; New York was only where every production started
+  const typedOld=c=>c.city&&!newYork(c.city)?c.city:'';
+  const oldGeo=(c,q)=>c.city&&sameCity(c.city,q)&&c.lat!=null&&!newYork(c.city)&&(c.geoQ==null?c.lat!==40.7128:c.geoQ===c.city)?{lat:c.lat,lng:c.lng,tz:c.tz||''}:null;
+  function cities(){const c=cal(),h=H_(),out=[];
+    const add=(i,q)=>{if(out.some(x=>x.q===q))return;const g=(c.geos||{})[q]||oldGeo(c,q)||(newYork(q)?{lat:40.7128,lng:-74.006,tz:E}:null);
+      out.push(g?{i,q,lat:g.lat,lng:g.lng,tz:zoneOf(g.tz,g.lng,q),label:q}:{i,q,lat:null,lng:null,tz:'',label:q})};
+    for(const p of (h&&h.doc&&h.doc.places)||[])if(p&&String(p.city||'').trim())add(p.id||'',nameOf(p));
+    const t=typedOld(c);if(t&&!out.some(x=>sameCity(x.q,t)))add('',t);
+    return out}
+  // the one city everything without an address uses: there is only one, or they share their light
+  function oneCity(){const L=cities();if(!L.length)return null;const a=L[0];
+    return L.length===1||L.every(x=>x.lat!=null&&x.tz===a.tz&&Math.abs(x.lat-a.lat)<=.6&&Math.abs(x.lng-a.lng)<=.7)?a:null}
+  // its address: the location's, or its scout report's while it is still being scouted
+  const addrOf=n=>{const a=String((LOCS[n]||{}).address||'').trim();if(a)return a;try{return String(GroveScout.candAddr(n)||'').trim()}catch(x){return ''}};
+  const NONE={lat:null,lng:null,tz:'',label:''};
+  // an Owner's page moves a place typed in the Calendar into Settings, once
+  function adopt(){const h=H_(),c=cal(),t=typedOld(c);if(!c.city||typeof SCN!=='undefined'&&SCN||!h||!h.isOwner||!h.isOwner()||!h.doc)return false;
+    if(t){const P=(h.doc.places||[]).map(x=>Object.assign({},x)),k=P.find(p=>String(p.city||'').trim()&&sameCity(nameOf(p),t)),g=oldGeo(c,t);let q=k?nameOf(k):'';
+      if(!k){const n=townOf(t),st=ST[n.region.toUpperCase()]||Object.values(ST).find(x=>x.toLowerCase()===n.region.toLowerCase())||'';
+        const e0=P.find(p=>!String(p.city||'').trim()&&(!String(p.state||'').trim()||String(p.state).toLowerCase()===(st||n.region).toLowerCase())&&(st||!String(p.state||'').trim()));
+        const o=e0||{id:'pl'+Math.random().toString(36).slice(2,9)};o.city=n.name;o.state=st||n.region;o.country=st?'United States':'';if(!e0)P.push(o);q=nameOf(o);h.doc.places=P;h.update({places:P})}
+      if(g)c.geos=Object.assign({},c.geos,{[q]:g})}
+    for(const k of ['city','lat','lng','tz','geoQ'])delete c[k];return true}
+  function resolve(){if(busy||typeof PROD==='undefined'||!PROD)return;const jobs=[];const moved=adopt();
+    for(const c of cities())if(!((cal().geos||{})[c.q]||newYork(c.q)&&c.lat!=null||c.lat!=null&&!moved&&cal().city))jobs.push([c.q,g=>{const k=cal();k.geos=Object.assign({},k.geos,{[c.q]:{lat:g.lat,lng:g.lng,tz:g.tz}})},()=>{}]);
+    for(const n in LOCS){const L=LOCS[n];if(!L)continue;const a=addrOf(n);
       if(!a){if(L.geo)delete L.geo;continue}if(L.geo&&L.geo.q===a){if(L.geo.lat!=null&&!L.geo.tz&&!again.has(n+'|'+a)){again.add(n+'|'+a);jobs.push([a,g=>{const o=LOCS[n];if(o&&o.geo&&o.geo.q===a&&g.tz)o.geo=Object.assign({},o.geo,{tz:g.tz})},()=>{}])}continue}
-      jobs.push([a,g=>{if(LOCS[n]&&String(LOCS[n].address||'').trim()===a)LOCS[n].geo={q:a,lat:g.lat,lng:g.lng,tz:g.tz,name:g.name}},()=>{if(LOCS[n])LOCS[n].geo={q:a}}])}
-    if(!jobs.length)return;busy=true;
+      jobs.push([a,g=>{if(LOCS[n]&&addrOf(n)===a)LOCS[n].geo={q:a,lat:g.lat,lng:g.lng,tz:g.tz,name:g.name}},()=>{if(LOCS[n])LOCS[n].geo={q:a}}])}
+    if(!jobs.length){if(moved)try{H_().quiet(()=>saveNow())}catch(x){}return}busy=true;
     (async()=>{let ch=false;for(const [q,ok,no] of jobs){const g=await geocode(q);if(g){ok(g);ch=true}else if(townOf(q)&&((townOf(q).name+'|'+townOf(q).region).toLowerCase() in tried))no()}busy=false;if(ch)after()})()}
-  const locPlace=n=>{const L=LOCS[n];return L&&L.geo&&L.geo.lat!=null?{lat:L.geo.lat,lng:L.geo.lng,tz:zoneOf(L.geo.tz,L.geo.lng,L.geo.name,L.address),label:n}:null};
-  const prodPlace=()=>{const c=cal();if(cityOff(c))return {lat:null,lng:null,tz:'',label:c.city||''};return {lat:c.lat,lng:c.lng,tz:zoneOf(c.tz,c.lng,c.city)||(c.geoQ==null&&newYork(c)?E:''),label:c.city||''}};
+  const addrPlace=n=>{const L=LOCS[n];return L&&L.geo&&L.geo.lat!=null&&addrOf(n)?{lat:L.geo.lat,lng:L.geo.lng,tz:zoneOf(L.geo.tz,L.geo.lng,L.geo.name,addrOf(n)),label:n,n}:null};
+  const cityOf=n=>{const t=(LOCS[n]||{}).cty;if(!t)return null;const L=cities();return (t.i&&L.find(x=>x.i===t.i))||L.find(x=>x.q===t.q)||null};
+  const known=p=>p&&p.lat!=null?p:null;
+  // a location's own place: its address, else the city (the picked one when there are several)
+  const locPlace=n=>!n?null:addrPlace(n)||known(oneCity()||cityOf(n));
+  // a location that needs its city picked: several cities, and no address that was found
+  const needsCity=n=>!!n&&!addrPlace(n)&&cities().length>1&&!oneCity();
+  const prodPlace=()=>oneCity()||NONE;
   function placeDay(k){for(const r of BOARD[k]||[])if(r.t==='STRIP'&&S[r.sc]){const p=locPlace(S[r.sc].loc);if(p)return p}return prodPlace()}
   function placeOn(iso){const k=dayOnIso(iso);return k?placeDay(k):prodPlace()}
-  const placeSc=sc=>(S[sc]&&locPlace(S[sc].loc))||null;
+  // where one scene is shot: its location; one with no city picked yet isn't given another location's
+  const placeSc=(sc,d)=>{const n=S[sc]&&S[sc].loc;return locPlace(n)||(needsCity(n)?NONE:placeDay(d))};
+  const noPlace=sc=>{const n=S[sc]&&S[sc].loc;if(needsCity(n))return `Pick a city for ${n} in Locations`;const L=cities();return !L.length?'Add a city in Settings, or the location’s address':L.length>1?'Give the scene a location to work out the light':`${L[0].q} couldn’t be found. Check its spelling in Settings`};
+  // the boxes: the cities as they show in the Calendar, and City on a location that needs one
+  const toSet=(txt)=>{const h=H_();return h&&h.isOwner&&h.isOwner()?`<button type="button" class="ggo" title="Settings" onclick="GroveSun.close();GroveTeam.settings('where')">${txt}</button>`:''};
+  function cityFact(){const L=cities(),t=e(L.map(x=>x.q).join(' · '));return toSet(t||'Add a City in Settings')||t||'No City in Settings'}
+  function cityBox(n,dis){if(!needsCity(n))return '';const at=cityOf(n);
+    return `<select id="gpl-cty" aria-label="City of ${e(n)}" ${dis?'disabled':''} onchange="GroveSun.setLocCity(this.dataset.n,this.value)" data-n="${e(n)}"><option value=""></option>${cities().map(x=>`<option value="${e(x.q)}" ${at&&at.q===x.q?'selected':''}>${e(x.q)}</option>`).join('')}</select>`}
+  function setLocCity(n,q){const x=cities().find(y=>y.q===q);GrovePeople.locSet(n,'cty',x?{i:x.i,q:x.q}:null,1)}
 
   // ---------- the light of one date at one place, in local minutes
   function full(iso,pl){pl=pl||{};const z=a=>sunAt(iso,pl.lat,pl.lng,a,pl.tz);
@@ -72,7 +112,7 @@
     switch(name){case 'Dawn':return w(T.cD,T.rise);case 'Morning golden hour':return w(T.bD,T.gE);case 'Daylight':return w(T.rise,T.set);
       case 'Golden hour':return w(T.gS,T.bS);case 'Blue hour':return w(T.cD,T.bD).concat(w(T.bS,T.cK));case 'Dusk':return w(T.set,T.cK);
       case 'Night':return T.cK!=null&&T.cD!=null?[[T.cK-1440,T.cD],[T.cK,T.cD+1440]]:[]}return []}
-  function windows(k,name,sc){const iso=DAYS[k]&&DAYS[k].iso;if(!iso)return [];return winOf(full(iso,(sc!=null&&placeSc(sc))||placeDay(k)),name)}
+  function windows(k,name,sc){const iso=DAYS[k]&&DAYS[k].iso;if(!iso)return [];return winOf(full(iso,sc!=null?placeSc(sc,k):placeDay(k)),name)}
 
   // ---------- Real light / Any time
   // 2.6 (P38, Arsh Dec 21): Real light is opt-in per scene. EXT Magic Hour and EXT Dusk start as Real light; every other scene
@@ -98,7 +138,7 @@
   function check(sc,d,a,b){const s=S[sc];if(!s||!real(s))return null;const dn=String(s.dn||'').trim().toUpperCase();if(!LIT.includes(dn))return null;
     const cheat=CHEAT.test(dn),nm=dn.toLowerCase(),iso=DAYS[d]&&DAYS[d].iso;
     if(!iso)return {st:'NS',cheat,dn,why:'Set the first shoot day in the Calendar to work out the light'};
-    const pl=placeSc(sc)||placeDay(d);if(!pl||pl.lat==null||pl.lng==null||isNaN(+pl.lat)||!pl.tz)return {st:'NS',cheat,dn,why:'No place to work out the light from'};
+    const pl=placeSc(sc,d);if(!pl||pl.lat==null||pl.lng==null||isNaN(+pl.lat)||!pl.tz)return {st:'NS',cheat,dn,why:noPlace(sc)};
     const W=need(full(iso,pl),dn);if(!W||!W.length)return {st:'NS',cheat,dn,why:`No ${nm} at ${pl.label||'this place'} on this date`};
     const ok=inWin(W,a,b);return {st:ok?'PASS':cheat?'WARN':'FAIL',cheat,dn,win:winTxt(W),place:pl.label||'',a,b,
       why:`Runs ${clock(m24(a))} – ${clock(m24(b))}; ${nm} is ${winTxt(W)}${pl.label?' at '+pl.label:''}`}}
@@ -114,7 +154,7 @@
   // real-light scenes sitting outside their light, on a metrics() result
   function misfits(m){const out=[];for(const d in m.days){const iso=DAYS[d]&&DAYS[d].iso;if(!iso)continue;const seen={};
       for(const r of m.days[d].rows){if(r.t!=='STRIP'||!S[r.sc]||!real(S[r.sc]))continue;(seen[r.sc]=seen[r.sc]||[r.start,r.end])[1]=r.end}
-      for(const sc in seen){const W=need(full(iso,placeSc(sc)||placeDay(d)),S[sc].dn);if(W&&!inWin(W,seen[sc][0],seen[sc][1]))out.push(sc)}}
+      for(const sc in seen){const W=need(full(iso,placeSc(sc,d)),S[sc].dn);if(W&&!inWin(W,seen[sc][0],seen[sc][1]))out.push(sc)}}
     return out}
 
   // ---------- the Light calculator
@@ -129,12 +169,14 @@
     cur=Math.max(0,Math.min(5,known[0][1]+(cut.indexOf(known[0])<5?-1:1)));at=Math.min(0,known[0][0]);
     for(const [t,p] of known){if(t>at)out.push({p:cur,a:at,b:t});cur=p;at=Math.max(at,t)}
     out.push({p:cur,a:at,b:Math.max(1440,at)});return out.filter(x=>x.b>x.a)}
-  function placeOpts(){const o=[['p',prodPlace().label||'Production']];for(const n of Object.keys(LOCS).sort())if(locPlace(n))o.push(['l:'+n,n]);if(LC&&LC.typed)o.push(['t',LC.typed.name]);return o}
-  function curPlace(){if(LC.pk==='t'&&LC.typed)return LC.typed;if(LC.pk.startsWith('l:')){const p=locPlace(LC.pk.slice(2));if(p)return p}return prodPlace()}
+  function placeOpts(){const o=cities().map(x=>['c:'+x.q,x.q]);if(!o.length||LC.pk==='p')o.unshift(['p','']);for(const n of Object.keys(LOCS).sort())if(addrPlace(n))o.push(['l:'+n,n]);if(LC&&LC.typed)o.push(['t',LC.typed.name]);return o}
+  function curPlace(){if(LC.pk==='t'&&LC.typed)return LC.typed;if(LC.pk.startsWith('l:'))return addrPlace(LC.pk.slice(2))||NONE;if(LC.pk.startsWith('c:'))return cities().find(x=>x.q===LC.pk.slice(2))||NONE;return NONE}
+  const pkOf=p=>!p||p.lat==null&&!p.q?'p':p.n?'l:'+p.n:'c:'+p.q;
+  // where the place shown is changed: the location's address, or the city in Settings
+  function placeLink(){if(LC.pk==='t')return '';if(LC.pk.startsWith('l:'))return `<button type="button" class="ggo" title="Locations" onclick="GroveSun.toLoc()">Change in Locations</button>`;return toSet(cities().length?'Change in Settings':'Add a City in Settings')}
+  function toLoc(){const n=LC&&LC.pk.slice(2);close();if(n&&window.GroveGo)GroveGo.to('loc','Shooting Locations','#gpl-address',{run:['GrovePeople.pickLoc',n]})}
   function open(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);const k=(typeof selDay!=='undefined'&&selDay)||(selSc&&dayOf(BOARD,selSc))||(schTab==='Day Schedule'&&dsDay)||ks.find(x=>DAYS[x].iso)||null;
-    const iso=(k&&DAYS[k]&&DAYS[k].iso)||(typeof calSel!=='undefined'&&calSel)||dIso(new Date());let pk='p';
-    if(k)for(const r of BOARD[k]||[])if(r.t==='STRIP'&&S[r.sc]&&locPlace(S[r.sc].loc)){pk='l:'+S[r.sc].loc;break}
-    LC={iso,pk,at:'',typed:null};draw()}
+    const iso=(k&&DAYS[k]&&DAYS[k].iso)||(typeof calSel!=='undefined'&&calSel)||dIso(new Date());LC={iso,pk:pkOf(k?placeDay(k):prodPlace()),at:'',typed:null};draw()}
   function close(){LC=null;const o=document.getElementById('sunov');if(o)o.remove()}
   function draw(){if(!LC)return;let o=document.getElementById('sunov');if(!o){o=document.createElement('div');o.id='sunov';o.className='sunov';o.onmousedown=ev=>{if(ev.target===o)close()};document.body.appendChild(o)}
     const pl=curPlace(),T=full(LC.iso,pl),P_=phases(T);const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b).filter(k=>DAYS[k].iso);
@@ -149,7 +191,8 @@
      <div class="sunin">${ks.length?`<label>Shoot day<select onchange="GroveSun.day(this.value)"><option value=""></option>${ks.map(k=>`<option value="${k}" ${DAYS[k].iso===LC.iso?'selected':''}>Day ${k}</option>`).join('')}</select></label>`:''}
       <label>Date<input type="date" value="${LC.iso}" onchange="if(this.value)GroveSun.set('iso',this.value)"></label>
       <label>Place<select onchange="GroveSun.set('pk',this.value)">${placeOpts().map(([v,l])=>`<option value="${e(v)}" ${v===LC.pk?'selected':''}>${e(l)}</option>`).join('')}</select></label>
-      <label>Another place<input placeholder="Town, State" onchange="GroveSun.typed(this.value)"></label>
+      ${(x=>x?`<span class="sunpl">${x}</span>`:'')(placeLink())}
+      <label>Another Place<input placeholder="Town, State" onchange="GroveSun.typed(this.value)"></label>
       <label>At<input placeholder="5:15 PM" value="${e(LC.at)}" style="width:86px" onchange="GroveSun.set('at',this.value)"></label></div>
      ${now}
      <div class="sunband">${band}${at!=null?`<u style="left:${at/14.4}%"></u>`:''}</div><div class="sunax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
@@ -157,7 +200,7 @@
      <table class="suntb"><thead><tr><th></th><th>From</th><th>To</th><th>Length</th><th>Light</th></tr></thead><tbody>${P_.map(x=>{const n=PH[x.p][0];return `<tr><td><i style="background:${PH[x.p][1]}"></i><b>${n}</b></td><td>${x.a<=0&&x===P_[0]?'—':c(x.a)}</td><td>${x.b>=1440&&x===P_.at(-1)?'—':c(x.b)}</td><td>${x===P_[0]||x===P_.at(-1)?'—':dur(x.b-x.a)}</td><td>${SAY[n]}</td></tr>`}).join('')}</tbody></table>
      <table class="suntb sunmo"><thead><tr><th>Morning</th><th></th><th>Evening</th><th></th></tr></thead><tbody>${[['Astronomical dawn',T.aD,'Golden hour starts',T.gS],['Nautical dawn',T.nD,'Sunset',T.set],['Civil dawn · blue hour starts',T.cD,'Blue hour starts',T.bS],['Blue hour ends',T.bD,'Civil dusk · blue hour ends',T.cK],['Sunrise',T.rise,'Nautical dusk',T.nK],['Golden hour ends',T.gE,'Astronomical dusk',T.aK]].map(r=>`<tr><td>${r[0]}</td><td><b>${c(r[1])}</b></td><td>${r[2]}</td><td><b>${c(r[3])}</b></td></tr>`).join('')}</tbody></table></div>`}
   const setLC=(k,v)=>{if(!LC)return;LC[k]=v;draw()};
-  function dayLC(k){if(!LC||!k||!DAYS[k])return;LC.iso=DAYS[k].iso||LC.iso;LC.pk='p';for(const r of BOARD[k]||[])if(r.t==='STRIP'&&S[r.sc]&&locPlace(S[r.sc].loc)){LC.pk='l:'+S[r.sc].loc;break}draw()}
+  function dayLC(k){if(!LC||!k||!DAYS[k])return;LC.iso=DAYS[k].iso||LC.iso;LC.pk=pkOf(placeDay(k));draw()}
   function typedLC(v){if(!LC||!v.trim())return;geocode(v).then(g=>{if(!LC)return;if(g){LC.typed={lat:g.lat,lng:g.lng,tz:zoneOf(g.tz,g.lng,g.name),name:g.name,label:g.name};LC.pk='t';draw()}else toast('Place not found. Try "Town, State".')})}
 
   // ---------- suggestions
@@ -277,14 +320,15 @@
   .sunin{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 14px}.sunin label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;text-transform:capitalize}.sunin input,.sunin select{font:inherit;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;border:1px solid #bdb5a6;padding:5px 7px;color:#111;background:#fff}.sunin input::placeholder{color:#111;opacity:1;font-style:italic}
   .sunnow{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;background:#f3ead9;border-left:5px solid #bd5103;padding:9px 12px;margin-bottom:12px}.sunnow b{font-size:15px}
   .sunband{position:relative;height:30px;background:#15161c;border:1px solid #111}.sunband i{position:absolute;top:0;bottom:0}.sunband u{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:#d92d20;outline:1px solid #fff}
+  .sunin .sunpl{align-self:end;padding-bottom:7px;font-size:12.5px}
   .sunax{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin:3px 0 12px}
   .sunkv{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:#d9d2c4;border:1px solid #d9d2c4;margin-bottom:14px}.sunkv div{background:#fff;padding:8px 10px;display:flex;flex-direction:column;gap:3px}.sunkv span{font-size:10.5px;font-weight:700;text-transform:capitalize}.sunkv b{font-size:15px}
   .suntb{width:100%;border-collapse:collapse;margin-bottom:14px}.suntb th{text-align:left;font-size:10.5px;text-transform:capitalize;background:#3c4650;color:#fff;padding:5px 9px}.suntb td{padding:6px 9px;border-bottom:1px solid #e6dfd1;white-space:nowrap}.suntb td:last-child{white-space:normal}.suntb td i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border:1px solid #111}
   .sunmo{margin-bottom:0}.sunmo td:nth-child(2),.sunmo td:nth-child(4){text-align:right;width:90px}
   .sugg{margin-bottom:14px}.sugg summary{cursor:pointer;font-family:"EB Garamond",serif;font-size:21px;font-weight:600;padding:4px 0 8px;color:#111}.sugg summary b{font-family:Lato,sans-serif;font-size:11px;background:#bd5103;color:#fff;padding:1px 7px;margin-left:8px;vertical-align:3px}
-  @media(max-width:760px){.sunkv{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:760px){.sunkv{grid-template-columns:repeat(3,1fr)}.sunbox{box-sizing:border-box;min-width:0}.suntb:not(.sunmo){display:block;overflow-x:auto}.suntb:not(.sunmo) td:last-child{min-width:190px}.sunmo td{white-space:normal;padding:6px 5px}.sunmo td:nth-child(2),.sunmo td:nth-child(4){width:auto;white-space:nowrap}}
   @media print{.sunov,.schx{display:none!important}}`;document.head.appendChild(css);
 
   const regKeys=()=>{if(window.GroveKeys)GroveKeys.add('sched',KEYS.filter(([k])=>!/^(\?|Esc|⌘ Z|L$)/.test(k)).map(([k,t])=>[k,t+' (Board)',null]));};if(window.GroveKeys)regKeys();else document.addEventListener('DOMContentLoaded',regKeys);
-  window.GroveSun={weekDay,tog:(n,o)=>{sgOpen[n]=o},need,check,sceneCheck,wrapLim,winTxt,CHEAT,inWin,tzOff,placeOn,placeDay,full,windows,WIN,real,misfits,setCity,sugHTML,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
+  window.GroveSun={weekDay,tog:(n,o)=>{sgOpen[n]=o},need,check,sceneCheck,wrapLim,winTxt,CHEAT,inWin,tzOff,placeOn,placeDay,full,windows,WIN,real,misfits,cities,oneCity,cityFact,cityBox,setLocCity,needsCity,toLoc,sugHTML,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
 })();

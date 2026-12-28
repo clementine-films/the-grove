@@ -227,7 +227,7 @@
     // unlocked, the report is the place's home: its boxes carry the Locations field ids, so a link to a place being scouted lands here
     const IDS={address:'gpl-address',owner:'gpl-ownn',oPh:'gpl-ownp',oEm:'gpl-ownem'};const RK={address:'address',owner:'ownn',oPh:'ownp',oEm:'ownem'};
     const inp=(k,ty)=>fz?(RK[k]?`<span class="sc-fz">${recF(N,RK[k])}</span>`:`<span class="sc-fz">${e(k==='on'?wd(c[k]):c[k]||'')}</span>`):`<input ${IDS[k]?`id="${IDS[k]}"`:''} ${ty?`type="${ty}"`:''} ${dis} value="${e(c[k]||'')}" onchange="GroveScout.cset('${c.id}','${k}',this.value)">`;
-    h+=`<div class="sc-meta">${f('Scouted on',inp('on','date'),150)}${f('At',inp('at'),100)}${f('Who came',inp('who'),0,true)}${f('Address',inp('address'),0,true)}${f('Owner',inp('owner'),180)}${f('Owner phone',inp('oPh','tel'),150)}${f('Owner email',inp('oEm','email'),210)}</div>`;
+    h+=`<div class="sc-meta">${f('Scouted on',inp('on','date'),150)}${f('At',inp('at'),100)}${f('Who came',inp('who'),0,true)}${f('Address',inp('address'),0,true)}${(x=>x?f('City',x,210):'')(!fz&&window.GroveSun&&LCS()[N||c.name]?GroveSun.cityBox(N||c.name,!ed):'')}${f('Owner',inp('owner'),180)}${f('Owner phone',inp('oPh','tel'),150)}${f('Owner email',inp('oEm','email'),210)}</div>`;
     const T=tally(c);
     h+=`<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div class="cl-sum"><span><b>${T.n}</b>lines</span><span><b>${T.n-T.p-T.nc}</b>OK</span><span class="${T.p?'bad':''}"><b>${T.p}</b>problem${T.p===1?'':'s'}</span><span><b>${T.nc}</b>not checked</span></div><span style="margin-left:auto">${seg(['All','Problems','Not checked'],flt,'flt')}</span></div>`;
     const show=l=>flt==='All'||(flt==='Problems'?l.s==='p':!l.s);
@@ -451,7 +451,7 @@
     main.innerHTML=`<div class="cl" style="max-width:${view==='Tech Scouts'?1320:cmp&&!rep?1240:1100}px">${inner}</div>`;panel.classList.remove('open');document.getElementById('pp').innerHTML='';if(window.GroveImg)GroveImg.fill(main)}}
 
   if(window.GroveGo&&GroveGo.view)GroveGo.view('loc','scout',()=>({view,rep,selT,flt,cmp}),o=>{({view=view,rep=rep,selT=selT,flt=flt,cmp=cmp}=o)});
-  window.GroveScout={tog(k,on){open.set(k,!!on)},nop(){},redraw(){if(typeof PROD!=='undefined'&&PROD&&GroveBoard.tool()==='loc')render()},
+  window.GroveScout={candAddr(n){const c=scands().find(x=>x.loc===n)||scands().find(x=>!x.loc&&x.name===n);return c&&c.address||''},tog(k,on){open.set(k,!!on)},nop(){},redraw(){if(typeof PROD!=='undefined'&&PROD&&GroveBoard.tool()==='loc')render()},
     view(v){view=v;rep=null;cmp=null;render()},search(v){q=v;GroveKeep.calm('.cl-top input[type=search]',render)},
     flt(v){flt=v;render()},back(){rep=null;cmp=null;render()},cmp(k){cmp=k;rep=null;view='Sets to Find';render();main.scrollTop=0},rep(id){rep=id;view='Sets to Find';flt='All';if(GroveBoard.tool()!=='loc'||page!=='Scouting')GroveShell.tool('loc','Scouting');else render();main.scrollTop=0},
     goLoc(n){GroveShell.tool('loc','Shooting Locations');setTimeout(()=>{try{GrovePeople.pickLoc(n)}catch(x){}},60)},

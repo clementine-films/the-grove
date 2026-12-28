@@ -53,7 +53,7 @@ export default async(page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),ev
  T('PL5/6 the form offers People’s choices',await ev(()=>GroveInfo.audQs().find(q=>q.map==='union').opt==='SAG-AFTRA Member; SAG-AFTRA Eligible; EQUITY; Non-Union'));
  // CT42
  T('CT42 a place’s sun is on its own clock',await ev(()=>{const a=sunOf('2027-03-10',{lat:40.7128,lng:-74.006,tz:'America/New_York'});LOCS['Zone Test']={address:'1 Main St, Warwick, NY',geo:{q:'1 Main St, Warwick, NY',lat:41.25,lng:-74.36}};const k=Object.keys(S)[0],was=S[k].loc;S[k].loc='Zone Test';const d=dayOf(dayBoard(),k);const p=d&&GroveSun.placeDay(d);S[k].loc=was;delete LOCS['Zone Test'];return Math.abs(a.rise-376)<6&&sunOf('2027-03-10',{lat:40.7,lng:-74}).rise==null}));
- T('CT42 a city not found shows no times',await ev(()=>{const c=cal(),was=Object.assign({},c);c.city='Nowhereville, ZZ';c.geoQ='New York, NY';const p=GroveSun.placeOn('2030-01-01');Object.assign(c,was);if(was.geoQ==null)delete c.geoQ;return p.lat==null}));
+ T('CT42 a city not found shows no times',await ev(()=>{const h=GroveShell.handle(),was=h.doc.places;h.doc.places=[{country:'United States',state:'',city:'Nowhereville'}];const p=GroveSun.placeOn('2030-01-01');h.doc.places=was;return p.lat==null}));
  // PL28, 29
  T('PL28 one value',await ev(()=>{const n=Object.keys(LOCS).find(n=>LOCS[n].stage==='Locked');const was=LOCS[n].perm;GroveSpecial.pubL(n,true);const a=GrovePB.permOf(n)==='Public'&&GroveSpecial.pubOf(n);GroveSpecial.pubL(n,false);const b=GrovePB.permOf(n)!=='Public'&&!GroveSpecial.pubOf(n);LOCS[n].perm=was;if(!was)delete LOCS[n].perm;return a&&b}));
  // GS38

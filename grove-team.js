@@ -226,8 +226,9 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   function soon(fn){clearTimeout(saveT);saveT=setTimeout(fn,500)}
   function setField(k,v){if(k==='title'){H.doc.title=v;soon(()=>H.update({title:String(v).trim().slice(0,140)||'Untitled production'}))}
     else{const st=Object.assign({},H.doc.settings||{},{[k]:v});H.doc.settings=st;soon(()=>H.update({settings:st}))}}
-  function place(i,k,v,redraw){const P=JSON.parse(JSON.stringify(H.doc.places&&H.doc.places.length?H.doc.places:[{country:'United States',state:'',city:''}]));P[i][k]=v;if(k==='country')P[i].state='';H.doc.places=P;soon(()=>H.update({places:P}));if(redraw)drawSettings()}
-  function placeAdd(){const P=(H.doc.places||[]).slice();if(!P.length)P.push({country:'United States',state:'',city:''});P.push({country:'United States',state:'',city:''});H.doc.places=P;H.update({places:P});drawSettings()}
+  const plId=()=>'pl'+Math.random().toString(36).slice(2,9);// a location with no address keeps its city by this, so a city can be renamed
+  function place(i,k,v,redraw){const P=JSON.parse(JSON.stringify(H.doc.places&&H.doc.places.length?H.doc.places:[{country:'United States',state:'',city:''}]));P.forEach(x=>{if(!x.id)x.id=plId()});P[i][k]=v;if(k==='country')P[i].state='';H.doc.places=P;soon(()=>H.update({places:P}));if(redraw)drawSettings()}
+  function placeAdd(){const P=(H.doc.places||[]).slice();if(!P.length)P.push({id:plId(),country:'United States',state:'',city:''});P.push({id:plId(),country:'United States',state:'',city:''});H.doc.places=P;H.update({places:P});drawSettings()}
   function placeDel(i){const P=(H.doc.places||[]).slice();P.splice(i,1);H.doc.places=P;H.update({places:P});drawSettings()}
   // the number of shoot days: adding puts empty days at the end; removing takes days off the end, their scenes go back to unscheduled
   function dayCount(v){const n=Math.max(0,Math.min(200,parseInt(v,10)||0));const have=H.all('day').map(r=>r.d.k).sort((a,b)=>+a-+b);

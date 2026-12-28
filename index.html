@@ -1707,7 +1707,7 @@ function luOpenCmp(id){closeLineup();if(id!==SCN)openScenario(id);scnCmp='work';
 // ===== SCHEDULE TABS: Calendar · Day Schedule · DOOD · Schedule Summary =====
 let schTab='Board',dsDay=1,doodCat='Cast',calMonth=null,calXB=0,calXA=0,calSel=null,sumGrid=false;
 const WK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const cal=()=>{P.cal=P.cal||{start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],city:'New York, NY',lat:40.7128,lng:-74.006,events:[],deadlines:[]};return P.cal};
+const cal=()=>{P.cal=P.cal||{start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],events:[],deadlines:[]};return P.cal};
 const isoD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};const dIso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const addD=(s,n)=>{const d=isoD(s);d.setDate(d.getDate()+n);return dIso(d)};const FLC={};const fmtLong=s=>FLC[s]||(FLC[s]=isoD(s).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}));
 // sunrise / sunset (NOAA method) in local minutes
@@ -1736,7 +1736,7 @@ const castCal=()=>{try{if(window.GroveCast)return GroveCast.calItems()}catch(x){
 function calHTML(E){const c=cal();const CC=castCal();const TL=window.GroveTL?GroveTL.calItems():[];const tlOn=iso=>TL.filter(x=>x.iso===iso||(x.iso2&&x.iso<=iso&&x.iso2>=iso));const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
  let h=`<div class="calset"><div class="f"><label>First shoot day</label><input type="date" value="${c.start}" onchange="cal().start=this.value;render()"></div>
   <div class="f"><label>Working week</label><span class="wk">${WK.map((w,i)=>`<label><input type="checkbox" ${c.week[i]?'checked':''} onchange="cal().week[${i}]=this.checked;render()"> ${w}</label>`).join('')}</span></div>
-  <div class="f"><label>Sunrise and sunset from</label><input value="${esc(c.city)}" onchange="GroveSun.setCity(this.value)" style="width:200px"></div><label class="chk" style="align-self:end"><input type="checkbox" ${c.showAv?'checked':''} onchange="cal().showAv=this.checked;render()"> Show availability</label></div>`;
+  <div class="f"><label>Sunrise and Sunset From</label><div class="lfact" style="max-width:260px">${GroveSun.cityFact()}</div></div><label class="chk" style="align-self:end"><input type="checkbox" ${c.showAv?'checked':''} onchange="cal().showAv=this.checked;render()"> Show availability</label></div>`;
  if(!c.start)return h+`<div class="hempty">Set the first shoot day and the working week, and every shoot day gets its date, sunrise and sunset.</div>`;
  // months shown: every month holding a shoot day, an event or a deadline, plus any the person steps out to
  const marks=[c.start,ks.length?DAYS[ks.at(-1)].iso:c.start,...c.events.map(e=>e.iso),...c.deadlines.filter(x=>x.name).map(dlIso),...CC.dl.map(x=>x.iso),...CC.ses.map(x=>x.iso),...TL.map(x=>x.iso)].filter(Boolean).sort();
