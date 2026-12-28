@@ -72,12 +72,14 @@ export default async function(page,ok,shot,errs){
 
   // ---------- 3. Supporting
   const acc=()=>ev(async()=>{await GroveShell.handle().sensLoad('money');const L=GroveBB.LN();const f=c=>(L.A[c]||[]).filter(r=>r.k==='person').map(r=>r.d);return {p:f('1601'),s:f('1602'),t:Math.round(GroveBB.calc().total*100)}});
+  // Hired As lives in Casting › Roles since Dec 22 (grove-hire.js); the roster shows it
+  const hire=async v=>{await shut();await tool('people','Casting');await ev(()=>GroveCast.view('Roles'));await wait(700);await page.locator('select[aria-label="Hired as · WALT"]').first().selectOption(v);await wait(900);await tool('people','Roster')};
   const a0=await acc();console.log(a0);
   await shut();const wi=await ev(()=>castKs().findIndex(k=>CAST[k].ch==='WALT'));const who=await ev(()=>castKs().find(k=>CAST[k].ch==='WALT'));await page.locator('.gpt tbody tr.r').nth(wi).click();await wait(500);
-  await page.locator('#pp select[aria-label="Cast type"]').selectOption('Supporting');await wait(1500);ok('Supporting shows in the roster',await ev(k=>castSup(k)&&/Supporting/.test(document.querySelector('.gpt tbody').textContent),who));await shot('sup');
+  await hire('Supporting');await wait(1500);ok('Supporting shows in the roster',await ev(k=>castSup(k)&&/Supporting/.test(document.querySelector('.gpt tbody').textContent),who));await shot('sup');
   const a1=await acc();console.log(a1);ok('the budget block moved to Supporting Cast',a1.p.length===a0.p.length-1&&a1.s.length===a0.s.length+1);ok('the total didn’t change',a1.t===a0.t);
-  await page.locator('#pp select[aria-label="Cast type"]').selectOption('Principal');await wait(1500);const a2=await acc();ok('back to Principal',a2.p.length===a0.p.length&&a2.s.length===a0.s.length);
-  await page.locator('#pp select[aria-label="Cast type"]').selectOption('Supporting');await wait(1500);await refresh();ok('refresh keeps Supporting',await ev(k=>castSup(k),who));
+  await hire('Principal');await wait(1500);const a2=await acc();ok('back to Principal',a2.p.length===a0.p.length&&a2.s.length===a0.s.length);
+  await hire('Supporting');await wait(1500);await refresh();ok('refresh keeps Supporting',await ev(k=>castSup(k),who));
   await tool('budget');await wait(1500);ok('Incoming offers the new counts',await ev(()=>{GroveBB.tab('Incoming');return true}));await wait(1200);await shot('inc');ok('Incoming lists Supporting cast',await ev(()=>/Supporting cast \(SUPP\)/.test(document.body.textContent)));
   await tool('people','Casting');await wait(600);await ev(()=>{const b=[...document.querySelectorAll('button,a')].find(b=>/^Breakdown$/.test(b.textContent.trim()));if(b)b.click()});await wait(900);ok('the casting breakdown says Supporting',await ev(()=>/· Supporting/.test((document.querySelector('.cs-txt')||{}).textContent||'')));await shot('bd');
 

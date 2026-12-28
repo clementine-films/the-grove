@@ -2,7 +2,9 @@
 // Every control clicked twice, the tool left and re-entered, refreshed. Grouped Split ▾ menus.
 export default async (page,ok,shot,errs)=>{
   const w=ms=>page.waitForTimeout(ms);const ev=(f,a)=>page.evaluate(f,a);
-  const click=async(sel,n,o)=>{for(let k=0;k<3;k++){try{const l=page.locator(sel).nth(n||0);await l.scrollIntoViewIfNeeded({timeout:4000});await l.click(Object.assign({timeout:4000},o||{}));break}catch(x){if(k===2)throw x;await w(500)}}await w(450)};
+  // on a phone one side of a split shows at a time: turn to the side a control is on, by its own tab
+  const side=async sel=>{const m=/^\.spl-p\[data-(?:pg|side)="([^"]+)"\]/.exec(sel);if(!m)return;if(await ev(()=>innerWidth<700&&!!document.querySelector('#panel.open'))){await ev(()=>GroveSide.close());await w(400)}/* a phone's panel fills the screen */const i=await ev(p=>{const a=[...document.querySelectorAll('.spl-p')],k=a.findIndex(x=>x.dataset.pg===p||x.dataset.side===p);return k>=0&&a[k].classList.contains('off')?k:-1},m[1]);if(i>=0){await page.locator('.spl-t button').nth(i).click();await w(400)}};
+  const click=async(sel,n,o)=>{await side(sel);for(let k=0;k<3;k++){try{const l=page.locator(sel).nth(n||0);await l.scrollIntoViewIfNeeded({timeout:4000});await l.click(Object.assign({timeout:4000},o||{}));break}catch(x){if(k===2)throw x;await w(500)}}await w(450)};
   const reload=async()=>{await page.reload();await page.waitForFunction(()=>window.GroveBoard&&GroveBoard.tool()&&document.querySelector('#main h1, #main .spl'),null,{timeout:40000});await w(3000)};
   const SP=()=>ev(()=>GroveSplit.state());const menuTxt=()=>ev(()=>[...document.querySelectorAll('.spl-m button')].map(b=>b.textContent));
   const heads=()=>ev(()=>[...document.querySelectorAll('.spl-m .spl-g')].map(b=>b.textContent));
@@ -22,7 +24,7 @@ export default async (page,ok,shot,errs)=>{
   ok('Schedule side switch = Board, Calendar, DOOD',await ev(s=>JSON.stringify([...document.querySelectorAll(s+' .schtabs > button')].map(b=>b.textContent))==='["Board","Calendar","DOOD"]',S));
   for(const t of ['Calendar','Calendar','DOOD','DOOD','Board','Board']){await click(`${S} .schtabs > button:text-is("${t}")`);ok(`view ${t}`,await ev(t=>schTab===t&&!!document.querySelector('.spl'),t))}
   await ev(()=>{schTab='Board';render()});await w(400);
-  const sel=d=>page.locator('.spl-p[data-pg="Day Shooting Order"] .sqday[data-day="'+String(d)+'"]').click();
+  const sel=async d=>{const q='.spl-p[data-pg="Day Shooting Order"] .sqday[data-day="'+String(d)+'"]';await side(q);await page.locator(q).click()};
   await sel(3);await w(900);ok('Board marks the Shooting Order day (3)',await ev(s=>!!document.querySelector(s+' tr.dh[data-day="3"].spl-day'),S));
   await sel(2);await w(900);ok('and again (2)',await ev(s=>!!document.querySelector(s+' tr.dh[data-day="2"].spl-day')&&!document.querySelector(s+' tr.dh[data-day="3"].spl-day'),S));
   await click(`${S} tr.dh[data-day="4"] .t`);ok('day header on the Board moves the Shooting Order (4)',await ev(()=>seqDay===4));
@@ -39,6 +41,8 @@ export default async (page,ok,shot,errs)=>{
   if(soShot){await click(`${S} tr.strip[data-sc="${soShot.sc}"] td.scn`);
     ok(`strip ${soShot.sc} marks its shots on the order`,await ev(()=>document.querySelectorAll('.spl-p[data-pg="Day Shooting Order"] table.so tr.spl-hl').length>0));
     await click(`${S} tr.strip[data-sc="${soShot.sc}"] td.scn`);ok('second click keeps it',await ev(()=>document.querySelectorAll('.spl-p[data-pg="Day Shooting Order"] table.so tr.spl-hl').length>0))}
+  // a phone shows one side at a time and has no Swap, side tabs or mouse drag (grove-split.js): the rest is laptop only
+  if(await ev(()=>innerWidth<700))return;
   await click('.spl-p[data-side="a"] button[title="Swap sides"]');ok('swapped',(await SP()).a==='Day Shooting Order');
   await click('.spl-p[data-side="a"] button[title="Swap sides"]');ok('swapped back',(await SP()).a==='Schedule');
   await reload();ok('refresh keeps the split',await ev(()=>!!document.querySelector('.spl-p[data-pg="Schedule"]')&&!!document.querySelector('.spl-p[data-pg="Day Shooting Order"]')));
@@ -73,7 +77,7 @@ export default async (page,ok,shot,errs)=>{
   const csDay=()=>ev(()=>+((document.querySelector('.spl-p[data-pg="Days"] .cs-top h1')||{}).textContent||'').replace(/.*Day (\d+).*/s,'$1'));
   await click(`${S} tr.dh[data-day="3"] .t`);ok('call sheet follows the Board (3)',await csDay()===3);
   await click(`${S} tr.dh[data-day="2"] .t`);ok('and again (2)',await csDay()===2);
-  const cs=page.locator('.spl-p[data-pg="Days"] .spl-dsel select');
+  const cs={selectOption:async v=>{const q='.spl-p[data-pg="Days"] .spl-dsel select';await side(q);await page.locator(q).selectOption(v)}};
   await cs.selectOption('4');await w(900);ok('Call Sheets day moves the Board mark (4)',await ev(s=>!!document.querySelector(s+' tr.dh[data-day="4"].spl-day'),S)&&await csDay()===4);
   await cs.selectOption('1');await w(900);ok('and again (1)',await ev(s=>!!document.querySelector(s+' tr.dh[data-day="1"].spl-day'),S)&&await csDay()===1);
   ok('an open day panel shows the same day',await ev(()=>{const h=document.querySelector('#pp h2, #pp .pph h2, #pp');return selDay==null||selDay===1}));

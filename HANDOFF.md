@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## MOCK 4, HUB, STAGE PAGES, SINCE YOU WERE HERE AND PRODUCTION TIMELINE: APPROVED by Arsh Dhillon (Dec 27, 2:07 PM, "Approved"). Entry 4 under POLISH STAGE PLAN. NOT BUILT (Stage C).
-**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → **Stage C (2) Schedule, `design/schedule-build/PROMPT.md`**. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
+**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule: Part 1 done and live, **Part 2, `design/schedule-build/PROMPT-2.md`**. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
 **STORYBOARD: NO MOCK (Arsh Dhillon, Dec 27, 2026).** What it does was settled on Dec 11 (mock and answers) and is live, so don't reopen it. Stage C restyles it from the live tool and the approved screens, with Sequencer With Frames, and adds rec 55 (the Shot List's folding scene header) and rec 61 (Move Up and Move Down in a panel's menu). She sees laptop and phone screenshots before it merges.
 **WRAP, CREDITS, RIGHTS & CHAIN OF TITLE, DELIVERY CHECKLIST AND FESTIVAL PLAN: NO MOCK (Arsh Dhillon, Dec 27, 2026: skip 7A and 7B).** All five are agreed and live, Festival Path and Festival Sheets included, so don't reopen them. Stage C restyles them from the live tools and the approved screens. **MOCK 6, POST SCHEDULE, IS THE LAST ONE.** For the Stage C build of these tools:
 - Draw two new layouts and get her yes before building them: Submissions as a status board with bands and a side panel (rec 129), and the Wrap Book reading as its contents page (rec 110).
@@ -17,7 +17,32 @@ The report names each failure and its home. Before starting, a build looks up it
 - The Plan Timeline stays in Festival Plan, restyled as Mock 6 draws it (rec 130, her answer Dec 27: keep both). The Road to Screen shows festival deadlines only.
 - She sees laptop and phone screenshots before anything merges.
 
-## STAGE C (1), SHARED PIECES: BUILT AND LIVE (Dec 28, board-v1798479763). NEXT: STAGE C (2) SCHEDULE, `design/schedule-build/PROMPT.md`
+## STAGE C (2) PART 1, THE SCHEDULE'S LOOK AND EVERY PAGE ON A PHONE: BUILT AND LIVE (Dec 28, board-v1798499939). NEXT: PART 2, `design/schedule-build/PROMPT-2.md`
+Her yes: "Yes" (Dec 28, 3:14 PM), for Part 1 only. Her prompt: `design/schedule-build/PROMPT.md`. Drawing only, with GS61 and the crew pace answer; no records or database rules changed.
+
+**Her answers (Dec 28):** on a phone the strip's extra line goes above the set, not below · phone tabs are a second picker · crew pace is changed only in the day's panel, Setup keeps the production pace, paces already typed are kept · Another Place stays, as a quick look that shows that place's light times and changes nothing (built in Part 2).
+
+**New files:** `grove-schedlook.js` (Board, day heads and folding, tool row, panels, the second picker) · `grove-schedpages.js` (every other page, the DOOD form and person panel, Suggestions, Rules cards on a phone) · `grove-schedlight.js` (the Light view) · `grove-sched.css` (prefix `sk-`).
+
+**USE THESE:**
+- `GroveSched`: `fold`, `foldAll`, `open`, `page`, `step` (day by day), `phone`, `can`, `sec`, `pgs`, `light {on, at, show, open}`. Part 2's fix cards go into `finder()` in grove-schedlight.js.
+- **Prints are drawn by the same functions as the screen** (schedHTML, dsHTML, doodHTML, sumHTML, calHTML). So the look dresses the screen after it is drawn, and every screen style sits in `@scope (html) to (.prpage,.pgc,#prMeasure,.pgx)`. Inside it write `:scope .x`, never `html .x`. `@scope` needs Safari 17.4 or later.
+- **No `:has()` in a style:** it doubled the time a print preview takes. An open panel is `body.skp`.
+- Don't start a button's label with "Next" or "Previous": the site's own keys press it.
+- Work out a time zone once and keep it; asked per minute it took Light four seconds.
+- Harness: `schlook.mjs` (the build), `fit390.mjs` (`edge`, `hidden`: use it for every Stage C screen), `schold.mjs` (saved before), `prsame.mjs` (prints the same as the version before).
+
+**Removed:** per-day pace boxes in Setup (now only the day's panel) · Suggestions under the DOOD (now only in Suggestions). **Renamed:** Light Calculator is Light Times · Category Settings, Keyboard Shortcuts in title case. **New:** Board | Light · days fold, past days start folded · the phone's second picker · the DOOD's standard form · Suggestions as before and after rows with Dismiss.
+
+**Tested (cloud harness):** `schlook` 1440 151, 1280 151, 390 131; the film the same way; blank 30 and 37; view only; saved before 52 and 52; two people at once; all 8 printed reports identical to the version before. The older tests match their before counts. **Not tested:** Safari, a real iPhone, dragging a strip with a finger.
+
+**Corrected, out of date:** `q18` (Hired As is set in Casting › Roles; it now runs to its end, 66 pass) · `sch` at 390 (turns to the side a control is on; Swap, side tabs and the mouse drag are laptop only).
+
+**Found, with its home (older than this build):**
+- **GS81:** Day Shooting Order: + Shot on one scene's row, take another scene's row off, Undo. The first scene's row comes back as well, and the scene taken off stays missing. Without the added shot, Undo is right. `q18` holds the check, "Undo puts it back in place", and fails until it is fixed. Home: Stage C, Sequencer With Frames.
+- `press18` on the Credit List is GS78, already in Stage C, Credits.
+
+## STAGE C (1), SHARED PIECES: BUILT AND LIVE (Dec 28, board-v1798479763). STAGE C (2) PART 1 IS LIVE TOO, ABOVE
 Her yes: "Push" (Dec 28, 9:42 AM). Her prompt: `design/shared-pieces/PROMPT.md`. Drawing only: no records, fields or database rules changed.
 
 **RULE (Arsh Dhillon, Dec 28, "You also broke a critical rule"): A SIDE PANEL NEVER BLOCKS THE SCHEDULE, OR ANY PAGE.** Every column stays in view beside an open panel at 1440 and 1280. Measure what a panel hides, not only that it opens. Put each screen beside its approved picture in Master Findings before saying it is ready.
