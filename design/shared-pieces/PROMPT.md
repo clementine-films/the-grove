@@ -37,7 +37,7 @@ Rec 7 (folding) is each screen's own build; here, only the fold itself.
 THE LIGHT TIMES FIX (Dec 28): KEEP ALL OF IT
 It is for days whose shooting locations have no address yet. A location with an address keeps giving its own light times, as before.
 What I agreed to:
-- Until a day has an address, its light checks use the first city in Settings › Where You're Shooting, not New York. A place I had already typed in the Calendar carries over.
+- A location with no address uses the city in Settings › Where You're Shooting, never New York by itself. With two or more cities, I pick the location's City (under its Address) and its light reads Not Checked until I do; cities close enough to share their light count as one. A place I had already typed in the Calendar carries over. (Live Dec 28, 1:49 AM: LIGHT PLACES in HANDOFF.md.)
 - That place is set in Settings only. The Calendar shows it as a link to Settings, not a box.
 - The Light window names the place it is using and links to where it's changed: Settings, or the location's address.
 - With no address and no city, light checks read Not Checked. They never use New York quietly.
