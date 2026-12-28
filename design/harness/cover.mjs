@@ -10,9 +10,9 @@ export default async (page,ok,shot,errs)=>{
   ok('no mark on any day before a cover set',(await marks()).length===0);
   ok('no Cover set line on a day without EXT (Day 3)',await ev(()=>{pickDay(3);return !document.getElementById('cvSec')}));
   await click('#main tr.dh[data-day="2"] .t');
-  ok('Day 2 panel has Cover set · None',await ev(()=>{const s=document.getElementById('cvSec');return !!s&&/None/.test(s.textContent)&&/Pick scenes/.test(s.textContent)}));
+  ok('Day 2 panel has Cover set · None',await ev(()=>{const s=document.getElementById('cvSec');return !!s&&/None/.test(s.textContent)&&/Pick scenes/i.test(s.textContent)}));
   await shot('c01-panel-empty');
-  await click('#cvSec button:text-is("Pick scenes")');
+  await click('#cvSec button:text-is("Pick Scenes")');
   const C=await ev(()=>[...document.querySelectorAll('#cvSec .cv-pk label')].map(l=>l.querySelector('.t').textContent+' | '+[...l.querySelectorAll('.cv-tg')].map(t=>t.textContent).join(', ')));
   console.log(JSON.stringify(C,null,1));
   ok('candidates = INT scenes on later days only (6)',C.length===6&&C.every(t=>/INT\./.test(t))&&!C.some(t=>/Day (1|2) \|/.test(t)));
@@ -26,7 +26,7 @@ export default async (page,ok,shot,errs)=>{
   ok('mark only on Day 2',JSON.stringify(await marks())==='[2]');
   const tt=await ev(()=>document.querySelector('#main tr.dh[data-day="2"] .cvmk').getAttribute('title'));console.log(tt);
   ok('hover names the scenes',/^Cover set · Sc 4 INT\. .*Sc 6 INT\./.test(tt));
-  ok('Swap button shows',await ev(()=>/Swap to cover set/.test(document.getElementById('cvSec').textContent)));
+  ok('Swap button shows',await ev(()=>/Swap to Cover Set/.test(document.getElementById('cvSec').textContent)));
   await shot('c03-set');
   await page.screenshot({path:'out/c03b-header.png',clip:await ev(()=>{const r=document.querySelector('#main tr.dh[data-day="2"]').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})});
   // remove ✕ then re-add via Change
@@ -52,7 +52,7 @@ export default async (page,ok,shot,errs)=>{
   ok('moving it back does not re-add it',await ev(()=>(DAYS[2].cover||[]).map(x=>x.sc).join()==='6'));
   // swap
   await click('#main tr.dh[data-day="2"] .cvmk');
-  await click('#cvSec button:text-is("Swap to cover set")');
+  await click('#cvSec button:text-is("Swap to Cover Set")');
   const after=await ev(()=>({d2:BOARD[2].filter(r=>r.t==='STRIP').map(r=>+r.sc),d4:BOARD[4].filter(r=>r.t==='STRIP').map(r=>+r.sc),cov:DAYS[2].cover||null}));console.log(JSON.stringify(after));
   ok('swap: Sc 6 on Day 2, EXT 7 + 5 on Day 4, cover cleared',after.d2.includes(6)&&!after.d2.includes(7)&&!after.d2.includes(5)&&after.d4.includes(7)&&after.d4.includes(5)&&!after.cov);
   ok('mark gone after swap',(await marks()).length===0);

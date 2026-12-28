@@ -11,7 +11,7 @@ export default async function(p,ok,shot){const w=ms=>p.waitForTimeout(ms),ev=(f,
     T('the sample: Warwick, once, from Settings; the Calendar’s copy is gone',a[0].length===1&&a[0][0].q==='Warwick, New York'&&Math.abs(a[0][0].lat-41.2565)<.001&&!a[1]&&a[3]===1,a)}
   T('no box to type in the Calendar, a link instead',await ev(()=>!document.querySelector('.calset input:not([type])')&&/Warwick, New York/.test(document.querySelector('.calset .ggo').textContent)));await shot('cal-'+W);
   const s0=await set(1);T('a sunset',s0>900&&s0<1300,s0);
-  for(let i=0;i<2;i++){await p.locator('.calset .ggo').click();await w(900);T('the link opens Where You’re Shooting '+(i+1),await ev(()=>!!document.getElementById('gs_where')));await sched()}
+  for(let i=0;i<2;i++){if(!await p.locator('.calset .ggo').isVisible())await p.locator('.sk-calf .sk-fd').first().click();await p.locator('.calset .ggo').click();await w(900);T('the link opens Where You’re Shooting '+(i+1),await ev(()=>!!document.getElementById('gs_where')));await sched()}
   // a location's address first; then no address: the one city
   const L=await ev(()=>{const d=Object.keys(BOARD).find(k=>BOARD[k].some(r=>r.t==='STRIP'&&S[r.sc]&&S[r.sc].loc));const r=BOARD[d].find(r=>r.t==='STRIP'&&S[r.sc]&&S[r.sc].loc);return {d:+d,sc:String(r.sc),n:S[r.sc].loc}});
   await ev(L=>{for(const n in LOCS){LOCS[n].address='';delete LOCS[n].geo}GroveScout._x=GroveScout.candAddr;GroveScout.candAddr=()=>'';S[L.sc].rl='real';S[L.sc].dn='DAY';render()},L);await w(900);

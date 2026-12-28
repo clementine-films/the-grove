@@ -187,7 +187,7 @@
       if(T.cD!=null&&T.cK!=null){if(at<T.cD)left=`Natural light in ${dur(T.cD-at)}`;else if(at<T.cK)left=`${dur(T.cK-at)} of natural light left`+(T.set!=null&&at<T.set?` · sunset in ${dur(T.set-at)}`:'');else left=`Lights needed · natural light in ${dur(T.cD+1440-at)}`}
       now=`<div class="sunnow"><b>${e(name)}</b><span>${e(SAY[name])}</span><span>${left}</span></div>`}
     const kv=[['First light to work by',c(T.cD)],['Sunrise',c(T.rise)],['Sunset',c(T.set)],['Lights needed by',c(T.cK)],['Full dark',c(T.aK)],['Daylight',len(T.rise,T.set)]];
-    o.innerHTML=`<div class="sunbox" role="dialog" aria-label="Light"><div class="sunhd"><h2>Light</h2><button class="x" aria-label="Close" onclick="GroveSun.close()">✕</button></div>
+    o.innerHTML=`<div class="sunbox" role="dialog" aria-label="Light Times"><div class="sunhd"><h2>Light Times</h2><button class="x" aria-label="Close" onclick="GroveSun.close()">✕</button></div>
      <div class="sunin">${ks.length?`<label>Shoot day<select onchange="GroveSun.day(this.value)"><option value=""></option>${ks.map(k=>`<option value="${k}" ${DAYS[k].iso===LC.iso?'selected':''}>Day ${k}</option>`).join('')}</select></label>`:''}
       <label>Date<input type="date" value="${LC.iso}" onchange="if(this.value)GroveSun.set('iso',this.value)"></label>
       <label>Place<select onchange="GroveSun.set('pk',this.value)">${placeOpts().map(([v,l])=>`<option value="${e(v)}" ${v===LC.pk?'selected':''}>${e(l)}</option>`).join('')}</select></label>
@@ -237,6 +237,8 @@
       if(p&&q&&(p.call!==q.call||p.out!==q.out))fx.push(`${e(castName(CAST[k].ch))}'s Day ${d}: ${clock(p.call)} – ${clock(p.out)} → <b>${clock(q.call)} – ${clock(q.out)}</b>`);else if(!p&&q)fx.push(`${e(castName(CAST[k].ch))} now works Day ${d}`);else if(p&&!q)fx.push(`${e(castName(CAST[k].ch))} no longer works Day ${d}`)}
     for(const r of nf)fx.push(`<b class="bad">Goes against:</b> ${e(r.text)}`);for(const r of bm.res.filter(r=>!m.res.some(q=>q.text===r.text)))fx.push(`<b class="good">Now passes:</b> ${e(r.text)}`);
     return fx}
+  // the same suggestions as records, for the Schedule's own page: [name, [{x, i: its place for sug(i)}]]
+  function sugData(E){const key=dataSnap();if(SG.key!==key){let g=[];try{g=build()}catch(x){console.error(x);g=[]}SG={key:dataSnap(),groups:g}}sugList=[];return SG.groups.filter(x=>x[1].length).map(([n,l])=>[n,l.map(x=>({x,i:sugList.push(x)-1}))])}
   function sugHTML(E){const key=dataSnap();if(SG.key!==key){let g=[];try{g=build()}catch(x){console.error(x);g=[]}SG={key:dataSnap(),groups:g}}
     sugList=[];const G=SG.groups.filter(x=>x[1].length);
     if(!G.length)return `<div class="hempty">Nothing to suggest.</div>`;
@@ -250,9 +252,9 @@
     if(asScn){schTab='Board';scnOpen=true;render()}else toast('Done. ⌘Z undoes it.')}
 
   // ---------- keyboard shortcuts on the stripboard (Mac keys)
-  const KEYS=[['↑ ↓','Previous or next row'],['⌥ ↑ ↓','Move the scene or banner up or down'],['⌥ ← →','Move it to the day before or after'],['⇧ ⌥ ← →','Move it a week'],['[ ]','Previous or next scene, banner or day while its panel is open'],['⇧ ↑ ↓','Add the scene above or below to the selection'],['Return','Edit the scene, banner or day'],['Delete','Unschedule the scene · delete the banner'],['L','Light'],['⌘ Z · ⇧ ⌘ Z','Undo · Redo'],['Esc','Close'],['?','This list']];
+  const KEYS=[['↑ ↓','Previous or next row'],['⌥ ↑ ↓','Move the scene or banner up or down'],['⌥ ← →','Move it to the day before or after'],['⇧ ⌥ ← →','Move it a week'],['[ ]','Previous or next scene, banner or day while its panel is open'],['⇧ ↑ ↓','Add the scene above or below to the selection'],['Return','Edit the scene, banner or day'],['Delete','Unschedule the scene · delete the banner'],['L','Light Times'],['⌘ Z · ⇧ ⌘ Z','Undo · Redo'],['Esc','Close'],['?','This list']];
   function keys(){let o=document.getElementById('sunov');if(o&&o.dataset.k){close();return}close();o=document.createElement('div');o.id='sunov';o.className='sunov';o.dataset.k=1;o.onmousedown=ev=>{if(ev.target===o)close()};
-    o.innerHTML=`<div class="sunbox keys" role="dialog" aria-label="Keyboard shortcuts"><div class="sunhd"><h2>Keyboard shortcuts</h2><button class="x" aria-label="Close" onclick="GroveSun.close()">✕</button></div><table class="suntb"><tbody>${KEYS.map(([k,t])=>`<tr><td><b>${k}</b></td><td>${t}</td></tr>`).join('')}</tbody></table></div>`;document.body.appendChild(o)}
+    o.innerHTML=`<div class="sunbox keys" role="dialog" aria-label="Keyboard shortcuts"><div class="sunhd"><h2>Keyboard Shortcuts</h2><button class="x" aria-label="Close" onclick="GroveSun.close()">✕</button></div><table class="suntb"><tbody>${KEYS.map(([k,t])=>`<tr><td><b>${k}</b></td><td>${t}</td></tr>`).join('')}</tbody></table></div>`;document.body.appendChild(o)}
   const typing=()=>{const a=document.activeElement;return !!a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable)};
   const order=()=>{const o=[];for(const d of Object.keys(BOARD).map(Number).sort((a,b)=>a-b))for(const r of BOARD[d])if(r.t==='STRIP'&&!o.includes(String(r.sc)))o.push(String(r.sc));return o};
   const show=sc=>requestAnimationFrame(()=>{const el=document.querySelector(`tr.strip[data-sc="${CSS.escape(String(sc))}"]`);if(el)el.scrollIntoView({block:'nearest'})});
@@ -277,7 +279,7 @@
     if((k==='l'||k==='L')&&!ev.altKey){done();open();return}
     const O=order();const many=MSEL.length?MSEL.map(String):null;
     // every row the Board shows, top to bottom: day header, then its banners and strips
-    const R=[];const seen=new Set();for(const d of Object.keys(BOARD).map(Number).sort((a,b)=>a-b)){R.push({k:'day',d});BOARD[d].forEach((r,i)=>{if(r.t==='STRIP'){const sc=String(r.sc);if(!seen.has(sc)){seen.add(sc);R.push({k:'sc',sc,d,i})}}else if(r.t!=='DAY'&&r.t!=='END')R.push({k:'ban',d,i,t:r.t})})}
+    const R=[];const seen=new Set();for(const d of Object.keys(BOARD).map(Number).sort((a,b)=>a-b)){R.push({k:'day',d});if(window.GroveSched&&GroveSched.shut(d))continue;BOARD[d].forEach((r,i)=>{if(r.t==='STRIP'){const sc=String(r.sc);if(!seen.has(sc)){seen.add(sc);R.push({k:'sc',sc,d,i})}}else if(r.t!=='DAY'&&r.t!=='END')R.push({k:'ban',d,i,t:r.t})})}
     if(!R.length)return;
     const sb=typeof selB!=='undefined'&&selB&&BOARD[selB.d]&&BOARD[selB.d][selB.i]?selB:null;const sd=typeof selDay!=='undefined'&&selDay!=null&&BOARD[selDay]?+selDay:null;
     const cur=selSc!=null?String(selSc):(MSEL.length?String(MSEL.at(-1)):null);
@@ -300,6 +302,7 @@
         B.splice(sb.i,1);const T=BOARD[n];let w=T.findIndex(r=>r.t==='WRAP');if(w<0)w=T.findIndex(r=>r.t==='END');if(w<0)w=T.length;T.splice(w,0,b);selB={d:n,i:w};render();see({k:'ban',d:n,i:w})}
       return}
     // [ ] the scene, banner or day before or after the one whose panel is open (K21)
+    if((k==='['||k===']')&&!ev.altKey&&!ev.shiftKey&&(cur||sb||sd!=null)&&!many&&window.GroveSched){done();GroveSched.step(k===']'?1:-1);return}
     if((k==='['||k===']')&&!ev.altKey&&!ev.shiftKey&&at>=0&&!many){const kd=R[at].k,L=R.filter(x=>x.k===kd),nx=L[L.indexOf(R[at])+(k===']'?1:-1)];done();if(nx)go(nx);return}
     // Return on a focused button presses it (Delete this day, Pick scenes…); only Return elsewhere jumps into the panel's first field
     if(k==='Enter'&&document.activeElement&&/^(BUTTON|A|SUMMARY)$/.test(document.activeElement.tagName))return;
@@ -330,5 +333,5 @@
   @media print{.sunov,.schx{display:none!important}}`;document.head.appendChild(css);
 
   const regKeys=()=>{if(window.GroveKeys)GroveKeys.add('sched',KEYS.filter(([k])=>!/^(\?|Esc|⌘ Z|L$)/.test(k)).map(([k,t])=>[k,t+' (Board)',null]));};if(window.GroveKeys)regKeys();else document.addEventListener('DOMContentLoaded',regKeys);
-  window.GroveSun={weekDay,tog:(n,o)=>{sgOpen[n]=o},need,check,sceneCheck,wrapLim,winTxt,CHEAT,inWin,tzOff,placeOn,placeDay,full,windows,WIN,real,misfits,cities,oneCity,cityFact,cityBox,setLocCity,needsCity,toLoc,sugHTML,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
+  window.GroveSun={weekDay,tog:(n,o)=>{sgOpen[n]=o},need,check,sceneCheck,wrapLim,winTxt,CHEAT,inWin,tzOff,placeOn,placeDay,placeSc,noPlace,full,windows,WIN,real,misfits,cities,oneCity,cityFact,cityBox,setLocCity,needsCity,toLoc,sugHTML,sugData,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
 })();
