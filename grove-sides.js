@@ -44,6 +44,8 @@ const nameOn=sc=>same(sc).length>1&&!scSibs(sc).some(k=>!icP(k))?scBase(sc):Stri
 const madeHead=sc=>/^(part|beat|own|back)$/.test((S[sc]||{}).part||'');
 const hits=(list,f)=>list.some(c=>same(c.sc).some(f));
 function chunks(sc){const R=SCRIPTS[sc];if(!R||!R.text)return [];const txt=R.text;const L=GroveLined.lines(sc);
+  // a heading typed by hand prints in place of the written one
+  if(L[0]&&L[0].k==='slug'&&!(madeHead(sc)&&L.length>1))L[0]=Object.assign({},L[0],{t:GroveLined.headText(sc)||L[0].t});
   const br=(R.brk&&R.brk.length?R.brk:[[0,String((S[sc]||{}).pg||'').split('-')[0]]]).slice().sort((x,y)=>x[0]-y[0]);
   const nb=off=>txt.slice(0,off).split('\n').filter(l=>l.trim()).length;
   return br.map(([o,pg],i)=>{const a0=i===0?(madeHead(sc)&&L.length>1?1:0):nb(o),b0=i+1<br.length?nb(br[i+1][0])-1:L.length-1;return {sc:String(sc),pg:String(pg||''),a:a0,b:b0,L}}).filter(c=>c.b>=c.a)}
@@ -158,7 +160,7 @@ function pageOf(pg,els,o,part,parts){const lh=12;const Y=r=>72+r*lh;const R=o.re
 function coverPage(kind,d,scs,pages,o){const shots=o.shots;const part={};{let m=null;try{m=window.GroveCall&&GroveCall.model(d)}catch(x){}for(const r of (m&&m.scenes)||[])if(r.pt){const q=part[r.sc]||(part[r.sc]={lab:[],e8:0});q.lab.push(r.lab);q.e8+=r.e8||0}}
   // a split scene is listed as the call sheet lists it, with the pages of the parts shot that day (SP93)
   const pgOf=s=>part[s]?Math.min(part[s].e8,(S[s]||{}).e8||part[s].e8):(S[s]||{}).e8||0;const e8=scs.reduce((t,s)=>t+pgOf(s),0);
-  const slugOf=sc=>{const L=GroveLined.lines(sc);if(L[0]&&L[0].k==='slug'&&canon(sc)===String(sc))return L[0].t;const s=S[sc]||{};return [s.ie?s.ie+'.':'',s.set||'',s.dn?'- '+s.dn:''].filter(Boolean).join(' ')};
+  const slugOf=sc=>{const L=GroveLined.lines(sc);if(L[0]&&L[0].k==='slug'&&canon(sc)===String(sc))return GroveLined.headText(sc)||L[0].t;const s=S[sc]||{};return [s.ie?s.ie+'.':'',s.set||'',s.dn?'- '+s.dn:''].filter(Boolean).join(' ')};
   const rows=scs.map(sc=>{const s=S[sc]||{};const cast=(s.cast||[]).map(k=>CAST[k]&&CAST[k].ch).filter(Boolean).join(', ')||'-';
     return `<tr><td class="n">${e(part[sc]?part[sc].lab.join(', '):sc)}</td><td><div class="cs">${e(slugOf(sc))}</div>${s.syn?`<div class="sy">${e(s.syn)}</div>`:''}</td><td>${pg8(pgOf(sc))}</td>${shots?`<td>${shots.filter(x=>String(x.sc)===sc).length||'-'}</td>`:''}<td>${e(cast)}</td></tr>`}).join('');
   const sub=`${kind} · Day ${d}${(DAYS[d]||{}).date?' · '+e(DAYS[d].date):''}${o.set?' · '+e(o.set):''}`;

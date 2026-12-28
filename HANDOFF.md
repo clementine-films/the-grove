@@ -26,6 +26,16 @@ Every production started on New York for its light times, whatever city was in S
 **USE THESE:** `GroveSun.placeDay(d)` / `placeOn(iso)`, `GroveSun.cities()`, `oneCity()`, `needsCity(n)`. Never `P.cal.city / lat / lng / tz` (deleted). **Stored:** `P.cal.geos` {name: {lat,lng,tz}}, `LOCS[n].cty` {i: the place's id, q: its name}, `doc.places[].id`.
 **Tested:** `lplace` 33 (1440, 1280, 390); b9 36, b9loc 27, loc8 86, sl1 33, cslogic 60, blogic 61, tlsteps 91, live 180, sdblank, schblank, blank, tlblank (its check looked for words the Timeline no longer uses: corrected). Place look-ups are faked in the harness; the real one was not reached.
 
+## SCENE HEADINGS TYPED HERE PRINT ON THE SCRIPT: BUILT AND LIVE (Dec 28, board-v1798452579)
+Found by Arsh Dhillon, Dec 28: the Final Script PDF kept the written heading after one was typed in The Grove. She agreed the fix the same day, for the PDF, Sides and the lined script.
+- **`GroveLined.headText(sc)`** is a scene's heading as it prints; `headAt(sc)` is when it was typed, 0 when it prints as written. Anything that prints a script page's heading uses them, never `SCRIPTS[sc].text`'s first line.
+- Only the parts that differ are swapped (I/E, set, time of day, tags); a heading nobody typed is the writer's line, letter for letter. One corrected in Script Desk counts too, and the newer edit wins. A split part's own heading still stays off the page. Intercut, split screen, montage and series tags are never added to the line.
+- A typed heading moves Last Revised and marks an earlier upload as older than the draft.
+- **New stored fields:** a scene's `hdn` (its time of day was typed over CONTINUOUS or LATER), `hdG` (kept when a script is unlinked), an uploaded script's `hv`.
+- The script shown on screen (Shot List lining, the scene panel) still shows the written line: the lining's saved positions count from it.
+- **Tested:** `heads` 16 (1440, 1280, 390), `headstwo` 7 (saved by 5bd1cfc, two people, Undo; 1440 and 390), `heads-e2e` 12 (Script Desk and back), a real import and its next draft. Again: nyu13 47, sl2 45, sprints 28, spok 57, clr.
+- **`ct8` is out of date (not from this fix; 5bd1cfc stops the same way):** it waits for “None · everyone reports to set”, which isn't the sample's choice since it came with a travel plan (CT30). Home: Stage C, Call Sheets and Travel, which redraws that screen; else Final Fixes, After All Builds.
+
 ## STAGE B (13) PART 2, UNMARKED ITEMS: BUILT AND LIVE (Dec 28, board-v1798448417). STAGE B IS FINISHED. NEXT FOR THE GROVE: STAGE C (1), SHARED PIECES, `design/shared-pieces/PROMPT.md`
 Her prompt: `design/unmarked-fixes/PART-2.md`. Logic only. No tool file added, no database rule changed, nothing Script Desk or Shot Plot reads changed.
 **Already right:** CR10, CR23, CT7, PD69. **Built:** CR9, CR22, CR25, CR35, CR55, CT13, CT30, CT31, CT33, PL47, PD41, PD42, PD43, PD50, PD65, PD67.

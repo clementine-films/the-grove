@@ -111,11 +111,15 @@
      scriptFp = a sum of its words and numbers, kept with an upload so it can say when the script has moved on since */
   const scKeysOn=()=>Object.keys(S).filter(k=>!S[k].cut);
   const scTxt=k=>((typeof SCRIPTS!=='undefined'&&SCRIPTS[k])||{}).text||'';
-  function scriptFp(){let h=5381;for(const k of scKeysOn().sort()){const t=k+'\u0001'+scTxt(k);for(let i=0;i<t.length;i++)h=((h<<5)+h^t.charCodeAt(i))|0}return h}
-  function scriptDate(){const at=Math.max(0,...scKeysOn().map(k=>+(((typeof SCRIPTS!=='undefined'&&SCRIPTS[k])||{}).ch||{}).at||0))||+((PROD&&PROD.sd)||{}).at||0;return at?I(new Date(at)):''}
+  // a heading typed by hand prints on the script, so it counts as a revision of it: when it was typed, 0 when it prints as written
+  const hdAt=k=>{try{return GroveLined.headAt(k)}catch(x){return 0}};
+  function scriptFp(raw){let h=5381;for(const k of scKeysOn().sort()){const t=k+'\u0001'+scTxt(k)+(!raw&&hdAt(k)?'\u0002'+GroveLined.headText(k):'');for(let i=0;i<t.length;i++)h=((h<<5)+h^t.charCodeAt(i))|0}return h}
+  function scriptDate(){const at=Math.max(0,...scKeysOn().map(k=>Math.max(+(((typeof SCRIPTS!=='undefined'&&SCRIPTS[k])||{}).ch||{}).at||0,hdAt(k))))||+((PROD&&PROD.sd)||{}).at||0;return at?I(new Date(at)):''}
   function scriptInfo(){const K1=scKeysOn(),no=K1.filter(k=>!scTxt(k).trim());if(!K1.length||no.length===K1.length)return {full:false,sub:'Scene Numbers · Last Revision Date on the Cover'};
     const d=scriptDate();if(no.length)return {full:false,sub:`No Script Pages: Sc ${no.slice(0,8).join(', ')}${no.length>8?` and ${no.length-8} More`:''}`};return {full:!!d,sub:[`${new Set(K1.map(k=>typeof scBase==='function'?scBase(k):k)).size} Scenes Numbered`,d?'Last Revised '+fmt(d):'No Revision Date'].join(' · ')}}
-  function scriptOld(u){const chg=scKeysOn().some(k=>+(((typeof SCRIPTS!=='undefined'&&SCRIPTS[k])||{}).ch||{}).at>(+u.at||0));const old=u.sfp!=null?u.sfp!==scriptFp():chg;return (old?'Older Than the Current Draft · ':'')+(u.at?'Uploaded '+fmt(I(new Date(+u.at))):'')}
+  function scriptOld(u){const chg=scKeysOn().some(k=>+(((typeof SCRIPTS!=='undefined'&&SCRIPTS[k])||{}).ch||{}).at>(+u.at||0));const hd=scKeysOn().some(k=>hdAt(k)>(+u.at||0));
+    // an upload kept before headings counted (no hv) is older only when its words changed, or a heading was typed after it
+    const old=u.sfp==null?chg||hd:u.hv?u.sfp!==scriptFp():u.sfp!==scriptFp(1)||hd;return (old?'Older Than the Current Draft · ':'')+(u.at?'Uploaded '+fmt(I(new Date(+u.at))):'')}
   // CR53: the signed-off memo a closed set day's call sheet carries (null: not in the Book yet)
   const memo=()=>upOwn({id:'F5|csm'});
   // ---------- every item whose trigger is true, in NYU's folder order
@@ -410,9 +414,9 @@
     up(id){if(!canEd())return;const it=itOf(id);if(!it)return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let u='';const n=String(f.name||'').slice(0,120);
       try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){u=await GroveForms.keepPdf(f);if(!u){tst(GroveForms.tooBig);return}}
         else{const o=await GroveImg.shrink(f,'photo');if(!o){tst('This image can’t be kept here');return}u=o.u}}catch(x){tst('Save it as a PDF, JPG or PNG and try again');return}
-      H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:Object.assign({u,n,at:Date.now()},it.dl==='script'?{sfp:scriptFp()}:{})});laOut(it,2);rr()};i.click()},
+      H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:Object.assign({u,n,at:Date.now()},it.dl==='script'?{sfp:scriptFp(),hv:1}:{})});laOut(it,2);rr()};i.click()},
     // a paper kept elsewhere (Drive, email): a pasted link counts like an upload
-    async linkUp(id){if(!canEd())return;const it=itOf(id);if(!it)return;const u=await GroveForms.askLink();if(!u)return;H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:Object.assign({link:u,n:'Kept elsewhere',at:Date.now()},it.dl==='script'?{sfp:scriptFp()}:{})});laOut(it,2);rr()},
+    async linkUp(id){if(!canEd())return;const it=itOf(id);if(!it)return;const u=await GroveForms.askLink();if(!u)return;H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:Object.assign({link:u,n:'Kept elsewhere',at:Date.now()},it.dl==='script'?{sfp:scriptFp(),hv:1}:{})});laOut(it,2);rr()},
     unup(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}if(!canEd())return;const it=itOf(id);const u=it&&upOf(it);if(u&&u.cx){const h=H(),c='clr~'+relKey(laLoc(it));if(u.u)h.remove('clx~'+relKey(laLoc(it)));else{const y=h.get(c);if(y&&y.d){const d=Object.assign({},y.d);delete d.link;h.put(c,{t:y.t,ar:y.ar,w:y.w,d})}}}else if(u&&!u.pm)H().remove(upKey(u.k));rr()},
     view(id){const it=itOf(id);const u=it&&upOf(it);if(!u)return;if(!u.u){if(u.link)window.open(u.link,'_blank','noopener');return}const m=(u.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(u.u),m,u.n||it.n)},
     zip:zipBook};

@@ -26,6 +26,38 @@
       else if(/^(INT|EXT|I\/E)[.\s]/.test(l))k='slug';
       out.push({t:l,k})}
     return out}
+  /* A scene's heading as it prints on its script page (the Final Script, Sides, the lined script). One typed by hand, here or in Script Desk
+     (s.gEd, s.sdHd; s.hdG once a script is unlinked), takes the written line's place, only in the parts that differ: I/E, set, time of day, tags.
+     A heading nobody changed is the writer's own line, letter for letter. '' = the scene has no pages. The tags a scene gets from its body
+     (intercut, split screen, montage, series of shots) are never added to the line. s.hdn = its time of day was typed, where the line has none
+     (CONTINUOUS, LATER) */
+  const BODY=/^(INTERCUT.*|SPLIT SCREEN|(END )?MONTAGE|SERIES OF SHOTS)$/;
+  const plainQ=v=>String(v||'').replace(/[‘’]/g,"'").replace(/\s*[–—]\s*|\s+-+\s+/g,' - ').replace(/\s+/g,' ').trim().toUpperCase();
+  function headEd(s){return Math.max(+s.gEd||0,+s.sdHd||0,+s.hdG||0)}
+  function headText(sc){const L0=lines(sc)[0],s=typeof S!=='undefined'&&S[sc];if(!L0)return '';const raw=L0.t;if(!s||!headEd(s)||!window.GroveSlug)return raw;
+    const p=GroveSlug.parseHead(raw);if(!p.ie&&!p.set)return raw;const X=v=>String(v||'').toUpperCase().replace(/[.\s]/g,'').replace('EXT/INT','INT/EXT').replace(/^I\/E$/,'INT/EXT');
+    const ieC=!!s.ie&&X(s.ie)!==X(p.ie),setC=!!s.set&&plainQ(s.set)!==plainQ(p.set);
+    const dnC=!!s.dn&&!(s.tods&&s.tods.length>1)&&(p.tod?s.dn!==p.tod:(!!s.hdn||!!(s.sdv&&s.sdv.dn&&s.sdv.dn!==s.dn))&&s.dn!=='CONTINUOUS');
+    const tg=M=>(M||[]).filter(m=>!BODY.test(m)),m0=tg(p.mods),m1=tg(s.mods),mC=m0.some(m=>!m1.includes(m))||m1.some(m=>!m0.includes(m));
+    if(!ieC&&!setC&&!dnC&&!mC)return raw;
+    // the written line in three: INT. | the set | the rest (time of day, tags), each kept as written unless it changed
+    const pm=/^(\s*(?:INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\s*\/\s*E\.?|INT\.?|EXT\.?|EST\.?)(?=[\s.:-])\s*[-.:]?\s*)/i.exec(raw);let pre=pm?pm[1]:'',rest=raw.slice(pre.length),cut=rest.length;
+    for(const m of rest.matchAll(/\s+[-–—]+\s+|\s*[–—]+\s*|--+|\s*\(|\s*\/\s*|,\s+/g)){if(!m.index)continue;const q=GroveSlug.parseHead('INT. X'+(/^\s*[\/(]/.test(m[0])?'':' - ')+rest.slice(m.index).replace(/^[\s\-–—,]+/,''));if(q.set==='X'){cut=m.index;break}}
+    let mid=rest.slice(0,cut),tail=rest.slice(cut);const ds=/\s–\s/.test(raw)?' – ':/\s—\s/.test(raw)?' — ':' - ';// the script's own dash
+    if(ieC)pre=(X(s.ie)==='INT/EXT'?'INT./EXT.':X(s.ie)+'.')+' ';
+    if(setC){const nw=String(s.set).replace(/\s+[–—-]+\s+/g,ds).toUpperCase();
+      // a heading that names an intercut's other set keeps it
+      const at=p.other&&p.other.set?mid.toUpperCase().indexOf(p.set):-1;mid=at>=0?mid.slice(0,at)+nw+mid.slice(at+p.set.length):nw}
+    // its time of day is swapped where it stands; a tag is added at the end; only a tag taken off, or a time where none stood, writes the end again
+    const todAt=()=>{const re=/[^()\/,–—-]+/g;let m;while((m=re.exec(tail))){const w=m[0].trim();if(!w)continue;const q=GroveSlug.parseHead('INT. X - '+w);if(q.set==='X'&&(q.tod||q.rel)&&!q.mods.length)return [m.index+m[0].indexOf(w),w.length]}return null};
+    const z=dnC?todAt():null;if(z)tail=tail.slice(0,z[0])+String(s.dn).toUpperCase()+tail.slice(z[0]+z[1]);
+    const off1=m0.some(m=>!m1.includes(m)),add=m1.filter(m=>!m0.includes(m));
+    if(mC&&!off1&&(!dnC||z))tail+=add.map(m=>` (${m.replace(' · ',' - ')})`).join('');
+    else if(off1||dnC&&!z){const day=/\s*\((?:DAY|NIGHT|D|N)\s*\d+\)/i.exec(tail);const tod=dnC&&!z?s.dn:(tail.split(/\s+[-–—]+\s+|\s*[–—]+\s*|--+|[()\/,]/).map(x=>x.trim()).find(x=>{if(!x)return false;const q=GroveSlug.parseHead('INT. X - '+x);return q.set==='X'&&(q.tod||q.rel)&&!q.mods.length})||p.rel||p.tod);
+      const kept=(p.mods||[]).filter(m=>BODY.test(m)||m1.includes(m)),M=kept.concat(m1.filter(m=>!kept.includes(m)));tail=(tod?ds+tod.toUpperCase():'')+M.map(m=>` (${m.replace(' · ',' - ')})`).join('')+(day?day[0]:'')}
+    return (pre+mid+tail).replace(/\s+/g,' ').trim()}
+  // when a heading that prints differently was typed (0: it prints as written)
+  const headAt=sc=>{const s=typeof S!=='undefined'&&S[sc],L=lines(sc)[0];return s&&L&&headEd(s)&&headText(sc)!==L.t?headEd(s):0};
   // printed weight of each line, for dividing a scene's eighths (wrapped lines at screenplay widths)
   function weights(sc){return lines(sc).map(L=>{const w=L.k==='dlg'?35:L.k==='par'?25:L.k==='chr'?99:60;return Math.max(1,Math.ceil(L.t.length/w))+(L.k==='chr'||L.k==='par'?0:1)})}
 
@@ -201,7 +233,7 @@
   let inAt=null;
   if(window.GroveKeys)GroveKeys.add('seq',[['I · O in Script','Mark the shot’s first line, then its last (O links them)',null],['↑ ↓ in Script','Pick the line above or below (⇧ adds lines)',lnKey],['Return in Script','Link the picked lines to the shot',null],['Delete in Script','Unlink the picked lines',null]]);
   else document.addEventListener('DOMContentLoaded',()=>{if(window.GroveKeys)GroveKeys.add('seq',[['↑ ↓ in Script','Pick the line above or below (⇧ adds lines)',lnKey],['Return in Script','Link the picked lines to the shot',null],['Delete in Script','Unlink the picked lines',null]])});
-  window.GroveLined={lines,weights,covers,sync,hash,merge};
+  window.GroveLined={headText,headAt,lines,weights,covers,sync,hash,merge};
 
   const css=`
 .lnrt{display:inline-block;margin-left:6px;font:900 10px Lato,sans-serif;border:1.5px solid #bd5103;color:#bd5103;background:#fff;padding:0 4px;white-space:nowrap}.lnrp{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12px;margin-bottom:8px}.lnrp .lnrt{margin-left:0}.lnrp button{background:none;border:0;padding:0;font:900 12px Lato,sans-serif;color:#bd5103;cursor:pointer}@media print{.lnrl{display:none!important}}

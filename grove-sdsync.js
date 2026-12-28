@@ -99,7 +99,7 @@
       if(!theirs)continue;                                   // Script Desk didn't change it: keep what's here
       if(mine&&HDF.includes(f)&&(x.hdEd||0)<(s.gEd||0))continue; // her newer heading edit here wins
       if(same1(s[f],nv))continue;
-      s[f]=JSON.parse(JSON.stringify(nv));chg.push(LBL[f]||f)}
+      s[f]=JSON.parse(JSON.stringify(nv));if(f==='dn')delete s.hdn;chg.push(LBL[f]||f)}
     for(const f of ['rel','ask','of','part','base','pt','pts','once','tods']){if(sd[f])s[f]=sd[f];else delete s[f]}
     s.sdv=JSON.parse(JSON.stringify(sd));return chg}
   function renameScene(a,b){a=String(a);b=String(b);if(!S[a]||S[b])return;S[b]=S[a];delete S[a];if(window.GroveGone)GroveGone.sceneMoved(a,b);
@@ -294,7 +294,7 @@
         // someone taken off the scene comes off its shots (SP35)
         {const off=cast0.filter(k=>!s.cast.includes(k));if(off.length&&typeof shotCastOff==='function')shotCastOff(n,off)}}
       else{s=S[n]=mk(Object.assign({},sd,{src:'sd',cast,loc:'',d:{}}));s.sdv=JSON.parse(JSON.stringify(sd));if(PROD.sd&&PROD.sd.kind==='fd')s.sdc=cast.slice();if(fdi)s.fdx=1;BONE.push(n);added.push(n)}
-      s.src='sd';if(x.key)s.sdk=x.key;if(x.sid)s.sdi=x.sid;s.sdHd=x.hdEd||0;
+      s.src='sd';if(x.key)s.sdk=x.key;if(x.sid)s.sdi=x.sid;s.sdHd=x.hdEd||0;if(x.hdEd&&x.inh===false)s.hdn=1;
       // special scenes / safety flags: Script Desk's list as sent (theirs from now on); tags made in The Grove that
       // Script Desk hasn't taken in yet stay (src 'g', see grove-special.js)
       if(Array.isArray(x.risk)||Array.isArray(x.safe)){const gone=new Set((s.ssx||[]).concat(o.needsGone||[]));const sdIds=new Set();
@@ -442,7 +442,7 @@
     leave(JSON.parse(JSON.stringify(body))).catch(()=>{lastOut=''})}catch(e){console.warn('script desk out',e)}}
   // a heading field changed here: remember when, so the newer edit wins on both sides
   const HK=['ie','dn','set','mods','story'];
-  {const _ss=setS;setS=function(sc,k,v){const s=S[sc];if(s&&HK.includes(k)){s.gEd=Date.now();if(k==='dn')delete s.ask}return _ss.apply(this,arguments)}}
+  {const _ss=setS;setS=function(sc,k,v){const s=S[sc];if(s&&HK.includes(k)){s.gEd=Date.now();if(k==='dn'){delete s.ask;if(v!==s.dn)s.hdn=1}}return _ss.apply(this,arguments)}}
   {const _st=setSet;setSet=function(sc){const s=S[sc];if(s)s.gEd=Date.now();return _st.apply(this,arguments)}}
 
   // ---- on screen: heading tags on strips and in the scene panel; the quiet "changed in Script Desk" marker; the time of day to check
@@ -492,7 +492,7 @@
           else if(loc!=null)GroveData.putPersonal('_defaults',k,loc)}}catch(e){done=false}};
     const tm=setInterval(()=>{if(done)clearInterval(tm);else go()},3000);setTimeout(go,800)}
   // Unlink: every scene, cast member and element becomes the production's own, with everything on it as it is (its script text too)
-  function plain(){for(const k in S){const s=S[k];if(s.src!=='sd')continue;s.src='hand';for(const f of ['sdEls','sdc','sdv','sdHd','sdChg','rmd','ask','gEd','ssx','synN'])delete s[f];if(s.cut)delete s.cut;
+  function plain(){for(const k in S){const s=S[k];if(s.src!=='sd')continue;s.src='hand';if(s.gEd||s.sdHd)s.hdG=Math.max(s.gEd||0,s.sdHd||0);for(const f of ['sdEls','sdc','sdv','sdHd','sdChg','rmd','ask','gEd','ssx','synN'])delete s[f];if(s.cut)delete s.cut;
       for(const f of ['risk','safe'])for(const t of s[f]||[])if(t.src==='sd')t.src='g'}
     for(const k in S){const s=S[k];delete s.sdx;for(const id in s.eld||{}){delete s.eld[id].nN;delete s.eld[id].ubN;exTidy(s,'eld',id)}}
     for(const k in CAST){const c=CAST[k];delete c.sd;delete c.gch;delete c.gmv;delete c.minSd}for(const e of Object.values(EL)){delete e.sd;delete e.gnm;delete e.gmv;delete e.al;delete e.minSd;delete e.sdNt;delete e.notesN}for(const k in SUGC)delete SUGC[k]}
