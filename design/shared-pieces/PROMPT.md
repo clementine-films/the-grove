@@ -4,6 +4,7 @@ Before anything else:
 1. Rename this chat to "Grove · Stage C · 1 Shared Pieces".
 2. Attach clementine-films/the-grove with push access. Attach clementine-films/script-desk and clementine-films/shot-plot to read only. Pull the latest main of all three.
 3. Check that Stage B is finished: One Order shows B (11), B (12) and the "Unmarked-doc Fix items" build done and live. If one isn't, tell me and stop.
+4. Check that the light times fix is live too (I agreed to it Dec 28, 1 AM; it was built in the chat "Script Desk synopses not syncing to Grove"). It should have its own section near the top of HANDOFF.md, and a new production with a city in Where You're Shooting should no longer start its Calendar on New York. If it isn't live, tell me and stop: it changes the Schedule and possibly Settings, and it changes the version in sw.js, so the two can't build at once. Start your branch from main after it. If HANDOFF.md describes it differently from the next section, HANDOFF.md wins.
 
 This is the first Stage C build: the pieces every screen shares, once, before any screen is restyled. Change the drawing, not the logic. It goes on its own branch and merges only on my yes.
 
@@ -28,6 +29,19 @@ THE LIST
 10. Saving shows in one place, the header (rec 22).
 11. Touch targets a finger can hit (rec 23).
 Rec 7 (folding) is each screen's own build; here, only the fold itself.
+
+THE LIGHT TIMES FIX (Dec 28): KEEP ALL OF IT
+What I agreed to:
+- Light times start from the first city in Settings › Where You're Shooting, not New York. A location's own address still comes first on the days it covers. A place I had already typed in the Calendar carries over.
+- That place is set in Settings only. The Calendar shows it as a link to Settings, not a box.
+- The Light window names the place it is using and links to where it's changed: Settings, or the location's address.
+- With no city entered, light checks read Not Checked. They never use New York quietly.
+What it means here:
+- Settings moves under the production's ▾. The links from the Calendar and the Light window must still open it at Where You're Shooting (GroveTeam.settings('where') today), and ← back must return to the page I came from.
+- Only the owner can open Settings today. Someone else sees the place without a link that does nothing.
+- Not Checked must not look like Pass, Warn or Fail. If the shared tags have no style for it, ask me.
+- The Calendar's and the Light window's own layout is the next build. Here, they only have to work inside the new shared pieces.
+- Add to the tests: both links, twice each, and back, at 1440, 1280 and 390; as owner and as a teammate; on a production with a city, one with none, and one saved before the fix.
 
 NOT IN THIS BUILD
 - What is inside any screen: its layout, tables and pages. Each has its own build after this one, Schedule first.
@@ -58,5 +72,5 @@ WHEN I SAY YES
 - Merge, push live, and bump the version.
 - HANDOFF.md: the date, my words, the item checklist, and the names other builds must use (one line each).
 - Ledger: the rows in Site-Wide and Hub & Shell, and this step in One Order. Anything found goes to the build that will fix it, or Final Fixes.
-- Give me the prompt for the next build: Grove · Stage C · 2 Schedule.
+- Give me the prompt for the next build: Grove · Stage C · 2 Schedule. Put this in it: the approved mock (design/schedule-look) was drawn before the light times fix. Its Light view has a Place list with "Another Place" and no link to where the place is set. Keep what is live since the fix (the place named, its link, Not Checked, no place box in the Calendar), drawn in the mock's style. Ask me whether Another Place stays as a quick look that changes nothing.
 - If the chat gets too long before then, tell me and give me a prompt to carry on.
