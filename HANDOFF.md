@@ -22,6 +22,8 @@ Her yes: "Yes" (Dec 28, 3:14 PM), for Part 1 only. Her prompt: `design/schedule-
 
 **Her answers (Dec 28):** on a phone the strip's extra line goes above the set, not below · phone tabs are a second picker · crew pace is changed only in the day's panel, Setup keeps the production pace, paces already typed are kept · Another Place stays, as a quick look that shows that place's light times and changes nothing (built in Part 2).
 
+**Her answer, Dusk and Dawn (Dec 28, 3:50 PM), NOT BUILT, for Part 2:** a scene that needs real light passes in either window: Dusk also at civil dawn to sunrise, Dawn also at sunset to civil dusk, and the scene says which one it is using. It replaces "Dusk evening only" from 2.6 (`need()` in grove-sun.js). "Day wraps by Dusk" stays the evening.
+
 **New files:** `grove-schedlook.js` (Board, day heads and folding, tool row, panels, the second picker) · `grove-schedpages.js` (every other page, the DOOD form and person panel, Suggestions, Rules cards on a phone) · `grove-schedlight.js` (the Light view) · `grove-sched.css` (prefix `sk-`).
 
 **USE THESE:**

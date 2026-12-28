@@ -37,10 +37,8 @@ BUILD
 7. Twin scenes: the mark on the strip and the extra time. Takes run once per character, plus one makeup and wardrobe change, 30 min to start, set in Setup, typed over in Shoot Time.
 8. Suggestions: trades, day order, and getting a day back under 12 hours. A move that breaks a rule is never offered.
 9. Elements (rec 51): renaming a category asks about its tags; check that elements list scenes in one order.
-10. The marks still to draw, read against their rows first: SP5 (a changed strip), SP78 (a locked day), SP101, SP106, SP108, SP110. If one is already right, say so and close its row.
-
-ASK ME, in the one round before building
-- Dusk: today it passes only in the evening, sunset to civil dusk. Should a Dusk scene also pass in the morning, civil dawn to sunrise, and a Dawn scene in the evening? Skip this if HANDOFF.md already has my answer.
+10. Dusk and Dawn pass in either window (my answer, Dec 28): Dusk also in the morning, civil dawn to sunrise; Dawn also in the evening, sunset to civil dusk. A mark on the scene says which one it is using, everywhere the light check shows, the Sequencer and the prints included. Light fixes offer either window. A rule I added myself (Scene during Dusk or Dawn) follows it too. "Day wraps by Dusk" stays the evening.
+11. The marks still to draw, read against their rows first: SP5 (a changed strip), SP78 (a locked day), SP101, SP106, SP108, SP110. If one is already right, say so and close its row.
 
 TEST
 - As in PROMPT.md. "Saved before" means the version live before this build. Every light fix at a morning and an evening window, across midnight, on a day with no city, and on a day already shot.
