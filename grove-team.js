@@ -269,7 +269,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     const roleRows=()=>{let h='';for(const [sk,sn] of D().STAGES.concat([['hat','Above all stages']])){const T=D().TOOLS.filter(t=>sk==='hat'?!t.stages.length:home_(t)===sk);if(!T.length)continue;
         h+=`<tr class="gt-sg"><td colspan="${tableRoles.length+1}">${e(sn.toUpperCase())}</td></tr>`+T.map(t=>`<tr><td>${e(t.name)}</td>${tableRoles.map(r=>`<td>${lvSel(roleAccess(r).a[t.id]||'n',`GroveTeam.roleSet('${e(r)}','a','${t.id}',this.value)`,!own)}</td>`).join('')}</tr>`).join('')}
       h+=`<tr class="gt-sg gt-sens"><td colspan="${tableRoles.length+1}">Sensitive</td></tr>`+D().SENS.map(([k,n])=>`<tr><td>${e(n)}</td>${tableRoles.map(r=>`<td>${lvSel(roleAccess(r).s[k]||'n',`GroveTeam.roleSet('${e(r)}','s','${k}',this.value)`,!own)}</td>`).join('')}</tr>`).join('');return h};
-    frame([['Members & access']],`<h1>Members &amp; Access</h1>
+    frame([['Members & Access']],`<h1>Members &amp; Access</h1>
      <section class="gt-box"><div class="gt-row"><label class="gt-f gt-pkw" style="flex:3">Invite<input id="gtE" type="text" autocomplete="off" spellcheck="false" placeholder="A name from People, or an email" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gtPk" oninput="GroveTeam.pk(this)" onfocus="GroveTeam.pk(this)" onblur="setTimeout(()=>GroveTeam.pkClose(),150)" onkeydown="GroveTeam.pkKey(event)"><div id="gtPk" class="gt-pk" role="listbox" hidden></div></label>
        <label class="gt-f" style="flex:0 0 auto;min-width:0">Role<select id="gtR">${roleNames().filter(r=>own||!OWNER_ROLES.includes(r)).map(r=>`<option ${r==='Other'?'selected':''}>${e(r)}</option>`).join('')}</select></label>
        <button class="gt-go" onclick="GroveTeam.invite('mail')">Invite</button><button class="gt-wb" onclick="GroveTeam.invite('copy')">Copy invite link</button></div>
@@ -322,8 +322,8 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     let grid='';for(const [sk,sn] of D().STAGES.concat([['hat','Above all stages']])){const T=D().TOOLS.filter(t=>sk==='hat'?!t.stages.length:home_(t)===sk);if(!T.length)continue;
       grid+=`<div class="gt-sg">${e(sn.toUpperCase())}</div>`+T.map(t=>`<div class="gt-cell"><span class="gt-n">${e(t.name)}</span>${sel('a',t.id)}</div>`).join('')}
     const first=nameOf(m).split(' ')[0];
-    frame([['Members & access','GroveTeam.members()'],[nameOf(m)]],`<div style="max-width:980px;margin:0 auto">
-      <a class="gt-back" onclick="GroveTeam.members()">← Members &amp; access</a>
+    frame([['Members & Access','GroveTeam.members()'],[nameOf(m)]],`<div style="max-width:980px;margin:0 auto">
+      <a class="gt-back" onclick="GroveTeam.members()">← Members &amp; Access</a>
       <div class="gt-row" style="margin:14px 0 18px;align-items:center"><span class="gt-av" style="width:46px;height:46px;font-size:18px">${e(ini(nameOf(m)))}</span><div style="flex:1"><h1 style="margin:0">${e(nameOf(m))}</h1><div>${e(m.e||'')}</div></div>
         <label class="gt-f" style="flex:0 0 240px">Role<select ${own&&!ow?'':'disabled'} onchange="GroveTeam.personRole(this.value)">${roleNames().filter(r=>!OWNER_ROLES.includes(r)||r===m.r).map(r=>`<option ${m.r===r?'selected':''}>${e(r)}</option>`).join('')}${roleNames().includes(m.r)?'':`<option selected>${e(m.r)}</option>`}</select></label></div>
       ${ow?`<section class="gt-box"><div class="gt-bh"><h2>Owner</h2></div><div>${e(first)} is an owner of this production and can see and change everything.</div></section>`:`

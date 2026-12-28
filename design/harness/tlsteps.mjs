@@ -100,39 +100,39 @@ export default async function(page,ok,shot,errs){const w=t=>page.waitForTimeout(
   await ev(()=>GroveShell.tool('tl'));await w(900);ok('back in Timeline (Print kept)',await ev(()=>document.querySelector('.ph1 h1')&&/Print/.test(document.querySelector('.ph1 h1').textContent)||!!document.querySelector('.tl-top')));
   await nav('Roadmap');
   // hub next date
-  await ev(()=>GroveShell.hub());await w(900);ok('hub NEXT reads timeline',await ev(()=>/NEXT/.test(document.querySelector('.sp-facts').textContent)));
+  await ev(()=>GroveShell.hub());await w(900);ok('hub NEXT reads timeline',await ev(()=>/Next/i.test(document.querySelector('.sp-facts').textContent)));
   // refresh
   await ev(()=>GroveShell.tool('tl','Plan'));await w(800);await page.reload();await page.waitForFunction(()=>window.GroveBoard&&GroveBoard.tool()==='tl',null,{timeout:40000});await w(2500);
   ok('refresh returns to Timeline Plan',await ev(()=>!!document.querySelector('.tl-pt')));
   // Slate
   await ev(()=>GroveShell.home());await w(1500);await ev(()=>GroveHome.tab('slate'));await w(3500);
-  ok('slate opens',await ev(()=>!!document.querySelector('.slt-top h1')));
+  ok('slate opens',await ev(()=>!!document.querySelector('.gslt-top h1')));
   ok('seeded cadence',await ev(()=>GroveSlate._state().cad[0].name==='Spring Narrative'));
-  ok('lane for the sample production',await ev(()=>!!document.querySelector('.slt-ln')));await shot('10-slate-lanes');
-  for(const r of [1,2]){await click('.slt-r .gh-btn.or');ok('add planned production '+r,await ev(()=>GroveSlate._state().plans.filter(p=>!p.pid).length)===r)}
+  ok('lane for the sample production',await ev(()=>!!document.querySelector('.gslt-ln')));await shot('10-slate-lanes');
+  for(const r of [1,2]){await click('.gslt-r .gh-btn.or');ok('add planned production '+r,await ev(()=>GroveSlate._state().plans.filter(p=>!p.pid).length)===r)}
   const T0=await ev(()=>GroveTL?null:null);
-  const prows=vis('.slt-t tbody tr').filter({has:page.locator('input[aria-label="First shoot day"]')});
+  const prows=vis('.gslt-t tbody tr').filter({has:page.locator('input[aria-label="First shoot day"]')});
   const sampleT=await ev(()=>GroveSlate._lanes().find(l=>l.kind==='prod').T);
   await prows.nth(0).locator('input[aria-label="First shoot day"]').fill(sampleT);await prows.nth(0).locator('input[aria-label="First shoot day"]').press('Tab');await w(600);
   await prows.nth(1).locator('input[aria-label="First shoot day"]').fill(add(sampleT,14));await prows.nth(1).locator('input[aria-label="First shoot day"]').press('Tab');await w(600);
   ok('clash found',await ev(()=>GroveSlate._checks().some(c=>c.lv==='x'&&/Clash/.test(c.t))));await shot('11-slate-clash');
-  for(const r of [1,2]){await click('.slt-tabs button',1);ok('check tab '+r,await ev(()=>!!document.querySelector('.slt-day')));await click('.slt-tabs button',0)}
-  await click('.slt-tabs button',1);await shot('12-check');
-  const fx=vis('.slt-c .fx .gh-btn.or');if(await fx.count()){const n0=await ev(()=>GroveSlate._checks().filter(c=>c.lv==='x').length);await fx.first().click();await w(800);ok('fix reduces clashes',await ev(()=>GroveSlate._checks().filter(c=>c.lv==='x').length)<n0)}else ok('a fix offered',false);
-  const ig0=await ev(()=>Object.keys(GroveSlate._state().ign).length);await vis('.slt-c .fx .gh-btn:not(.or)').first().click();await w(500);ok('ignore',await ev(()=>Object.keys(GroveSlate._state().ign).length)===ig0+1);
+  for(const r of [1,2]){await click('.gslt-tabs button',1);ok('check tab '+r,await ev(()=>!!document.querySelector('.gslt-day')));await click('.gslt-tabs button',0)}
+  await click('.gslt-tabs button',1);await shot('12-check');
+  const fx=vis('.gslt-c .fx .gh-btn.or');if(await fx.count()){const n0=await ev(()=>GroveSlate._checks().filter(c=>c.lv==='x').length);await fx.first().click();await w(800);ok('fix reduces clashes',await ev(()=>GroveSlate._checks().filter(c=>c.lv==='x').length)<n0)}else ok('a fix offered',false);
+  const ig0=await ev(()=>Object.keys(GroveSlate._state().ign).length);await vis('.gslt-c .fx .gh-btn:not(.or)').first().click();await w(500);ok('ignore',await ev(()=>Object.keys(GroveSlate._state().ign).length)===ig0+1);
   // what-if drag + put back
-  await click('.slt-tabs button',0);if(!PHONE){const b=vis('.slt-shoot').nth(1);const bb=await b.boundingBox();await page.mouse.move(bb.x+2,bb.y+5);await page.mouse.down();await page.mouse.move(bb.x+60,bb.y+5,{steps:5});await page.mouse.up();await w(600);
-  ok('what-if bar',await ev(()=>!!document.querySelector('.slt-wi')));await shot('13-whatif');await click('.slt-wi .gh-btn:not(.or)');ok('put back',await ev(()=>!document.querySelector('.slt-wi')));}
+  await click('.gslt-tabs button',0);if(!PHONE){const b=vis('.gslt-shoot').nth(1);const bb=await b.boundingBox();await page.mouse.move(bb.x+2,bb.y+5);await page.mouse.down();await page.mouse.move(bb.x+60,bb.y+5,{steps:5});await page.mouse.up();await w(600);
+  ok('what-if bar',await ev(()=>!!document.querySelector('.gslt-wi')));await shot('13-whatif');await click('.gslt-wi .gh-btn:not(.or)');ok('put back',await ev(()=>!document.querySelector('.gslt-wi')));}
   // swap
-  for(const r of [1,2]){await click('.slt-r .gh-btn',0);ok('swap mode '+r,await ev(()=>!!document.querySelector('.slt-wi')));await click('.slt-wi .gh-btn');ok('swap cancel '+r,await ev(()=>!document.querySelector('.slt-wi')))}
+  for(const r of [1,2]){await click('.gslt-r .gh-btn',0);ok('swap mode '+r,await ev(()=>!!document.querySelector('.gslt-wi')));await click('.gslt-wi .gh-btn');ok('swap cancel '+r,await ev(()=>!document.querySelector('.gslt-wi')))}
   // availability, cadences, program
-  await click('.slt-tabs button',2);for(const r of [1,2]){await vis('.slt-wkg .gh-btn').filter({hasText:'Class'}).nth(1).click();await w(400);ok('weekly Class '+r,await ev(()=>GroveSlate._state().avail.wk[1]==='class'))}
-  await vis('.slt-card > .gh-btn').filter({hasText:'+ Break'}).first().click();await w(400);ok('add break',await ev(()=>GroveSlate._state().avail.br.length===1));await shot('14-avail');
-  await click('.slt-tabs button',3);ok('cadence editor',await ev(()=>!!document.querySelector('.slt-et')));await shot('15-cad');
-  for(const r of [1,2]){await vis('.slt-card > .gh-btn').filter({hasText:'+ Date'}).first().click();await w(400)}ok('add cadence dates',await ev(()=>GroveSlate._state().cad[0].ev.filter(v=>v.name==='New date').length===2));
-  await click('.slt-tabs button',4);ok('program calendar',await ev(()=>/Production windows/i.test(document.querySelector('.ps').textContent)));await shot('16-prog');
+  await click('.gslt-tabs button',2);for(const r of [1,2]){await vis('.gslt-wkg .gh-btn').filter({hasText:'Class'}).nth(1).click();await w(400);ok('weekly Class '+r,await ev(()=>GroveSlate._state().avail.wk[1]==='class'))}
+  await vis('.gslt-card > .gh-btn').filter({hasText:'+ Break'}).first().click();await w(400);ok('add break',await ev(()=>GroveSlate._state().avail.br.length===1));await shot('14-avail');
+  await click('.gslt-tabs button',3);ok('cadence editor',await ev(()=>!!document.querySelector('.gslt-et')));await shot('15-cad');
+  for(const r of [1,2]){await vis('.gslt-card > .gh-btn').filter({hasText:'+ Date'}).first().click();await w(400)}ok('add cadence dates',await ev(()=>GroveSlate._state().cad[0].ev.filter(v=>v.name==='New date').length===2));
+  await click('.gslt-tabs button',4);ok('program calendar',await ev(()=>/Production windows/i.test(document.querySelector('.gslt').textContent)));await shot('16-prog');
   // link the sample to the cadence → pencils in its Timeline → accept one, skip one
-  await click('.slt-tabs button',0);const sel=vis('.slt-t select').filter({has:page.locator('option',{hasText:'Spring Narrative'})}).first();await sel.selectOption({label:'Spring Narrative'});await w(800);
+  await click('.gslt-tabs button',0);const sel=vis('.gslt-t select').filter({has:page.locator('option',{hasText:'Spring Narrative'})}).first();await sel.selectOption({label:'Spring Narrative'});await w(800);
   ok('sample linked to cadence',await ev(()=>GroveSlate._state().plans.some(p=>p.pid&&p.cad)));
   await ev(()=>{const r=GroveSlate._lanes().find(l=>l.kind==='prod');GroveSlate.openProd(r.pid)});await page.waitForFunction(()=>GroveShell.handle(),null,{timeout:30000});await w(2500);
   await ev(()=>{const p=document.getElementById('gPrompt');if(p)GroveShell.closePrompt()});await ev(()=>GroveShell.tool('tl','Roadmap'));await w(2500);

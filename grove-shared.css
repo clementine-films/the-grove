@@ -119,3 +119,5 @@ html .panel .gacct-in{max-width:100%;box-sizing:border-box}
 @media print{#gMenu,#gDrw,#gStgRow,.gsd-t{display:none!important}#main::before{display:none}}
 
 #gShell:focus,#gShell [tabindex="-1"]:focus{outline:0}
+#gShell .gt h1{margin:0 0 16px}
+#gShell .gtop .hat,.gtop .hat{font:italic 600 17px/1 "EB Garamond",serif}
