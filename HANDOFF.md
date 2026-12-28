@@ -40,7 +40,7 @@ Her prompt: `design/hub-hat-fix8/PROMPT.md`. Logic only. No tool file added, no 
 - **Suggestion keys** `note:el~<id>:<hash>` and `note:sc~<scene>~<id>:<hash>`: an answered note, by its words.
 
 ### FOUND WHILE TESTING, FIXED HERE
-- **A teammate given a tool after they had opened the production saw it empty, and a save there could replace what was in it.** Older than this build. `grove-data.js` asked for records newer than the newest on the device, whatever tool they belonged to. Each tool now counts from its own newest record, a teammate made an owner reads everything once, and a tool given while the production is open fills in at once (`H._gain`).
+- **GS77: a teammate given a tool after they had opened the production saw it empty, and a save there could replace what was in it.** Older than this build. `grove-data.js` asked for records newer than the newest on the device, whatever tool they belonged to. Each tool now counts from its own newest record, a teammate made an owner reads everything once, and a tool given while the production is open fills in at once (`H._gain`).
 - `hat2`, `hat3`, `hat6` and `tlsteps` checked the old behavior (a pip that couldn't be cleared, risks saved in The Squeeze, a Slate that started with a calendar). Corrected; `tlsteps` brings its own calendar, `slate-seed.json`.
 - A certificate already in the Production Book would have shown twice on the Timeline; the Book's own request is the one that shows.
 
