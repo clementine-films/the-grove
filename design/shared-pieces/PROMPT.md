@@ -31,17 +31,18 @@ THE LIST
 Rec 7 (folding) is each screen's own build; here, only the fold itself.
 
 THE LIGHT TIMES FIX (Dec 28): KEEP ALL OF IT
+It is for days whose shooting locations have no address yet. A location with an address keeps giving its own light times, as before.
 What I agreed to:
-- Light times start from the first city in Settings › Where You're Shooting, not New York. A location's own address still comes first on the days it covers. A place I had already typed in the Calendar carries over.
+- Until a day has an address, its light checks use the first city in Settings › Where You're Shooting, not New York. A place I had already typed in the Calendar carries over.
 - That place is set in Settings only. The Calendar shows it as a link to Settings, not a box.
 - The Light window names the place it is using and links to where it's changed: Settings, or the location's address.
-- With no city entered, light checks read Not Checked. They never use New York quietly.
+- With no address and no city, light checks read Not Checked. They never use New York quietly.
 What it means here:
 - Settings moves under the production's ▾. The links from the Calendar and the Light window must still open it at Where You're Shooting (GroveTeam.settings('where') today), and ← back must return to the page I came from.
 - Only the owner can open Settings today. Someone else sees the place without a link that does nothing.
 - Not Checked must not look like Pass, Warn or Fail. If the shared tags have no style for it, ask me.
 - The Calendar's and the Light window's own layout is the next build. Here, they only have to work inside the new shared pieces.
-- Add to the tests: both links, twice each, and back, at 1440, 1280 and 390; as owner and as a teammate; on a production with a city, one with none, and one saved before the fix.
+- Add to the tests: both links, twice each, and back, at 1440, 1280 and 390; as owner and as a teammate; on a production with a city and no addresses, one with neither, one where some days have addresses, and one saved before the fix.
 
 NOT IN THIS BUILD
 - What is inside any screen: its layout, tables and pages. Each has its own build after this one, Schedule first.
