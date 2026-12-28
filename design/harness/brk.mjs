@@ -125,6 +125,6 @@ export default async (page,ok,shot,errs)=>{
   await ev(sc=>{selB=null;pick(sc)},firstSc);await w(300);await K('Alt+ArrowDown');ok('strip ⌥↓ still moves the strip',await ev(sc=>{const R=BOARD[1].filter(r=>r.t==='STRIP');return String(R[0].sc)!==sc||R.length===1},firstSc));
   await K('Alt+ArrowRight');ok('strip ⌥→ still moves it to Day 2',await ev(sc=>BOARD[2].some(r=>r.t==='STRIP'&&String(r.sc)===sc),firstSc));
   await K('Backspace');ok('strip Delete still unschedules',await ev(sc=>BONE.some(x=>String(x)===sc),firstSc));
-  await K('?');ok('? lists banner and day keys',await ev(()=>/banner/.test((document.querySelector('.sunbox.keys')||{}).textContent||'')));await shot('b8-keys');await K('Escape');
+  await K('?');ok('? lists banner and day keys',await ev(()=>/banner/.test((document.querySelector('#gkHelp,.sunbox.keys')||{}).textContent||'')));await shot('b8-keys');await K('Escape');
   ok('no page errors',!errs.length);
 };

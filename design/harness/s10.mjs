@@ -68,7 +68,7 @@ export default async (page,ok,shot,errs)=>{const ev=(f,a)=>page.evaluate(f,a);co
  await ev(()=>GroveNYUF.close());
  // ---- CR12, CR48, CR4 crowd notice
  await ev(()=>{const f=GroveClear._k.all('clf').find(f=>f.kind==='notice');if(!f)GroveClear.fmake('notice')});await w(900);
- await ev(()=>{GroveClear.fpick(null);GroveShell.tool('clear','Releases');GroveClear.tog('r:notice',true)});await w(900);
+ await ev(()=>{GroveClear.fpick(null);GroveClear.tog('r:notice',true);GroveShell.tool('clear','Releases');render()});await w(900);
  const pd=await ev(()=>{const B={};for(const r of GroveClear.rows().filter(r=>r.cov!=null||(!r.id&&r.g==='Background')))B[r.days[0]]=r.count;return {B,days:Object.keys(DAYS).map(d=>[d,[...new Set((dayBoard()[d]||[]).filter(r=>r.sc!=null&&S[r.sc]).map(r=>S[r.sc].loc))]])}});
  const two=pd.days.find(([d,l])=>l.length>1);eq('one notice row for each location day',await page.locator('input[aria-label^="Posted on day"]').count(),pd.days.reduce((n,[,l])=>n+Math.max(1,l.length),0));
  const bd=Object.keys(pd.B)[0];ok('there is unnamed background to cover',!!bd);

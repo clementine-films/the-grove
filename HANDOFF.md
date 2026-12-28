@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## MOCK 4, HUB, STAGE PAGES, SINCE YOU WERE HERE AND PRODUCTION TIMELINE: APPROVED by Arsh Dhillon (Dec 27, 2:07 PM, "Approved"). Entry 4 under POLISH STAGE PLAN. NOT BUILT (Stage C).
-**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → **Stage C (1) Shared Pieces, `design/shared-pieces/PROMPT.md`**. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
+**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → **Stage C (2) Schedule, `design/schedule-build/PROMPT.md`**. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
 **STORYBOARD: NO MOCK (Arsh Dhillon, Dec 27, 2026).** What it does was settled on Dec 11 (mock and answers) and is live, so don't reopen it. Stage C restyles it from the live tool and the approved screens, with Sequencer With Frames, and adds rec 55 (the Shot List's folding scene header) and rec 61 (Move Up and Move Down in a panel's menu). She sees laptop and phone screenshots before it merges.
 **WRAP, CREDITS, RIGHTS & CHAIN OF TITLE, DELIVERY CHECKLIST AND FESTIVAL PLAN: NO MOCK (Arsh Dhillon, Dec 27, 2026: skip 7A and 7B).** All five are agreed and live, Festival Path and Festival Sheets included, so don't reopen them. Stage C restyles them from the live tools and the approved screens. **MOCK 6, POST SCHEDULE, IS THE LAST ONE.** For the Stage C build of these tools:
 - Draw two new layouts and get her yes before building them: Submissions as a status board with bands and a side panel (rec 129), and the Wrap Book reading as its contents page (rec 110).
@@ -16,6 +16,34 @@ The report names each failure and its home. Before starting, a build looks up it
 - Also in the restyle: Paperwork's In ZIP column (rec 127), the Drafted tag (rec 126), and the Targets · Rule Sheets · Awards switch.
 - The Plan Timeline stays in Festival Plan, restyled as Mock 6 draws it (rec 130, her answer Dec 27: keep both). The Road to Screen shows festival deadlines only.
 - She sees laptop and phone screenshots before anything merges.
+
+## STAGE C (1), SHARED PIECES: BUILT AND LIVE (Dec 28, board-v1798479763). NEXT: STAGE C (2) SCHEDULE, `design/schedule-build/PROMPT.md`
+Her yes: "Push" (Dec 28, 9:42 AM). Her prompt: `design/shared-pieces/PROMPT.md`. Drawing only: no records, fields or database rules changed.
+
+**RULE (Arsh Dhillon, Dec 28, "You also broke a critical rule"): A SIDE PANEL NEVER BLOCKS THE SCHEDULE, OR ANY PAGE.** Every column stays in view beside an open panel at 1440 and 1280. Measure what a panel hides, not only that it opens. Put each screen beside its approved picture in Master Findings before saying it is ready.
+
+**Her answers:** buttons, tags and tabs inside a screen take the new look with that screen's build (now only text raised to 11 px and main phone buttons to 44 px) · on a phone ← is in the bar and AD is in ☰ · saved is a small mark beside Undo at 1280 and on a phone · ‹ › on the side menu itself · Not Checked is white, dashed black outline, black words.
+
+**Checklist:** 1 header and stage row, done · 2 phone bar and ☰, done · 3 Comments in the row for everyone, done (closes GS72) · 4 side menu and Page picker, done · 5 docked panel, done (closes GS56) · 6 shared classes ready, inside a screen with its build · 7 fonts on the site, done · 8 type set and contrast, done for the shared pieces · 9 each tool's own style names, done · 10 saving in one place, done · 11 finger size, done for the shared pieces and main buttons.
+
+**USE THESE:**
+- `grove-shared.css`: every shared style. Prefix `gz-` (gz-btn, gz-tag, gz-bdg, gz-tabs, gz-sw, gz-fold, gz-pk). Type sizes 34 (30 phone) · 23 · 19 · 16 · 13 · 11.5. Its "nothing on screen under 11 px" list: delete a screen's names from it in that screen's build.
+- `GroveShell.stageNav(k)`, `pop`, `drawer`, `saveMark(s)`, `inis(u)`, `marks()`: the header, menus, ☰, saved mark, initials, counts.
+- `GroveSide.paint()`: the ‹ › and the Page picker. A tool that lists more in its side menu gets a second picker (Call Sheets' Day).
+- `GroveSide.fit()`: tables tighten beside an open panel (classes `gz-fit`, `gz-fit2`); the side menu closes to its edge only if that isn't enough. A new wide table needs nothing. A day grid that should keep its own box goes in KEEP.
+- `bdTight`, `BDMIN`, `BDPAIR` (index.html): the Board's columns pair up when there is less room (Start over End, I/E over D/N, Cast over BG, the location under the set, Setups over Adjust).
+- `GroveSide.close()`: closes the open panel by its own ✕. Leaving a page or tool does it. Esc is `GroveKeys.closeTop()`.
+- Panels are 390 px, docked, with their own scroll; the head is black, a scene's keeps its strip color. The phone starts at 700 px. `#main` is always what scrolls.
+- Renamed styles: Production Slate `gslt-`, Casting `cas-x cas-g2 cas-pv`, the Sequencer's `.seqcr`, Producer Hat's `.hsqn`. Fonts: `vendor/fonts/fonts.css`.
+
+**Fixed on the way:** Esc on a shot's panel pressed the first chip's ✕ and could take the shot's Type off · links to a section of Settings stopped under the header · the Hub lost its stage row after Day Tracker on a phone.
+
+**Tested (cloud harness, 1440, 1280, 390):** `shared` 389 · 389 · 311, `lplinks` 50 at each size, `iso`. Blank, view only and no Producer Hat at 1440 and 390, before the panel fix. The older tests match their before counts. Corrected, both out of date: `s10` 69 (opened a fold after the page was drawn), `brk` 88 (looked for the old key list). **Not tested:** Safari, a real iPhone, the live site itself, real map and weather data.
+
+**Found, each with its home (all older than this build):**
+- **GS78:** Credits: type in "+ Card (role)", then click "+ Line of text": the click is lost, because the new card moves the button mid-press. `addLine` should wait for the release (GroveKeep). Home: Stage C, Credits.
+- **GS79:** On a phone, Contacts & Emergency moves by itself after typing, and one press in Sides was lost (Producer Hat · Scenarios, in an open Split menu; not compared with the version before). Home: Stage C, Shoot Day Screens.
+- **GS80:** On a phone, Production & Set Needs' By Day and To Do move by themselves after typing. Home: Stage C, Production & Set Needs.
 
 ## LIGHT PLACES (Arsh Dhillon, Dec 28, 2026, agreed 1:02 AM): BUILT AND LIVE
 Every production started on New York for its light times, whatever city was in Settings. Now the cities are the ones in Settings, Where You're Shooting, and nothing starts on New York.

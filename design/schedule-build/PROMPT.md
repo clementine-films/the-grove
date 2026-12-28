@@ -7,6 +7,10 @@ Before anything else:
 
 The Schedule in the look I approved, phone first. On a phone it's close to unusable today: most of every page is cut off. Change the drawing, not the logic, except the new behavior listed in Part 2. It goes on its own branch and merges only on my yes.
 
+MY CRITICAL RULE
+- A side panel never blocks the schedule. With any panel open, every column stays in view at 1440 and 1280. Measure what each panel hides, on every page and tab, not only that it opens.
+- Before you tell me it's ready, put each screen beside its approved picture: design/schedule-look/, and rec 2's After in Master Findings (https://claude.ai/artifact/4kWzcqKMzTXNjAWsozcDFv, Interface Direction, Before And After).
+
 DRIVE THROUGH
 - Ask me everything you need in one round, before building: multiple choice, your recommendation first and marked. Skip what I've already answered. Then build and test without stopping, until you have screenshots to show.
 - Part 1 is its own merge, so the phone is fixed first. Don't hold it for Part 2.
@@ -17,18 +21,28 @@ READ FIRST
 - The Reconciliation Ledger (https://claude.ai/artifact/Lxabof3p1WR5PdUtZSyJCh): the Schedule tab (rows marked Screen), Summary › Your Answers, and One Order › Stage C, Schedule. Your Answers win.
 - design/harness/README.md, and my saved preferences.
 
+WHAT SHARED PIECES LEFT YOU (live Dec 28; use these, don't draw your own)
+- grove-shared.css: the gz- classes for buttons, tags, badges, tabs, folds and the view switch, and one set of text sizes. This build puts them inside the Schedule, and takes the Schedule's names off that file's "nothing under 11 px" list.
+- The header, stage row, phone bar, ☰ and Page picker. Leave them as they are.
+- The docked panel: 390 px, its own scroll, black head (a scene's keeps its strip color). Esc and leaving close it.
+- The Board beside a panel: bdTight, BDMIN and BDPAIR in index.html already keep every column by pairing them. Your redrawn Board replaces them, and keeps what they do.
+- GroveSide.fit(): other tables tighten beside a panel. A wide day grid that scrolls in its own box goes in its KEEP list.
+- design/harness/shared.mjs checks all of this. It passes before and after.
+
 PART 1 · THE LOOK, AND EVERY PAGE USABLE ON A PHONE
 1. Every page fits 390 px: Board, Calendar, Day Schedule, DOOD, Suggestions, Scene Data, Elements, Rules & Validation, Setup, Versions & History, Print & Reports, Strip Colors, Layouts, the Light view and every side panel.
 2. Seven pages were not drawn in the mock: Calendar, Day Schedule, Schedule Summary, Scene Data, Rules & Validation, Print & Reports and Layouts. Fit them to the drawn ones, then show me those seven at phone size first.
 3. What I saw on Dec 28, at 390 px:
-   - The side menu took 184 px and left 206 for the page. Shared Pieces should have replaced it with the Page picker. Check.
+   - Done in Shared Pieces: the Page picker replaced the side menu, so the page has the full 390 px.
+   - Measured after it, still running off the screen: Setup, Elements, Board, Layouts, and one button in Rules & Validation. Sliding sideways in their own box: Scene Data, the Rules & Validation table, Print & Reports, Strip Colors. Versions & History fits.
+   - The Board keeps 46 px free on its left for comment marks. On a phone, give that back to the page.
    - Board: strips cut off after I/E, so no set, cast or pages show, and the tabs run past the edge.
    - Elements: "Possibly the same element" squeezed into one word a line, and Merge cut off.
    - Rules & Validation: the Add a Rule boxes and the rules table cut off.
    - Print & Reports: the report list, options and watermark cut off.
    - Strip Colors: no grid shows (GS45). Setup: only its section list shows at first.
-   - Versions & History: the name box cut off.
-   - A panel open in Elements makes the page wider than the screen, and the From Locations card is squeezed (GS66).
+   - Versions & History: the name box was cut off. The page fits now; check the box.
+   - A panel open in Elements makes the page wider than the screen, and the From Locations card is squeezed (GS66). Fixed for a laptop in Shared Pieces; check it on a phone.
 4. The approved look at 1440 and 1280 for everything drawn: Board, scene panel, Light, DOOD, Suggestions, Elements, Versions & History, Strip Colors. GS43, SH18, SH20.
 5. GS61: a click on a button right after typing in a field must land. Redraw after the click.
 A page passes on a phone only when I can read it and do its job without zooming or scrolling sideways. A wide grid (Strip Colors, DOOD, the Calendar) may scroll inside its own box, with its first column held in place and a clear sign that there is more.
