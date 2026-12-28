@@ -17,7 +17,7 @@ The report names each failure and its home. Before starting, a build looks up it
 - The Plan Timeline stays in Festival Plan, restyled as Mock 6 draws it (rec 130, her answer Dec 27: keep both). The Road to Screen shows festival deadlines only.
 - She sees laptop and phone screenshots before anything merges.
 
-## STAGE B (13) PART 1, NYU: BUILT AND LIVE (Dec 27, board-v1798436581). NEXT FOR THE GROVE: PART 2 OF `design/unmarked-fixes/PROMPT.md` (20 items)
+## STAGE B (13) PART 1, NYU: BUILT AND LIVE (Dec 27, board-v1798436581). NEXT FOR THE GROVE: PART 2, `design/unmarked-fixes/PART-2.md` (20 items)
 Logic only. No tool file added, no database rule changed, nothing Script Desk or Shot Plot reads changed.
 **Already right:** CR41, CR47, CR49, CR65. **Built:** CR24, CR39, CR40, CR45, CR46, CR53, CR54, CR56, CR57, CR59, CR61. No Screen halves.
 
