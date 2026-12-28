@@ -22,7 +22,10 @@ Her yes: "Yes" (Dec 28, 3:14 PM), for Part 1 only. Her prompt: `design/schedule-
 
 **Her answers (Dec 28):** on a phone the strip's extra line goes above the set, not below · phone tabs are a second picker · crew pace is changed only in the day's panel, Setup keeps the production pace, paces already typed are kept · Another Place stays, as a quick look that shows that place's light times and changes nothing (built in Part 2).
 
-**Her answer, Dusk and Dawn (Dec 28, 3:50 PM), NOT BUILT, for Part 2:** a scene that needs real light passes in either window: Dusk also at civil dawn to sunrise, Dawn also at sunset to civil dusk, and the scene says which one it is using. It replaces "Dusk evening only" from 2.6 (`need()` in grove-sun.js). "Day wraps by Dusk" stays the evening.
+**GS82, LIGHT WINDOWS: LIVE DOES NOT MATCH THE APPROVED MOCK. NOT BUILT, FIRST IN PART 2.** The mock (approved Dec 20, again Dec 27; `wins()` in design/schedule-look/app.js) gives Dusk, Sunset, Dawn and Sunrise a morning and an evening window, like Magic Hour. 2.6 (Dec 21, `need()` in grove-sun.js) gave them one each, and Part 1's Light view draws from `need()`, so Part 1 missed it. She asked about it on Dec 28 and answered: both windows pass, with a mark for which one the scene is using.
+- Also narrower in the mock: Morning is sunrise to 11:00 AM; Afternoon is 12:00 PM to 44 min before sunset; Late Afternoon is 135 to 14 min before sunset. Live, all three run sunrise to sunset.
+- The mock's minutes around sunrise and sunset are stand-ins. Use the real sun times, mirrored: Dusk's morning is civil dawn to sunrise, Dawn's evening is sunset to civil dusk, Sunset's morning is Sunrise's window, Sunrise's evening is Sunset's.
+- Her Dec 21 answers stay: outside its light, only Sunrise and Sunset warn, everything else fails; Evening and Night keep their checks. "Day wraps by Dusk" stays the evening.
 
 **New files:** `grove-schedlook.js` (Board, day heads and folding, tool row, panels, the second picker) · `grove-schedpages.js` (every other page, the DOOD form and person panel, Suggestions, Rules cards on a phone) · `grove-schedlight.js` (the Light view) · `grove-sched.css` (prefix `sk-`).
 
