@@ -219,7 +219,8 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
 
   // ---------- header (hub, stage pages and inside a tool)
   // an NYU production: its own switch in Settings; before it's ever set, a Student Short budget still counts as NYU
-  function isNYU(){const st=(H&&H.doc&&H.doc.settings)||{};if('school' in st)return st.school==='NYU';try{const b=H.sens&&H.sens('bb');return !!(b&&b.setup&&b.setup.type==='student')}catch(x){return false}}
+  function isNYU(){return isNYU0(H||(window.GroveBoard&&GroveBoard.handle?GroveBoard.handle():null))}
+  function isNYU0(H){const st=(H&&H.doc&&H.doc.settings)||{};if('school' in st)return st.school==='NYU';try{const b=H.sens&&H.sens('bb');return !!(b&&b.setup&&b.setup.type==='student')}catch(x){return false}}
   // the header's Shot Plot button opens the production's linked plan (the first one, when several are linked)
   const spKey=()=>(((H&&H.doc&&H.doc.settings||{}).sp||[]).find(x=>x&&x.id)||{}).id||'';
   function spHref(){return window.GroveSPD?GroveSPD.href({key:spKey()}):SP_URL}
@@ -264,7 +265,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
 
   // ---------- what each tile says
   function sub(t){if(!t.live)return 'Coming';
-    if(t.id==='sched'){const days=H.all('day').length,sc=H.all('scene').length;return sc?`${sc} scene${sc===1?'':'s'} · ${days} day${days===1?'':'s'}`:'No scenes yet'}
+    if(t.id==='sched'){const days=H.all('day').length,sc=nSc(H.all('scene').map(r=>r.d));return sc?`${sc} scene${sc===1?'':'s'} · ${days} day${days===1?'':'s'}`:'No scenes yet'}
     if(t.id==='seq'){const n=H.all('shot').length;return n?`${n} shot${n===1?'':'s'}`:'No shots yet'}
     if(t.id==='wrap')return window.GroveWrap?GroveWrap.sub(H):'Close-out';
     if(t.id==='postsch')return window.GrovePost?GrovePost.sub(H):'Timeline';
@@ -387,6 +388,8 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
   const clk=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return `${h%12||12}:${String(mm).padStart(2,'0')} ${h<12?'AM':'PM'}`};
   const dfm=(x,o)=>isoD(x).toLocaleDateString('en-US',o||{weekday:'short',month:'short',day:'numeric'});
+  // GS74: a scene in two parts (a phone call's two sides, a split scene) is one scene, under its own number
+  const scNo=d=>String(d&&d.s&&d.s.pt&&d.s.base||(d&&d.k)),nSc=L=>new Set(L.map(scNo)).size;
   const scenes=()=>H.all('scene').map(r=>r.d).filter(d=>d&&d.s&&!d.s.cut);
   // HB9: the title page opens the script in Script Desk, for someone who can open it there
   function titlePage(sd){const body=`<b>${e(sd.title)}</b>${sd.by?`<span style="display:block;margin-top:14px">Written by<br>${e(sd.by)}</span>`:''}${sd.draft||sd.date?`<i>${e([sd.draft,sd.date].filter(Boolean).join(' · '))}</i>`:''}`;
@@ -396,19 +399,19 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   // Development: the script's title page (when a script is linked) beside what the script holds
   function devArt(){const S=scenes();if(!S.length)return '';const sd=scriptOf(H);
     const pg=S.reduce((n,d)=>n+(+d.s.e8||0),0);const cast=H.all('cast').map(r=>r.d).filter(d=>d&&d.s);
-    const by=(key)=>{const m=new Map();for(const d of S){const v=String(key(d)||'').trim();if(!v)continue;const o=m.get(v)||{n:0,e:0};o.n++;o.e+=+d.s.e8||0;m.set(v,o)}return [...m].sort((a,b)=>b[1].n-a[1].n||b[1].e-a[1].e)};
+    const by=(key)=>{const m=new Map();for(const d of S){const v=String(key(d)||'').trim();if(!v)continue;const o=m.get(v)||{n:0,e:0,s:new Set()};o.s.add(scNo(d));o.n=o.s.size;o.e+=+d.s.e8||0;m.set(v,o)}return [...m].sort((a,b)=>b[1].n-a[1].n||b[1].e-a[1].e)};
     let L=by(d=>d.s.loc),lw='LOCATIONS';if(!L.length){L=by(d=>d.s.set);lw='SETS'}
-    const ch=cast.map(c=>[c.s.ch||c.s.actor||('Cast '+c.k),S.filter(d=>(d.s.cast||[]).map(String).includes(String(c.k))).length]).sort((a,b)=>b[1]-a[1]);
-    const int=S.filter(d=>/^INT$/i.test(d.s.ie||'')).length,ext=S.filter(d=>d.s.ie&&!/^INT$/i.test(d.s.ie)).length;
+    const ch=cast.map(c=>[c.s.ch||c.s.actor||('Cast '+c.k),nSc(S.filter(d=>(d.s.cast||[]).map(String).includes(String(c.k))))]).sort((a,b)=>b[1]-a[1]);
+    const int=nSc(S.filter(d=>/^INT$/i.test(d.s.ie||''))),ext=nSc(S.filter(d=>d.s.ie&&!/^INT$/i.test(d.s.ie)));
     // light, in the four groups that change how a scene is scheduled (short windows broken out)
     const grp=x=>/DAWN|SUNRISE/i.test(x)?0:/SUNSET|MAGIC|GOLDEN|DUSK/i.test(x)?2:/NIGHT|EVENING/i.test(x)?3:1;const SCc=((recD('sched')||{}).SC||{}).cell||{};const LG=[['DAWN','#f9d3e0'],['DAY','#ffe599'],['SUNSET','#f6b26b'],['NIGHT','#a9c4e6']].map(([n,c])=>({n,c:(SCc['EXT|'+n]||{}).bg||c,v:0}));
-    S.forEach(d=>{if(d.s.dn)LG[grp(d.s.dn)].v++});const lg=LG.filter(g=>g.v),lt=lg.reduce((n,g)=>n+g.v,0);
+    LG.forEach((g,i)=>{g.v=nSc(S.filter(d=>d.s.dn&&grp(d.s.dn)===i))});const lg=LG.filter(g=>g.v),lt=lg.reduce((n,g)=>n+g.v,0);
     const light=lt?`<div class="sp-split"><span class="sp-lg">${lg.map(g=>`<em><i style="background:${g.c}"></i>${g.n} ${g.v}</em>`).join('')}</span><div class="sp-sb">${lg.map(g=>`<u style="width:${(g.v/lt*100).toFixed(1)}%;background:${g.c}"></u>`).join('')}</div></div>`:'<div class="sp-split"></div>';
     const split=(a,an,b,bn)=>a+b?`<div class="sp-split"><span>${an} ${a}<em style="font-style:normal">${bn} ${b}</em></span><div class="sp-sb"><u style="width:${(a/(a+b)*100).toFixed(1)}%"></u></div></div>`:'<div class="sp-split"></div>';
     const col=(h,rows,more)=>`<div class="sp-col"><h6>${h}</h6>${rows.map(([a,b])=>`<p>${e(a)}<span>${e(b)}</span></p>`).join('')}${more>0?`<p><span>and ${more} more</span></p>`:''}</div>`;
     const cols=[ch.length?col('CHARACTERS',ch.slice(0,6).map(([n,c])=>[n,pl(c,'scene')]),ch.length-6):'',L.length?col(lw,L.slice(0,6).map(([n,o])=>[n,`${pl(o.n,'scene')} · ${f8(o.e)}`]),L.length-6):''].filter(Boolean);
     return `<div class="sp-dev">${sd&&sd.title?titlePage(sd):''}
-      <div class="sp-brk"><div class="sp-f"><b>${f8(pg)}</b><span>PAGES</span></div><div class="sp-f"><b>${S.length}</b><span>SCENES</span></div><div class="sp-f"><b>${cast.length}</b><span>CHARACTERS</span></div><div class="sp-f"><b>${L.length}</b><span>${lw}</span></div>
+      <div class="sp-brk"><div class="sp-f"><b>${f8(pg)}</b><span>PAGES</span></div><div class="sp-f"><b>${nSc(S)}</b><span>SCENES</span></div><div class="sp-f"><b>${cast.length}</b><span>CHARACTERS</span></div><div class="sp-f"><b>${L.length}</b><span>${lw}</span></div>
       ${split(int,'INT',ext,'EXT')}${light}${cols.length?`<div class="sp-brk3 ${cols.length===1?'sp-one':''}">${cols.join('')}</div>`:''}</div></div>`}
   // the Board as the rest of The Grove has it: a scene whose move still waits on the Sequencer stays on its old day (OD)
   function boardNow(){const b=recD('board')||{},B=b.BOARD||{},W=b.OD||{};if(!Object.keys(W).length)return B;const O={};for(const d in B)O[d]=(B[d]||[]).slice();

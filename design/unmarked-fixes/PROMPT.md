@@ -6,7 +6,7 @@ Before anything else:
 This is Stage B (13), the last bug-fix build before Stage C. These are the items I marked Fix in the unmarked doc that no other prompt took. Logic only: calculations, data and rules. No change of look.
 
 READ FIRST
-- The Grove's HANDOFF.md: the rule at the very top (no failure is only reported), the Stage B (11), (10), (9), (8), (7), (6) and (4) sections, "Working rules (always)", ORDER CHANGE (split by kind) and ONE ORDER.
+- The Grove's HANDOFF.md: the rule at the very top (no failure is only reported), the Stage B (12), (11), (10), (9), (8), (7), (6) and (4) sections, "Working rules (always)", ORDER CHANGE (split by kind) and ONE ORDER.
 - The Grove Audit: Unmarked Items (https://claude.ai/artifact/1GB7BKLvUSv2oRicjbrQsu): every row named below, in full. It names the audit row each came from; read that too.
 - The Reconciliation Ledger (https://claude.ai/artifact/Lxabof3p1WR5PdUtZSyJCh): Summary with my answers, One Order, and each item's area tab.
 - For Part 1, NYU's own forms and rules: grove-nyuforms.js, grove-pbook.js, the NYU and Production Book sections of HANDOFF.md, and Schools in Rules & Requirements. If a form isn't there, ask me to attach it. Never state an NYU rule or deadline from memory. If The Grove's copy and NYU's don't agree, or you can't find the source, ask me.
@@ -45,11 +45,11 @@ Call Sheets and Travel
 24. CT31: a driver whose vehicle starts at home still reads "from the crew meet", and the panel shows only getting in. The approved Travel mock draws the panel; the words are wrong today.
 25. CT33: Going Home and the call sheet show two different times, both called wrap. Use GroveCall.dayT. The approved Travel mock draws it with one time.
 Locations
-26. PL47, what's left: a scout fix's By is text, not a date, and an open fix never reaches the Production Timeline, Producer Hat or The Squeeze.
+26. PL47, what's left: a scout fix's By is text, not a date, and an open fix never reaches the Production Timeline, Producer Hat or The Squeeze. A tool puts its dates on the Timeline with GroveTL.provide(fn), firm:true for one that can't move (Stage B 12).
 Budget
 27. CR55 with D6: an optional payroll company, its fees line, and workers' comp. My answer, Dec 21: I use one sometimes. One Order left this off its list; check whether an earlier build added it.
 Credits, Rights, Delivery and Festival
-28. PD41: when the owner is the Director and no member is a Producer, nobody can sign as Producer, so Credits never locks.
+28. PD41: when the owner is the Director and no member is a Producer, nobody can sign as Producer, so Credits never locks. Since Stage B (12) someone titled Producer & Director signs as both (GroveSign.holds); what is left is a production where nobody's title has Producer in it.
 29. PD42: with no owner or company in Rights, the © line prints with nobody named.
 30. PD43: "Filmed on location in" includes places that were scouted and never used.
 31. PD50: "[PUBLISHER]" and "[LABEL · MASTER]" show as if they were names. It may be only the sample's own text.
@@ -58,7 +58,7 @@ Credits, Rights, Delivery and Festival
 34. PD69: a festival sheet's "Copy to <year>" button stays after copying, so it can be pressed again.
 
 NOT IN THIS BUILD
-- Already live: PL36 (Stage B 9), PD23, CR32. In Stage B (12): HB45, HB72, HB74.
+- Already live: PL36 (Stage B 9), PD23, CR32. Done in Stage B (12), live: HB45, HB72, HB74.
 - Drawn in an approved mock, for Stage C: PL23 (every role starts as Lead), PD20 (one Print Form), CT41 (confirm buttons push the header down).
 - How any of these screens look. NYU Fill's own screen (Bold 13) is Stage C; here, only which questions are asked and where the answers are kept.
 - NYU Word blanks: I upload NYU's PDF versions; no Word renderer (my answer, Dec 21).
@@ -92,7 +92,12 @@ STEP 1 · CHECK FIRST
 - How many copies of the footage are needed, and on which drives, is GrovePost.need() and GrovePost.cols(), never post.copies itself (Stage B 11).
 - Picture Lock and every Post date come from GrovePost.plan(null, h), which works on the production handed to it. Only GrovePost.lockTo(iso) moves the lock from another tool (Stage B 11).
 - A festival acceptance makes a drafted delivery that isn't due until it's confirmed: GroveDeliv.waiting() counts them. Who worked a day is GroveDPR.onIt(day) (Stage B 11).
-- The rest of what Stage B (11) added is in its section of HANDOFF.md. Read it first.
+- Who may sign for a role is GroveSign.holds(title, role), never a match on the title (Stage B 12).
+- What a budget line's sub-line comes to is GroveBB.subAmt(line, sub), and what a Need adds to the budget is GroveNeeds.budAmt(id). GroveBB.openLine(account, line, sub) opens one. A place's fee is GroveCosts.siteFee(name) (Stage B 12).
+- A risk is one record, bb.risks. Its Chance, Low, High and Mitigation are set only in The Squeeze; its name, account and amount only in Budget & Books (Stage B 12).
+- A day's limit is the production's own (P.maxDay), never 12 hours written in (Stage B 12).
+- To read another production without opening it, GroveData.look(id). It can't save (Stage B 12).
+- The rest of what Stage B (11) and (12) added is in their sections of HANDOFF.md. Read them first.
 - Something already signed, sent or locked must not read as changed only because this build stores something differently.
 - A new inner tab, picked day or picked item goes in the file's GroveGo.view line, so a refresh comes back to it (Stage B 4).
 - Show me the split and what you found. Then ask me anything with more than one good answer as multiple choice, one at a time, with your recommendation first and marked (Recommended).

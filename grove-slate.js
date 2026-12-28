@@ -36,34 +36,24 @@
   const col=()=>window.CFAccount&&CFAccount.collection('grove');
   const roles=()=>(window.GroveData&&GroveData.ROLES||[]).filter(r=>r!=='Other');
 
-  // ---------- starting data: the structure of her Spring Narrative Tracker (Slot Planner event rules, Week-by-Week,
-  // Setup's program dates). Director slots in that sheet are guesses, so no planned productions are made from it.
-  function seed(){const ev=(name,s,e2,imp,own,o)=>Object.assign({id:nid(),name,s,e:e2,imp,own},o||{});
-    return {plans:[],other:[],ign:{},
-      avail:{wk:['free','partial','partial','partial','partial','free','free'],br:[],ov:[]},
-      cad:[{id:'cad'+nid(),name:'Spring Narrative',type:'Short',ev:[
-        ev('Shoot',0,2,'shoot',[],{stage:'phys'}),ev('Casting sessions',-28,-26,'meet',['Director','Producer']),ev('Cast offers out',-21,-21,'desk',['Director']),
-        ev('Park check',-21,-21,'desk',['Producer'],{biz:true}),ev('RM paperwork (if Level 3)',-21,-21,'desk',['Producer']),ev('Table read',-14,-14,'nice',['Director']),
-        ev('Park app + MOME filed',-14,-14,'desk',['Producer'],{biz:true,firm:true}),ev('Production Review package',-14,-14,'desk',['Producer'],{firm:true}),
-        ev('Shot list + lighting review',-11,-10,'meet',['Director','Producer']),ev('Shot list done',-10,-10,'desk',['Director'],{firm:true}),
-        ev('Tech scout',-10,-8,'full',['Director','Producer'],{firm:true}),ev('Rehearsal',-7,-5,'nice',['Director']),ev('Rentals ordered + COIs',-7,-7,'desk',['Producer']),
-        ev('Permits + COIs in hand',-7,-7,'desk',['Producer'],{firm:true}),ev('Key unit meeting',-4,-4,'meet',['Director','Producer'],{firm:true}),
-        ev('Schedule lock',-2,-2,'desk',['1st AD','Producer'],{firm:true}),ev('Call sheet out',-2,-2,'desk',['Producer'],{firm:true})]}],
-      prog:{school:'NYU',name:'Spring Narrative 2027',win:[{id:nid(),name:'Production window',from:'2027-03-12',to:'2027-04-11'}],
-        hol:[{id:nid(),iso:'2027-01-18',name:'MLK Day'},{id:nid(),iso:'2027-02-15',name:'Presidents’ Day'}],
-        fixed:[{id:nid(),name:'Pre-winter-break partnership meeting',d:'2026-12-11',imp:'meet'},{id:nid(),name:'Script due',d:'2027-02-10',imp:'desk',firm:true},{id:nid(),name:'Structural script lock',d:'2027-02-17',imp:'desk',firm:true},
-          {id:nid(),name:'NYU equipment checkout',d:'2027-03-10',d2:'2027-03-11',imp:'desk'}]}}}
+  // ---------- starting data: a new account's Slate is empty (HB31, Dec 27). Nobody starts with someone else's calendar or cadence
+  function seed(){return {plans:[],other:[],ign:{},avail:{wk:Array(7).fill('free'),br:[],ov:[]},cad:[],prog:{school:'',name:'',win:[],hol:[],fixed:[]}}}
 
   // ---------- storage
   let S=null,loading=null,snaps={},prods=[],saveT=null;
-  async function load(force){if(S&&!force)return S;if(loading)return loading;loading=(async()=>{const c=col();if(!c){S=seed();return S}
-      try{const d=await c.doc('slate').get();if(d.exists&&d.data().j){S=Object.assign(seed(),JSON.parse(d.data().j))}else{S=seed();await c.doc('slate').set({kind:'slate',j:JSON.stringify(S),at:Date.now()})}}catch(x){S=S||seed()}
+  async function load(force){if(S&&!force&&!S._off)return S;if(loading)return loading;loading=(async()=>{const c=col();if(!c){S=seed();return S}
+      try{const d=await c.doc('slate').get();if(d.exists&&d.data().j){S=Object.assign(seed(),JSON.parse(d.data().j))}else{S=seed();await c.doc('slate').set({kind:'slate',j:JSON.stringify(S),at:Date.now()})}}catch(x){S=S||Object.assign(seed(),{_off:1})}
       return S})();try{return await loading}finally{loading=null}}
   let VER=1;
-  function save(){VER++;clearTimeout(saveT);saveT=setTimeout(()=>{const c=col();if(!c||!S)return;c.doc('slate').set({kind:'slate',j:JSON.stringify(S),at:Date.now()}).catch(()=>{if(typeof toast==='function')toast('Couldn’t save to your account. Check your connection.')})},350)}
+  function save(){VER++;clearTimeout(saveT);saveT=setTimeout(()=>{const c=col();/* a Slate that couldn't be read is never saved over */if(!c||!S||S._off)return;c.doc('slate').set({kind:'slate',j:JSON.stringify(S),at:Date.now()}).catch(()=>{if(typeof toast==='function')toast('Couldn’t save to your account. Check your connection.')})},350)}
   async function loadAll(){await load();const c=col();snaps={};
     try{if(c){const q=await c.where('kind','==','tls').get();q.docs.forEach(d=>{const o=d.data();if(o.pid)snaps[o.pid]=o})}}catch(x){}
     try{prods=(await GroveData.list()).filter(r=>!r.arch)}catch(x){prods=[]}}
+  // HB29: each production's dates are read again when the Slate opens, so they're today's whether or not its Hub or Timeline was opened
+  let freshAt=0,fresh=null;
+  function freshen(){if(fresh||Date.now()-freshAt<6e4||!window.GroveTL||!GroveData.look)return;fresh=(async()=>{const L=prods.slice();let n=0;
+      for(const r of L){if(!el||!el.isConnected)break;if(GroveShell.handle&&GroveShell.handle())break;let h=null;try{h=GroveData.look(r.id);await h.ready;await new Promise(z=>setTimeout(z,0));if(GroveShell.handle&&GroveShell.handle())break;const o=GroveTL.snap(h);if(o&&JSON.stringify(Object.assign({},snaps[r.id],{at:0}))!==JSON.stringify(Object.assign({},o,{at:0}))){snaps[r.id]=o;n++}}catch(x){}finally{if(h)h.close()}}
+      freshAt=Date.now();fresh=null;if(n&&el&&el.isConnected){const a=document.activeElement;if(a&&el.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))a.addEventListener('blur',()=>setTimeout(draw,0),{once:true});else draw()}})()}
 
   // ---------- lanes: every production she's on, each planned one, each other project
   const cadOf=id=>(S.cad||[]).find(c=>c.id===id)||null;
@@ -118,7 +108,7 @@
   const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k)||localStorage.getItem(k);sessionStorage.setItem(k,v);localStorage.setItem(k,v)}catch(x){return null}};
   let tab=ss('g.slateTab')||'lanes',zoom=ss('g.slZoom')==='w'?'w':'m',selCad=null,showIgn=false,swap=null,el=null,ready=false;
   const PX=()=>zoom==='w'?20:6;
-  async function render(target){el=target||el;if(!el)return;addCss();if(!ready){el.innerHTML='<main>Loading…</main>';await loadAll();ready=true;if(!el.isConnected)return;draw();return}draw();const t0=el;await loadAll();if(t0===el&&el.isConnected)draw()}
+  async function render(target){el=target||el;if(!el)return;addCss();if(!ready){el.innerHTML='<main>Loading…</main>';await loadAll();ready=true;if(!el.isConnected)return;draw();freshen();return}draw();const t0=el;await loadAll();if(t0===el&&el.isConnected){draw();freshen()}}
   function draw(){if(!el||!el.isConnected||!S)return;const sx=($('psSc')||{}).scrollLeft;const L=lanes();const C=checks(L);const vis=C.filter(c=>!S.ign[c.key]);const n={x:0,w:0,i:0};vis.forEach(c=>n[c.lv]++);
     const tabs=[['lanes','Lanes'],['check','Check'],['avail','Availability'],['cad','Cadences'],['prog','Program calendar']];
     el.innerHTML=`<div class="gh-conf"><b>PRIVATE</b>Only you can see your Production Slate.</div><main class="ps"><div class="ps-top"><h1>Production Slate</h1><nav class="ps-tabs">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveSlate.tab('${k}')">${l}${k==='check'&&(n.x+n.w)?`<i>${n.x+n.w}</i>`:''}</button>`).join('')}</nav></div>

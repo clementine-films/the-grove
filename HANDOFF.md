@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## MOCK 4, HUB, STAGE PAGES, SINCE YOU WERE HERE AND PRODUCTION TIMELINE: APPROVED by Arsh Dhillon (Dec 27, 2:07 PM, "Approved"). Entry 4 under POLISH STAGE PLAN. NOT BUILT (Stage C).
-**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11), done and live → **(12) Hub and Producer Hat, `design/hub-hat-fix8/PROMPT.md`** → **(13) NYU and Unmarked Items, `design/unmarked-fixes/PROMPT.md`** → Stage C (1) Shared Pieces, `design/shared-pieces/PROMPT.md`. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
+**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → **(13) NYU and Unmarked Items, `design/unmarked-fixes/PROMPT.md`** → Stage C (1) Shared Pieces, `design/shared-pieces/PROMPT.md`. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
 **STORYBOARD: NO MOCK (Arsh Dhillon, Dec 27, 2026).** What it does was settled on Dec 11 (mock and answers) and is live, so don't reopen it. Stage C restyles it from the live tool and the approved screens, with Sequencer With Frames, and adds rec 55 (the Shot List's folding scene header) and rec 61 (Move Up and Move Down in a panel's menu). She sees laptop and phone screenshots before it merges.
 **WRAP, CREDITS, RIGHTS & CHAIN OF TITLE, DELIVERY CHECKLIST AND FESTIVAL PLAN: NO MOCK (Arsh Dhillon, Dec 27, 2026: skip 7A and 7B).** All five are agreed and live, Festival Path and Festival Sheets included, so don't reopen them. Stage C restyles them from the live tools and the approved screens. **MOCK 6, POST SCHEDULE, IS THE LAST ONE.** For the Stage C build of these tools:
 - Draw two new layouts and get her yes before building them: Submissions as a status board with bands and a side panel (rec 129), and the Wrap Book reading as its contents page (rec 110).
@@ -17,7 +17,43 @@ The report names each failure and its home. Before starting, a build looks up it
 - The Plan Timeline stays in Festival Plan, restyled as Mock 6 draws it (rec 130, her answer Dec 27: keep both). The Road to Screen shows festival deadlines only.
 - She sees laptop and phone screenshots before anything merges.
 
-## STAGE B (11), POST, DELIVERY AND FESTIVAL, FIX-8 TAB 5 (WITH GS73): BUILT AND LIVE (Dec 27, board-v1798417241). NEXT FOR THE GROVE: STAGE B (12), `design/hub-hat-fix8/PROMPT.md`
+## STAGE B (12), HUB AND PRODUCER HAT, FIX-8 TAB 6 (WITH IM13 AND GS74): BUILT AND LIVE (Dec 27, board-v1798430538). NEXT FOR THE GROVE: STAGE B (13), `design/unmarked-fixes/PROMPT.md`
+Her prompt: `design/hub-hat-fix8/PROMPT.md`. Logic only. No tool file added, no database rule changed, nothing Script Desk or Shot Plot reads changed.
+**Already right:** HB5 to HB14 (Stage B 4 and the prints), HB24, HB28, HB35, HB63, HB66, the Production Book half of HB87, the NYU vehicle and water lines of HB42, the quantity half of HB60. HB17 to HB19 are drawn in the approved Hub mock.
+
+**Her answers (Dec 27):** Budget & Books prices every line and sub-line; the Brief and the Cap Solver show that number and link to it (HB47) · one risk, one record: Chance, Low, High and Mitigation are set in The Squeeze, its name, account and amount in the budget (HB65) · a note is offered once, and once more when its words change; Accept replaces the requirement, Reject keeps hers (IM13) · a line linked by hand counts as shared only when it is an allowance or another element or Need is on it (HB40) · a stage's check-in questions come back weekly, a change of stage and the day after a shoot day are asked once (HB68) · any title that includes Producer or Co-Producer as a full role signs as Producer; Line, Executive and Associate don't (HB36) · the production's creator's Slate is the one that counts, and an empty Slate never wipes it (HB30) · the Clementine Films mark prints by itself only when the company is Clementine Films (HB37). Told her, no question: going against an ethical Essential asks the director first (HB50); a new account's Slate starts empty, hers stays (HB31).
+
+### USE THESE, NEVER A NEW READING
+- **Who may sign for a role:** `GroveSign.holds(title, role)`.
+- **What a line comes to:** `GroveBB.subAmt(line, sub)` for a sub-line. `GroveBB.openLine(account, line, sub)` opens it. **What a Need adds to the budget:** `GroveNeeds.budAmt(id)`; its estimate is for the whole quantity. **A place's fee:** `GroveCosts.siteFee(name)` gives `{v, per}`.
+- **A production read without opening it:** `GroveData.look(id)`. It saves nothing, isn't marked opened and can't be edited. Close it.
+- **Dates on the Timeline:** `GroveTL.provide(fn)`, `firm:true` for one that can't move (never `imp:'firm'`). `items()` runs every provider inside `GroveBoard.peek`, so a tool's own data is right on the Hub.
+- **A day's limit in Producer Hat:** `maxDay()` and `dayRule()`, from the production's own setting.
+- **An option's kind label:** `KINDT` in `grove-hat.js`, the one place.
+- **For tests:** `GroveHat._x` also has `ciList`, `ciPick`, `qSort`, `repSince`, `KINDT`.
+
+### RECORDS
+- **`bb.risks[]`** also holds `lo`, `hi`, `m`, `p` (the ready plan). `phs.rk` is read until that risk is next changed, then it moves over.
+- **`phold`** (protected, money): what the Brief holds, line by line, written quietly for someone with the budget and no Producer Hat, so their Cap Solver keeps the same promises.
+- **`phs.dec[id].off`**: a decision whose cause went away. It stays in the log and is open again if the cause returns. `phs.qf[id].d` clears the same way. Nothing is cleared until the money, budget and schools have loaded.
+- **`phs.repWas`**: the day before's report, so a second print the same day counts from it.
+- **Suggestion keys** `note:el~<id>:<hash>` and `note:sc~<scene>~<id>:<hash>`: an answered note, by its words.
+
+### FOUND WHILE TESTING, FIXED HERE
+- **A teammate given a tool after they had opened the production saw it empty, and a save there could replace what was in it.** Older than this build. `grove-data.js` asked for records newer than the newest on the device, whatever tool they belonged to. Each tool now counts from its own newest record, a teammate made an owner reads everything once, and a tool given while the production is open fills in at once (`H._gain`).
+- `hat2`, `hat3`, `hat6` and `tlsteps` checked the old behavior (a pip that couldn't be cleared, risks saved in The Squeeze, a Slate that started with a calendar). Corrected; `tlsteps` brings its own calendar, `slate-seed.json`.
+- A certificate already in the Production Book would have shown twice on the Timeline; the Book's own request is the one that shows.
+
+### LEFT, EACH WITH A HOME
+- **Stage C, Hub Stage Pages And Timeline:** HB17, HB18, HB19 (drawn), and HB88's other half: at 500 px the sign-in page scrolls to reach its links.
+- **Stage C, Budget:** Ranges & Risk's Chance is shown and opens The Squeeze. The approved Budget mock draws it as something to change there: keep it a link.
+- **Stage C, The Squeeze:** its own list is unchanged (HB52 to HB56, HB77, HB79, GS63 to GS65, BD31). Decided, Not Applied has to work with `dec[id].off`.
+- **Limits:** a browser doesn't say whether a print was cancelled, so a cancelled Squeeze Report still counts as printed that day (nothing is lost: the next one that day covers the same days). In the calendar file (.ics) dates from other tools get a new, lasting number once, so a calendar that already has the old file shows those twice until the old ones are deleted.
+
+**Tested (cloud harness, never her account):** `hh12` 23, `hh12b` 18, `hh12c` 13, `hh12d` 14 (two people) and `hh12f` 4, each at 1440, 1280 and 390 · `hh12e` 12 (a new production) at 1440 and 390 · `hh12old` 8 (a production and a Slate saved by the version before) at 1440 and 390 · the private film: every page twice, its day lengths, and by eye at laptop and phone size. Older, at 1440: hat2 215, hat3 224, hat4 110, hat5 79, hat6 177, hat7 92, tlsteps 91, hublogic 50, hubview 45, hubteam 37, home1 21, home2 164, eng5 13, forms2 66, clr 5, cslogic 60, ct8 78, g6b 91, bud 41, bud2 188, costs 22, needs 53, credits 152, sign 148, fest11 36, post11 36, deliv 90, rights 81, blank 7, hatblank 22, gsign 15..
+**Not tested:** Safari, a real iPhone or Mac, a paper print, her live account, importing the calendar file into a real calendar.
+
+## STAGE B (11), POST, DELIVERY AND FESTIVAL, FIX-8 TAB 5 (WITH GS73): BUILT AND LIVE (Dec 27, board-v1798417241). STAGE B (12) IS LIVE TOO, ABOVE
 Logic only. 51 items: 30 built, and GS73 (Picture Lock no longer moves when a tool is opened); 18 were already right (PD8, 18, 19, 24 to 28, 34, 36, 37, 44, 47, 51, 52, 54, 57, 60); PD12 and PD33 are Screen only, for Stage C. PD13 has a Screen half too. No tool file added, no database rule changed, nothing Script Desk or Shot Plot reads changed.
 
 **Her answers (Dec 27):** Keep on a What If that moves the lock moves Picture Lock in Post Schedule · a drafted delivery waits in Delivery until someone confirms it, and isn't due until then · one festival fees line, paid replaces planned · a US dollars box beside a foreign fee · copies of the footage count as 2 everywhere when blank · a commenter's cut note sits with the cut's other notes · a cue sheet counts as exported by Excel export or a logged send, never Print · only awards with Use Laurel ticked print in the press kit (new wins start ticked; nominations and selections don't).
@@ -81,7 +117,7 @@ Script Desk's note on an element, who uses it, and its note in one scene (script
 **Found, with a home**
 - **GS72, Stage C, Hub Stage Pages And Timeline.** A teammate without Producer Hat gets a plain, unstyled Comments button under the stage bar. Older than this build. `button()` in `grove-comments.js` puts it in `#gStgRow` when there is no Producer Hat button; it belongs in `.gstg`.
 - **IM14, Final Fixes (Script Desk).** Its test `p23grove` still expects The Grove not to read the notes, so one check fails. The sites are right; `elnotes-e2e` here covers the link.
-- **IM13, Stage B (12), Hub and Producer Hat.** The Producer's Brief offers an item's note as a suggested requirement, to Accept or Reject; Essential, Preferred and Open are set there and stay in the Brief alone. It reads `EL[id].notes` (never `notesN`, which nobody has accepted) and `S[sc].eld[id].n`. Written down for that prompt in `design/hub-hat-fix8/FOR-THE-PROMPT.md`.
+- **IM13, Stage B (12), Hub and Producer Hat: DONE Dec 27.** The Producer's Brief offers an item's note as a suggested requirement, to Accept or Reject; Essential, Preferred and Open are set there and stay in the Brief alone. It reads `EL[id].notes` (never `notesN`, which nobody has accepted) and `S[sc].eld[id].n`. Written down for that prompt in `design/hub-hat-fix8/FOR-THE-PROMPT.md`.
 
 **Tested (cloud harness, never her account), at 1440, 1280 and 390:** `elnotes-e2e` 69 (the real Script Desk linked, a new production: add, change, clear, undo, redo, refresh, rename, merge and category in either tool, a person moved, a scene split and joined, a new draft, unlink) · `elnotes-old` 11 (saved by 7001156 with the notes already sent and unread, then two editors at once and a viewer) · `elnotes` 30 (the sample; the private film at 1440 and 390). Older, at 1440: sdren 11, sdsyn 16, needs-e2e 21, hd 42, parts 82, linkel 26, prints4 77, b9 36, slogic 50, sprints 28, needs 53, hat2 215, gone 52, sl2 45, sl5 4, blogic 61, cast18 17, casprints 111, helper 33, b9draft 11, blank 7, sl-blank 48, slink 27; prints4 and linkel at 390 too. The private film: both drafts imported, every page of its sample twice at 1440 and 390.
 **Not tested:** Safari, a real iPhone, printing on paper, and the live site signed in.

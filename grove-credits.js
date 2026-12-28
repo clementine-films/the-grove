@@ -304,7 +304,7 @@
 
   // ---------- Sign-Off
   function signHTML(){const o=rec(),P=pmap(),ed=canEdit();const V=vstate(o,P);const h0=H();const mr=String((h0&&h0.member&&h0.member()&&h0.member().r)||'');
-    const isP=/^(co-?)?producer$/i.test(mr)||(h0&&h0.isOwner()&&!/^director$/i.test(mr));const isD=/^director$/i.test(mr);
+    const isP=GroveSign.holds(mr,'Producer')||(h0&&h0.isOwner()&&!GroveSign.holds(mr,'Director'));const isD=GroveSign.holds(mr,'Director');
     const cur=V.last&&!V.signed?V.last:null;const openN=flagN(o,P),missN=unmetN(o,P);const next=V.last?(V.signed?V.last.n+1:V.last.n):1;
     let h=topHTML('Sign-Off',o,'');if(V.dif)h+=difBar(o,V,false);
     const box=(role,k,s,was)=>`<div class="cr-sg"><div class="l">${role}${was?` · <span class="cr-bad">Signed v${was} · Changed Since</span>`:''}</div>${s?`<div class="s">${s.img?`<img alt="" src="${e(s.img)}">`:e(s.n)}</div><div class="d">${e(s.n)} · ${e(longD(s.at))} · ${e(clk(s.at))}${s.ip?' · in person':''}</div>`:`<div class="s e"></div><div class="d">Not signed</div>`}</div>`;

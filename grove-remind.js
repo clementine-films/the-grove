@@ -47,7 +47,8 @@
     return g}
   function onDay(r,M){const w=r.when||{k:'all'};if(w.k==='days')return (w.v||[]).map(Number).includes(+M.d);if(w.k==='loc')return M.locs.some(L=>L.n===w.v);return true}
   function forPerson(r,rc){const A=r.aud||[];if(A.includes('all'))return true;const x=rc.x||{};
-    if(rc.sheet==='Master'&&(cfg().all||A.includes('master')))return true;
+    // the Master's own: Everyone and Master only (HB27). All Crew is on it when the Master shows them all
+    if(rc.sheet==='Master')return !!cfg().all||A.includes('master');
     if(rc.sheet==='Cast')return A.includes('cast')||A.includes('p:'+rc.id)||(x.ck!=null&&A.includes('c:'+x.ck))||(x.role!=null&&A.includes('r:'+x.role));
     return A.includes('crew')||A.includes('p:'+rc.id)||(x.depts||[]).some(d=>A.includes('d:'+d))||(x.titles||[]).some(t=>A.includes('t:'+t))}
   // what prints on one person's sheet that day, in order (safety note first)
@@ -55,7 +56,7 @@
     try{if(window.GroveSafety&&!(o&&o.noSafe))GroveSafety.sheetLines(M.d,M.c).on.forEach(l=>out.push({id:'safety:'+l.key,txt:l.txt,safety:true}))}catch(x){}
     recs().forEach(r=>{if(String(r.txt||'').trim()&&onDay(r,M)&&forPerson(r,rc))out.push({id:r.id,txt:r.txt.trim(),cat:r.cat})});return out}
   // lines kept when a sheet is sent (so a changed reminder shows under Changed since sent)
-  function lines(M,rc){const o={'_R':'1'};forSheet(M,rc).forEach(x=>{if(!x.safety)o['R:'+x.id]=x.txt});return o}
+  function lines(M,rc){const o={'_R':'1'};if(rc.sheet==='Master')o._M='1';forSheet(M,rc).forEach(x=>{if(!x.safety)o['R:'+x.id]=x.txt});return o}
   function whenName(w){w=w||{k:'all'};if(w.k==='days')return (w.v||[]).length?'Day '+(w.v||[]).join(', '):'No days picked';if(w.k==='loc')return 'Days at '+w.v;return 'All days'}
 
   // ---------- actions

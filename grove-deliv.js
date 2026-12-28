@@ -635,7 +635,7 @@
     if(keep&&keep.l){const x=[...main.querySelectorAll('input,textarea')].find(y=>y.getAttribute('aria-label')===keep.l);if(x&&!x.disabled&&x.value===keep.v){x.focus();try{x.setSelectionRange(keep.s,keep.e)}catch(z){}}}}}
 
   // ---------- Timeline: each delivery's due date
-  if(window.GroveTL)GroveTL.provide(h=>{if(!h.canSee('deliv'))return [];const o=rec(h);return o.dl.filter(d=>dueOf(d)).map(d=>({name:`Delivery due · ${T(d.n)||'Delivery'}`,d:dueOf(d),stage:'dist',imp:'firm',src:'Delivery Checklist',go:"GroveShell.tool('deliv','Deliveries')"}))});
+  if(window.GroveTL)GroveTL.provide(h=>{if(!h.canSee('deliv'))return [];const o=rec(h);return o.dl.filter(d=>dueOf(d)).map(d=>({name:`Delivery due · ${T(d.n)||'Delivery'}`,d:dueOf(d),stage:'dist',firm:true,done:d.items.length>0&&d.items.every(it=>['sent','acc'].includes(stOf(o,it))),src:'Delivery Checklist',go:"GroveShell.tool('deliv','Deliveries')"}))});
 
   // T&P 212 (P13, Dec 21): the card you're looking at is your own view (GroveMine 'deliv'), never saved for everyone
   const mySel=()=>{const h=H();return h&&window.GroveMine?((GroveMine.get(h.id,'deliv')||{}).sel||''):selLocal};

@@ -39,10 +39,10 @@
   const impC=k=>(IMP.find(x=>x[0]===k)||IMP[4])[2],impN=k=>(IMP.find(x=>x[0]===k)||IMP[4])[1];
   const STG=[['dev','Development'],['pre','Pre-Production'],['phys','Physical Production'],['post','Post-Production'],['dist','Distribution']];
   const LK=[['script','Script lock'],['loc','Location lock'],['sched','Schedule lock']];
-  const AUTO=[['','By hand'],['locs','Every set’s location locked in Scouting'],['master','Master call sheet sent (Day 1)'],['locrel','Every locked location’s release signed'],['boards','Boards approved (every boarded scene)'],['permits','Every permit approved'],['pb1','Production Info folder done in the Production Book']];
+  const AUTO=[['','By hand'],['locs','Every set’s location locked in Scouting'],['master','Master call sheet sent (Day 1)'],['locrel','Every locked location’s release signed'],['boards','Boards approved (every boarded scene)'],['permits','Every permit approved'],['shots','Shot List done (every scene has a shot)'],['pb1','Production Info folder done in the Production Book']];
   // a milestone named for approved boards ticks itself from the Storyboard even before "Ticks itself when" is set
   // D4: the first Production Book review ticks itself when the Book's Folder 1 is done
-  const autoOf=m=>m.auto||(m.id==='pbrev'?'pb1':/\b(story)?boards?\b.*\b(approved|locked|signed off)\b/i.test(m.name||'')?'boards':/\bpermits?\b.*\b(approved|in hand)\b/i.test(m.name||'')?'permits':'');
+  const autoOf=m=>m.auto||(m.id==='pbrev'?'pb1':/\b(story)?boards?\b.*\b(approved|locked|signed off)\b/i.test(m.name||'')?'boards':/\bpermits?\b.*\b(approved|in hand)\b/i.test(m.name||'')?'permits':/^shot ?lists?( is)? (done|finished|complete)$/i.test(String(m.name||'').trim())?'shots':'');
   const roles=()=>{const R=(window.GroveData&&GroveData.ROLES||[]).filter(r=>r!=='Other');return R};
   const tOff=n=>n===0?'T':n<0?`T–${-n}`:`T+${n}`;
 
@@ -81,6 +81,8 @@
       if(k==='boards')return !!(window.GroveSB&&GroveSB.approved(h));
       if(k==='locs')return GroveBoard.handle()===h&&!!window.GroveScout&&!!GroveScout.allLocked&&GroveScout.allLocked();
       if(k==='pb1')return GroveBoard.handle()===h&&h.canSee('clear')&&!!window.GrovePB&&!!(GrovePB.folders().find(F=>F.f==='F1')||{}).done;
+      // HB33: every scene that isn't cut has at least one shot
+      if(k==='shots'){const has=new Set(h.all('shot').map(r=>String((r.d||{}).sc)));const L=h.all('scene').map(r=>r.d).filter(d=>d&&d.s&&!d.s.cut);return L.length>0&&L.every(d=>has.has(String(d.k)))}
       if(k==='permits'){const P=h.all('clp').map(r=>r.d||{}).filter(p=>+p.st!==4);return P.length>0&&P.every(p=>+p.st===3)}
       if(k==='locrel'){const own=GroveBoard.handle()===h&&window.GroveClear&&GroveClear.locSt;const L=h.all('loc').filter(r=>((r.d&&r.d.s)||{}).stage==='Locked');return L.length>0&&L.every(r=>r.d.s.rel==='Signed'||!!own&&GroveClear.locSt(r.d.k)==='Signed')}}catch(x){}return false}
   const providers=[];
@@ -100,7 +102,9 @@
     if(GroveBoard.handle()===h&&window.GroveCast)try{const CC=GroveCast.calItems();CC.dl.forEach((x,i)=>ro({id:'x:cd:'+i,name:x.name,d:x.iso,stage:'pre',src:'Casting',go:"GroveCast.goDates()"}));CC.ses.forEach((x,i)=>ro({id:'x:cs:'+i,name:x.kind,d:x.iso,stage:'pre',imp:'meet',src:'Casting',go:"GroveCast.goSes('"+x.id+"')"}))}catch(x){}
     const P=R.prog;if(P){(P.win||[]).forEach((w,i)=>{if(w.from)ro({id:'x:pw:'+i,name:w.name||'Production window',d:w.from,d2:w.to||null,stage:'phys',src:'Program calendar',win:true})});
       (P.fixed||[]).forEach((f,i)=>{if(f.d)ro({id:'x:pf:'+i,name:f.name,d:f.d,stage:f.stage||'pre',imp:f.imp||'desk',firm:!!f.firm,src:'Program calendar'})})}
-    for(const fn of providers)try{(fn(h,ctx)||[]).forEach(o=>ro(Object.assign({id:'x:'+(o.src||'p')+':'+(o.name||'')+(o.d||'')},o)))}catch(x){}
+    // the tools read their own open production: on the Hub, and for the Slate, it's read out of sight, so the dates are the same everywhere
+    const ask=()=>{for(const fn of providers)try{(fn(h,ctx)||[]).forEach(o=>ro(Object.assign({id:'x:'+(o.src||'p')+':'+(o.name||'')+(o.d||'')},o)))}catch(x){}};
+    if(GroveBoard.peek)GroveBoard.peek(h,ask);else ask();
     return out.filter(x=>x.d||!x.ro)}
   const pencils=new Map();
 
@@ -156,6 +160,9 @@
     return (cad.ev||[]).filter(v=>v.imp!=='shoot'&&!acc[v.id]&&!have.has(cad.id+':'+v.id)).map(v=>{const d=ctx.T?add(ctx.T,+v.s||0):null;const d2=ctx.T&&v.e!=null&&+v.e!==+v.s?add(ctx.T,+v.e):null;return {v,d,d2}})}
   // the program calendar (her account) is copied into the production so everyone on it reads the same holidays and dates
   function syncProg(h){if(!h||!h.isOwner()||!pen)return;const st=h.doc.settings||{};const P=pen.prog;const R=rec(h);
+    // HB30 (hers, Dec 27): the creator's Slate is the one that counts (the first owner's, once the creator has left), and an empty one wipes nothing
+    const uid=(CFAccount.user()||{}).uid,ow=h.doc.owners||[];if((ow.includes(h.doc.creator)?h.doc.creator:ow[0])!==uid)return;
+    if(!(P&&(P.win||[]).length+(P.hol||[]).length+(P.fixed||[]).length)&&R.prog&&st.school&&(!R.prog.school||R.prog.school===st.school))return;
     const want=P&&(P.win||[]).length+(P.hol||[]).length+(P.fixed||[]).length&&st.school&&(!P.school||P.school===st.school)?{school:P.school||'',name:P.name||'',win:P.win||[],hol:P.hol||[],fixed:P.fixed||[]}:null;
     if(JSON.stringify(want)!==JSON.stringify(R.prog||null)){R.prog=want;put(R)}}
   function accept(evId){const h=H();if(!canAdd(h)||!pen||!pen.plan||!pen.cad)return;const v=(pen.cad.ev||[]).find(x=>x.id===evId);if(!v)return;
@@ -163,12 +170,12 @@
     put(o);GroveSlate.mark(pen.plan.id,evId,'a');pen.plan.acc=Object.assign({},pen.plan.acc||{},{[evId]:'a'});render()}
   function skip(evId){if(!canAdd()||!pen||!pen.plan)return;GroveSlate.mark(pen.plan.id,evId,'s');pen.plan.acc=Object.assign({},pen.plan.acc||{},{[evId]:'s'});render()}
 
-  // ---------- a copy of the dates in each owner's account, for the Production Slate
+  // ---------- a copy of the dates in each person's own account, for their Production Slate (HB29: everyone who sees the timeline, not owners only)
   const snapLast={};
-  function snap(h){try{h=h||H();if(!h||!h.isOwner()||!window.CFAccount)return;const c=CFAccount.collection('grove');if(!c)return;const ctx=ctxOf(h);
-      const L=items(h,{ctx}).filter(x=>x.d&&!String(x.id).startsWith('x:shoot')&&!(x.ro&&x.src==='Program calendar')).map(x=>({n:x.name,d:x.d,d2:x.d2||null,imp:x.imp,own:x.own||[],firm:!!x.firm}));
-      const o={kind:'tls',pid:h.id,title:h.doc.title||'',T:ctx.T||'',last:ctx.last||'',days:ctx.shoot.length||(+(h.doc.settings||{}).days||0),items:L};const j=JSON.stringify(o);if(snapLast[h.id]===j)return;snapLast[h.id]=j;
-      c.doc('tls_'+h.id).set(Object.assign({at:Date.now()},o)).catch(()=>{})}catch(x){}}
+  function snap(h){try{h=h||H();if(!h||!h.canSee('tl')||!window.CFAccount)return;const c=CFAccount.collection('grove');if(!c)return;const ctx=ctxOf(h);
+      const L=items(h,{ctx}).filter(x=>x.d&&!/^x:(shoot|nd:)/.test(x.id)&&!(x.ro&&x.src==='Program calendar')).map(x=>({n:x.name,d:x.d,d2:x.d2||null,imp:x.imp,own:x.own||[],firm:!!x.firm}));
+      const o={kind:'tls',pid:h.id,title:h.doc.title||'',T:ctx.T||'',last:ctx.last||'',days:ctx.shoot.length||(+(h.doc.settings||{}).days||0),items:L};const j=JSON.stringify(o);if(snapLast[h.id]===j)return o;snapLast[h.id]=j;
+      c.doc('tls_'+h.id).set(Object.assign({at:Date.now()},o)).catch(()=>{});return o}catch(x){}}
 
   // ---------- pages
   function topBar(t){const ed=canAdd();return `<nav class="tl-ptabs">${['Roadmap','Month','Plan','Print'].map(p=>`<button class="${p===t?'on':''}" onclick="go('${p}')">${p}</button>`).join('')}</nav><div class="tl-top"><h1>${t}</h1>${t==='Roadmap'?`<div class="seg"><button class="${zoom==='m'?'on':''}" onclick="GroveTL.zoom('m')">Months</button><button class="${zoom==='w'?'on':''}" onclick="GroveTL.zoom('w')">Weeks</button></div>`:''}
@@ -266,7 +273,12 @@
 
   // ---------- one-way calendar file
   function ics(){const h=H();if(!h)return;const L=items(h).filter(x=>x.d);const st=s=>s.replace(/-/g,'');const esc2=t=>String(t).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-    const ev=L.map(x=>['BEGIN:VEVENT',`UID:${(x.id+'-'+h.id).replace(/[^\w-]/g,'')}@the-grove`,`DTSTAMP:${now}`,`DTSTART;VALUE=DATE:${st(x.d)}`,`DTEND;VALUE=DATE:${st(add(x.d2||x.d,1))}`,`SUMMARY:${esc2((h.doc.title||'')+': '+(x.firm?'⚑ ':'')+x.name)}`,`DESCRIPTION:${esc2([impN(x.imp),x.own.join(', '),x.ro?'From '+x.src:'',x.m&&nTxt(x.m.note)||''].filter(Boolean).join(' · '))}`,'END:VEVENT'].join('\r\n'));
+    // HB32: an event's own number never holds its date or its place in a list, so a date that moved replaces the one imported before
+    const seen={};const uid=x=>{const own=!x.ro||/^x:(shoot$|kd:|ev:|nd:|coi:|per:|bk:)/.test(x.id);let k=own?x.id:'x:'+x.src+':'+x.name;
+      if(!own){const n=seen[k]=(seen[k]||0)+1;if(n>1)k+='~'+n}
+      let z=0;for(const c of k)z=(z*31+c.codePointAt(0))>>>0;return `${(k+'-'+h.id).replace(/[^\w-]/g,'')}${own&&/^[\w:-]+$/.test(k)?'':'-'+z.toString(36)}@the-grove`};
+    const sq=Math.floor((Date.now()-Date.UTC(2026,0,1))/6e4);
+    const ev=L.map(x=>['BEGIN:VEVENT',`UID:${uid(x)}`,`SEQUENCE:${sq}`,`DTSTAMP:${now}`,`DTSTART;VALUE=DATE:${st(x.d)}`,`DTEND;VALUE=DATE:${st(add(x.d2||x.d,1))}`,`SUMMARY:${esc2((h.doc.title||'')+': '+(x.firm?'⚑ ':'')+x.name)}`,`DESCRIPTION:${esc2([impN(x.imp),x.own.join(', '),x.ro?'From '+x.src:'',x.m&&nTxt(x.m.note)||''].filter(Boolean).join(' · '))}`,'END:VEVENT'].join('\r\n'));
     const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Clementine Films//The Grove//EN','CALSCALE:GREGORIAN',`X-WR-CALNAME:${esc2(h.doc.title||'Production Timeline')}`].concat(ev,['END:VCALENDAR']).join('\r\n');
     const b=new Blob([txt],{type:'text/calendar'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=(typeof groveFile==='function'?groveFile('Timeline'):'Timeline')+'.ics';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},400)}
 
@@ -356,8 +368,8 @@
 
   // ---------- the Schedule's Calendar shows the shoot-related milestones (Pre-Production and Physical Production lanes)
   function calItems(){const h=H();if(!h||!h.canSee('tl'))return [];try{return items(h).filter(x=>x.d&&(x.bk||(!x.ro&&(x.stage==='pre'||x.stage==='phys')))).map(x=>({name:x.name,iso:x.d,iso2:x.d2,firm:x.firm,done:x.done,id:x.id}))}catch(x){return []}}
-  // what's next, for the Hub, stage pages (and later The Squeeze): milestones and program dates not done
-  function upcoming(h){try{if(!h.canSee('tl'))return [];return items(h).filter(x=>x.d&&!x.done&&(!x.ro||x.src==='Program calendar')&&!x.win).map(x=>[x.name,x.d])}catch(x){return []}}
+  // what's next, for the Hub, stage pages (and later The Squeeze): milestones, program dates, and the other tools' firm deadlines and full days (HB26)
+  function upcoming(h){try{if(!h.canSee('tl'))return [];return items(h).filter(x=>x.d&&!x.done&&(!x.ro||x.src==='Program calendar'||x.firm||x.imp==='full'&&x.name!=='Picture locked'&&x.name!=='Picture lock')&&!x.win).map(x=>[x.name,x.d])}catch(x){return []}}
 
   // ---------- the lock dates (Hub 67)
   function locks(h){h=h||H();const out={};if(!h)return out;let I=[];try{I=items(h)}catch(x){}

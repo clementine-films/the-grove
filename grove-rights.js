@@ -541,7 +541,7 @@
     if(keep&&keep.l){const x=[...main.querySelectorAll('input')].filter(y=>y.getAttribute('aria-label')===keep.l)[Math.max(0,keep.i)];if(x&&!x.disabled&&x.value===keep.v){x.focus();try{x.setSelectionRange(keep.s,keep.e)}catch(z){}}}}}
 
   // ---------- Timeline: an option's end date
-  if(window.GroveTL)GroveTL.provide(h=>{if(!h.canSee('rights'))return [];const o=rec(h);if(o.st!=='Based on')return [];const out=[];o.src.forEach(s=>{const w=T(s.what)||'source';const go="GroveShell.tool('rights','Owner & Sources')";const add=(name,d,imp,tag)=>{if(d)out.push(Object.assign({name:`${name} · ${w}`,d,stage:'dev',imp:imp||'desk',src:'Rights & Chain of Title',go},tag?{tag}:{}))};
+  if(window.GroveTL)GroveTL.provide(h=>{if(!h.canSee('rights'))return [];const o=rec(h);if(o.st!=='Based on')return [];const out=[];o.src.forEach(s=>{const w=T(s.what)||'source';const go="GroveShell.tool('rights','Owner & Sources')";const add=(name,d,imp,tag)=>{if(d)out.push(Object.assign({name:`${name} · ${w}`,d,stage:'dev',firm:imp==='firm',src:'Rights & Chain of Title',go},tag?{tag}:{}))};
       if(s.exp)add(`${s.paper||'Option'} ends`,s.exp,'firm');if(+s.xm&&!s.xp&&s.exp)add('Extension fee due by',s.exp,'firm');if(+s.xm&&s.xp)add('Extended option ends',addM(s.exp,s.xm),'firm');
       if(s.paper==='Option'||s.paper==='Purchase'){const fs=firstShoot();if(fs&&s.due!=null&&s.due!=='')add('Purchase price due',addBD(fs,s.due),'firm','Counted from a shoot day');if(s.signed&&+s.rev)add('Rights revert if not shot',addY(s.signed,s.rev),'desk')}});return out});
 

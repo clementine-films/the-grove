@@ -1,0 +1,11 @@
+// Stage B (12), a new production (BLANK=1): every page twice, no budget, empty Slate, the Clementine Films mark (HB31 HB37 HB49)
+export default async function(page,ok,shot,errs){const W=t=>page.waitForTimeout(t);const E=(f,a)=>page.evaluate(f,a);
+ await page.locator('.gh-tabs button',{hasText:'Production Slate'}).click();await W(2500);const sl=await E(()=>document.querySelector('#ghBody').innerText);ok('HB31 a new account’s Slate is empty',!/NYU|Cannes|MFA/.test(sl));console.log('   ',sl.slice(0,200).replace(/\n/g,' | '));await shot('slate');
+ for(const t of ['Productions','Production Slate','Productions','Production Slate']){await page.locator('.gh-tabs button',{hasText:t}).first().click();await W(700)}ok('Slate opens again',await E(()=>document.querySelector('#ghBody').innerText.length>10));
+ await E(()=>GroveShell.newProduction());await W(1200);await E(()=>GroveShell.np('title','Blank Test'));await E(()=>GroveShell.npCreate());
+ await page.waitForFunction(()=>GroveShell.handle()&&GroveShell.handle().doc&&GroveShell.handle().doc.title==='Blank Test'&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await W(3000);
+ for(const p of ['Producer’s Brief','The Squeeze','Decision Log','Scenarios','The Squeeze Report','Decision Brief','Producer’s Brief','The Squeeze']){await E(p=>GroveShell.tool('hat',p),p);await W(1400);ok(p+' opens on a new production',await E(()=>document.querySelector('#main').innerText.length>20))}
+ await shot('squeeze');
+ await E(()=>GroveShell.tool('hat','Producer’s Brief'));await W(1200);const t=await E(async()=>{GroveHat._x.mut(o=>{o.el.push({id:'z1',n:'Zebra',home:'PROPS',tier:'',imp:null,srv:{sc:[],day:[],el:[]},req:[],pb:{k:''},cw:'',at:1})},1);GroveHat.goEl('z1');await new Promise(z=>setTimeout(z,300));GroveHat.ptab('money');await new Promise(z=>setTimeout(z,900));return document.querySelector('.hb-pbody').innerText});ok('HB49 no budget: it says so and stops loading',/No budget yet|No budget lines/.test(t)&&!/loading/.test(t));if(/loading/.test(t))console.log(t);
+ const mk=()=>E(()=>GroveInfo._mark?GroveInfo._mark():null);console.log('   mark',JSON.stringify(await mk()));
+ for(const t of ['fest','deliv','needs','tl','budget','clear'])for(const r of [1,2]){await E(t=>GroveShell.tool(t),t);await W(1000)}ok('no errors',errs.length===0)}

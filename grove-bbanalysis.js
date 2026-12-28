@@ -116,9 +116,10 @@
     h+=X_().sec('ancov','Contingency cover','',`<div style="padding:14px 16px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:10px;align-items:center"><b>Contingency</b>${chip(ok?'COVERED':'SHORT',true).replace(/border-color:[^;]*;color:#fff;background:[^"]*/,`border-color:${ok?'#1f6b2a':'#b00012'};color:#fff;background:${ok?'#1f6b2a':'#b00012'}`)}<span class="n" style="margin-left:auto;font-weight:900">${money(priced)} of ${money(cont)}</span></div>
       <div class="an-bar"><span style="width:${pct}%;background:${ok?'#bd5103':'#b00012'}"></span><span style="flex:1;background:${ti}"></span></div><div style="display:flex;gap:18px"><span><b>Left</b> ${X_().sm(r2(cont-priced))}</span><span><b>Unpriced</b> ${unpr}</span></div></div>`);
     // risks
-    const rk=K.map(r=>{const id=r.id;const auto=!!r.auto;return `<tr><td style="font-weight:700"><input class="bb-ci" style="font-weight:700" value="${e(r.name)}" ${ed?'':'disabled'} onchange="GroveBBAn.risk('${id}','name',this.value)"></td>
+    // HB65: the chance is set in The Squeeze; here it's shown, and a click goes there
+    const hd=GroveBoard.handle(),sq=!!(hd&&hd.canSee('hat'));const rk=K.map(r=>{const id=r.id;const auto=!!r.auto;return `<tr><td style="font-weight:700"><input class="bb-ci" style="font-weight:700" value="${e(r.name)}" ${ed?'':'disabled'} onchange="GroveBBAn.risk('${id}','name',this.value)"></td>
       <td style="width:90px"><input class="bb-ci" style="font-weight:900" value="${e(r.acct||'')}" placeholder="Acct" ${ed?'':'disabled'} onchange="GroveBBAn.risk('${id}','acct',this.value)"></td>
-      <td style="width:90px"><button class="an-chip" style="cursor:pointer;border-color:${chipC[r.ch||'MED']};color:${chipC[r.ch||'MED']}" ${ed?'':'disabled'} onclick="GroveBBAn.risk('${id}','ch')">${e(r.ch||'MED')}</button></td>
+      <td style="width:90px"><button class="an-chip" style="cursor:pointer;border-color:${chipC[r.ch||'MED']};color:${chipC[r.ch||'MED']}" ${sq?'':'disabled'} onclick="GroveBBAn.sqRisk()">${e(r.ch||'MED')}</button></td>
       <td class="n" style="width:140px"><input class="bb-ci n" style="${r.amt!=null&&r.amt!==''?'font-weight:900':''}" value="${r.amt!=null&&r.amt!==''?money(+r.amt):''}" placeholder="${r.calc!=null?money(r.calc):'Unpriced'}" ${ed?'':'disabled'} onchange="GroveBBAn.risk('${id}','amt',this.value)"></td>
       <td style="width:26px">${ed?`<button class="bb-more" style="visibility:visible" aria-label="Remove" onclick="GroveBBAn.riskDel('${id}')">×</button>`:''}</td></tr>`}).join('');
     h+=X_().sec('anrisk','Risks',K.length,`<table class="bb-t"><thead><tr>${['Risk','Acct','Chance','If it happens',''].map((c,i)=>`<th style="background:${th};${i===3?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rk}<tr class="bb-tot"><td colspan="3" style="background:${ti}">Priced risks</td><td class="n" style="background:${ti}">${money(priced)}</td><td style="background:${ti}"></td></tr></tbody></table>${ed?`<div style="padding:10px 16px"><button class="bb-btn s" onclick="GroveBBAn.riskAdd()">+ Risk</button></div>`:''}`);
@@ -187,7 +188,8 @@
     rngMode(m){setAN('rng',m)},
     rng(a,f,v){B().mutBB(b=>{b.rng=Object.assign({},b.rng||{});const o=Object.assign({},b.rng[a]||{});const s=String(v).trim();if(s==='')delete o[f];else{const n=num(s);if(n==null)return false;o[f]=n}b.rng[a]=o},1)},
     risk(id,f,v){B().mutBB(b=>{b.risks=(b.risks||[]).slice();let r=b.risks.find(z=>z.id===id);if(!r&&id==='auto-rain'){r={id:'k'+B().nid(),name:'Rain day · exteriors',acct:'SD',ch:'MED',auto:'rain'};b.risks.unshift(r)}if(!r)return false;
-      if(f==='ch'){const o=['LOW','MED','HIGH'];r.ch=o[(o.indexOf(r.ch||'MED')+1)%3]}else if(f==='amt'){const s=String(v).trim();r.amt=s===''?null:num(s)}else r[f]=v},1)},
+      if(f==='ch')return false;if(f==='amt'){const s=String(v).trim();r.amt=s===''?null:num(s)}else r[f]=v},1)},
+    sqRisk(){GroveShell.tool('hat','The Squeeze');setTimeout(()=>{try{GroveHat.risks()}catch(z){}},60)},
     riskAdd(){B().mutBB(b=>{b.risks=(b.risks||[]).concat([{id:'k'+B().nid(),name:'',acct:'',ch:'MED',amt:null}])},1)},
     riskDel(id){B().mutBB(b=>{if(id==='auto-rain'){b.risksOff=Object.assign({},b.risksOff||{},{rain:1});return}const r=(b.risks||[]).find(z=>z.id===id);if(r&&r.auto)b.risksOff=Object.assign({},b.risksOff||{},{[r.auto]:1});b.risks=(b.risks||[]).filter(z=>z.id!==id)},1)},
     runtime(v){B().mutBB(b=>{const n=num(v);if(String(v).trim()===''){delete b.runtime;return}if(n==null||n<=0)return false;b.runtime=n},1)},

@@ -655,6 +655,12 @@
     const c=cfg();if(isNYU()&&c.school&&(c.school.items||[]).length&&c.school.got)L.push({n:'School gear',q:1,src:'School',from:'NYU Production Center',ret:c.school.back||'',who:who(c.school.who),done:!!c.school.ret,at:c.school.ret||''});
     if(!myLead())for(const x of c.drop||[])if(x.out||x.item)L.push({n:(x.item||'Drop-in')+(x.for?' · '+x.for:''),q:1,src:'Drop-In',from:'NYU Production Center',ret:x.back||'',who:'',done:!!x.done,at:x.doneAt||'',keep:0});
     return L}
+  // Production Timeline (HB25): what's picked up from and goes back to each vendor or lender, one line a day
+  const tlItems=h=>{if(!h.canSee('needs'))return [];const G=new Map();const put=(k,v,d,n,done)=>{if(!d)return;const id=k+'~'+(v||n.id);const g=G.get(id+'|'+d)||{k,v,d,n:[],done:true,id};g.n.push(n);g.done=g.done&&done;G.set(id+'|'+d,g)};
+    for(const n of needs()){if(n.cut||!sees(n)||!['rent','borrow'].includes(n.src))continue;const v=String(n.from||'').trim();put('pu',v,n.pu||puAuto(n),n,st(n)>=4);if(returns(n))put('ret',v,n.ret||retAuto(n),n,st(n)===5)}
+    const seen={};return [...G.values()].sort((a,b)=>a.d.localeCompare(b.d)).map(g=>{const i=seen[g.id]=(seen[g.id]||0)+1;const w=g.v||g.n[0].n||'Untitled';
+      return {id:`x:nd:${g.id}${i>1?'~'+i:''}`,name:`${g.k==='pu'?'Pick Up':'Return'} · ${w}`,d:g.d,stage:g.k==='pu'?'pre':'phys',done:g.done,src:'Production & Set Needs',go:`GroveShell.tool('needs','${g.k==='pu'?'To Do':'Returns'}')`}})};
+  GroveLoad.after('grove-timeline.js',()=>GroveTL.provide(tlItems));
   if(window.GroveGo&&GroveGo.view)GroveGo.view('needs','needs',()=>({pDays,pWho}),o=>{({pDays=pDays,pWho=pWho}=o)});
   window.GroveNeeds={fromPlans,planKeep,pk,gearDays:id=>gearDays(get(id)),
     paidOf:id=>paidOf(id),onSet,sync,vendPay(id){vendPay(id);render()},
@@ -712,6 +718,8 @@
     // P18 (Dec 21): the one test for a need that reached Ordered (or later) and isn't in Expenses yet: a buy or buy-and-return with no
     // purchase line, a rental with no vendor payment, exactly when expense() / vendPay() would have posted it. Producer Hat reads this.
     // the account a need's money goes to: the one picked, else its department's default (the same one expense() posts to)
+    // what the budget takes for a need: its estimate, for the whole quantity, less the share that goes back ('' when unpriced)
+    budAmt(id){const n=get(id);return n?budAmt(n,mny(id)):null},
     acctOf(id){const n=typeof id==='object'?id:get(id);if(!n)return '';return mny(n.id).acct||acctFor(n)},
     unposted(){try{return needs().filter(n=>!n.cut&&st(n)>=3&&(isBuy(n)||n.src==='rent')&&!exOf(n.id,mny(n.id))&&!vpOf(n.id,mny(n.id)))}catch(x){return []}},
     all:needs,daysOf,scenesOf,due(){try{const t=addD(today(),7);return tasks().filter(x=>!x.back&&x.when&&x.when<=t).length}catch(x){return 0}},

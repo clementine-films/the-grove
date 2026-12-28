@@ -603,10 +603,10 @@
   // ---------- Timeline: deadlines, festival dates, answers due, award clocks, online date
   if(window.GroveTL)GroveTL.provide(h=>L()&&L().using?L().using(h,()=>tlFacts(h)):tlFacts(h));
   function tlFacts(h){if(!h.canSee('fest')||!L()||!L().ready())return [];const o=rec(h);const p=plan(o);const out=[];
-    try{const W=worked(o,p);W.filter(w=>!['out','no','closed'].includes(w.state)).forEach(w=>{if(w.dl&&!w.dl.ref)out.push({name:`Festival deadline · ${w.name}`,d:w.dl.d,stage:'dist',imp:'firm',src:'Festival Plan',go:"GroveShell.tool('fest','Plan')"});
+    try{const W=worked(o,p);W.filter(w=>!['out','no','closed'].includes(w.state)).forEach(w=>{if(w.dl&&!w.dl.ref)out.push({name:`Festival deadline · ${w.name}`,d:w.dl.d,stage:'dist',firm:true,src:'Festival Plan',go:"GroveShell.tool('fest','Plan')"});
       if(w.fs&&!w.ref)out.push({name:`${w.name} · festival`,d:w.fs,stage:'dist',src:'Festival Plan',go:"GroveShell.tool('fest','Plan')"})})}catch(x){}
-    o.subs.filter(s=>s.st==='Offer'&&s.ans).forEach(s=>out.push({name:`Answer due · ${L().short(L().nameOf(s.fid))}`,d:s.ans,stage:'dist',imp:'firm',src:'Festival Plan',go:"GroveShell.tool('fest','Submissions')"}));
-    routes(o).forEach(r=>out.push({name:`Oscar route · ${L().short(r.S.name)} win · qualifying year ends`,d:r.end,stage:'dist',imp:'firm',src:'Festival Plan',go:"GroveShell.tool('fest','Plan')"}));
+    o.subs.filter(s=>s.st==='Offer'&&s.ans).forEach(s=>out.push({name:`Answer due · ${L().short(L().nameOf(s.fid))}`,d:s.ans,stage:'dist',firm:true,src:'Festival Plan',go:"GroveShell.tool('fest','Submissions')"}));
+    routes(o).forEach(r=>out.push({name:`Oscar route · ${L().short(r.S.name)} win · qualifying year ends`,d:r.end,stage:'dist',firm:true,src:'Festival Plan',go:"GroveShell.tool('fest','Plan')"}));
     if(p.online)out.push({name:'Film goes online',d:p.online,stage:'dist',src:'Festival Plan',go:"GroveShell.tool('fest','Plan')"});
     Object.entries(o.att||{}).forEach(([f,A])=>{if(A.emb)out.push({name:`Embargo ends · ${L().short(L().nameOf(f))}`,d:A.emb,stage:'dist',src:'Festival Plan',go:"GroveShell.tool('fest','Screenings')"})});return out}
 

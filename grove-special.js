@@ -356,7 +356,7 @@
     return h}
   // ---- Production Timeline
   function tlItems(h){if(!h.canSee('clear'))return [];const out=[];const go=`GroveShell.tool('clear',${q(pageName())})`;
-    for(const x of allRF())for(const d of rfDates(x))if(d.d)out.push({name:`${x.w}${d.sc?' · Sc '+d.sc:''} · ${x.r}`,d:d.d,stage:'pre',imp:'desk',src:pageName(),go});
+    for(const x of allRF())for(const d of rfDates(x))if(d.d)out.push({name:`${x.w}${d.sc?' · Sc '+d.sc:''} · ${x.r}`,d:d.d,stage:'pre',imp:'desk',done:!!PB().sent[x.id],src:pageName(),go});
     // F4 (Dec 15): the initial Book review is a soft item she owns: added once to the Timeline as her own Target milestone (never Firm,
     // never a hard deadline), which she can move or remove; removing it keeps it removed. The checkout date stays in Settings.
     if(isNYU()&&reviewDue())setTimeout(()=>{try{const r=h.get('tl');const o=Object.assign({ms:[]},r&&r.d?JSON.parse(JSON.stringify(r.d)):{});if(o.pbrev||!(h.isOwner()||h.level('tl')==='o'))return;

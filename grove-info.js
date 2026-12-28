@@ -104,7 +104,7 @@
           <td><input type="checkbox" class="cl-ck" aria-label="Required" ${q.req?'checked':''} ${dis} onchange="GroveInfo.q('${q.id}','req',this.checked)"></td>
           <td>${ed?`<button class="if-x" aria-label="Remove question" onclick="GroveInfo.qdel('${q.id}')">×</button>`:''}</td></tr>`}).join('')
         +(ed?`<tr><td colspan="6" style="padding:5px 10px"><input class="cl-add" aria-label="Add a question to ${e(s)}" placeholder="Add a question…" data-sec="${e(s)}" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveInfo.qadd(this.dataset.sec,this.value)}"></td></tr>`:'')),si===0)});
-    h+=grp('q:look','Look','',`<div style="padding:4px 16px 16px;display:flex;gap:26px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:10px;align-items:center"><b>Theme color</b><input type="color" aria-label="Theme color" value="${e(themeOf(c))}" ${dis} style="width:44px;height:30px;padding:0;border:1.5px solid #111;background:#fff;cursor:pointer" onchange="GroveInfo.look('theme',this.value)"><input class="cl-fld" aria-label="Theme color code" style="width:96px" value="${e(themeOf(c))}" ${dis} onchange="GroveInfo.look('theme',this.value)"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="cl-ck" ${c.mark!==false?'checked':''} ${dis} onchange="GroveInfo.look('mark',this.checked)"><b>Clementine Films in the corner</b></label></div>`,false);
+    h+=grp('q:look','Look','',`<div style="padding:4px 16px 16px;display:flex;gap:26px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:10px;align-items:center"><b>Theme color</b><input type="color" aria-label="Theme color" value="${e(themeOf(c))}" ${dis} style="width:44px;height:30px;padding:0;border:1.5px solid #111;background:#fff;cursor:pointer" onchange="GroveInfo.look('theme',this.value)"><input class="cl-fld" aria-label="Theme color code" style="width:96px" value="${e(themeOf(c))}" ${dis} onchange="GroveInfo.look('theme',this.value)"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="cl-ck" ${markOf(c)?'checked':''} ${dis} onchange="GroveInfo.look('mark',this.checked)"><b>Clementine Films in the corner</b></label></div>`,false);
     if(ed)h+=`<div><input class="cl-fld" aria-label="New section" placeholder="+ Section" style="width:220px" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveInfo.sadd(this.value)}"></div>`;
     return h}
   function sentHTML(){const c=cfg(),P=people(kind),ed=canEdit();let h=top();
@@ -117,6 +117,8 @@
     return h}
 
   // the PDF: blank, or with what is already known about one person
+  // HB37 (hers, Dec 27): the mark is on by itself only when the production's company is Clementine Films, until it's switched by hand
+  const markOf=c=>c.mark!=null?!!c.mark:/\bclementine films\b/i.test((((H()||{}).doc||{}).settings||{}).company||'');
   // what is already known goes in so nobody is asked twice (a Yes/No is only ever pre-ticked Yes; "tick any" is left alone)
   function pre(q,m,v){v=String(v||'');if(!v)return '';if(q.t==='Yes/No')return v==='Yes'?'Yes':'';if(q.t==='Choose any')return '';
     if(q.t==='Choose one')return String(q.opt||'').split(';').map(x=>x.trim()).filter(Boolean).find(x=>x===v||norm(m,x)===v)||'';return v}
@@ -130,7 +132,7 @@
     try{const t=GroveBB.theme();if(/^#[0-9a-f]{6}$/i.test(t))theme=t}catch(x){}
     if(/^#[0-9a-f]{6}$/i.test(c.theme||''))theme=c.theme;
     const head=kind==='aud'?'Audition Form':(kind==='cast'?'Cast':'Crew')+' Information Form';const sub=[title(),dir?'Director: '+dir:'',dates].filter(Boolean).join('  ·  ');
-    try{const b=await GroveForms.infoPdf(qsOf(c,kind),{head,title:title(),sub,theme,kind,pid:pid||'',vals:known(pid),mark:c.mark!==false});
+    try{const b=await GroveForms.infoPdf(qsOf(c,kind),{head,title:title(),sub,theme,kind,pid:pid||'',vals:known(pid),mark:markOf(c)});
       const nm=(title()?title()+'_':'')+head+(P?'_'+P.n:'');if(dl){GroveForms.save(b,nm);if(isC(pid)){if(canEdit()&&!GC().fmark(pid).on){GC().fmark(pid,{on:today()});render()}}else if(P&&canEdit()&&stOf(c,pid)===1){c.st[pid]=Object.assign({},c.st[pid]||{},{st:2,on:today()});putCfg(c);render()}}else GroveForms.show(b)}
     catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
 

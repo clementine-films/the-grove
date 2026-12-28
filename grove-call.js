@@ -233,7 +233,8 @@
   const fieldOf=k=>k.startsWith('P:')?k.split(':').slice(2).join(':'):k;
   // a scene's printed details are compared only when both sheets have them: one sent before Dec 26 has only its time, and a scene that came or
   // went says so on its own line
-  const DET=/^Sc .+ · (Starts|Pages|Slugline|Synopsis|Shots)$/,skipK=(k,A,B)=>k==='_S'||(DET.test(k)&&!(k in A&&k in B))||(isStand(k)&&!('_S' in A&&'_S' in B));
+  const DET=/^Sc .+ · (Starts|Pages|Slugline|Synopsis|Shots)$/,/* '_M': a Master sent since Dec 27 (HB27); on an older one, a reminder that isn't the Master's any more isn't a change */
+    skipK=(k,A,B)=>k==='_S'||k==='_M'||(/^R:/.test(k)&&k in A&&!(k in B)&&'_M' in B&&!('_M' in A))||(DET.test(k)&&!(k in A&&k in B))||(isStand(k)&&!('_S' in A&&'_S' in B));
   // CT5: the safety officer, hazard lines, cover set and standing note. '_S' marks a sheet that kept them, so one sent before Dec 27 never reads
   // as changed by them, and on one that did a hazard added or taken off afterwards still does
   function isStand(k){return k==='Safety officer'||k==='Cover set'||k==='Standing note'||/^Hazard · /.test(k)}

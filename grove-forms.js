@@ -155,7 +155,7 @@
     return {c,n:pdf.numPages,W:v.width/scale,H:v.height/scale,text}}
   async function pages(bytes){const pdf=await docOf(bytes);const pg=await pdf.getPage(1);const v=pg.getViewport({scale:1});return {n:pdf.numPages,W:v.width,H:v.height}}
   async function detect(bytes){const out=[];const first=await pages(bytes);
-    for(let pn=0;pn<Math.min(first.n,6);pn++){const sc=2;const {c,text}=await render(bytes,pn,sc);const w=c.width,h=c.height;const d=c.getContext('2d').getImageData(0,0,w,h).data;const runs=[];
+    for(let pn=0;pn<first.n;pn++){const sc=2;const {c,text}=await render(bytes,pn,sc);const w=c.width,h=c.height;const d=c.getContext('2d').getImageData(0,0,w,h).data;const runs=[];
       for(let y=0;y<h;y++){let x0=-1;for(let x=0;x<=w;x++){const i=(y*w+x)*4;const dark=x<w&&d[i]<125&&d[i+1]<125&&d[i+2]<125;if(dark){if(x0<0)x0=x}else if(x0>=0){if(x-x0>=56)runs.push([y,x0,x]);x0=-1}}}
       const L=[];for(const [y,x0,x1] of runs){const m=L.find(m=>Math.abs(m[0]-y)<=3&&!(x1<m[1]-6||x0>m[2]+6));if(m){m[3]=Math.min(m[3],y);m[0]=y;m[1]=Math.min(m[1],x0);m[2]=Math.max(m[2],x1)}else L.push([y,x0,x1,y])}
       for(const [y1,x0,x1,y0] of L){if(y1-y0>5||x1-x0>w*0.9)continue;                       // a rule or a box edge, not a blank
@@ -319,7 +319,7 @@
     const box=(nm,x,yy,w,h,v,multi)=>{const tf=F.createTextField(nm);if(multi)tf.enableMultiline();tf.setText(safe(v||''));tf.addToPage(pg,{x,y:yy,width:w,height:h,font,borderWidth:0.75,borderColor:LINE,backgroundColor:BOX,textColor:K});tf.setFontSize(10)};
     page();pg.drawText(safe(o.head||'Information Form'),{x:M,y:y-22,size:FF?26:24,font:serif,color:T});y-=34;
     if(o.sub){pg.drawText(safe(o.sub),{x:M,y:y-8,size:8,font:bold,color:K});y-=15}
-    pg.drawText('* required   \xB7   Kept confidential to the producing team.',{x:M,y:y-8,size:8,font,color:K});y-=24;
+    pg.drawText((qs.some(q=>q.inc!==false&&q.req)?'* required   \xB7   ':'')+'Kept confidential to the producing team.',{x:M,y:y-8,size:8,font,color:K});y-=24;
     const Q=qs.filter(q=>q.inc!==false&&q.t!=='Signature'||q.inc!==false&&q.t==='Signature');
     for(let i=0;i<Q.length;i++){const q=Q[i];const nm='q_'+q.id;const val=o.vals&&o.vals[q.id];
       if(q.t==='Page break'){page();continue}

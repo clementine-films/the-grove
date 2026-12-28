@@ -128,7 +128,8 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     await PROD(id).set(doc);setPersonal(id,{opened:Date.now(),seen:Date.now()});return id}
 
   // ---- one open production
-  function open(pid){
+  // o.look: read only, for a moment (the Slate's dates): nothing is saved, sent or marked as opened, and uploaded files aren't fetched
+  function open(pid,o0){const look=!!(o0&&o0.look);
     const H={id:pid,doc:null,records:GroveCache.track(new Map()),ready:null,_subs:[],_ls:[],_q:new Map(),_t:0,_logs:new Map(),comments:new Map()};
     const uid=me();
     H.member=()=>(H.doc&&H.doc.members&&H.doc.members[uid])||null;
@@ -137,7 +138,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     // access level in a tool/area: 'o' owner, 'e' edit, 'c' comment, 'v' view, 'n' none
     H.level=ar=>{if(ar==='fin')ar='budget';if(H.isOwner())return 'o';const m=H.member();if(!m||!m.b)return 'n';return (m.a&&m.a[ar])||'n'};
     H.canSee=ar=>ar==='base'?(H.isOwner()||!!(H.member()&&H.member().b)):H.level(ar)!=='n';
-    H.canEdit=w=>{if(H.isOwner())return true;const ed=(H.member()&&H.member().ed)||[];return (w||[]).some(x=>ed.includes(x))};
+    H.canEdit=w=>{if(look)return false;if(H.isOwner())return true;const ed=(H.member()&&H.member().ed)||[];return (w||[]).some(x=>ed.includes(x))};
     H.canTalk=ar=>['c','e','o'].includes(H.level(ar));
     H.areas=()=>['base'].concat(TOOLS.map(t=>t.id).filter(a=>H.canSee(a)));
     H.on=fn=>{H._subs.push(fn);return ()=>{H._subs=H._subs.filter(f=>f!==fn)}};
@@ -188,9 +189,12 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     H.ready=(async()=>{await A().init();
       const snap=await PROD(pid).get();if(!snap.exists)throw {code:'not-found'};H.doc=snap.data();
       // production doc: live (member list, stages, settings)
-      H._ls.push(PROD(pid).onSnapshot(s=>{if(!s.exists){emit(['$gone'],'server');return}H.doc=s.data();GroveCache.bump();emit(['$prod'],'server')},err=>{if(err&&err.code==='permission-denied')emit(['$gone'],'server')}));
+      H._ls.push(PROD(pid).onSnapshot(s=>{if(!s.exists){emit(['$gone'],'server');return}H.doc=s.data();GroveCache.bump();emit(['$prod'],'server');if(H._gain)H._gain()},err=>{if(err&&err.code==='permission-denied')emit(['$gone'],'server')}));
       // 1. what the device already has
-      let since=0;try{const c=await PROD(pid).collection('rec').get({source:'cache'});c.docs.forEach(d=>{take(d);since=Math.max(since,tms(d.data().up))})}catch(e){}
+      let since=0;const sinceA={};try{const c=await PROD(pid).collection('rec').get({source:'cache'});c.docs.forEach(d=>{take(d);const x=d.data(),t=tms(x.up);since=Math.max(since,t);sinceA[x.ar]=Math.max(sinceA[x.ar]||0,t)})}catch(e){}
+      // someone given a tool after they last opened this production has none of its records on the device: each area counts from its own
+      // newest one, and a teammate made an owner reads everything once. Without this the tool opens empty, and a save there replaces what others wrote
+      const mk='g.part.'+pid;try{if(H.isOwner()){if(localStorage.getItem(mk)){since=0;if(!look)localStorage.removeItem(mk)}}else localStorage.setItem(mk,'1')}catch(e){}
       // 2. what changed since, then keep listening
       const ids=[];const first=[];
       const listen=(q,fallback)=>new Promise(res=>{let done=false;
@@ -198,13 +202,17 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
             if(!done){done=true;ids.push(...ch);res()}else{if(ch.length)emit(ch,'server');if(wait.size)fillParts().then(l=>{if(l.length)emit(l,'server')})}},
           e=>{if(!done&&fallback){done=true;fallback().then(res)}else if(!done){done=true;res()}});
         H._ls.push(un)});
-      const recs=PROD(pid).collection('rec');const T=since?firebase.firestore.Timestamp.fromMillis(since):null;
-      if(H.isOwner())first.push(listen(T?recs.where('up','>',T):recs));
-      else for(const a of H.areas()){
+      const recs=PROD(pid).collection('rec');const TS=t=>t?firebase.firestore.Timestamp.fromMillis(t):null;const T=TS(since);const on=new Set();
+      if(H.isOwner()){on.add('*');first.push(listen(T?recs.where('up','>',T):recs))}
+      else for(const a of H.areas()){on.add(a);const Ta=TS(sinceA[a]);
         const full=()=>listen(recs.where('ar','==',a));
         // needs the (ar, up) index; without it, fall back to the whole area
-        first.push(T?listen(recs.where('ar','==',a).where('up','>',T),full):full())}
+        first.push(Ta?listen(recs.where('ar','==',a).where('up','>',Ta),full):full())}
+      // a tool given while the production is open: its records come in then, not at the next refresh
+      H._gain=()=>{if(on.has('*'))return;const q=[];const n=ids.length;if(H.isOwner()){on.add('*');q.push(listen(recs))}else for(const a of H.areas())if(!on.has(a)){on.add(a);q.push(listen(recs.where('ar','==',a)))}
+        if(q.length)Promise.all(q).then(()=>fillParts()).then(l=>{const g=[...new Set(ids.slice(n).concat(l))];if(g.length)emit(g,'server')},()=>{})};
       await Promise.all(first);await fillParts(true);
+      if(look)return H;
       H.filesIn=wait.size?fillParts().then(l=>{if(l.length)emit(l,'server')},()=>{}):Promise.resolve();
       try{H.restoreUnsent()}catch(e){}
       setPersonal(pid,{opened:Date.now()});
@@ -217,7 +225,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
 
     // ---- writing: changes are gathered and sent together a moment later
     // a save that changes nothing writes nothing (opening a tool, redrawing a page): returns 'same'
-    H.put=(id,o)=>{const cur=H.records.get(id);const ar=(cur&&cur.ar)||o.ar,w=(cur&&cur.w&&cur.w.length?cur.w:o.w)||[ar];
+    H.put=(id,o)=>{if(look)return false;const cur=H.records.get(id);const ar=(cur&&cur.ar)||o.ar,w=(cur&&cur.w&&cur.w.length?cur.w:o.w)||[ar];
       if(!H.canEdit(w)&&!H.isOwner())return false;
       // a large record whose pieces haven't all arrived yet: nothing may be saved over it
       if(cur&&cur._parts)return false;
@@ -401,7 +409,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
         const done=okk=>{sentOff('$'+id);const c=H._sens.get(id);if(!okk&&c&&c._b===sent)c._b=b0;if(!okk&&c&&!SQ.has(id)){SQ.set(id,c);sT=setTimeout(sensFlush,5000)}FLY.delete(fly);landed();if(okk&&(r._nf||0)>400)fold(id,true);emit([],'local')};
         p.then(()=>done(true)).catch(e=>{console.warn('save',e);done(false)})}}
     function sensLeft(k){for(let i=0;i<sLeft.length;i++){const it=sLeft[i];if(it.k!==k)continue;sLeft.splice(i--,1);const cur=H._sens.get(it.id);const d=cur&&it.b?merge3(parse(it.b)||{},it.d,parse(cur._j)):it.d;if(cur&&!it.b&&cur.up>=it.at)continue;if(cur&&O.eq(d,parse(cur._j)))continue;sensWrite(it.id,k,d)}}
-    H.sensPut=(id,k,d)=>{if(!H.sensCan(k,'e'))return false;const prev=H._sens.get(id);const j=JSON.stringify(d);
+    H.sensPut=(id,k,d)=>{if(look||!H.sensCan(k,'e'))return false;const prev=H._sens.get(id);const j=JSON.stringify(d);
       if(prev&&prev._j===j)return true;
       // an Undo step for it (nothing when the save changes nothing)
       try{undoNoteS(id,k,prev?parse(prev._j):null,d)}catch(x){}
@@ -439,6 +447,6 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     const blank=!Object.keys(o.d.fl||{}).length&&!Object.keys(o.d.fo||{}).length;
     for(const p of q.docs){if(p.id===but||p.data().creator!==uid)continue;const ref=p.ref.collection('rec').doc(id);try{const s=await ref.get();const c=s.exists?s.data():null;if(!c&&blank)continue;if(c&&!c.f&&c.dj&&same(c.dj))continue;
         await ref.set({ar:o.ar,w:o.w,t:o.t,up:ts(),by:uid,x:false,d:null,dj:j,n:0});n++}catch(e){console.warn('copy',e)}}return n}
-  window.GroveData={merge3,spread,STAGES,TOOLS,SENS,ROLES,roleDefaults,tool,stageName,list,create,open,removeProduction,archive,personal,personalReady,setPersonal,putPersonal,getPersonal,newId,
+  window.GroveData={look:pid=>open(pid,{look:1}),merge3,spread,STAGES,TOOLS,SENS,ROLES,roleDefaults,tool,stageName,list,create,open,removeProduction,archive,personal,personalReady,setPersonal,putPersonal,getPersonal,newId,
     reset(){PL=null;PLall=false;PLp=null}};
 })();

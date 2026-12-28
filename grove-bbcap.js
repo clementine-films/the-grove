@@ -23,7 +23,10 @@
   // account marks live here (set on the Priorities cards); a mark set in the Brief before Dec 14 still reads until one is set here
   const markOf=a=>{try{const m=B().BB().mark||{};a=String(a);const c=String(Math.floor(+a/100)*100);if(m[a]!=null)return m[a];if(m[c]!=null)return m[c];return window.GroveHat?GroveHat.acctMark(a)||GroveHat.acctMark(c):''}catch(x){return ''}};
   // the Producer's Brief: lines an element holds as its direct cost (key = line id, or line~sub)
-  const heldOf=()=>{try{return window.GroveHat&&GroveHat.holds?GroveHat.holds():{}}catch(x){return {}}};
+  // HB39: someone without Producer Hat reads the copy the Brief keeps with the budget's protected data
+  const heldOf=()=>{try{const h=H();if(h&&!h.canSee('hat'))return (h.sens('phold')||{}).h||{};if(!window.GroveHat||!GroveHat.holds)return {};GroveHat.shareHolds();return GroveHat.holds()}catch(x){return {}}};
+  // HB41: an element's tier governs its own line, the account's tier the rest
+  const own1=hd=>!!(hd&&!hd.shared&&(hd.tier==='Flex'||hd.tier==='Gives first'));const lockA=a=>tierOf(a)==='Protect'||markOf(a)==='Fixed';
   const fate=t=>t==='Protect'?'Skipped':t==='Fixed'?'Never touched':t==='Flex'?'After the account’s other lines':t==='Gives first'?'Cut with the account':'Not placed yet';
   const chkTag=h=>h&&h.cw?(h.their?`${h.cw.split(' ')[0]} decides`:`Check with ${h.cw.split(' ')[0]}`):'';
   // an account always reads with its department, so "Purchases" is never on its own (her rule, Dec 14)
@@ -36,8 +39,8 @@
   // ---------- what could change. One row per line, with the ways it could change (options); a saving is always a full recalculation.
   function floorOf(L){let rng={};try{rng=GroveBBAn.ranges(B().BB().cv).acc}catch(z){}return (a,R)=>{const o=rng[a];if(!o)return 0;return Math.max(0,o.lo-Math.max(0,o.li-R))}}
   // BD18: {line id: the share it would come down by}, worked out inside each department
-  function allowCuts(L,over,keep,done,HD,fl){const D={};let all=0;for(const a in L.A){const t=tierOf(a);if(t==='Protect'||markOf(a)==='Fixed')continue;const c=String(Math.floor(+a/100)*100);
-      for(const r of L.A[a]){const R=num(r.r);if(r.k!=='line'||r.u!=='Allow'||!(R>0)||(r.sub&&r.sub.length)||keep[r.id]||done[r.id])continue;const hd=HD[r.id],lock=hd&&(hd.tier==='Protect'||hd.tier==='Fixed');if(lock&&!hd.shared)continue;
+  function allowCuts(L,over,keep,done,HD,fl){const D={};let all=0;for(const a in L.A){const LK=lockA(a),t0=tierOf(a);const c=String(Math.floor(+a/100)*100);
+      for(const r of L.A[a]){const R=num(r.r);if(r.k!=='line'||r.u!=='Allow'||!(R>0)||(r.sub&&r.sub.length)||keep[r.id]||done[r.id])continue;const hd=HD[r.id],lock=hd&&(hd.tier==='Protect'||hd.tier==='Fixed');if(lock&&!hd.shared)continue;if(LK&&!own1(hd))continue;const t=own1(hd)?hd.tier:t0;
         const f=Math.min(R,Math.max(fl(a,R),lock&&hd.known!=null?hd.known:0));(D[c]=D[c]||[]).push({id:r.id,R,room:R-f,first:t==='Gives first'});all+=R}}
     const out={};if(!(over>0)||!all)return out;
     for(const c in D){let need=over*D[c].reduce((s,x)=>s+x.R,0)/all;for(const first of [true,false]){let P=D[c].filter(x=>x.first===first);for(const x of P)x.cut=0;
@@ -52,10 +55,11 @@
   function moves0(){const b=B().BB(),L=B().LN(),X=B().calc(L),g=B().G();const out=[];const keep=b.capkeep||{},done=b.capdone||{};const fl=floorOf(L);const cap=num(b.setup.cap);
     const mult=1+(X.contPct+X.cc.reduce((s,z)=>s+z.pct,0))/100;const over=cap!=null?Math.max(0,(X.total-cap)/mult):0;
     const CH=B().chart();const HD=heldOf();const allowTo=allowCuts(L,over,keep,done,HD,fl);const WT=waits();
-    for(const a in L.A){const ac=B().acctOf(a);if(!ac)continue;const tier=tierOf(a);if(tier==='Protect'||markOf(a)==='Fixed')continue;const ask0=markOf(a)==='Ask first';
+    for(const a in L.A){const ac=B().acctOf(a);if(!ac)continue;const LK=lockA(a),tierA=tierOf(a);const ask0=markOf(a)==='Ask first';
       for(const p0 of L.A[a]){if(p0.k!=='line')continue;const z=X.rows[p0.id];if(!z||z.def||!z.t)continue;const cands=p0.sub&&p0.sub.length?p0.sub.map(q=>Object.assign({},q,{id:p0.id+'~'+q.id,_p:p0.id,_s:q.id,pr:p0.pr,d:q.d||p0.d})):[p0];
       for(const r of cands){if(keep[r.id]||done[r.id])continue;const R=num(r.r);if(r._s&&!(R>0))continue;const labor=!!r.pr;const O=[];
         const hd=HD[r.id]||(r._p?HD[r._p]:null);if(hd&&(hd.tier==='Protect'||hd.tier==='Fixed')&&!hd.shared)continue;
+        if(LK&&!own1(hd))continue;const tier=own1(hd)?hd.tier:tierA;
         let ask=ask0,late=!!(hd&&hd.tier==='Flex'),chk=chkTag(hd),guard=null;if(hd&&hd.shared&&(hd.tier==='Protect'||hd.tier==='Fixed')){if(hd.known!=null&&r.u==='Allow')guard=hd.known;else ask=true}
         const an=fullName((Object.values(CH).find(c=>c.acc&&c.acc[a])||{}).name,ac.name);const nm=r.d&&r.d.toLowerCase()!==ac.name.toLowerCase()&&!/^allowance$/i.test(r.d)?`${an} · ${r.d}`:an;
         const amt=B().ev?B().ev(r.a,g):null;const dayU=/day|week/i.test(r.u||'');
@@ -64,7 +68,7 @@
         // BD17: billing days are the vendor's terms, never a lever, typed as a number or not
         const hire=dayU&&!labor&&(/rental/i.test(ac.name)||(r.tg||[]).some(t=>/RENT/i.test(t))||/\brent|\brental/i.test(r.d||'')||Object.values(RENT).includes(String(a)));
         if(typeof r.a==='number'&&r.a>1&&R!=null&&r.u!=='Allow'&&!hire)O.push({k:dayU?'days':'qty',label:dayU?`Fewer ${String(r.u).toLowerCase()}`:'Fewer',from:r.a,to:r.a-1,unit:String(r.u||'').toLowerCase()});
-        if(tier==='Gives first'&&!labor&&!(hd&&hd.tier==='Flex')&&guard==null&&!(hd&&hd.shared))O.push({k:'drop',label:'Drop it'});
+        if(tier==='Gives first'&&!labor&&guard==null&&!(hd&&hd.shared))O.push({k:'drop',label:'Drop it'});
         if(!O.length)continue;if(tier==='Gives first'){const i=O.findIndex(o=>o.k==='borrow');if(i>0)O.unshift(O.splice(i,1)[0])}
         out.push({id:r.id,a,line:r._p||r.id,sub:r._s||null,tier,ask,late,chk,guard,el:hd?hd.n:'',label:nm,opts:O})}}}
     if((+g.SD||0)>1&&!WT.SD)out.push({id:'g:SD',a:'',tier:'',label:'Shoot days',opts:[{k:'g',g:'SD',label:'One fewer shoot day',from:+g.SD,to:+g.SD-1,unit:'days'}]});
@@ -152,7 +156,7 @@
   function heldLines(a,L,X,HD){const out=[];for(const r of L.A[a]||[]){if(r.k!=='line')continue;const per=r.pr?(L.A[a]||[]).find(z=>z.id===r.pr):null;const nm=z=>String(z.d||'').trim()&&!/^(shoot|prep|wrap)$/i.test(String(z.d).trim())?String(z.d).trim():(per?per.d+' · '+(z.d||''):(z.d||'Line'));
       const amt=z=>{const q=X.rows[z.id];return q?(q.def?q.s:q.t):0};
       if(HD[r.id])out.push({d:nm(r),t:amt(r),h:HD[r.id]});
-      for(const q of r.sub||[]){const h=HD[r.id+'~'+q.id];if(h){let t=null;try{const g=B().G();const v=x=>{const n=B().ev(x,g);return n==null?(x===''||x==null?1:+x||0):n};const R=num(q.r);t=R==null?null:Math.round(v(q.a)*v(q.x)*R*100)/100}catch(z){}out.push({d:`${r.d} › ${q.d}`,t,h})}}}return out}
+      for(const q of r.sub||[]){const h=HD[r.id+'~'+q.id];if(h){let t=null;try{t=(X.rows[r.id]||{}).no?0:B().subAmt(q)}catch(z){}out.push({d:`${r.d} › ${q.d}`,t,h})}}}return out}
   function tierHTML(ed){const L=B().LN(),C=B().chart(),X=B().calc(L);const T={Protect:[],Flex:[],'Gives first':[]};const HD=heldOf();const mk=B().BB().mark||{};
     for(const c in C)for(const a in C[c].acc){if(!(L.A[a]||[]).length)continue;T[tierOf(a)].push([a,fullName(C[c].name,C[c].acc[a].name),(X.acc[a]||{}).t||0])}
     const kd=t=>`<i class="bb-kd ${tcls(t)}"></i>`;

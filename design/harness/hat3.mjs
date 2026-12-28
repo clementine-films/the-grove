@@ -162,7 +162,7 @@ export default async (page,ok,shot,errs)=>{
   await click(`.zqk [data-a="qfch"][data-id="${q0}"]`);await pick(`.zqk select[data-id="${q0}"]`,'Leo Marsh');ok('assign again',(await SQ()).Q.find(q=>q.id===q0).own==='Leo Marsh');
   const before=(await SQ()).Q;await click('[data-a="doall"]');s=await SQ();ok('Do all ticks every owned one and skips the ones with no owner',s.Q.filter(q=>q.own).every(q=>q.done)&&s.Q.filter(q=>!q.own).every(q=>!q.done));
   ok('Do all is then Done and off',await ev(()=>document.querySelector('[data-a="doall"]').disabled&&/Done/.test(document.querySelector('[data-a="doall"]').textContent)));
-  ok('Room Found reads from the schedule',await ev(()=>[...document.querySelectorAll('.zbx h4')].some(h=>/Room Found/.test(h.textContent))&&/under 12 hours/.test(document.querySelector('.zrail').textContent)));
+  ok('Room Found reads from the schedule',await ev(()=>[...document.querySelectorAll('.zbx h4')].some(h=>/Room Found/.test(h.textContent))&&/under a 12-hour day|under the 12-hour day|under 12 hours/.test(document.querySelector('.zrail').textContent)));
   ok('Check-In asks two at a time',await ev(()=>document.querySelectorAll('.zci .yn').length===2));
   // Check-In (Part 2B): the doc's questions, stable ids, asked by stage, a pick-and-type row on the triggering answer
   let L=await ev(()=>GroveHat.ciList());
@@ -216,8 +216,8 @@ export default async (page,ok,shot,errs)=>{
   await pick(`.zrisk [data-a="rkch"][data-id="${rid}"]`,'HIGH');ok('chance → Likely: Base goes into the budget as an Allow',await ev(id=>/Base in the budget as an Allow/.test(document.querySelector(`.zrisk [data-a="rkch"][data-id="${id}"]`).closest('tr').textContent),rid));
   await w(1500);await pick(`.zrisk [data-a="rkch"][data-id="${rid}"]`,'MED');await w(1500);ok('chance → Possible: High on the contingency log',await ev(id=>/High on the contingency log/.test(document.querySelector(`.zrisk [data-a="rkch"][data-id="${id}"]`).closest('tr').textContent),rid));
   await type(`.zrisk [data-a="rk"][data-id="${rid}"][data-f="hi"]`,'250');await type(`.zrisk [data-a="rk"][data-id="${rid}"][data-f="lo"]`,'0');await type(`.zrisk [data-a="rk"][data-id="${rid}"][data-f="m"]`,'Swap Day 4 and Day 5');
-  s=await SQ();ok('Low / High / mitigation typed here are kept',s.rec.rk[rid]&&s.rec.rk[rid].hi===250&&s.rec.rk[rid].lo===0&&/Swap/.test(s.rec.rk[rid].m));
-  await type(`.zrisk [data-a="rk"][data-id="${rid}"][data-f="hi"]`,'300');ok('typed again',(await SQ()).rec.rk[rid].hi===300);
+  s=await SQ();ok('Low / High / mitigation typed here are kept',await ev(id=>{const r=GroveBB.BB().risks.find(z=>z.id===id);return !!r&&r.hi===250&&r.lo===0&&/Swap/.test(r.m)},rid));
+  await type(`.zrisk [data-a="rk"][data-id="${rid}"][data-f="hi"]`,'300');ok('typed again',await ev(id=>GroveBB.BB().risks.find(z=>z.id===id).hi===300,rid));
   await click('[data-a="tab"][data-k="d"]');ok('the Possible risk’s High is set aside in the reserves at once',await ev(()=>/\$300 set aside|set aside for possible risks/.test(document.querySelector('.zrsv').textContent)));await click('[data-a="tab"][data-k="s"]');
   for(const id of ['zc-risks','zc-loose','zc-gaps','zc-due']){if(!(await has('#'+id)))continue;const o0=await ev(id=>document.querySelector('#'+id).open,id);await click(`#${id} summary`);const o1=await ev(id=>document.querySelector('#'+id).open,id);await click(`#${id} summary`);const o2=await ev(id=>document.querySelector('#'+id).open,id);ok(id+' folds and opens',o1===!o0&&o2===o0)}
   if(!(await ev(()=>document.querySelector('#zc-gaps').open)))await click('#zc-gaps summary');

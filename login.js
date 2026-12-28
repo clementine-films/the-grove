@@ -46,7 +46,7 @@
       ${f('glP','Password','password','current-password')}
       <div class="gl-err" id="glErr"></div>
       <button type="button" class="gl-btn gl-go" data-act="signin">Sign in</button>
-      <div class="gl-links"><a data-mode="new">Create an account</a><a data-mode="reset">Forgot password?</a></div>`;
+      <div class="gl-links"><a href="#" data-mode="new">Create an account</a><a href="#" data-mode="reset">Forgot password?</a></div>`;
     else if(mode==='new')body=`<h2>Create an account</h2>
       <button type="button" class="gl-btn gl-g" data-act="google">${G}Continue with Google</button>
       <div class="gl-or"><span></span>or<span></span></div>
@@ -55,16 +55,16 @@
       ${f('glP','Password (at least 8 characters)','password','new-password')}
       <div class="gl-err" id="glErr"></div>
       <button type="button" class="gl-btn gl-go" data-act="create">Create account</button>
-      <div class="gl-links"><a data-mode="in">I already have an account</a></div>`;
+      <div class="gl-links"><a href="#" data-mode="in">I already have an account</a></div>`;
     else body=`<h2>Reset your password</h2>
       ${f('glE','Email','email','email',`value="${esc(email)}"`)}
       <div class="gl-err" id="glErr"></div><div class="gl-ok" id="glOk"></div>
       <button type="button" class="gl-btn gl-go" data-act="reset">Send reset link</button>
-      <div class="gl-links"><a data-mode="in">Back to sign in</a></div>`;
+      <div class="gl-links"><a href="#" data-mode="in">Back to sign in</a></div>`;
     root.innerHTML=`<div class="gl-art"><img src="login-art.png" alt="Clementine Films"></div>
       <div class="gl-side"><form class="gl-form" onsubmit="return false" novalidate><h1>The Grove</h1>${intro?`<p class="gl-intro">${intro}</p>`:''}${body}
       <div class="gl-note">One account for The Grove, Script Desk and Shot Plot.</div></form></div>`;
-    root.querySelectorAll('[data-mode]').forEach(a=>a.onclick=()=>{keep();mode=a.dataset.mode;view();focus();});
+    root.querySelectorAll('[data-mode]').forEach(a=>a.onclick=e=>{e.preventDefault();keep();mode=a.dataset.mode;view();focus();});
     root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,b));
     root.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'){const b=root.querySelector('.gl-go');if(b)b.click();}});}
   const $=id=>root.querySelector('#'+id);

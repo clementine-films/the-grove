@@ -1,0 +1,24 @@
+// Stage B (12): a production and Slate saved by the version before (8003), opened by this one (8000). node hh12old.mjs (W=390 too)
+import {start,signUp,signIn,OLD,NEW} from './lib7.mjs';import fs from 'fs';
+const W=+(process.env.W||1440);const D='out-hh12old'+W;fs.mkdirSync(D,{recursive:true});let n=0,f=0;const T=(t,c,x)=>{c?n++:f++;console.log(c?'ok':'FAIL',t);if(!c)console.log('   ',JSON.stringify(x)?.slice(0,600))};
+const mail=`hb${Date.now()}@example.com`;const w=(p,ms)=>p.waitForTimeout(ms);
+let {browser,ctx,page:p}=await start({W});await signUp(p,OLD,mail);
+await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/^Production Slate$/.test(b.textContent.trim())).click());await w(p,3500);await p.locator('button:has-text("+ Other project")').first().click();await w(p,1200);
+const sl0=await p.evaluate(()=>document.querySelector('#ghBody').innerText);
+await p.evaluate(()=>GroveHome.sample());await p.waitForFunction(()=>GroveShell.handle()&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await w(p,4000);
+await p.evaluate(()=>GroveShell.tool('hat','The Squeeze'));await w(p,3500);
+const o=await p.evaluate(async()=>{const X=GroveHat._x;const C=X.sqRun(true);const d=C.D[0],q=C.Q[0];const rk=GroveBBAn.risks()[0].id;X.smut(s=>{s.dec[d.id]={L:'A',t:d.opts[0].t,q:d.t,at:Date.now(),k:d.opts[0].key};if(q)s.qf[q.id]={d:Date.now(),o:'Kai'};s.rk=Object.assign({},s.rk,{[rk]:{lo:10,hi:500,m:'typed before'}});s.repAt=Date.now()-864e5},1);X.mut(b=>{b.sw[X.scKeys()[0]]={w:5}},1);await new Promise(z=>setTimeout(z,2500));
+  const h=GroveBoard.handle();await h.flush();return {pid:h.id,d:d.id,q:q&&q.id,rk,D:C.D.map(x=>x.id),sent:Object.keys(DAYS).map(d=>{const x=GroveCall.sentImpact(d);return [x.sent,x.changed]}),sig:h.all().filter(r=>/^(dpr|cs)$/.test(r.t)).length,prog:JSON.stringify((h.get('tl')||{d:{}}).d.prog||null)}});
+await w(p,2500);await ctx.close();
+let errs;({ctx,page:p,errs}=await start({W,browser}));await signIn(p,NEW,mail);await p.reload();await p.waitForFunction(()=>window.GroveHome&&window.GroveShell,null,{timeout:60000});await w(p,2500);
+if(W>700)await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>/^Production Slate$/.test(b.textContent.trim())).click());else await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>/^Production Slate$/.test(b.textContent.trim()));b&&b.click()});await w(p,4500);const sl=await p.evaluate(()=>document.querySelector('#ghBody').innerText);await p.screenshot({path:D+'/slate.png'});
+T('HB31 the Slate she has keeps its calendar',/Production window/.test(sl)&&/Production window/.test(sl0),[sl0.slice(0,300),sl.slice(0,300)]);
+await p.evaluate(id=>GroveShell.open(id),o.pid);await p.waitForFunction(()=>GroveShell.handle(),null,{timeout:60000});await w(p,3000);
+T('the production keeps its program dates',await p.evaluate(()=>JSON.stringify((GroveShell.handle().get('tl')||{d:{}}).d.prog||null))===o.prog,o.prog);
+await p.evaluate(()=>GroveShell.tool('hat','The Squeeze'));await w(p,5000);
+const r=await p.evaluate(o=>{const X=GroveHat._x;const s=X.srec();const C=X.sqRun(true);return {dec:s.dec[o.d],q:o.q&&s.qf[o.q],D:C.D.map(x=>x.id),w:X.rec().sw[X.scKeys()[0]].w,sent:Object.keys(DAYS).map(d=>{const x=GroveCall.sentImpact(d);return [x.sent,x.changed]})}},o);
+T('a decision made before is still decided',r.dec&&!r.dec.off,r.dec);T('a Quick Fix ticked before stays ticked',!o.q||r.q&&r.q.d,[o.q,r.q]);T('a weight given before stays',r.w===5,r.w);
+T('no sent call sheet reads as changed because of this build',JSON.stringify(r.sent)===JSON.stringify(o.sent),[o.sent,r.sent]);
+console.log('   decisions before',o.D.join(' '),'\n   after ',r.D.join(' '));
+await p.evaluate(()=>GroveHat.risks());await w(p,600);T('a risk’s Low, High and Mitigation typed before read',await p.evaluate(id=>{const v=f=>document.querySelector(`.zrisk [data-a="rk"][data-id="${id}"][data-f="${f}"]`).value;return v('lo')==='10'&&v('hi')==='500'&&v('m')==='typed before'},o.rk));
+await p.screenshot({path:D+'/risks.png'});T('no errors',!errs.length,errs);console.log(n,'passed',f,'failed');await browser.close();

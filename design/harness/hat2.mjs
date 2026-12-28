@@ -33,7 +33,7 @@ export default async (page,ok,shot,errs)=>{
   await click('.hb-tabs button:has-text("Scenes")');await click('.hb-tabs button:has-text("Scenes")');ok('Scenes tab, twice',await has('.hb-sum'));
   // weights from the row pips (same pip twice = no change)
   const weights={1:4,2:2,3:4,4:1,5:3,6:3,7:5,8:2,9:3,10:5,11:3,12:3,13:4,14:5};
-  for(const sc in weights){const b=`.hb-srow[data-sc="${sc}"] button[aria-label="Sc ${sc} weight ${weights[sc]}"]`;await click(b);if(sc==='7'){await click(b);ok('same pip twice keeps weight 5',await P(o=>o.sw['7'].w===5))}}
+  for(const sc in weights){const b=`.hb-srow[data-sc="${sc}"] button[aria-label="Sc ${sc} weight ${weights[sc]}"]`;await click(b);if(sc==='7'){await click(b);ok('same pip twice clears weight 5 (HB48)',await P(o=>o.sw['7'].w===undefined));await click(b)}}
   ok('weights saved from the rows',await P(o=>Object.keys(weights).every(k=>o.sw[k]&&o.sw[k].w===weights[k])));
   ok('a row pip does not open the scene',await ev(()=>!document.querySelector('.hb-pan')));
   ok('weight meanings on hover',await ev(()=>/Essential\. The film doesn’t work without it/.test(document.querySelector('.hb-srow[data-sc="7"] button[aria-label="Sc 7 weight 5"]').title)));
@@ -62,7 +62,7 @@ export default async (page,ok,shot,errs)=>{
   await openSc('7');ok('row opens sc 7',await ev(()=>/Sc 7/.test(document.querySelector('.hb-pan h2').textContent)));
   if(!phone){await click('.hb-srow[data-sc="7"] .hb-sn');ok('row again closes',!(await has(pan)));await click('.hb-srow[data-sc="7"] .hb-sn')}
   ok('panel shows the weight’s meaning',/Essential\. The film doesn’t work without it/.test(await txt(pan)));
-  await click(pan+' button[aria-label="Sc 7 weight 4"]');ok('panel pip changes weight',await P(o=>o.sw['7'].w===4));await click(pan+' button[aria-label="Sc 7 weight 5"]');await click(pan+' button[aria-label="Sc 7 weight 5"]');ok('back to 5 (twice)',await P(o=>o.sw['7'].w===5));
+  await click(pan+' button[aria-label="Sc 7 weight 4"]');ok('panel pip changes weight',await P(o=>o.sw['7'].w===4));await click(pan+' button[aria-label="Sc 7 weight 5"]');ok('back to 5',await P(o=>o.sw['7'].w===5));
   await fill(pan+' input[aria-label="Sc 7 why it matters"]','The fight. Everything at stake gets said.');ok('why saved',await P(o=>/The fight/.test(o.sw['7'].why)));
   await fill(pan+' input[aria-label="Sc 7 must land 1"]','June says she won’t let him sell');
   await click(pan+' button:text-is("+ Add a line")');await fill(pan+' input[aria-label="Sc 7 must land 2"]','Walt says he can’t keep it');
@@ -135,7 +135,7 @@ export default async (page,ok,shot,errs)=>{
   if(!phone){await click('.hb-erow:has(.hb-nm:text-is("June"))');ok('row again closes',!(await has(pan)));await click('.hb-erow:has(.hb-nm:text-is("June"))')}
   await click(pan+' button[aria-label="Importance 4"]');ok('importance set to 4',await E('June').then(x=>x.imp===4));
   ok('her importance shows solid, no suggested note',await ev(()=>document.querySelectorAll('.hb-pan .hb-pip.big button.f').length===4&&!/Suggested/.test(document.querySelector('.hb-pan .hb-mean').textContent)));
-  await click(pan+' button[aria-label="Importance 4"]');ok('same pip twice keeps 4',await E('June').then(x=>x.imp===4));
+  await click(pan+' button[aria-label="Importance 4"]');ok('same pip twice clears 4 (HB48)',await E('June').then(x=>x.imp==null));await click(pan+' button[aria-label="Importance 4"]');
   await click(pan+' button[aria-label="Importance 5"]');ok('importance hover shows Critical and its line',await ev(()=>/Critical\. Losing it breaks the film or the plan/.test(document.querySelector('.hb-pan button[aria-label="Importance 5"]').title)));
   // the tier question
   await click(pan+' .hb-tq button:has-text("Keep it as is")');ok('Keep it as is → Protect, row moves group',await E('June').then(x=>x.tier==='Protect')&&await ev(()=>!!document.querySelector('.hb-grp[data-g="Protect"] .hb-erow[data-el]')));

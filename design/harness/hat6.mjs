@@ -344,7 +344,7 @@ export default async (page,ok,shot,errs)=>{
     await ev(()=>{GroveScn.clear();GroveHat._x.goPage('The Squeeze')});await w(1800)}
   if(await has('#main .zrisk select[data-a="rkpl"]')){const pidn=await ev(()=>GroveScn.plans()[0].id);
     await page.locator('#main .zrisk select[data-a="rkpl"]').first().selectOption(pidn);await w(1200);
-    ok('a risk points to its ready plan',await ev(p=>Object.values(GroveBoard.handle().get('phs').d.rk||{}).some(k=>k.p===p),pidn));
+    ok('a risk points to its ready plan',await ev(p=>GroveBB.BB().risks.some(k=>k.p===p),pidn));
     await page.locator('#main .zrisk select[data-a="rkch"]').first().selectOption('HIGH');await w(1500);
     ok('the risk turned Likely: its row is amber with Use the Plan',await ev(()=>{const r=document.querySelector('#main .zrisk tr.zrk-use');return !!r&&!!r.querySelector('[data-a="rkuse"]')}));
     await click('#main .zrisk [data-a="rkuse"]');await w(2200);

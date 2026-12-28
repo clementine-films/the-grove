@@ -5,6 +5,8 @@ export default async function(page,ok,shot,errs){const w=t=>page.waitForTimeout(
   const click=async(sel,i=0)=>{await vis(sel).nth(i).click();await w(450)};
   const nav=async p=>{await ev(p=>[...document.querySelectorAll('#side .nav')].find(x=>x.textContent.trim()===p).click(),p);await w(700)};
   const PHONE=+(process.env.W||1440)<700;
+  // since Stage B (12) a new account's Slate is empty: this test's own calendar and cadence
+  await ev(async j=>{await CFAccount.collection('grove').doc('slate').set({kind:'slate',j,at:Date.now()})},(await import('fs')).readFileSync('slate-seed.json','utf8'));
   // header row on the Hub
   await ev(()=>GroveShell.hub());await w(1200);
   ok('hub: Production Timeline button in header row',await ev(()=>!!document.querySelector('.sp-hb .sp-tlb')));
