@@ -21,7 +21,7 @@
   .pgx .pgf .pn{color:#111;min-width:60px;text-align:right}
   .pgx .prlight{position:absolute;left:50%;top:50%;width:5in;transform:translate(-50%,-50%);opacity:.12;pointer-events:none}
   .pgx .prbreak{display:none}
-  .gp-bw{display:inline-flex;align-items:center;gap:6px;font:700 12.5px Lato,sans-serif;color:#111;cursor:pointer;white-space:nowrap;align-self:center}.gp-bw input{accent-color:#bd5103;margin:0;width:15px;height:15px}
+  
   .pgx table.bd{width:100%!important;table-layout:auto!important}
   .pgx .bd td:has(>.set){min-width:2.4in!important}
   .pgx .bd thead th{white-space:normal}

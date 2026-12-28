@@ -32,7 +32,7 @@ try{
 await ev(()=>GroveShell.stage('phys'));await W(2000);
 ok(await has('.sp-t:has-text("Day Tracker (LIVE)") .gdot'),'stage tile with red dot');await shot('01-stage-page',{clip:{x:0,y:0,width:1440,height:820}});
 for(let i=0;i<2;i++){await click('.sp-t:has-text("Day Tracker (LIVE)")',2200);ok(await has('.lv-wrap h1:has-text("Today")'),'tile opens Today '+i);await ev(()=>GroveShell.stage('phys'));await W(1500)}
-await tool('sched');for(let i=0;i<2;i++){await click('#gSub button.tb:has-text("Day Tracker (LIVE)")',2200);ok(await has('.lv-wrap h1:has-text("Today")'),'tools row opens Today '+i);await tool('sched')}
+await tool('sched');for(let i=0;i<2;i++){await click('.gstg [data-stg=phys]',300);await click('#gMenu button.gmt:has-text("Day Tracker (LIVE)")',2200);ok(await has('.lv-wrap h1:has-text("Today")'),'tools row opens Today '+i);await tool('sched')}
 await tool('live','Today');
 let m=await M();ok(m&&m.count>=7,'sample day 4 model',m&&m.count);
 await shot('02-today-start',{fullPage:true});

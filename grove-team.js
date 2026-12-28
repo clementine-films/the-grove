@@ -131,8 +131,8 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   function topLevel(m){let best='n';for(const k of toolKeys()){const v=(m.a||{})[k]||'n';if(RANK[v]>RANK[best])best=v}return best}
 
   // ---------- page frame
-  function frame(crumbs,body){const el=$('gShell');S().hideTool();el.hidden=false;S().setView('team');
-    el.innerHTML=`<header class="gtop">${S().header([[H.doc.title||'Untitled production','GroveShell.hub()']].concat(crumbs))}</header><main class="gt">${body}</main>`;el.scrollTop=0;mark()}
+  function frame(crumbs,body){const el=$('gShell');el.hidden=false;S().hideTool();S().setView('team');
+    el.innerHTML=`<header class="gtop">${S().header([[H.doc.title||'Untitled production','GroveShell.hub()']].concat(crumbs))}</header>${S().stageNav(null)}<main class="gt">${body}</main>`;el.scrollTop=0;S().marks();mark()}
   async function enter(fn){ensure();H=S().handle();if(!H)return;await S().leaveTool();const p=$('gPrompt');if(p)p.remove();listenAll();fn()}
 
   // =====================================================================
@@ -150,7 +150,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     const days=dayInfo();const cal=calOf();const kd=st.keyDates||{};
     const creator=H.isCreator();const cName=nameOf((H.doc.members||{})[H.doc.creator]||{});
     const sec=(id,t,b,sub)=>`<section class="gt-box" id="gs_${id}"><div class="gt-bh"><h2>${t}</h2>${sub?`<small>${sub}</small>`:''}</div>${b}</section>`;
-    frame([['Settings']],`<div class="gt-sw"><nav class="gt-snav" aria-label="Settings sections">${[['general','General'],['details','Production Details'],['where','Where you’re shooting'],['days','Days & dates'],['script','Script'],['shotplot','Shot Plot'],['stages','Stages']].map(([k,t])=>`<a onclick="document.getElementById('gs_${k}').scrollIntoView({behavior:'smooth'})">${t}</a>`).join('')}<a onclick="GroveTeam.members()">Members &amp; Access</a><a onclick="document.getElementById('gs_arch').scrollIntoView({behavior:'smooth'})">Archive Or Delete</a></nav><div>
+    frame([['Settings']],`<div class="gt-sw"><nav class="gt-snav" aria-label="Settings sections">${[['general','General'],['details','Production Details'],['where','Where You’re Shooting'],['days','Days & Dates'],['script','Script'],['shotplot','Shot Plot'],['stages','Stages']].map(([k,t])=>`<a onclick="document.getElementById('gs_${k}').scrollIntoView({behavior:'smooth'})">${t}</a>`).join('')}<a onclick="GroveTeam.members()">Members &amp; Access</a><a onclick="document.getElementById('gs_arch').scrollIntoView({behavior:'smooth'})">Archive or Delete</a></nav><div>
      <h1>Production Settings</h1>
      ${sec('general','General',`<div class="gt-row"><label class="gt-f">Title<input value="${e(H.doc.title||'')}" oninput="GroveTeam.set('title',this.value)"></label><label class="gt-f">Company<input value="${e(st.company||'')}" oninput="GroveTeam.set('company',this.value)"></label><label class="gt-f" style="max-width:200px">Aspect ratio<select onchange="GroveTeam.set('ar',this.value)">${[['1.33','1.33 : 1 (4:3)'],['1.66','1.66 : 1'],['1.78','1.78 : 1 (16:9)'],['1.85','1.85 : 1'],['2','2.00 : 1'],['2.39','2.39 : 1']].map(([v,l])=>`<option value="${v}" ${String(st.ar||'1.78')===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
         <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:900;cursor:pointer"><input type="checkbox" style="accent-color:#bd5103;width:16px;height:16px" ${S().isNYU()?'checked':''} onchange="GroveTeam.set('school',this.checked?'NYU':'');GroveTeam.settings()"> NYU production <span class="gnyu2">NYU</span></label>`)}
@@ -176,7 +176,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
      ${sec('shotplot','Shot Plot',spSec())}
      ${sec('stages','Stages',D().STAGES.map(([k,n])=>{const s=(H.doc.stages||{})[k]||'off';const b=(v,l,c)=>`<button class="${s===v?c:''}" aria-pressed="${s===v}" onclick="GroveTeam.stage('${k}','${v}')">${l}</button>`;
         return `<div class="gt-stg"><b>${e(n)}</b><span class="gsw" role="group" aria-label="${e(n)} status">${b('off','Not started','on-n')}${b('on','Active','on-a')}${b('done','Done','on-d')}</span></div>`}).join(''))}
-     <section class="gt-box" id="gs_arch"><div class="gt-bh"><h2>Archive Or Delete</h2></div>
+     <section class="gt-box" id="gs_arch"><div class="gt-bh"><h2>Archive or Delete</h2></div>
       ${creator?`<div><span class="gt-tag gt-b">Creator</span> You created this production. Archiving or deleting applies to everyone on it.</div>
         <div class="gt-row"><button class="gt-wb" onclick="GroveTeam.archive()">${H.doc.arch?'Bring back for everyone':'Archive for everyone'}</button><button class="gt-rd" id="gtDel" onclick="GroveTeam.del()">Delete for everyone</button></div>`:
         `<div><span class="gt-tag">Owner</span> ${e(cName)} created this production. These only affect you.</div>
@@ -269,7 +269,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     const roleRows=()=>{let h='';for(const [sk,sn] of D().STAGES.concat([['hat','Above all stages']])){const T=D().TOOLS.filter(t=>sk==='hat'?!t.stages.length:home_(t)===sk);if(!T.length)continue;
         h+=`<tr class="gt-sg"><td colspan="${tableRoles.length+1}">${e(sn.toUpperCase())}</td></tr>`+T.map(t=>`<tr><td>${e(t.name)}</td>${tableRoles.map(r=>`<td>${lvSel(roleAccess(r).a[t.id]||'n',`GroveTeam.roleSet('${e(r)}','a','${t.id}',this.value)`,!own)}</td>`).join('')}</tr>`).join('')}
       h+=`<tr class="gt-sg gt-sens"><td colspan="${tableRoles.length+1}">Sensitive</td></tr>`+D().SENS.map(([k,n])=>`<tr><td>${e(n)}</td>${tableRoles.map(r=>`<td>${lvSel(roleAccess(r).s[k]||'n',`GroveTeam.roleSet('${e(r)}','s','${k}',this.value)`,!own)}</td>`).join('')}</tr>`).join('');return h};
-    frame([['Members & access']],`<h1>Members &amp; Access</h1>
+    frame([['Members & Access']],`<h1>Members &amp; Access</h1>
      <section class="gt-box"><div class="gt-row"><label class="gt-f gt-pkw" style="flex:3">Invite<input id="gtE" type="text" autocomplete="off" spellcheck="false" placeholder="A name from People, or an email" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gtPk" oninput="GroveTeam.pk(this)" onfocus="GroveTeam.pk(this)" onblur="setTimeout(()=>GroveTeam.pkClose(),150)" onkeydown="GroveTeam.pkKey(event)"><div id="gtPk" class="gt-pk" role="listbox" hidden></div></label>
        <label class="gt-f" style="flex:0 0 auto;min-width:0">Role<select id="gtR">${roleNames().filter(r=>own||!OWNER_ROLES.includes(r)).map(r=>`<option ${r==='Other'?'selected':''}>${e(r)}</option>`).join('')}</select></label>
        <button class="gt-go" onclick="GroveTeam.invite('mail')">Invite</button><button class="gt-wb" onclick="GroveTeam.invite('copy')">Copy invite link</button></div>
@@ -322,8 +322,8 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     let grid='';for(const [sk,sn] of D().STAGES.concat([['hat','Above all stages']])){const T=D().TOOLS.filter(t=>sk==='hat'?!t.stages.length:home_(t)===sk);if(!T.length)continue;
       grid+=`<div class="gt-sg">${e(sn.toUpperCase())}</div>`+T.map(t=>`<div class="gt-cell"><span class="gt-n">${e(t.name)}</span>${sel('a',t.id)}</div>`).join('')}
     const first=nameOf(m).split(' ')[0];
-    frame([['Members & access','GroveTeam.members()'],[nameOf(m)]],`<div style="max-width:980px;margin:0 auto">
-      <a class="gt-back" onclick="GroveTeam.members()">← Members &amp; access</a>
+    frame([['Members & Access','GroveTeam.members()'],[nameOf(m)]],`<div style="max-width:980px;margin:0 auto">
+      <a class="gt-back" onclick="GroveTeam.members()">← Members &amp; Access</a>
       <div class="gt-row" style="margin:14px 0 18px;align-items:center"><span class="gt-av" style="width:46px;height:46px;font-size:18px">${e(ini(nameOf(m)))}</span><div style="flex:1"><h1 style="margin:0">${e(nameOf(m))}</h1><div>${e(m.e||'')}</div></div>
         <label class="gt-f" style="flex:0 0 240px">Role<select ${own&&!ow?'':'disabled'} onchange="GroveTeam.personRole(this.value)">${roleNames().filter(r=>!OWNER_ROLES.includes(r)||r===m.r).map(r=>`<option ${m.r===r?'selected':''}>${e(r)}</option>`).join('')}${roleNames().includes(m.r)?'':`<option selected>${e(m.r)}</option>`}</select></label></div>
       ${ow?`<section class="gt-box"><div class="gt-bh"><h2>Owner</h2></div><div>${e(first)} is an owner of this production and can see and change everything.</div></section>`:`

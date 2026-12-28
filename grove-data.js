@@ -39,7 +39,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     {id:'rights',name:'Rights & Chain of Title',stages:['dev','post'],live:true},
     {id:'fin',name:'Financing Plan',stages:['dev'],live:true},
     {id:'call',name:'Call Sheets',stages:['phys'],live:true},
-    {id:'live',name:'Day Tracker (LIVE)',stages:['phys'],live:true},
+    {id:'live',name:'Day Tracker (Live)',stages:['phys'],live:true},
     {id:'dpr',name:'DPRs',stages:['phys'],live:true},
     {id:'onset',name:'On-Set Paperwork',stages:['phys'],live:true},
     {id:'needs',name:'Production & Set Needs',stages:['pre','phys'],live:true},

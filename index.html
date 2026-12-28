@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>The Grove · Clementine Films</title><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1a1a1a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,600;1,400;1,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
 :root{--ink:#111;--or:#bd5103;--slate:#3c4650;--line:#ddd6c9;--paper:#fbf9f5;--bad:#b00012;--ok:#1f6b2a;--blue:#0000ff}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -56,7 +56,7 @@ tr.dropbad td:first-child{box-shadow:inset 6px 0 0 var(--bad)}
 .legend{display:flex;gap:14px;margin-top:10px;font-size:11.5px;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:12px;border:1px solid #888;vertical-align:-2px;margin-right:4px}
 /* panel */
 .wko{border-style:dashed!important}.lfact{font-size:13px;line-height:1.45;padding:3px 0}.lfact .lfadd{font-weight:700}
-.panel{width:0;overflow:hidden;border-left:1px solid var(--line);background:#fff;transition:width .15s}
+.panel{width:0;overflow:hidden;border-left:1px solid var(--line);background:#fff}
 .panel.open{width:420px;overflow:auto;overscroll-behavior:contain}.pp{width:420px;padding-bottom:110px}
 .phd{padding:12px 16px 10px;border-bottom:1px solid var(--line)}
 .phd .k{display:flex;justify-content:space-between;align-items:center}
@@ -207,9 +207,6 @@ table.bd{width:max(100%,1350px);min-width:0}
 .endg div{color:#fff;opacity:1}.endg div{font-size:10px;letter-spacing:1px;opacity:1}.endg b{color:#fff;font-size:15px}
 .endg .ok b,.endg .no b{color:#fff}
 .dayblock{margin:0 0 18px}
-.wrap{transition:grid-template-columns .15s}
-.wrap.collapsed{grid-template-columns:0 1fr auto}
-.wrap.collapsed .side{overflow:hidden;border:0;padding:0}
 .sbt{border:0;background:#2a2a2a;color:#fff;font-weight:900;padding:5px 9px;margin-right:2px}
 .bd td.adjc input{color:#111}
 
@@ -375,7 +372,7 @@ input,select,textarea{color:#111!important}
 .csum{background:#fff;border:1.5px solid #111;padding:12px 16px;margin:6px 0 14px;display:flex;flex-direction:column;gap:3px}.csum .csl{font-size:12px}.csum b{font-size:15px}
 .cbwrap{background:#fff;border:1px solid #d9d2c4;padding:14px 16px;margin-bottom:16px}.cbn{font:700 13px Arial,sans-serif;fill:#111}.cbt{font:11px Arial,sans-serif;fill:#111}.cbs{font:700 11px Arial,sans-serif;fill:#111}.cbd{font:700 14px Arial,sans-serif;fill:#111}.cbl{font:12px Arial,sans-serif;fill:#111}.cbl.over{fill:#b00012}.cbx{font:italic 12px Arial,sans-serif;fill:#111}
 .ccgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}.cc{background:#fff;border:1px solid #d9d2c4}.cch{display:flex;align-items:baseline;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #e4ddd0}.cch h3{margin:0;font-size:12px;text-transform:capitalize}.cch span{font-size:12.5px;font-weight:700}
-.cr{display:grid;grid-template-columns:136px 1fr;gap:10px;padding:9px 14px;border-bottom:1px solid #f0eadf;font-size:13px;line-height:1.45;align-items:start}.cm s{text-decoration-thickness:1.5px}.cmean{margin-top:3px;font-size:12.5px;font-style:italic}
+.seqcr{display:grid;grid-template-columns:136px 1fr;gap:10px;padding:9px 14px;border-bottom:1px solid #f0eadf;font-size:13px;line-height:1.45;align-items:start}.cm s{text-decoration-thickness:1.5px}.cmean{margin-top:3px;font-size:12.5px;font-style:italic}
 .ctag{white-space:nowrap;font-size:10.5px;font-weight:700;text-transform:capitalize;padding:2px 6px;text-align:center;border:1.5px solid}.ctag.add{color:#1f6b2a;border-color:#1f6b2a}.ctag.rm{color:#b00012;border-color:#b00012}.ctag.chg{color:#bd5103;border-color:#bd5103}
 .cperson{border-bottom:1px solid #e4ddd0}.cpw{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px 2px}.cpw span{font-size:12.5px}.cnone{padding:12px 14px;font-size:13px}.was{font-size:12.5px}
 
@@ -544,7 +541,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .tmhd{display:flex;align-items:center;gap:12px}.tmi{width:26px;height:26px;border-radius:50%;border:1.5px solid #111;background:#fff;color:#111;font:italic 700 15px Georgia,serif;cursor:pointer;padding:0}.tmi.on{background:#111;color:#fff}
 .tminfo{border:1.5px solid #111;background:#fff;padding:10px 14px;margin:0 0 14px;max-width:760px;font:400 13px/1.45 Lato,sans-serif;color:#111}.tminfo p{margin:4px 0}.tminfo b{font-weight:900;margin-right:4px}
 #sqWhy{position:fixed;z-index:9999;display:none;max-width:340px;background:#111;color:#fff;font:600 12.5px/1.45 Lato,sans-serif;padding:8px 10px;white-space:pre-line;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}#sqWhy.on{display:block}
-</style></head><body>
+</style><link rel="stylesheet" href="grove-shared.css"></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><img src="grove-mark.png" alt="">The Grove</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
 <div class="r"><button class="tb ur" id="undoB" title="Undo (⌘Z)" onclick="undo()">↶</button><button class="tb ur" id="redoB" title="Redo (⇧⌘Z)" onclick="redo()">↷</button><span class="savest" id="saveSt"></span><button class="tb" id="acctBtn" onclick="openAcct()">Sign in</button></div></div>
@@ -979,7 +976,7 @@ function renderPanel(E){const pnl=panel,pp=document.getElementById('pp');
  const lsel=(k,l,o)=>`<label>${l}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===s[k]?'selected':''}>${x}</option>`).join('')}</select>`;
  const lnum=(k,l)=>`<label>${l} ${SG(sc,k)}</label><span style="display:flex;gap:4px"><input type="number" min="0" value="${V(sc,k)}" onchange="setS('${sc}','${k}',+this.value)">${s[k]!=null&&sugg(sc)?`<button class="rs" title="Use the suggestion" onclick="setS('${sc}','${k}',null)">↺</button>`:''}</span>`;
  const rules=E.res.filter(r=>r.rule?ruleOnScene(r.rule,sc):r.sc==sc);
- let h=`<div class="phd" style="background:${stripColor(s)}"><div class="k"><h2>Scene ${sc}</h2><button class="x" onclick="pick(null)">✕</button></div><div class="slug">${s.ie}. ${esc(s.set)} – ${dnTxt(s)}</div><div>${d?`Day ${d} · ${clock(row.start)} – ${clock(row.end)}`:'Unscheduled'}</div></div>`;
+ let h=`<div class="phd" data-own style="background:${stripColor(s)}"><div class="k"><h2>Scene ${sc}</h2><button class="x" onclick="pick(null)">✕</button></div><div class="slug">${s.ie}. ${esc(s.set)} – ${dnTxt(s)}</div><div>${d?`Day ${d} · ${clock(row.start)} – ${clock(row.end)}`:'Unscheduled'}</div></div>`;
  h+=`<div class="sec" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:11px;letter-spacing:.7px">MOVE TO</b><select id="mtD">${Object.keys(DAYS).map(x=>`<option value="${x}" ${x==d?'selected':''}>Day ${x} · ${DAYS[x].date}</option>`).join('')}</select><select id="mtP"><option value="last">end of day</option><option value="first">start of day</option></select><button class="btn" onclick="moveTo('${sc}',+mtD.value,mtP.value)">Move</button>${d?`<button class="btn" onclick="moveToBone('${sc}')">Unschedule</button>`:''}</div>`;
  h+=`<div class="sec"><div class="g3">${sel('ie','I/E',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM'])}${sel('dn','D/N',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','EVENING','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS'])}<div class="f"><label>Pages</label>${sdOwn(sc)?`<div class="lfact">${sdFact(sc,pages(s.e8))}</div>`:`<input value="${pages(s.e8)}" onchange="setPages('${sc}',this.value)">`}</div>${sdOwn(sc)?`<div class="f"><label>Script Page</label><div class="lfact">${sdFact(sc,s.pg||'—')}</div></div>`:inp('pg','Script Page')}${inp('story','Story Day')}${inp('loc','Shooting Location')}</div></div>`;
  h+=sheetTabs(sc)+`<div class="pbody">${sheetTab(sc,E)}</div>`;
@@ -987,7 +984,7 @@ function renderPanel(E){const pnl=panel,pp=document.getElementById('pp');
 
 function dayPanel(E,d){const l=E.L[d],D=DAYS[d],issues=E.res.filter(r=>r.day==d&&r.st==='FAIL');
  const types=['MEAL','MOVE','HOLD','RESET','PREP','WRAP'];
- return `<div class="phd" style="background:#1a1a1a;color:#fff"><div class="k"><h2 style="color:#fff">Day ${d}</h2><button class="x" style="color:#fff" onclick="selDay=null;render()">✕</button></div><div>${D.date}</div></div>
+ return `<div class="phd"><div class="k"><h2 style="color:#fff">Day ${d}</h2><button class="x" style="color:#fff" onclick="selDay=null;render()">✕</button></div><div>${D.date}</div></div>
  <div class="sec"><h3>Day</h3><div class="g2"><div class="f"><label>Date</label><div class="lfact">${window.GroveGo?GroveGo.fact(D.iso||D.date?esc(D.date||fmtLong(D.iso)):'Set in the Calendar',GroveDates.cal(D.iso||''),D.iso||D.date?'':'lfadd'):esc(D.date||'')}</div></div><div class="f"><label>Crew call (start time)</label><input value="${clock(D.call)}" onchange="setCall(${d},this.value)"></div>
  <div class="f"><label>Sunset</label><input class="${D.sunManual?'':'wko'}" value="${sunKnown(D)?clock(D.sunset):''}" onchange="setSunset(${d},this.value)"></div><div class="f"><label>Crew pace (blank = production)</label><input value="${D.crew??''}" placeholder="${P.crew}" onchange="DAYS[${d}].crew=numIn(this.value,null,DAYS[${d}].crew??null);render()"></div></div></div>
  <div class="sec"><h3>This day</h3><div class="g2"><div>Call → wrap<br><b>${clock(l.call)} → ${clock(l.wrap)}</b></div><div>Day length<br><b>${hm(l.wrap-l.call)}</b></div><div>Meal<br><b>${l.meal?clock(l.meal.start):'None'}</b></div><div>Pages<br><b>${pages(l.rows.filter(r=>r.t==='STRIP').reduce((a,r)=>a+pgE8(r),0))}</b></div></div></div>
@@ -1001,7 +998,7 @@ function pickBan(d,i){selB={d,i};selSc=null;selDay=null;render()}
 function insBanT(d,i,t){BOARD[d].splice(i+1,0,{t,label:t==='MOVE'?'COMPANY MOVE':t==='MEAL'?'MEAL':t==='HOLD'?'HOLD':t==='RESET'?'RESET':''});if(t==='HOLD')BOARD[d][i+1].until=null;selB={d,i:i+1};selSc=null;selDay=null;render()}
 
 function banPanel(E,d,i){const r=E.L[d].rows[i],b=BOARD[d][i],bad=E.res.filter(x=>x.st==='FAIL'&&x.day==d&&x.row===b.t);
- return `<div class="phd" style="background:#efede6"><div class="k"><h2>${b.t} banner</h2><button class="x" onclick="selB=null;render()">✕</button></div><div>Day ${d} · ${clock(r.start)} – ${clock(r.end)}</div></div>
+ return `<div class="phd"><div class="k"><h2>${b.t} banner</h2><button class="x" onclick="selB=null;render()">✕</button></div><div>Day ${d} · ${clock(r.start)} – ${clock(r.end)}</div></div>
  <div class="sec"><h3>Banner</h3><div class="g2"><div class="f"><label>Type</label><select onchange="BOARD[${d}][${i}].t=this.value;if(this.value==='HOLD'&&!BOARD[${d}][${i}].until)BOARD[${d}][${i}].until=${Math.round(r.end)};render()">${['PREP','MEAL','MOVE','HOLD','RESET','WRAP','NOTE'].map(t=>`<option ${t===b.t?'selected':''}>${t}</option>`).join('')}</select></div>
  ${b.t==='HOLD'?`<div class="f"><label>Hold until</label><input value="${clock(b.until)}" onchange="setHold(${d},${i},this.value)"></div>`:`<div class="f"><label>Length (h:mm)</label><input value="${hm(r.dur)}" onchange="setBanner(${d},${i},this.value)"></div>`}</div>
  <div class="f" style="margin-top:7px"><label>Text</label><textarea id="bnX" onchange="BOARD[${d}][${i}].label=this.value;render()">${b.label||''}</textarea></div>
@@ -1427,7 +1424,7 @@ const scDates=scs=>scs.map(sc=>{const d=dayOf(dayBoard(),sc);return `<div class=
 const imgSec=(t,o)=>window.GroveImg&&GroveImg.panelSec?GroveImg.panelSec(t,o):'';
 function elPanel(){const e=EL[elSel];const c=ECATS.find(x=>x.name===e.cat)||{fields:[],color:'#111'};const st=statsOf(elScenes(e.id));const P_=`EL['${e.id}']`;
  const story=[...new Set(st.scs.map(sc=>S[sc].story||'—'))];e.cont=e.cont||{};e.rej=e.rej||{};
- return `<div class="phd" style="background:#fff;border-top:6px solid ${c.color}"><div class="k"><h2>${esc(e.name)}</h2><button class="x" onclick="elSel=null;render()">✕</button></div><div>${catTag(e.cat)}${esc(e.cat)}${e.num!=null?' · ID '+e.num:''}${e.lock?' · locked':''}</div></div>
+ return `<div class="phd" style="border-top:6px solid ${c.color}"><div class="k"><h2>${esc(e.name)}</h2><button class="x" onclick="elSel=null;render()">✕</button></div><div>${catTag(e.cat)}${esc(e.cat)}${e.num!=null?' · ID '+e.num:''}${e.lock?' · locked':''}</div></div>
  <div class="sec"><h3>Details</h3><div class="g2"><div class="f"><label>Name</label><input value="${esc(e.name)}" onchange="elRename('${e.id}',this.value)"></div><div class="f"><label>Category</label><select onchange="relink(${P_}.cat,${P_}.name,{name:${P_}.name,cat:this.value});${P_}.cat=this.value;elCat=this.value;Object.keys(S).forEach(syncD);render()">${ECATS.map(x=>`<option ${x.name===e.cat?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
  <div class="f"><label>ID</label><span style="display:flex;gap:6px"><input value="${e.num??''}" style="width:70px" ${e.lock?'disabled':''} onchange="${P_}.num=this.value===''?null:+this.value;render()"><button class="btn sm" onclick="${P_}.lock=!${P_}.lock;render()">${e.lock?'Unlock ID':'Lock ID'}</button></span></div><div class="f"><label>Quantity</label><input value="${e.qty||1}" style="width:70px" onchange="${P_}.qty=+this.value||1;Object.keys(S).forEach(syncD);render()"></div>
  ${c.fields.map(f=>`<div class="f"><label>${esc(f)}</label><input value="${esc((e.f||{})[f]||'')}" onchange="(${P_}.f=${P_}.f||{})['${f}']=this.value;saveSoon()"></div>`).join('')}</div>
@@ -1468,7 +1465,7 @@ function castPanel(){const k=castSel,c=CAST[k];if(!c)return '';const st=statsOf(
  const at=lab=>({t:'people',p:'Roster',f:`.gp-f input|${lab}`,o:{run:['GrovePeople.at',p.id]},title:'People › Roster'});
  const f=(l,v,lab)=>`<div class="f"><label>${l}</label><div class="lfact">${ok?(v?GroveGo.fact(esc(v),at(lab)):GroveGo.fact('Add on the Roster',at(lab),'lfadd')):esc(v||'')}</div></div>`;
  const hc=(()=>{try{const h=GroveShell.handle();return !!h&&h.sensCan&&h.sensCan('contact','v')}catch(x){return false}})();
- return `<div class="phd" style="background:#fff;border-top:6px solid #d92d20"><div class="k"><h2>${castNo(k)} · ${esc(c.ch)}</h2><button class="x" onclick="castSel=null;render()">✕</button></div><div>Cast${c.lock?' · ID locked':''}</div></div>
+ return `<div class="phd" style="border-top:6px solid #d92d20"><div class="k"><h2>${castNo(k)} · ${esc(c.ch)}</h2><button class="x" onclick="castSel=null;render()">✕</button></div><div>Cast${c.lock?' · ID locked':''}</div></div>
  <div class="sec"><h3>Details</h3><div class="g2"><div class="f"><label>Character</label><input value="${esc(c.ch)}" onchange="castRename('${k}',this.value)"></div>${f('Actor',actorOf(k),'Actor')}
  ${hc?f('Agent',GP&&GP.agentOf(p)||oldCt(k).agent,'Agent'):''}<div class="f"><label>ID</label><button class="btn sm" onclick="${P_}.lock=!${P_}.lock;render()">${c.lock?'Unlock ID '+castNo(k):'Lock ID '+castNo(k)}</button></div></div></div>
  ${hc?`<div class="sec"><h3>Private · owners and editors only</h3><div class="g2">${f('Phone',castCt(k).cell,'Cell')}${f('Email',castCt(k).email,'Email')}</div></div>`:''}
@@ -1482,7 +1479,7 @@ function actorOf(k){try{if(window.GrovePeople)return GrovePeople.nameOf(GrovePeo
 function locPanel(){const n=locSel,L=LOCS[n]=LOCS[n]||{};const st=statsOf(locScenes(n));const own=window.GroveOwner?GroveOwner.of(L):{n:L.contact||''};const at=(k,id)=>({t:'loc',p:'Shooting Locations',f:'#gpl-'+(id||k),o:{run:['GrovePeople.pickLoc',n]},title:'Locations'});
  // the place's details and availability live in Locations; this panel shows them (fix-1 1.8, item 4)
  const f=(k,l,v,id)=>`<div class="f"><label>${l}</label><div class="lfact">${v?GroveGo.fact(esc(v),at(k,id)):GroveGo.fact('Add in Locations',at(k,id),'lfadd')}</div></div>`;
- return `<div class="phd" style="background:#fff;border-top:6px solid #3c4650"><div class="k"><h2>${esc(n)}</h2><button class="x" onclick="locSel=null;render()">✕</button></div><div>Location · ${st.scs.length} scene${st.scs.length===1?'':'s'}</div></div>
+ return `<div class="phd" style="border-top:6px solid #3c4650"><div class="k"><h2>${esc(n)}</h2><button class="x" onclick="locSel=null;render()">✕</button></div><div>Location · ${st.scs.length} scene${st.scs.length===1?'':'s'}</div></div>
  <div class="sec"><h3>Details</h3>${f('name','Name',n)}${f('address','Address',L.address)}<div class="g2">${f('contact','Owner',[own.n,own.p,own.em].filter(Boolean).join(' · '),'ownn')}${f('hours','Hours',L.hours)}</div>${f('parking','Parking',L.parking)}${f('notes','Internal notes',L.notes)}</div>
  <div class="sec"><h3>Sets shot here</h3><div>${[...new Set(st.scs.map(sc=>S[sc].set))].map(esc).join('<br>')}</div></div>
  <div class="sec"><h3>Scenes and dates</h3>${scDates(st.scs)}</div>${imgSec('loc',n)}`}
@@ -1600,7 +1597,7 @@ function cmpHTML(A,B,nA,nB){nA=nA||esc(vName(cmpA));nB=nB||esc(vName(cmpB));
  let h=`<div class="csum"><span class="csl">${nB} compared with ${nA}</span><b>${bits.join(' · ')}</b></div>`;window._cmpBits=bits;
  h+=cmpBoards(A,B,moved,nA,nB);
  const card=(title,count,body)=>`<section class="cc"><div class="cch"><h3>${title}</h3><span>${count}</span></div>${body}</section>`;
- const row=(tag,cls,main,mean)=>`<div class="cr"><span class="ctag ${cls}">${tag}</span><div class="cm">${main}${mean?`<div class="cmean">${mean}</div>`:''}</div></div>`;
+ const row=(tag,cls,main,mean)=>`<div class="seqcr"><span class="ctag ${cls}">${tag}</span><div class="cm">${main}${mean?`<div class="cmean">${mean}</div>`:''}</div></div>`;
  h+=`<div class="ccgrid">`;
  h+=card('Checks',`${newP.length} new · ${fixed.length} fixed`,(newP.map(r=>row('New problem','rm',`<b>${esc(r.text)}</b>${r.reason?`<div>${esc(r.reason)}</div>`:''}`,'')).join('')+fixed.map(r=>row('Fixed','add',`<b>${esc(r.text)}</b>`,'')).join(''))||'<div class="cnone">No change in rules or limits.</div>');
  h+=card('Cast to tell',`${people.length} affected`,people.map(p=>`<div class="cperson"><div class="cpw"><b>${p.who}</b><span>${p.days}</span></div>${p.it.map(x=>row(x.tag,x.cls,x.line,'')).join('')}</div>`).join('')||'<div class="cnone">No cast member\'s days or times changed.</div>');
@@ -1894,9 +1891,24 @@ function lys(){if(!P.layouts||!P.layouts.length){let d=null;try{d=JSON.parse(loc
 const curLy=()=>lys()[P.layout];
 const colName=k=>String((COLS.find(c=>c[0]===k)||[,,k])[2]||'Drag handle').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 // rebuild every stripboard table to the chosen layout
-function applyLayout(root,L){L=L||curLy();const idx=Object.fromEntries(COLS.map((c,i)=>[c[0],i]));const order=L.cols.filter(c=>c.on||LOCKC.includes(c.k)).map(c=>idx[c.k]);const W=Object.fromEntries(L.cols.map(c=>[idx[c.k],c.w]));
+/* the Board always shows every column: when the page is narrower than the layout (a side panel is open, or a small laptop), the columns
+   tighten, then pair up in one cell, as the approved Schedule draws them. Nothing hides behind the panel. A phone is left as it is */
+const BDMIN={hd:24,sc:42,ie:38,dn:70,syn:200,loc:86,pg:44,cast:42,bg:32,es:52,blk:76,adj:52,dur:58,st:68,en:68};
+const BDPAIR=[['en','st'],['ie','dn'],['bg','cast'],['loc','syn'],['adj','es']];
+let bdAvail=0;
+function bdRoom(){const m=document.getElementById('main');if(!m||innerWidth<=700||!m.clientWidth)return 0;const c=getComputedStyle(m);return Math.floor((m.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-2)/(parseFloat(m.style.getPropertyValue('--bz')||c.getPropertyValue('--bz'))||1))}
+function bdTight(root,L){const av=bdAvail=bdRoom();if(!av||!(page==='Schedule'&&schTab==='Board'))return L;const on=k=>L.cols.some(c=>c.k===k&&(c.on||LOCKC.includes(k)));const wide=c=>c.w||(c.k==='syn'?260:90);
+ const live=()=>L.cols.filter(c=>on(c.k)&&!off.has(c.k));const off=new Set();if(live().reduce((a,c)=>a+wide(c),0)+4<=av)return L;
+ const need=()=>live().reduce((a,c)=>a+Math.min(BDMIN[c.k]||60,wide(c)),0)+4;const pairs=[];
+ for(const [a,b] of BDPAIR){if(need()<=av)break;if(!on(a)||!on(b))continue;off.add(a);pairs.push([a,b])}
+ // what is left over goes back to the columns, the synopsis first
+ const R=live(),spare=Math.max(0,av-need()),f=Math.min(.35,spare/Math.max(1,R.reduce((a,c)=>a+Math.max(0,wide(c)-(BDMIN[c.k]||60)),0)));
+ const ix=Object.fromEntries(COLS.map((c,i)=>[c[0],i]));root.querySelectorAll('table.bd').forEach(t=>{t.classList.add('bdt');t.querySelectorAll('tr').forEach(tr=>{const map=[];let pos=0;for(const c of tr.children){const n=c.colSpan||1;for(let k=0;k<n;k++)map[pos+k]=n===1?c:null;pos+=n}if(pos!==COLS.length)return;
+   for(const [a,b] of pairs){const x=map[ix[a]],y=map[ix[b]];if(!x||!y||!x.innerHTML.trim())continue;const d=document.createElement('div');d.className='bd2 bd2-'+a;if(a==='bg'&&tr.classList.contains('strip')){if(/^[—\s]*$/.test(x.textContent))continue;d.append('BG ')}if(a==='adj'&&/^[—\s]*$/.test(x.textContent)&&tr.classList.contains('strip'))d.classList.add('nil');while(x.firstChild)d.append(x.firstChild);if(a==='ie'||(a==='bg'&&0))y.prepend(d);else y.append(d)}})});
+ return {name:L.name,castNames:L.castNames,cols:L.cols.map(c=>({...c,on:c.on&&!off.has(c.k),w:c.k==='syn'?null:Math.round(Math.min(BDMIN[c.k]||60,wide(c))+Math.max(0,wide(c)-(BDMIN[c.k]||60))*f)}))}}
+function applyLayout(root,L){L=bdTight(root,L||curLy());const idx=Object.fromEntries(COLS.map((c,i)=>[c[0],i]));const order=L.cols.filter(c=>c.on||LOCKC.includes(c.k)).map(c=>idx[c.k]);const W=Object.fromEntries(L.cols.map(c=>[idx[c.k],c.w]));
  const full=COLS.every((c,i)=>order[i]===i)&&order.length===COLS.length&&L.cols.every(c=>(c.w||null)===(COLS[idx[c.k]][1]||null));if(full)return;
- const tot=order.reduce((a,i)=>a+(W[i]||(COLS[i][0]==='syn'?260:90)),0)+4;root.querySelectorAll('table.bd').forEach(t=>{t.style.width=`max(100%,${tot}px)`;const pb=t.closest('.dayblock,.bonebox');if(pb)pb.style.minWidth=tot+2+'px';const cg=t.querySelector('colgroup');if(cg)cg.innerHTML=order.map(i=>W[i]?`<col style="width:${W[i]}px">`:'<col>').join('');
+ const tot=order.reduce((a,i)=>a+(W[i]||(COLS[i][0]==='syn'?(L.cols.some(c=>c.k==='syn')&&bdAvail&&root===main&&page==='Schedule'?BDMIN.syn:260):90)),0)+4;root.querySelectorAll('table.bd').forEach(t=>{t.style.width=`max(100%,${tot}px)`;const pb=t.closest('.dayblock,.bonebox');if(pb)pb.style.minWidth=tot+2+'px';const cg=t.querySelector('colgroup');if(cg)cg.innerHTML=order.map(i=>W[i]?`<col style="width:${W[i]}px">`:'<col>').join('');
   const EST=['es','esh','blk'];const isE=i=>EST.includes(COLS[i][0]);
   t.querySelectorAll('tr.gh').forEach(tr=>{const runs=[];let k=0;while(k<order.length){const e=isE(order[k]);let j=k;while(j<order.length&&isE(order[j])===e)j++;runs.push([e,j-k]);k=j}
    if(!runs.some(r=>r[0]&&r[1]>1)){t.classList.add('nogh');tr.remove();return}tr.innerHTML=runs.map(([e,n])=>e?`<th colspan="${n}" class="grp">Estimate</th>`:`<th colspan="${n}"></th>`).join('');tr.dataset.done=1});
@@ -2016,7 +2028,7 @@ function closeInfo(){const m=document.getElementById('infop');if(m)m.remove();do
 let castKeyOpen=false;
 function castCell(list){const names=(curLy&&curLy()||{}).castNames;return list.slice().sort(castCmp).map(c=>{const k=CAST[c];if(!k)return c;const n=castNo(c),t=`${n} · ${k.ch}`;return `<span class="cid" data-tip="${esc(t)}">${names?esc(k.ch):n}</span>`}).join(', ')}
 function castKeyHTML(){const L=window._E?window._E.L:{};const ct=castTimes(L);const ks=castKs();
- return `<div class="phd" style="background:#fff;border-top:6px solid #d92d20"><div class="k"><h2>Cast</h2><button class="x" onclick="castKeyOpen=false;render()">✕</button></div><div>${ks.length} cast member${ks.length===1?'':'s'}</div></div>
+ return `<div class="phd" style="border-top:6px solid #d92d20"><div class="k"><h2>Cast</h2><button class="x" onclick="castKeyOpen=false;render()">✕</button></div><div>${ks.length} cast member${ks.length===1?'':'s'}</div></div>
  <div class="sec"><table class="sdt ckt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Days</th></tr></thead><tbody>${ks.map(k=>{const days=Object.keys(ct).filter(d=>ct[d][k]).map(Number).sort((a,b)=>a-b);return `<tr onclick="castKeyOpen=false;page='Elements';elTab='Cast';castSel='${k}';render()" style="cursor:pointer"><td><b>${castNo(k)}</b></td><td><b>${esc(CAST[k].ch)}</b></td><td>${esc(actorOf(k))}</td><td>${days.length?days.join(', '):'—'}</td></tr>`}).join('')}</tbody></table><div class="why" style="margin-top:8px">Click a row to open their Cast record.</div></div>`}
 {const _rp=renderPanel;renderPanel=function(E){if(page==='Schedule'&&castKeyOpen&&!selSc&&!selDay&&!selB){panel.classList.add('open');document.getElementById('pp').innerHTML=castKeyHTML();return}if(selSc||selDay||selB)castKeyOpen=false;_rp(E)}}
 
@@ -2577,7 +2589,7 @@ async function pushAcct(id,full){try{const col=CFAccount.collection('board');if(
  catch(e){setSave('Saved on this device · account save failed')}}
 async function acctList(){try{const col=CFAccount.collection('board');if(!col)return [];const q=await col.where('kind','==','m').get();return q.docs.map(d=>Object.assign({id:d.id.slice(2)},d.data())).filter(x=>!x.deleted)}catch(e){return []}}
 async function acctGet(id){const col=CFAccount.collection('board');const m=await col.doc('m_'+id).get();if(!m.exists)return null;let j='';for(let k=0;k<(m.data().n||0);k++){const c=await col.doc('p_'+id+'_'+k).get();if(!c.exists)return null;j+=c.data().json}return JSON.parse(j)}
-function setSave(t){const e=document.getElementById('saveSt');if(e)e.textContent=t}
+function setSave(t){const e=document.getElementById('saveSt');if(!e)return;if(window.GroveShell&&GroveShell.saveMark)GroveShell.saveMark(t);else e.textContent=t}
 function openProd(rec,quiet){if(window.GroveHome)GroveHome.hide();SCN=null;WORK=null;PROD=rec.prod;loadState(rec.st);cmpA='current';cmpB=null;setTimeout(resetUndo,0);lastSaved=JSON.stringify(rec);LSset('bb.last',PROD.id);document.querySelector('.wrap').hidden=false;home.hidden=true;page=Object.keys(S).length?'Schedule':'Scene Data';
  // opened by a tool: the tool draws its own page next, so only what opening works out is done here (nothing is drawn twice)
  if(quiet){if(window.GroveCache)GroveCache.gen++;applyBanVars();const E=window._E=evaluate(BOARD);if(window.seqFlow&&seqFlow(E)){window._flowed=1;window._E=evaluate(BOARD)}}else render();setSave(ACCT?'Saved to your account':'Saved on this device')}
@@ -2747,5 +2759,5 @@ boot();
 <script src="grove-keep.js"></script>
 <script src="grove-keys.js"></script>
 <script src="grove-toolkeys.js"></script><script src="grove-grid.js"></script><script>GroveLoad.at('grove-bbkeys.js')</script><script src="grove-morekeys.js"></script>
-<script src="grove-look.js"></script><script src="grove-phone.js"></script>
+<script src="grove-side.js"></script><script src="grove-look.js"></script><script src="grove-phone.js"></script>
 </body></html>

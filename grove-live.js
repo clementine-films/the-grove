@@ -814,13 +814,8 @@
 .lv-uh{margin:14px 12px 4px;font-weight:900;font-size:11px;text-transform:capitalize}
 .lv-urow{margin:0 12px;background:#fff;border-bottom:1px solid #e4ddd0;padding:9px 10px;display:flex;align-items:center;gap:8px;font-size:13px}.lv-urow b{font-size:15px;min-width:36px}.lv-ua{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv-ut{font-weight:700;white-space:nowrap}
 .lv-urow.ban{background:#e7e2d8;font-weight:900;font-size:12px;justify-content:space-between}
-@media(max-width:759px){body.lv-on .wrap{grid-template-columns:0 1fr auto}body.lv-on .wrap .side{overflow:hidden;border:0;padding:0}
-  body.lv-on .wrap.collapsed{grid-template-columns:184px 1fr auto}body.lv-on .wrap.collapsed .side{overflow:auto;border-right:1px solid #e4ddd0;padding:10px 0}
+@media(max-width:759px){
   body.lv-on #gStgRow{display:none}
-  body.lv-on .gtop{flex-wrap:nowrap;overflow:hidden;padding-top:6px;padding-bottom:6px;min-height:0}
-  body.lv-on .gtop .r>*:not(:last-child):not(.gback),body.lv-on .gtop .gnyu,body.lv-on .gtop .vo{display:none}
-  body.lv-on .gtop .mk{font-size:0;gap:0}body.lv-on .gtop .gcr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:13px}
-  body.lv-on .gtop .gsl,body.lv-on .gtop span.gcr{display:none}body.lv-on .gtop a.gcr{margin-left:8px;color:#fff}
   body.lv-on #main{padding:0}
   .lv-wrap{padding:16px 12px 60px}.lv-wrap.lv-phone{padding:0 0 60px}}
 .lv-lt{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;margin-left:8px;vertical-align:middle}.lv-lt b{font:900 14px Lato,sans-serif;color:#bd5103}
