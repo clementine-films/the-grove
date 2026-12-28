@@ -582,7 +582,7 @@
     take,
     // P34: a signed paper kept elsewhere (Drive, email) is linked instead, and clears the gap the same way
     async linkIt(key){if(!canEdit())return;const v=await GroveAsk.text('Link to the Signed Paper','','Paste a Drive or other link');const u=String(v||'').trim();if(!u)return;if(!/^https?:\/\//i.test(u)){toast('Paste a full link that starts with https://');return}H().put('rtx~'+key,{t:'rtx',ar:'rights',w:['rights'],d:{link:u,n:'Signed · kept elsewhere',at:Date.now()}});soon()},
-    view(key){const f=fileRec(key);if(!f)return;if(!f.u&&f.link){window.open(f.link,'_blank','noopener');return}const m=(f.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(f.u),m)},
+    view(key){const f=fileRec(key);if(!f)return;if(!f.u&&f.link){window.open(f.link,'_blank','noopener');return}const m=(f.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(f.u),m,f.n)},
     unfile(key,b){if(!conf(b))return;const h=H();if(h&&canEdit()){h.remove('rtx~'+key);soon()}},
     print(k){return GrovePrint.job(()=>k==='idx'?0:prep()).then(()=>GrovePrint.print(src(k)))},prep,_facts:facts,missing:()=>missing(),
     binder,binderFiles,indexPdf,

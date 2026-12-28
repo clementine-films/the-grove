@@ -320,7 +320,7 @@
       <details ${r.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.rset('${id}','note',this.value)">${e(r.note||'')}</textarea></details>
       ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveClear.rset('${id}','nn',${r.nn?'false':'true'})">${r.nn?'Needed again':'Not needed'}</button></div>`:''}</div>`}
   function prSet(kind,k,v){if(!canEdit())return;const cur=get('clr~prole')||{id:'clr~prole',st:1,at:Date.now(),kind:'prole'};cur.kind='prole';const pr=Object.assign({c:{},t:{}},cur.pr||{});pr[kind]=Object.assign({},pr[kind]||{});if(kind==='c'){if(v)pr.c[k]=1;else delete pr.c[k]}else pr.t[k]=String(v||'').trim();cur.pr=pr;put('clr',cur);render()}
-  async function prPdf(dl){const r=allRows().find(x=>x.id==='clr~prole');if(!r||!window.GroveRights)return;try{const b=await GroveRights.prolePdf(r);if(dl)GroveForms.save(b,fileName('Producer Role'));else GroveForms.show(b)}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
+  async function prPdf(dl){const r=allRows().find(x=>x.id==='clr~prole');if(!r||!window.GroveRights)return;try{const b=await GroveRights.prolePdf(r);if(dl)GroveForms.save(b,fileName('Producer Role'));else GroveForms.show(b,'',fileName('Producer Role'))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
   const locOf=id=>{const r=id.startsWith('clr~loc~')&&allRows().find(x=>x.id===id);return r?r.loc:''};
   const locRel=(id,st)=>{const n=locOf(id);if(n)try{GrovePeople.locSet(n,'rel',st===3?'Signed':st===2?'Sent':'');if(isNYU()&&window.GrovePB&&GrovePB.laSet)GrovePB.laSet(n,st)}catch(x){console.error(x)}};
   // CR7: the credit a memo was sent with is what was promised, whatever People says later
@@ -330,7 +330,7 @@
     else if(k==='as2'){cur.as2=+v;if(+v===3&&!cur.ao)cur.ao=today();if(+v<3)delete cur.ao}
     else if(k==='nn'){cur.nn=!!v}else cur[k]=v;put('clr',cur);render()}
   function rf2(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};cur.f=Object.assign({},cur.f||{});cur.f[k]=v;put('clr',cur);render()}
-  async function rpdf(id,dl){const r=allRows().find(x=>x.id===id);const f=r&&rForm(r);if(!f)return;try{if(r.loc&&window.GroveCosts&&GroveCosts.ready)await GroveCosts.ready();const b=await GroveForms.make(f,valsFor(r),{sig:r.sig});const nm=fileName(f.n+'_'+r.n);if(dl)GroveForms.save(b,nm);else GroveForms.show(b)}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
+  async function rpdf(id,dl){const r=allRows().find(x=>x.id===id);const f=r&&rForm(r);if(!f)return;try{if(r.loc&&window.GroveCosts&&GroveCosts.ready)await GroveCosts.ready();const b=await GroveForms.make(f,valsFor(r),{sig:r.sig});const nm=fileName(f.n+'_'+r.n);if(dl)GroveForms.save(b,nm);else GroveForms.show(b,'',nm)}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
   const fileName=l=>{try{return groveFile(l)}catch(x){return (title()?title()+'_':'')+l}};
 
   // a signed copy (or a clearance's paper): small files are kept; anything bigger is linked
@@ -341,7 +341,7 @@
     busy[bk]=false;h.put(key,{t:'clx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});
     if(id.startsWith('clr~')){const cur=get(id)||{id,at:Date.now()};if(pre==='cla~'){cur.as2=3;if(!cur.ao)cur.ao=today();put('clr',cur);render();h.flush();return}if(id.startsWith('clr~dm~'))cur.kind='deal';cur.st=3;cur.nn=false;memoCr(id,cur);if(!cur.so)cur.so=today();if(!cur.on)cur.on=today();if(id.startsWith('clr~loc~'))cur.kind='loc';put('clr',cur);locRel(id,3)}render();h.flush()}
   function upload(id,pre){if(!canEdit())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf,image/*';i.onchange=()=>take(id,i.files&&i.files[0],pre);i.click()}
-  function viewFile(key){const h=H();const r=h&&h.get(key);if(!r||!r.d||!r.d.u)return;const m=(r.d.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(r.d.u),m)}
+  function viewFile(key){const h=H();const r=h&&h.get(key);if(!r||!r.d||!r.d.u)return;const m=(r.d.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(r.d.u),m,r.d.n)}
 
   // ---------- clearances
   // rec 123: a licence's end is a date (untilD) or No End (noEnd). Words typed before it was a date (until) are kept: they count until
@@ -873,7 +873,7 @@
       const dest=f=>bk?({t:'clear',p:'Production Book',o:{run:['GrovePB.goItem',bk.id]},title:'Release · Production Book, Folder 5'}):({t:'clear',p:'Releases',f,o:{run:['GroveClear.rpick',id]},title:'Release · Clearances'});
       return {st,txt:st===0?'Not needed':[RST[st-1],at?md(at):''].filter(Boolean).join(' · '),kept:r.kept||(bk&&st===3?'Production Book · 5 Personnel':''),link:r.link||'',miss:st===3||st===0?'No':'Yes',
         dest:dest('.clp .steps button'),keptDest:dest(`.clp input[onchange*="'kept'"]`)}},
-    viewImg(id){const r=H().get('img~'+id);if(r&&r.d&&r.d.u)GroveForms.show(GroveForms.fromB64(r.d.u),(r.d.u.match(/^data:([^;]+)/)||[])[1]||'image/jpeg')},
+    viewImg(id){const r=H().get('img~'+id);if(r&&r.d&&r.d.u)GroveForms.show(GroveForms.fromB64(r.d.u),(r.d.u.match(/^data:([^;]+)/)||[])[1]||'image/jpeg',r.d.n)},
     dropFile(id,pre){const h=H();if(!canEdit())return;h.remove((pre||'clx~')+id.slice(4));render()},
     addBg(name){if(!canEdit())return;
       // a walk-on joins Casting's list (on today's shoot day when today is one); the release is kept here
@@ -975,7 +975,7 @@
     dsecAdd(id){const f=get(id);if(!f||!f.doc||!canEdit())return;const S=(f.doc.secs||[]).concat([{h:'New section',items:[],sign:''}]);f.doc=Object.assign({},f.doc,{secs:S});open.set('d:'+id+':'+(S.length-1),true);put('clf',f);saveMine(id);render()},
     dsecDel(id,i,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove? Click again';return}const f=get(id);if(!f||!f.doc||!canEdit())return;f.doc=Object.assign({},f.doc,{secs:(f.doc.secs||[]).filter((_,j)=>j!==i)});put('clf',f);saveMine(id);render()},
     fremove(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);fsel=null;render()}},
-    async fprev(id){const f=get(id);if(!f)return;const who=allRows().find(r=>r.id===fas);try{GroveForms.show(await GroveForms.make(f,who?valsFor(who):prodVals()))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
+    async fprev(id){const f=get(id);if(!f)return;const who=allRows().find(r=>r.id===fas);try{GroveForms.show(await GroveForms.make(f,who?valsFor(who):prodVals()),'',fileName(f.n))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
     ftab(t){fTab=t==='bring'?'bring':'all';render()},
     ftick(id,on){if(on)fTick.add(id);else fTick.delete(id);render()},
     fcat(id,cat){const f=get(id);if(!f||!canEdit())return;if(cat)f.cat=cat;else delete f.cat;put('clf',f);render()},
@@ -991,7 +991,7 @@
       put('clf',{id,at:Date.now(),n:'Packet · '+order.map(f=>f.n).join(' + ').slice(0,60),kind:'other',pack:{parts:[...new Set(parts)]}});fTick.clear();fsel=id;render()},
     fpart(id,i,dir){const f=get(id);if(!f||!f.pack||!canEdit()||f.pack.frozen)return;const L=(f.pack.parts||[]).slice();if(!dir)L.splice(i,1);else{const j=i+dir;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}f.pack=Object.assign({},f.pack,{parts:L});put('clf',f);render()},
     fpartAdd(id,v){const f=get(id);if(!f||!f.pack||!v||!canEdit())return;f.pack=Object.assign({},f.pack,{parts:(f.pack.parts||[]).concat([v])});put('clf',f);render()},
-    async fpack(id,dl){const f=get(id);if(!f||!f.pack)return;const B=expand([{form:f,n:1}]);if(!B.length){toast('Add forms to this packet first.');return}try{const b=await GroveForms.blank(B,prodVals());if(dl)GroveForms.save(b,fileName(f.n));else GroveForms.show(b)}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
+    async fpack(id,dl){const f=get(id);if(!f||!f.pack)return;const B=expand([{form:f,n:1}]);if(!B.length){toast('Add forms to this packet first.');return}try{const b=await GroveForms.blank(B,prodVals());if(dl)GroveForms.save(b,fileName(f.n));else GroveForms.show(b,'',fileName(f.n))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
     async ffreeze(id,on){const f=get(id);if(!f||!f.pack||!canEdit())return;if(!on){f.pack=Object.assign({},f.pack);delete f.pack.frozen;put('clf',f);render();return}
       try{const b=await GroveForms.blank(expand([{form:Object.assign({},f,{pack:Object.assign({},f.pack,{frozen:null})}),n:1}]),prodVals());if(b.length>700000){toast('This packet is over 700 KB, too big to keep frozen. It stays live.');return}f.pack=Object.assign({},f.pack,{frozen:{u:'data:application/pdf;base64,'+GroveForms.toB64(b),at:Date.now()}});put('clf',f);render()}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
     fbringAdd(d){if(!canEdit())return;const fid=(document.getElementById('clBrF')||{}).value;if(!fid)return;const n=Math.max(0,parseInt((document.getElementById('clBrN')||{}).value,10)||1);const every=(document.getElementById('clBrE')||{}).checked;const c=cfg();

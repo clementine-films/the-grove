@@ -697,7 +697,7 @@
     upload(k){if(!canEdit())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf,image/*';i.onchange=()=>take(k,i.files&&i.files[0]);i.click()},
     take,
     async linkIt(k){if(!canEdit())return;const u=await GroveForms.askLink();if(!u)return;const h=H();h.put('dlx~'+k,{t:'dlx',ar:'deliv',w:['deliv'],d:{link:u,n:'Kept elsewhere',at:Date.now()}});if(UP.includes(k)){const o=rec();o.pw[k]='hand';put(o)}soon()},
-    view(k){const f=fileRec(k);if(!f)return;if(!f.u){if(f.link)window.open(f.link,'_blank','noopener');return}const m=(f.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(f.u),m)},
+    view(k){const f=fileRec(k);if(!f)return;if(!f.u){if(f.link)window.open(f.link,'_blank','noopener');return}const m=(f.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(f.u),m,f.n)},
     unfile(k,b){if(!conf(b))return;const h=H();if(h&&canEdit()){h.remove('dlx~'+k);if(UP.includes(k))mut(o=>{o.pw[k]='need'});soon()}},
     // press kit
     wc:(v,k)=>wcH(v,k),

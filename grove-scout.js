@@ -502,5 +502,7 @@
       for(const t of o.techs||[]){const d=Object.assign({},t);const id=d.id;delete d.id;P(id,'tscout',d)}if(o.cfg)P('scoutcfg','scoutcfg',o.cfg);
       if(o.pq)h.put('pwrq',{t:'pwrq',ar:'base',w:['loc','seq'],d:{q:o.pq}})}};
   // the Production Book's Location Photos fill from here
+  // the pictures on a place's Breaker box line (the Production Book's Breaker Panel Photo)
+  GroveScout.panelPh=n=>{try{return [...new Set(scands().filter(c=>c.stage!=='Dropped'&&(c.loc||c.name)===n).flatMap(c=>lines(c,'power').filter(l=>/^breaker box$/i.test(l.l||'')).flatMap(l=>l.ph||[])))].filter(id=>window.GroveImg&&GroveImg.has(id))}catch(x){return []}};
   GroveScout.photosOf=n=>{try{return scands().filter(c=>c.stage!=='Dropped'&&(c.loc||c.name)===n).flatMap(photos)}catch(x){return []}};
 })();

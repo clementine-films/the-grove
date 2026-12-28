@@ -122,7 +122,7 @@ export default async function(page,ok,shot,errs){
   await E(()=>go('Releases'));await W(500);t=await txt();ok('Releases no longer lists NYU releases or deal memos',!/Crew Deal Memos/.test(t)&&!(await E(()=>[...document.querySelectorAll('.cl-g summary b')].some(b=>b.textContent==='Cast'))));
   await book();
   // ---- Producer Hat: only open deadline items, each opening the Book at that item
-  const holds=await E(()=>GrovePB.holds().map(h=>h.id));ok('Producer Hat reads only open deadline items',holds.length>0&&holds.every(id=>/^adv\||mloc|mven|csi\||ssf|pick|irm3|tpb|^F5\|nr/.test(id)),holds);
+  const holds=await E(()=>GrovePB.holds().map(h=>h.id));ok('Producer Hat reads only open deadline items',holds.length>0&&holds.every(id=>/^adv\||mloc|mven|csi\||ssf|pick|irm3|tpb|vab|^F5\|(nr|ia|saga)/.test(id)),holds);
   await E(()=>GroveShell.tool('budget'));await W(1000);await E(()=>GrovePB.goItem('F4|csi|Bowery Grip & Electric'));await W(1500);
   ok('the link opens the Book at that item',await E(()=>{const el=document.querySelector('[data-it="F4|csi|Bowery Grip & Electric"]');if(!el)return false;const r=el.getBoundingClientRect();return r.top>=0&&r.top<innerHeight&&el.closest('details').open}));
   // ---- Fill screens

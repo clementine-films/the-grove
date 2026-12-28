@@ -272,7 +272,26 @@ const ui=`
 {const st=document.createElement('style');st.textContent=ui;document.head.appendChild(st)}
 
 const mut=f=>K().mutCfg(c=>{c.sides=Object.assign({},c.sides||{});f(c.sides)});
-window.GroveSides={page,fill,build,sets,dayScenes,pageMap,REVS,
+/* CR40: the whole script as a PDF of real text, for NYU's Production Book: a dated cover, then Script Desk's pages at its positions, scene numbers in
+   both margins. Null when no script is held */
+async function scriptPdf(){const TT=title().replace(/^Sample · /,'');const M=pageMap();const all=Object.keys(S).filter(k=>S[k]).sort(cmp),live=all.filter(k=>!S[k].cut);
+  // an omitted scene keeps its number, after the scene before it
+  for(const k of all.filter(k=>S[k].cut&&!live.some(x=>scBase(x)===scBase(k)))){const pv=all.slice(0,all.indexOf(k)).reverse().map(canon).find(x=>[...M.values()].some(l=>l.some(c=>c.sc===x)));const ls=[...M.values()].filter(l=>l.some(c=>c.sc===pv)).pop();if(!ls)continue;ls.splice(ls.map(c=>c.sc).lastIndexOf(pv)+1,0,{sc:k,pg:'',a:0,b:0,L:[{k:'slug',t:'OMITTED'}]})}
+  const L=await GroveForms.lib();const keys=[...M.keys()];if(!keys.length)return null;const doc=await L.PDFDocument.create();
+  const fr=await doc.embedFont(L.StandardFonts.Courier),fb=await doc.embedFont(L.StandardFonts.CourierBold);const blk=L.rgb(0,0,0);
+  const okCh=new Map();const clean=s=>[...String(s).replace(/[\u00a0\u2000-\u200a]/g,' ').replace(/[\u200b-\u200d\ufeff\u0000-\u001f]/g,'').replace(/[\u2010\u2011]/g,'-').normalize('NFC')].map(c=>{if(!okCh.has(c)){let v=c;try{fr.encodeText(c)}catch(x){v=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'');try{fr.encodeText(v)}catch(z){v='?'}}okCh.set(c,v)}return okCh.get(c)}).join('');
+  const put=(pg,t,x,y,o)=>{o=o||{};t=clean(t);const f=o.b?fb:fr,sz=o.sz||12,w=f.widthOfTextAtSize(t,sz);pg.drawText(t,{x:o.r?x-w:o.c?x-w/2:x,y:792-y,size:sz,font:f,color:blk})};
+  // the cover: title, writer, draft and the date it was last revised
+  const cv=doc.addPage([612,792]);const T=wrapTok(TT.toUpperCase(),44);let y=300;for(const ln of T){put(cv,ln.toks.map(k=>TT.toUpperCase().substr(k.o,k.l)).join(' '),306,y,{c:1,b:1,sz:14});y+=20}
+  let wr=[];try{wr=[...new Set(GrovePeople.crewRoles().filter(x=>/\bwriter\b|screenplay/i.test(x.r.title||'')).map(x=>GrovePeople.creditName(x.p)).filter(Boolean))]}catch(x){}
+  if(wr.length){y+=24;put(cv,'Written by',306,y,{c:1});y+=24;put(cv,wr.join(' & '),306,y,{c:1})}
+  const d=GrovePB.scriptDate();const df=draft();y=690;if(df){put(cv,df,72,y);y+=16}if(d)put(cv,'Last Revised '+GroveDates.D0(d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),72,y);
+  const seen=new Set();for(const k of keys)split(layout(M.get(k))).forEach((els,part)=>{const pg=doc.addPage([612,792]);if(!/^sc/.test(k))put(pg,k+(part?' cont.':'.'),540,46,{r:1});
+    for(const el of els){el.lines.forEach((ln,j)=>{const t=ln.toks.map(tk=>el.l.t.substr(tk.o,tk.l)).join(' ');if(!t)return;const yy=72+(el.row+j)*12+10;if(el.t==='tr')put(pg,t,PX.tr,yy,{r:1});else put(pg,t,PX[el.t]||108,yy,{b:el.t==='h'})});
+      // the script's own number, once: a scene kept here in parts is one scene on NYU's copy
+      const nm=typeof scBase==='function'?scBase(el.sc):nameOn(el.sc);if(el.first&&!seen.has(nm)){seen.add(nm);const yy=72+el.row*12+10;put(pg,nm,96,yy,{r:1,b:1});if(el.t==='h')put(pg,nm,552,yy,{b:1})}}});
+  doc.setTitle(clean(TT+' · Final Script'));return new Uint8Array(await doc.save())}
+window.GroveSides={scriptPdf,page,fill,build,sets,dayScenes,pageMap,REVS,
   set(k,v){mut(s=>{s[k]=v})},
   on(id,v){mut(s=>{s.on=Object.assign({},s.on||{},{[id]:!!v})})},
   n(id,v){mut(s=>{s.n=Object.assign({},s.n||{},{[id]:Math.max(1,Math.min(50,parseInt(v,10)||1))})})},

@@ -34,6 +34,9 @@
   function feeOf(n){if(!see('money'))return '';load('money');const f=fee(n),v=num(f.r);return v==null?'':$$(v)+(f.per==='Day'?' a day':'')}
   // the same fee as a number, for what a change of place does to the budget (HB45); null when none is typed
   function siteFee(n){if(!see('money'))return null;load('money');const f=fee(n),v=num(f.r);return v==null?null:{v,per:f.per==='Day'?'Day':'Flat'}}
+  // the fee typed on its agreement (CR61): "$1,500", "500 a day". True when it was an amount and is saved in Locations
+  function setFee(n,v){if(!can('money'))return false;const t=String(v??'').trim();const m=/^\$?\s*([\d,]+(?:\.\d{1,2})?)\s*(flat|a day|per day|\/\s*day)?$/i.exec(t);const h=H();if(!h||t&&!m)return false;if(!h._sensOn.money)return false;
+    const o=fee(n);if(!t)delete o.r;else{o.r=num(m[1].replace(/,/g,''));if(m[2])o.per=/flat/i.test(m[2])?'Flat':'Day'}h.sensPut('locf~'+enc(n),'money',o);return true}
   const ready=async()=>{const h=H();if(h&&see('money')&&!h._sensOn.money)try{await h.sensLoad('money')}catch(x){}};
   function offerFor(pid){const h=H();if(!h||!see('pay'))return null;for(const r of h.all('cand')){if(!r.d||r.d.pid!==pid)continue;const o=off(r.id);if(num(o.r)!=null)return Object.assign({cid:r.id,n:r.d.name||''},o)}return null}
   const lineSrc=(L,key)=>{for(const a in L.A||{})for(const r of L.A[a])if(r.src===key)return [a,r];return null};
@@ -75,7 +78,7 @@
   function set(id,kind,cur,k,v){if(!can(kind))return;const o=Object.assign({},cur);if(k==='r'){const x=num(v);if(x==null)delete o.r;else o.r=x}else o[k]=v;H().sensPut(id,kind,o);if(typeof render==='function')render()}
   // on a phone each waiting change is a card: what it is, where it goes, then its buttons
   const css=document.createElement('style');css.textContent='.bb-incw{display:contents}@media(max-width:700px){.bb-incw table{display:block;width:100%}.bb-incw tbody{display:block}.bb-incw thead{display:none}.bb-incw tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px;border-bottom:1.5px solid #111}.bb-incw tbody td{border:0!important;padding:0!important;width:auto!important;max-width:100%;text-align:left!important}.bb-incw tbody td:empty{display:none}.bb-incw tbody td:has(select){flex:1 0 100%}.bb-incw tbody td select{max-width:none!important;width:100%}.bb-incw tbody td:last-child:has(button){flex:1 0 100%;white-space:normal!important}}';document.head.appendChild(css);
-  window.GroveCosts={feeOf,siteFee,ready,n,html,waiting,found,pick(k,v){pick[k]=v},acc(k){decide([k],'a')},deny(k){decide([k],'d')},all(){decide(waiting().map(w=>w.key),'a')},
+  window.GroveCosts={setFee,feeOf,siteFee,ready,n,html,waiting,found,pick(k,v){pick[k]=v},acc(k){decide([k],'a')},deny(k){decide([k],'d')},all(){decide(waiting().map(w=>w.key),'a')},
     feeHTML,offHTML,fee(name,k,v){set('locf~'+enc(name),'money',fee(name),k,v)},offer(id,k,v){set('coff~'+id,'pay',off(id),k,v)},
     renamed(a,b){const h=H();if(!h||!h._sens.has('locf~'+enc(a)))return;const d=h.sens('locf~'+enc(a));if(d&&h.sens('locf~'+enc(b))==null){h.sensPut('locf~'+enc(b),'money',Object.assign({},d));h.sensPut('locf~'+enc(a),'money',{})}
       try{const bb=B().BB();for(const v of bb.vers||[]){if(v.locked)continue;const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;const o=JSON.parse(JSON.stringify(L));const hit=lineSrc(o,'loc:'+a);if(hit){hit[1].src='loc:'+b;if(hit[1].d===a+' · Site Fee')hit[1].d=b+' · Site Fee';h.sensPut('bbl~'+v.id,'money',o)}}}catch(x){}}};

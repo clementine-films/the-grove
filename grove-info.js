@@ -133,7 +133,7 @@
     if(/^#[0-9a-f]{6}$/i.test(c.theme||''))theme=c.theme;
     const head=kind==='aud'?'Audition Form':(kind==='cast'?'Cast':'Crew')+' Information Form';const sub=[title(),dir?'Director: '+dir:'',dates].filter(Boolean).join('  ·  ');
     try{const b=await GroveForms.infoPdf(qsOf(c,kind),{head,title:title(),sub,theme,kind,pid:pid||'',vals:known(pid),mark:markOf(c)});
-      const nm=(title()?title()+'_':'')+head+(P?'_'+P.n:'');if(dl){GroveForms.save(b,nm);if(isC(pid)){if(canEdit()&&!GC().fmark(pid).on){GC().fmark(pid,{on:today()});render()}}else if(P&&canEdit()&&stOf(c,pid)===1){c.st[pid]=Object.assign({},c.st[pid]||{},{st:2,on:today()});putCfg(c);render()}}else GroveForms.show(b)}
+      const nm=(title()?title()+'_':'')+head+(P?'_'+P.n:'');if(dl){GroveForms.save(b,nm);if(isC(pid)){if(canEdit()&&!GC().fmark(pid).on){GC().fmark(pid,{on:today()});render()}}else if(P&&canEdit()&&stOf(c,pid)===1){c.st[pid]=Object.assign({},c.st[pid]||{},{st:2,on:today()});putCfg(c);render()}}else GroveForms.show(b,'',nm)}
     catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
 
   // a returned PDF: read the answers, keep them, and let her accept the ones that go into the person's record

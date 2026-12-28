@@ -1343,7 +1343,7 @@ function endDrag(){document.removeEventListener('mousemove',moveDrag);document.r
 function moveToBone(sc){const from=dayOf(BOARD,sc);if(!from)return;BOARD[from].splice(BOARD[from].findIndex(r=>r.sc==sc),1);BONE.push(sc);render()}
 function moveTo(sc,d,pos){const from=dayOf(BOARD,sc);let item;if(from){const k=BOARD[from].findIndex(r=>r.sc==sc);item=BOARD[from].splice(k,1)[0]}else{BONE=BONE.filter(x=>x!=sc);item={t:'STRIP',sc}}
  const rows=BOARD[d];let i=pos==='first'?2:rows.findIndex(r=>r.t==='WRAP');rows.splice(i,0,item);render()}
-function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',1800)}
+function toast(t,ms){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',ms||1800)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selSc&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){selSc=null;render()}});
 
 

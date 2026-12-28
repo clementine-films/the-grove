@@ -26,7 +26,7 @@
   const today=()=>I(new Date());
   const fmt=s=>{const d=D0(s);return d?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):''};
   const long=s=>{const d=D0(s);return d?d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):''};
-  const bback=(s,n)=>{const d=D0(s);if(!d)return '';let k=0;while(k<n){d.setDate(d.getDate()-1);if(d.getDay()%6)k++}return I(d)};
+  const bback=(s,n)=>GroveDates.nyuBack(s,n);
   const addD=(s,n)=>{const d=D0(s);if(!d)return '';d.setDate(d.getDate()+n);return I(d)};
   // rec 94: a date that has passed says Late, with its days ("Late 22 Days")
   const lateBy=s=>{const a=D0(s),b=D0(today());const n=a&&b?Math.round((b-a)/864e5):0;return n>0?n:0};const lateT=s=>{const n=lateBy(s);return n?` · Late ${n} Day${n===1?'':'s'}`:''};
@@ -56,6 +56,8 @@
   // ---------- facts
   const day1=()=>{try{return SP().day1()}catch(x){return ''}};
   const dueN=n=>day1()?bback(day1(),n):'';
+  // the advisor's and Risk Management's dates have one home (GroveSpecial): whichever of NYU's two counts comes first
+  const advDue=()=>{try{return SP().paDue()}catch(x){return ''}},rmDue=()=>{try{return SP().rmDue()}catch(x){return ''}};
   const locked=()=>Object.keys(typeof LOCS!=='undefined'?LOCS:{}).filter(n=>(LOCS[n]||{}).stage==='Locked');
   const locScs=n=>Object.keys(S).filter(k=>S[k].loc===n&&!S[k].cut);
   const ppl=()=>{try{return GrovePeople.all()}catch(x){return []}};
@@ -81,6 +83,15 @@
   const paid=()=>ppl().some(p=>[p.rate,p.dayRate,p.pay].concat((p.roles||[]).map(r=>r.rate)).some(v=>parseFloat(String(v??'').replace(/[^0-9.]/g,''))>0));
   let bbC={t:0,v:false};const bbHas=()=>{if(Date.now()-bbC.t<8000)return bbC.v;let v=false;try{const T=budgetData();v=!!(T&&T.some(t=>t.rows.some(r=>r.some(c=>/\$\s*[1-9]/.test(String(c))))))}catch(x){}bbC={t:Date.now(),v};return v};
   const scoutPh=n=>{try{return GroveScout.photosOf(n)}catch(x){return []}};
+  // a place's photos are Scouting's: its breaker box pictures fill their own row. NYU's Folder 3 guide asks for 3 to 5 of each location
+  const PHN=3;const panelPh=n=>{try{return GroveScout.panelPh(n)}catch(x){return []}};
+  const locPh=n=>{const P=new Set(panelPh(n));return scoutPh(n).filter(id=>!P.has(id))};
+  const locPhOk=n=>locPh(n).length>=PHN||!!upOwn({id:'F3|ph|'+n})||+(((PB().it||{})['F3|ph|'+n]||{}).s)>0;
+  // CR54: who is with a child on set. A parent or legal guardian ('p'), two people named there ('2'), or neither
+  const PARENT=/\b(mother|father|mom|mum|dad|parents?|(legal )?guardian|stepmother|stepfather)\b/i;
+  function kidWith(p){const t=String((p&&p.onset)||'').trim();if(!t)return '';let g='';try{g=String((GrovePeople.contact(p.id)||{}).gName||'').trim().toLowerCase()}catch(x){}
+    if(PARENT.test(t)||g&&t.toLowerCase().includes(g))return 'p';return t.split(/\s*(?:,|;|&|\+|\/|\band\b)\s*/i).filter(Boolean).length>1?'2':''}
+  const twoDone=()=>{const x=(PB().it||{})['F5|two'];return !!x&&+x.s===3};
   const relRows=()=>{try{return K().relRows().filter(r=>r.g!=='Locations'&&K().inBook(r))}catch(x){return []}};
   // CR17: which of NYU's forms a tag goes on. A full-face prosthetic, contacts, or anything near airways or eyes goes on the Stunts form
   // (NYU's chart says so). An SFX Makeup form already started for one stays listed, so nothing typed on it is lost
@@ -96,51 +107,67 @@
   const SUPPORT={"air": ["Location Photos", "Flight Maps, Flight Plans and Overhead Diagrams", "Property Permissions and Location Agreements", "Aircraft or Drone Photos and Specifications", "Operator Credentials (Pilot License or FAA Part 107)", "Operator Experience Confirmations", "Operator Résumé, CV or Reel", "COI With $2,000,000 General Liability"], "build": ["Design Plans, Overhead Diagrams or Construction Drawings", "Location Photos", "Photos or Specifications of Materials and Rigging", "Written Location Approval for Construction and Filming", "Participant Acknowledgments"], "heights": ["Location Photos", "Written Location Permission", "Photos of Barriers, Fencing, Parapets and Signage", "Overhead Diagrams for Each Setup"], "haz": ["Location Photos", "Written Safety Confirmation From the Location Owner", "Overhead Diagrams for Each Setup"], "intl": ["Itinerary or Travel Schedule", "Location Information and Permissions", "Equipment and Prop Transportation Plan", "List of Travelers and Local Hires", "Visa or Permit Information", "Proof of GeoBlue Health Insurance"], "misc": ["Documents, Photos, Diagrams, Permits or Correspondence for the Proposal"], "vehicles": ["Driver’s Licenses", "Driver Experience and Comfort-Level Confirmations", "Vehicle Photos (Including License Plate)", "Vehicle Make and Model", "Vehicle Owner Information", "Auto Insurance Documentation", "Location Photos", "Written Location Permission", "Overhead Diagrams", "Maps of Vehicle Paths, Crew Positions, Road Closures and Maximum Speeds"], "weapons": ["Entire Script or Treatment", "Photos of Each Simulated Weapon or Uniform", "Two Photos of Each Filming Location", "Quote and Affidavit From the Rental House", "Approval From the Department Safety Coordinator"], "animals": ["Location Photos", "Written Location Permission", "Overhead Diagrams for Each Setup", "Recent Photographs of the Animal(s)", "Veterinary and Vaccination Records", "Written Confirmation From the Owner or Handler"], "subst": ["Product Information", "Cast and Crew Confirmations"], "sfxmu": ["Product Information", "Cast and Crew Confirmations"], "rail": ["Overhead Diagrams With Distances From the Tracks", "Written Permissions From Cast and Crew", "Operational Agreements or Permits", "Location Photos From Multiple Angles", "Photos of All Posted Signage", "Script Pages"], "fire": ["Location Photos", "Overhead Diagrams for Each Setup", "Photos of All Fire, Flame, Ignition or Pyrotechnic Materials", "Fire Extinguisher Photos (Type and Expiration Date)"], "water": ["Location Photos", "Written Approval From the Location Owner", "Overhead Diagrams for Each Setup", "Photos and Specifications of Equipment Protection"], "tools": ["Product Photos of the Exact Tool(s)", "Overhead Diagrams for Each Setup"], "stunts": ["Location Photos", "Written Clearance From the Location Owner", "Overhead Diagrams for Each Setup"], "drones": ["Location Photos", "Flight Maps, Flight Plans and Overhead Diagrams", "Property Permissions and Location Agreements", "Aircraft or Drone Photos and Specifications", "Operator Credentials (Pilot License or FAA Part 107)", "Operator Experience Confirmations", "Operator Résumé, CV or Reel", "COI With $2,000,000 General Liability"], "equip": ["Documents, Photos, Diagrams, Permits or Correspondence for the Proposal"]};
   // NYU's "if applicable" documents: an item only once she ticks it on for that form (ssb.opt {cat:[name]})
   const OPT={"air": ["Permits and Airspace Approvals", "Aircraft Rental Agreements", "Vendor Contracts", "Payroll Documentation", "Aircraft Hull Value and Insurance Documentation"], "build": ["Construction Personnel Résumés or CVs", "Professional Consultation or Guidance", "Payroll Documentation", "Contracts or Agreements", "Insurance Documentation", "Engineering Specifications"], "heights": ["Storyboards", "Shot Lists", "Location Floorplans, Blueprints or Architectural Drawings"], "haz": ["Inspection Reports", "Safety Assessments", "Site Maps, Floor Plans or Blueprints", "Weather Plans", "Expert Recommendations or Correspondence"], "intl": ["Local Production Company Information", "Vendor Agreements (With English Translations)", "Insurance Documentation", "Safety and Emergency Plans", "Risk Assessments"], "misc": ["Link to Location Photos", "Overhead Diagrams or Maps", "Storyboards or Shot Lists", "Product Specifications or Photos", "Contracts, Agreements or Permits", "Insurance Documentation", "Professional Credentials, Résumés or Certifications", "Written Participant Confirmations", "Vendor Correspondence", "Expert Recommendations or Guidance", "Payroll Documentation"], "vehicles": ["Road Closure or Traffic Control Support From Local Authorities", "External Mount or Rigging Specifications", "Rigging Crew Qualifications", "Stunt Driver Résumé or CV", "Storyboards", "Additional Overhead Diagrams"], "weapons": ["Police or Local Authority Correspondence", "Uniform Permissions or Approvals", "Specialist Guidance or Recommendations"], "animals": ["Handler Résumé, CV or Credentials", "Animal Licenses, Certifications or Insurance", "Expert Recommendations or Correspondence", "Payroll Documentation", "Cast and Crew Acknowledgments (Allergies, Experience, Comfort)"], "rail": ["Railroad Personnel Contact Information", "Expert Recommendations or Guidance"], "fire": ["Burn Permits, Fuel Permits", "Fire Department Correspondence", "Fire Department Supervision Confirmation", "Pyrotechnics Specialist Résumé or CV", "Written Specialist Confirmation", "Product Information Sheets", "Vendor Information", "Payroll or Union Documentation"], "water": ["Swimming Confirmations", "Lifeguard Certifications (CPR and Lifeguarding)", "Lifeguard Attendance Confirmations", "Payroll Documentation for Paid Lifeguards", "Vessel Registration and Insurance", "Operator Licenses", "Rental Agreements and Contract Review Documentation", "Vessel Inspection Photos", "Product Information for Underwater Housings", "Résumé or CV for Underwater Equipment Crew", "Written Confirmation of Experience and Comfort"], "tools": ["Written Location Permission", "Product Specifications or Manufacturer Information", "Operator Certifications, Licenses or Proof of Training", "PPE Specifications or Product Links", "Rental Agreements or Vendor Correspondence", "Product Manuals or Safety Documentation", "Written Participant Acknowledgments", "Payroll Documentation for Hired Specialists"], "stunts": ["Professional Credentials or Certifications", "Written Coordinator Confirmation", "Police or Security Confirmations", "Payroll Documentation", "Storyboards and Shot Lists"], "drones": ["Permits and Airspace Approvals", "Aircraft Rental Agreements", "Vendor Contracts", "Payroll Documentation", "Aircraft Hull Value and Insurance Documentation"], "equip": ["Link to Location Photos", "Overhead Diagrams or Maps", "Storyboards or Shot Lists", "Product Specifications or Photos", "Contracts, Agreements or Permits", "Insurance Documentation", "Professional Credentials, Résumés or Certifications", "Written Participant Confirmations", "Vendor Correspondence", "Expert Recommendations or Guidance", "Payroll Documentation"]};
+  /* CR40: the script The Grove holds, checked for what NYU asks: every scene numbered and with its pages, a revision date for the cover.
+     scriptFp = a sum of its words and numbers, kept with an upload so it can say when the script has moved on since */
+  const scKeysOn=()=>Object.keys(S).filter(k=>!S[k].cut);
+  const scTxt=k=>((typeof SCRIPTS!=='undefined'&&SCRIPTS[k])||{}).text||'';
+  function scriptFp(){let h=5381;for(const k of scKeysOn().sort()){const t=k+'\u0001'+scTxt(k);for(let i=0;i<t.length;i++)h=((h<<5)+h^t.charCodeAt(i))|0}return h}
+  function scriptDate(){const at=Math.max(0,...scKeysOn().map(k=>+(((typeof SCRIPTS!=='undefined'&&SCRIPTS[k])||{}).ch||{}).at||0))||+((PROD&&PROD.sd)||{}).at||0;return at?I(new Date(at)):''}
+  function scriptInfo(){const K1=scKeysOn(),no=K1.filter(k=>!scTxt(k).trim());if(!K1.length||no.length===K1.length)return {full:false,sub:'Scene Numbers · Last Revision Date on the Cover'};
+    const d=scriptDate();if(no.length)return {full:false,sub:`No Script Pages: Sc ${no.slice(0,8).join(', ')}${no.length>8?` and ${no.length-8} More`:''}`};return {full:!!d,sub:[`${new Set(K1.map(k=>typeof scBase==='function'?scBase(k):k)).size} Scenes Numbered`,d?'Last Revised '+fmt(d):'No Revision Date'].join(' · ')}}
+  function scriptOld(u){const chg=scKeysOn().some(k=>+(((typeof SCRIPTS!=='undefined'&&SCRIPTS[k])||{}).ch||{}).at>(+u.at||0));const old=u.sfp!=null?u.sfp!==scriptFp():chg;return (old?'Older Than the Current Draft · ':'')+(u.at?'Uploaded '+fmt(I(new Date(+u.at))):'')}
+  // CR53: the signed-off memo a closed set day's call sheet carries (null: not in the Book yet)
+  const memo=()=>upOwn({id:'F5|csm'});
   // ---------- every item whose trigger is true, in NYU's folder order
   function items(){if(!isNYU()||!SP())return [];const out=[];const B=PB();const pl=SP().prodLevel();const P=ppl();
     const R=(f,id,n,o)=>out.push(Object.assign({f,id:f+'|'+id,n,k:'up'},o||{}));
     // 1 · Production Info
-    R('F1','script','Final Script',{sub:'Scene Numbers · Last Revision Date on the Cover',old:['F1|Final script with scene numbers']});
+    // CR40, her answer (Dec 27): The Grove makes it from the script it holds; an uploaded PDF takes its place
+    {const X=scriptInfo();R('F1','script','Final Script',{k:'dl',dl:'script',full:X.full,sub:X.sub,old:['F1|Final script with scene numbers']})}
     R('F1','spa','Student Project Agreement',{k:'fill',form:'spa',sign:1,old:['F1|Student Project Agreement (signed PDF)']});
     R('F1','csi','CSI Policy',{sub:'Additional Film Equipment Endorsement',old:['F1|CSI policy (with $25k equipment endorsement)']});
     R('F1','irm','I&RM Project Information Form',{k:'tick'});
-    if(pl===3)R('F1','irm3','IRM Registration · Level 3',{k:'tick',due:dueN(10)});
+    if(pl===3)R('F1','irm3','IRM Registration · Level 3',{k:'tick',due:rmDue()});
     R('F1','sched','Production Schedule',{k:'dl',dl:'sched',full:!!day1(),old:['F1|Production schedule']});
     R('F1','budget','Production Budget',{k:'dl',dl:'budget',full:bbHas(),old:['F1|Production budget']});
     // 2 · Safety Plan and special scenes
     R('F2','sp','Safety Plan',{k:'fill',form:'sp',sign:1,old:['F2|Safety Plan (completed, signed)']});
-    for(const [c,o] of kinds()){const g=SUBN[c]||SP().catS(c);const base={grp:g,glv:o.lv,gsc:o.scs,gcat:c};const d=c==='intl'?addD(day1(),-42):o.lv===3?dueN(10):'';
+    for(const [c,o] of kinds()){const g=SUBN[c]||SP().catS(c);const base={grp:g,glv:o.lv,gsc:o.scs,gcat:c};const d=c==='intl'?addD(day1(),-42):o.lv===3?rmDue():'';
       R('F2','ssf|'+c,'Special Scene Form',Object.assign({k:'fill',form:'ssf:'+c,sign:c==='intimacy'?1:0,due:d,old:['F2|Special Scene Form · '+g]},base));
-      for(const t of SUPPORT[c]||[])R('F2','x|'+c+'|'+t,t,base);
+      // CR45 and CR24: the photos are Folder 3's (Scouting): one upload fills both
+      for(const t of SUPPORT[c]||[]){const LN=t==='Location Photos'?[...new Set(o.scs.map(k=>S[k].loc).filter(n=>n&&(LOCS[n]||{}).stage==='Locked'))]:[];
+        R('F2','x|'+c+'|'+t,t,LN.length?Object.assign({ph:[...new Set(LN.flatMap(locPh))],phOk:LN.every(locPhOk),phL:LN},base):base)}
       for(const t of OPT[c]||[])if(((B.opt||{})[c]||[]).includes(t))R('F2','o|'+c+'|'+t,t,base);
       try{for(const t of NF().adds('ssf:'+c))R('F2','ad|'+c+'|'+t,'Addendum for the Underwriter · '+t,base)}catch(x){}}
     for(const x of B.rf||[])if(x.row)try{if(SP().rfDates(x).length)R('F2','rf|'+x.id,`${x.w}${x.r?' · '+x.r:''}`,{grp:'Reviews & Filings',old:['rf|'+x.id]})}catch(z){}
     // 3 · Locations, one group per locked location
     locked().forEach((n,i)=>{const L=LOCS[n]||{};const scs=locScs(n);const pm=permOf(n,B);const g=`Location ${i+1} · ${n}`;const base={grp:g,gsc:scs,loc:n,gperm:pm};
       const coi=((B.coi||{})[n]!=null?!!B.coi[n]:hasCert(n))&&pm!==PERM[3]&&pm!==PERM[4];
-      R('F3','ph|'+n,'Location Photos · Scout and Wrap',Object.assign({ph:scoutPh(n)},base));
+      R('F3','ph|'+n,'Location Photos · Scout and Wrap',Object.assign({ph:locPh(n),phOk:locPh(n).length>=PHN},base));
       if(pm===PERM[0]){R('F3','la|'+n,'NYU Location Agreement',Object.assign({k:'fill',form:'la:'+n,sign:1,old:['F3|Signed NYU Location Agreement · '+n]},base));
         R('F3','cr|'+n,'Location Condition Report',Object.assign({k:'fill',form:'cr:'+n,old:['F3|Condition Report · '+n]},base))}
       if(pm===PERM[1]){R('F3','tpb|'+n,'Third-Party Agreement · Blank Copy to Contract Review',Object.assign({due:dueN(10)},base));R('F3','tps|'+n,'Third-Party Agreement · Signed',Object.assign({sign:1},base));
         R('F3','cr|'+n,'Location Condition Report',Object.assign({k:'fill',form:'cr:'+n,old:['F3|Condition Report · '+n]},base))}
       if(pm===PERM[2])R('F3','pm|'+n,'Permit',Object.assign({old:['F3|Permit, or NYC Limited Size & Scope · '+n]},base));
       if(pm===PERM[3])R('F3','wp|'+n,'Written Permission From NYU',base);
-      if(L.pwr&&scs.some(k=>/INT/.test(S[k].ie||'')))R('F3','bp|'+n,'Breaker Panel Permission',base);
+      if(L.pwr&&scs.some(k=>/INT/.test(S[k].ie||''))){R('F3','bx|'+n,'Breaker Panel Photo',Object.assign({ph:panelPh(n),phOk:panelPh(n).length>0,phD:'Breaker Panel'},base));R('F3','bp|'+n,'Breaker Panel Permission',base)}
       if(coi)R('F3','mloc|'+n,'Marsh COI Request',Object.assign({k:'fill',form:'mloc:'+n,due:dueN(5),old:['F3|Marsh Location Request · '+n]},base));
       if(!out.some(x=>x.grp===g))out.push({f:'F3',id:'F3|none|'+n,grp:g,gsc:scs,loc:n,gperm:pm,k:'none'})});
     // 4 · Rentals
     if(schoolGear()&&!noPicksheet())R('F4','pick','NYU Picksheet',{due:dueN(3),old:['F4|NYU equipment checkout form(s)']});
     lenders().forEach(n=>R('F4','era|'+n,'NYU Equipment Rental Agreement',{grp:'Borrowed · '+n,sign:1}));
-    vendors().forEach((v,i)=>{const g=`Vendor ${i+1} · ${v.n}`;const coi=(B.vcoi||{})[v.n]!=null?!!B.vcoi[v.n]:true;const base={grp:g,ven:v.n,gcoi:coi};
+    vendors().forEach((v,i)=>{const g=`Vendor ${i+1} · ${v.n}`;const coi=(B.vcoi||{})[v.n]!=null?!!B.vcoi[v.n]:true;const base={grp:g,ven:v.n,gcoi:coi,gvag:!!(B.vag||{})[v.n]};
       if(v.eq)R('F4','qt|'+v.n,'Rental Quote',Object.assign({sub:'In the Director’s Name · Replacement Values',old:['F4|Rental quote (director’s name, dates, replacement values) · '+v.n]},base));
       if(v.prop&&!v.eq){R('F4','od|'+v.n,'Owner Documents and Replacement Value',base);R('F4','pp|'+v.n,'Prop Photos',base)}
+      // CR46: the vendor's own agreement goes to Contract Review before anyone signs it (Folder 4 guide)
+      if((B.vag||{})[v.n]){R('F4','vab|'+v.n,'Vendor Agreement · Blank Copy to Contract Review',Object.assign({due:dueN(10)},base));R('F4','vas|'+v.n,'Vendor Agreement · Signed',Object.assign({sign:1},base))}
       if(coi)R('F4','mven|'+v.n,'Marsh COI Request',Object.assign({k:'fill',form:'mven:'+v.n,due:dueN(5),old:['F4|Marsh COI Request · '+v.n]},base));
       if(coi&&v.eq)R('F4','csi|'+v.n,'CSI COI Request',Object.assign({k:'fill',form:'csi:'+v.n,due:dueN(5),old:['F4|CSI COI Request · '+v.n]},base))});
     // 5 · Personnel
     R('F5','list','Crew and Cast List',{k:'dl',dl:'list',full:P.length>0});
     const RR=relRows();const grpRel=(id,n,L)=>{if(L.length)R('F5',id,n,{k:'rel',rel:L,sign:1})};
     grpRel('rel','NYU Media Release',RR.filter(r=>r.dk==='release'));grpRel('relm','Minors Media Release',RR.filter(r=>r.dk==='minor'));grpRel('dm','NYU Crew Deal Memos',RR.filter(r=>r.dk==='deal'));
-    if(P.some(p=>p.kind==='cast'&&/SAG-AFTRA Member/.test(p.union||'')))R('F5','sag','SAG-AFTRA Student Film Agreement and Confirmation Email',{old:['F5|SAG-AFTRA Student Film Agreement + confirmation email']});
+    if(P.some(p=>p.kind==='cast'&&/SAG-AFTRA Member/.test(p.union||''))){R('F5','saga','SAG-AFTRA Production Account',{k:'tick',due:day1()?addD(day1(),-30):''});R('F5','sag','SAG-AFTRA Student Film Agreement and Confirmation Email',{old:['F5|SAG-AFTRA Student Film Agreement + confirmation email']})}
     // a child's role nobody is cast in yet counts too, under the character's name
     const none=[];try{const has=new Set(P.map(p=>p.id));Object.keys(CAST).forEach(k=>{const p=GrovePeople.castPP(k);if(p.minor&&!has.has(p.id))none.push(p)});GrovePeople.dpRoles().forEach(r=>{const p=GrovePeople.dpPP(r);if(p.minor&&!has.has(p.id))none.push(p)})}catch(x){}
     const minors=P.concat(none).filter(p=>p.minor&&(p.kind==='cast'||p.kind==='dp'||p.kind==='bg')).concat(RR.filter(r=>r.minor&&r.bg&&r.id).map(r=>({id:r.id,name:r.n,bgr:1})));
@@ -154,11 +181,12 @@
       else if(a<16)R('F5','pc|'+p.id,'Parent Presence Confirmation',{grp:g});
       else if(alone)R('F5','rw|'+p.id,'NYU Acknowledgment of Risk and Release and Waiver of Liability',{grp:g,sign:1});
       R('F5','wk|'+p.id,'Work Permit',{grp:g})}
-    if(minors.length)R('F5','two','Two Adults With a Child at All Times',{k:'tick'});
+    // NYU (Folder 5 guide): two adults, unless the child's parent or legal guardian is with them
+    if(minors.some(p=>kidWith(p)!=='p'))R('F5','two','Two Adults With a Child at All Times',{k:'tick'});
     const K0=kinds();const st=K0.get('stunts');
     if(st&&(st.subs.has('b')||st.subs.has('c'))){R('F5','cv','Stunt Coordinator CV',{grp:'Stunts'});
       if(st.scs.some(sc=>(S[sc].cast||[]).some(ck=>P.some(p=>p.kind==='cast'&&String(p.ck)===String(ck)&&/SAG-AFTRA Member/.test(p.union||'')))))R('F5','sw','SAG-AFTRA Stunt Waiver',{grp:'Stunts'})}
-    if(K0.has('intimacy')){R('F5','ia','Intimacy Advisor Consultation',{k:'tick',grp:'Nudity / Simulated Sex'});// CR52: the rider is due 48 hours before the first day one of its scenes shoots
+    if(K0.has('intimacy')){R('F5','ia','Intimacy Advisor Consultation',{k:'tick',grp:'Nudity / Simulated Sex',due:addD(advDue(),-7)});// her answer (Dec 27): a week before the advisor's date. CR52: the rider is due 48 hours before the first day one of its scenes shoots
       const d1=Object.keys(typeof BOARD!=='undefined'?BOARD:{}).filter(d=>(dayBoard()[d]||[]).some(r=>r.t==='STRIP'&&K0.get('intimacy').scs.includes(String(r.sc)))).map(isoOf).filter(Boolean).sort()[0];
       R('F5','nr','Nudity and Simulated Sex Rider',{grp:'Nudity / Simulated Sex',sign:1,due:d1?addD(d1,-2):''});R('F5','csm','Closed Set Memo',{grp:'Nudity / Simulated Sex'})}
     if(paid())R('F5','pay','Payroll Set-Up With an Approved Payroll Company',{k:'tick'});
@@ -167,7 +195,7 @@
   // ---------- status: 0 To Do · 1 Filled · 2 Signed · 3 Submitted
   const stepsOf=it=>it.k==='tick'?[0,3]:it.sign?[0,1,2,3]:[0,1,3];
   function auto(it){if(it.k==='rel'){const L=it.rel||[];const s=r=>{if(r.cov)return 3;try{return K().rst(r)}catch(x){return 1}};const act=L.filter(r=>!r.nn&&!r.gone);if(act.length&&act.every(r=>s(r)>=3))return 2;if(act.length&&act.every(r=>s(r)>=2))return 1;return 0}
-    if(upOf(it))return it.sign?2:1;if(it.ph&&it.ph.length)return 1;if(it.full)return 1;
+    if(upOf(it))return it.sign?2:1;if(it.phOk)return 1;if(it.full)return 1;
     if(pmOf(it).length)return pmOf(it).every(p=>p.st===3)?1:0;
     // the Director's stored signature fills the agreement; it reads Signed once the owner's signed copy is in, or once it is marked
     if(it.form&&NF())try{const d=NF().state(it.form);if(d.signed&&it.sign&&!laLoc(it))return 2;if(d.filled)return 1}catch(x){}
@@ -203,7 +231,7 @@
   const lateOf=(it,st)=>!!(it.due&&it.due<today()&&st.s<3);
   // ---------- folders
   function folders(L,B){L=L||items();B=B||PB();return FOLD.map(([f,n,dir])=>{const X=L.filter(x=>x.f===f&&x.k!=='none');const sub=X.filter(x=>stOf(x,B).s===3).length;const adv=!!(B.adv||{})[f];
-      return {f,n,dir,items:L.filter(x=>x.f===f),tot:X.length,sub,adv,done:sub===X.length&&adv,due:dueN(15)}})}
+      return {f,n,dir,items:L.filter(x=>x.f===f),tot:X.length,sub,adv,done:sub===X.length&&adv,due:advDue()}})}
   // every open deadline: the folder's advisor date and each item's own
   function deadlines(L,B){L=L||items();B=B||PB();const out=[];for(const F of folders(L,B))if(!F.done&&F.due)out.push({id:'adv|'+F.f,f:F.f,n:`${F.n} · Share With Your Advisor`,due:F.due});
     for(const it of L)if(it.due&&stOf(it,B).s<3)out.push({id:it.id,f:it.f,n:it.n+(it.grp?' · '+it.grp.replace(/^(Location|Vendor) \d+ · /,''):''),due:it.due});
@@ -262,10 +290,10 @@
     if(it.ph&&it.ph.length)a+=`<span class="pbk-ph">${it.ph.slice(0,4).map(id=>`<img data-img="${e(id)}" alt="">`).join('')}</span>`;
     if(up)a+=`<span class="pbk-file">${up.link&&!up.u?`<a href="${e(up.link)}" target="_blank" rel="noopener">${e(up.n||'Kept elsewhere')}${window.GROVE_AR||''}</a>`:`<a onclick="GrovePB.view(${q(it.id)})">${e(up.n||'File')}</a>`}${ed&&!up.pm?`<button aria-label="Remove file, ${e(it.n)}" onclick="GrovePB.unup(${q(it.id)},this)">✕</button>`:''}</span>`;
     else if(it.k!=='tick'&&it.k!=='rel'&&ed)a+=`<button class="pbk-b" onclick="GrovePB.up(${q(it.id)})">Upload</button><button class="pbk-b" onclick="GrovePB.linkUp(${q(it.id)})">Link</button>`;
-    return `<div class="pbk-i${late?' late':''}${hit===it.id?' hit':''}" data-it="${e(it.id)}"><div class="n"><b>${e(it.n)}</b>${dueH(it.due,late)}${it.sub?`<span class="sub">${e(it.sub)}</span>`:''}${(c=>c&&c.st>2?`<span class="sub">${e(c.w)}</span>`:'')(cerOf(it))}</div><div>${stH(it,st,ed)}</div><div class="a">${a}</div>${it.k==='rel'?relH(it):''}</div>`}
+    return `<div class="pbk-i${late?' late':''}${hit===it.id?' hit':''}" data-it="${e(it.id)}"><div class="n"><b>${e(it.n)}</b>${dueH(it.due,late)}${it.sub?`<span class="sub">${e(up&&it.dl==='script'?scriptOld(up):it.sub)}</span>`:''}${(c=>c&&c.st>2?`<span class="sub">${e(c.w)}</span>`:'')(cerOf(it))}</div><div>${stH(it,st,ed)}</div><div class="a">${a}</div>${it.k==='rel'?relH(it):''}</div>`}
   function grpH(it,ed){let x='';if(it.glv)x+=` <span class="ssl l${it.glv}">Level ${it.glv}</span>`;if(it.gsc&&it.gsc.length)x+=`<small>Sc ${e(it.gsc.join(', '))}</small>`;if(it.gperm)x+=`<small>${e(it.gperm)}</small>`;
     if(it.loc&&it.gperm!==PERM[3]&&it.gperm!==PERM[4])x+=`<label><input type="checkbox" ${((PB().coi||{})[it.loc]!=null?PB().coi[it.loc]:hasCert(it.loc))?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.coi(${q(it.loc)},this.checked,'l')"> COI Needed</label>`;
-    if(it.ven)x+=`<label><input type="checkbox" ${it.gcoi?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.coi(${q(it.ven)},this.checked,'v')"> COI Needed</label>`;
+    if(it.ven)x+=`<label><input type="checkbox" ${it.gcoi?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.coi(${q(it.ven)},this.checked,'v')"> COI Needed</label><label style="margin-left:0"><input type="checkbox" ${it.gvag?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.vag(${q(it.ven)},this.checked)"> Vendor’s Own Agreement</label>`;
     return `<div class="pbk-g">${e(it.grp)}${x}</div>`}
   function optH(c,B,ed){const L=OPT[c]||[];if(!L.length)return '';const on=(B.opt||{})[c]||[];const key='pbk:o:'+c;const op=K().open;const isOpen=op.has(key)?op.get(key):false;
     return `<details class="pbk-opt" ${isOpen?'open':''} ontoggle="GroveClear.tog('${key}',this.open)"><summary><span class="car">▸</span>If Applicable<span class="cnt">${on.filter(t=>L.includes(t)).length} of ${L.length} On</span></summary><div class="ls">${L.map(t=>`<label><input type="checkbox" ${on.includes(t)?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.opt('${c}',${q(t)},this.checked)"> ${e(t)}</label>`).join('')}</div></details>`}
@@ -328,7 +356,8 @@
     const cols=['Role','Name','Email','Phone','Emergency Contact'],w=[1.4,1.5,1.9,1.1,1.9];
     if(crew.length)T.push({h:'Crew',cols,w,rows:crew});if(cast.length)T.push({h:'Cast',cols,w,rows:cast});if(dp.length)T.push({h:'Featured Extras',cols,w,rows:dp});return T}
   const TU=()=>title().toUpperCase()||'TITLE';
-  async function made(k){if(k==='sched'){const T=schedData();if(!T[0].rows.length)return null;return {name:`${TU()}_Production Schedule_${today()}.pdf`,data:await pdfTables(`${title()} · Production Schedule`,'',T,true)}}
+  async function made(k){if(k==='script'){const b=await GroveSides.scriptPdf();return b?{name:`${TU()}_Final Script_${scriptDate()||today()}.pdf`,data:b}:null}
+    if(k==='sched'){const T=schedData();if(!T[0].rows.length)return null;return {name:`${TU()}_Production Schedule_${today()}.pdf`,data:await pdfTables(`${title()} · Production Schedule`,'',T,true)}}
     if(k==='budget'){const T=budgetData();if(!T)return null;return {name:`${TU()}_Production Budget_${today()}.pdf`,data:await pdfTables(`${title()} · Production Budget`,'',T)}}
     if(k==='list'){const T=listData();if(!T.length)return null;return {name:`${TU()}_Crew and Cast List_${today()}.pdf`,data:await pdfTables(`${title()} · Crew and Cast List`,'',T,true)}}return null}
   const save=(data,name,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:type||'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
@@ -347,7 +376,8 @@
       else if(!P.length&&it.form&&NF()&&NF().bytes){if(stOf(it).s>0)try{const o=await NF().bytes(it.form);if(o)add(dir,o.name,o.data)}catch(x){console.error(x)}}
       else if(it.dl){try{const o=await made(it.dl);if(o)add(dir,o.name,o.data)}catch(x){console.error(x)}}
       for(const p of P)put(dir,p.n,p.file);
-      if(it.ph)it.ph.forEach((id,i)=>{const r=H().get('img~'+id)||H().get(id);const u=r&&r.d&&r.d.u;if(u)add(dir+'/Location Photos',`Photo ${i+1}${extOf(u)}`,b64(u))});
+      if(it.ph)it.ph.forEach((id,i)=>{const r=H().get('img~'+id)||H().get(id);const u=r&&r.d&&r.d.u;if(u)add(dir+'/'+(it.phD||'Location Photos'),`Photo ${i+1}${extOf(u)}`,b64(u))});
+      if(it.phL)for(const n of it.phL){const u=upOwn({id:'F3|ph|'+n});if(u)put(dir+'/Location Photos',n,u)}
       if(it.k==='rel')for(const r of it.rel){const h=H();const f=r.id&&h&&h.get('clx~'+r.id.slice(4));const nm=r.n||'Signed';if(f&&f.d&&f.d.u)add(dir+'/'+safe(it.n),nm+extOf(f.d.u),b64(f.d.u));else if(r.link)put(dir+'/'+safe(it.n),nm,{link:r.link})}}
     if(!files.length){tst('Nothing to download yet');return}
     GrovePB._zipFiles=files;const z=NF()&&NF().zip?NF().zip(files):null;if(!z)return;save(z,`${safe(TU())}_Production Book_${today()}.zip`)}
@@ -365,7 +395,7 @@
   const itOf=id=>items().find(x=>x.id===id);
   // a folder that just became done closes; one that reopened opens
   const syncF=(f,fn)=>{const was=folders().find(F=>F.f===f);const w=was&&was.done;fn();const now=folders().find(F=>F.f===f);if(now&&now.done!==w)GroveClear.tog('pbk:'+f,!now.done);rr()};
-  window.GrovePB={coiNeeds,pick(v){mut(o=>{o.pick=!!v})},html,top,items,stOf,stH:id=>{const it=itOf(id);return it&&!kidOf(it)?stH(it,stOf(it),canEd()):''},byForm:k=>items().find(x=>x.form===k)||null,folders,deadlines,holds,goItem,upOf,made,PERM,permOf,folder,isVeh,formCat,catsOf,laSt,laSet,_zipFiles:null,laFile:n=>{const u=laOn(n)&&upOwn(laItem(n));return u?{k:upKey(u.k),n:u.n||'',u:u.u||'',link:u.link||''}:null},_tables:pdfTables,_sched:schedData,_budget:budgetData,_list:listData,
+  window.GrovePB={coiNeeds,kidWith,twoDone,memo,scriptInfo,scriptDate,pick(v){mut(o=>{o.pick=!!v})},html,top,items,stOf,stH:id=>{const it=itOf(id);return it&&!kidOf(it)?stH(it,stOf(it),canEd()):''},byForm:k=>items().find(x=>x.form===k)||null,folders,deadlines,holds,goItem,upOf,made,PERM,permOf,folder,isVeh,formCat,catsOf,laSt,laSet,_zipFiles:null,laFile:n=>{const u=laOn(n)&&upOwn(laItem(n));return u?{k:upKey(u.k),n:u.n||'',u:u.u||'',link:u.link||''}:null},_tables:pdfTables,_sched:schedData,_budget:budgetData,_list:listData,
     rows(){return items().filter(x=>x.k!=='none').map(x=>({f:x.f,doc:x.n+(x.grp?' · '+x.grp:''),key:x.id,form:x.form,on:true,grp:x.grp,it:x}))},
     permit(id){GroveShell.tool('clear','Permits');setTimeout(()=>GroveClear.ppick(id),250)},
     st(id,v){if(!canEd())return;const it=itOf(id);if(!it||kidOf(it))return;{const ce=cerOf(it);if(ce&&(+v===3?ce.st<2:ce.st>1))GroveClear.coiSet(ce.id,'st',+v===3?2:1)}syncF(it.f,()=>{const o=PB();const cur=stOf(it,o);if(!canStep(it,cur,+v))return;const x={s:+v,at:Date.now()};if(it.k==='rel')x.m=mem(it);if(+v===3)x.d=cur.s===3&&cur.d?cur.d:today();o.it=Object.assign({},o.it,{[id]:x});putPB(o);laOut(it,+v)})},
@@ -374,16 +404,17 @@
     link(v){mut(o=>{o.link=String(v||'').trim()})},
     opt(c,t,on){if(!canEd())return;mut(o=>{const s=new Set((o.opt||{})[c]||[]);if(on)s.add(t);else s.delete(t);o.opt=Object.assign({},o.opt,{[c]:[...s]})})},
     coi(n,on,k){mut(o=>{if(k==='v')o.vcoi=Object.assign({},o.vcoi,{[n]:on?1:0});else o.coi=Object.assign({},o.coi,{[n]:on?1:0})})},
+    vag(n,on){mut(o=>{o.vag=Object.assign({},o.vag);if(on)o.vag[n]=1;else delete o.vag[n]})},
     goF(f){GroveClear.tog('pbk:'+f,true);rr();setTimeout(()=>{const el=document.querySelector(`.pbk-f[data-f="${f}"]`);if(el)el.scrollIntoView({block:'start'})},40)},
-    async dl(k){try{const o=await made(k);if(!o){tst(k==='budget'?'Start the budget in Budget & Books first':k==='sched'?'Put scenes on shoot days in the Schedule first':'Add cast and crew in People first');return}save(o.data,o.name)}catch(x){console.error(x);tst('The PDF could not be made')}},
+    async dl(k){try{const o=await made(k);if(!o){tst(k==='script'?'Link or import the script first':k==='budget'?'Start the budget in Budget & Books first':k==='sched'?'Put scenes on shoot days in the Schedule first':'Add cast and crew in People first');return}save(o.data,o.name)}catch(x){console.error(x);tst('The PDF could not be made')}},
     up(id){if(!canEd())return;const it=itOf(id);if(!it)return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let u='';const n=String(f.name||'').slice(0,120);
       try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){u=await GroveForms.keepPdf(f);if(!u){tst(GroveForms.tooBig);return}}
         else{const o=await GroveImg.shrink(f,'photo');if(!o){tst('This image can’t be kept here');return}u=o.u}}catch(x){tst('Save it as a PDF, JPG or PNG and try again');return}
-      H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});laOut(it,2);rr()};i.click()},
+      H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:Object.assign({u,n,at:Date.now()},it.dl==='script'?{sfp:scriptFp()}:{})});laOut(it,2);rr()};i.click()},
     // a paper kept elsewhere (Drive, email): a pasted link counts like an upload
-    async linkUp(id){if(!canEd())return;const it=itOf(id);if(!it)return;const u=await GroveForms.askLink();if(!u)return;H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:{link:u,n:'Kept elsewhere',at:Date.now()}});laOut(it,2);rr()},
+    async linkUp(id){if(!canEd())return;const it=itOf(id);if(!it)return;const u=await GroveForms.askLink();if(!u)return;H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:Object.assign({link:u,n:'Kept elsewhere',at:Date.now()},it.dl==='script'?{sfp:scriptFp()}:{})});laOut(it,2);rr()},
     unup(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}if(!canEd())return;const it=itOf(id);const u=it&&upOf(it);if(u&&u.cx){const h=H(),c='clr~'+relKey(laLoc(it));if(u.u)h.remove('clx~'+relKey(laLoc(it)));else{const y=h.get(c);if(y&&y.d){const d=Object.assign({},y.d);delete d.link;h.put(c,{t:y.t,ar:y.ar,w:y.w,d})}}}else if(u&&!u.pm)H().remove(upKey(u.k));rr()},
-    view(id){const it=itOf(id);const u=it&&upOf(it);if(!u)return;if(!u.u){if(u.link)window.open(u.link,'_blank','noopener');return}const m=(u.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(u.u),m)},
+    view(id){const it=itOf(id);const u=it&&upOf(it);if(!u)return;if(!u.u){if(u.link)window.open(u.link,'_blank','noopener');return}const m=(u.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(u.u),m,u.n||it.n)},
     zip:zipBook};
 
   // the tab: purple, NYU tag (after every redraw of the Clearances tool)

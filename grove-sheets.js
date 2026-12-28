@@ -145,7 +145,7 @@
         return S_('rem',`<div class="cx-rem">${list.map(r=>r.safety?`<div><b>⚠  ${e(r.txt)}</b></div>`:`<div>${e(r.txt)}</div>`).join('')}</div>`)},
       sched(){const W=[6,4.5,15,12,22,5,5,6,10.5,14];const lt2=L.letters?!!L.letters[t]:!cast;
         const rows=M.rows.map(r=>{if(r.kind==='SCENE'){const s=S[r.sc]||{};const col=`background:${stripColor(s)}`;
-            return `<tr><td style="${col}"><b style="white-space:nowrap">${e(r.lab)}</b>${lt2&&r.letters?`<div class="cx-let">${e(r.letters)}</div>`:''}</td><td style="${col}">${e(s.ie||'')}</td><td style="${col}"><b>${e(s.set||'')}</b></td><td style="${col}">${e(dnTxt(s))}</td><td>${L.synLines?`<div class="cx-syn" style="-webkit-line-clamp:${L.synLines}">${e(s.syn||'')}</div>`:e(s.syn||'')}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td><td style="text-align:center">${r.shots??''}</td><td>${e(castNos(r.cast).join(', '))}</td><td class="cx-nw"><b>${clk(r.start)}</b></td><td>${e(s.loc||'')}</td></tr>`}
+            return `<tr><td style="${col}"><b style="white-space:nowrap">${e(r.lab)}</b>${lt2&&r.letters?`<div class="cx-let">${e(r.letters)}</div>`:''}</td><td style="${col}">${e(s.ie||'')}</td><td style="${col}"><b>${e(s.set||'')}</b>${closed(r.sc)?'<div class="cx-let">CLOSED SET</div>':''}</td><td style="${col}">${e(dnTxt(s))}</td><td>${L.synLines?`<div class="cx-syn" style="-webkit-line-clamp:${L.synLines}">${e(s.syn||'')}</div>`:e(s.syn||'')}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td><td style="text-align:center">${r.shots??''}</td><td>${e(castNos(r.cast).join(', '))}</td><td class="cx-nw"><b>${clk(r.start)}</b></td><td>${e(s.loc||'')}</td></tr>`}
           const tg=r.kind==='SMOVE'?'MOVE':r.kind==='PREP'?'PREP':r.kind;const blk=r.kind==='PREP'||r.kind==='WRAP';const bg=blk?'#1a1a1a;color:#fff':r.kind==='MEAL'?'#eeece1':'#d6d6d6';
           const txt=r.kind==='WRAP'?`Est. Crew load-out (${fmtLen(r.dur)}) · ${clk(r.end)} release`:`${e(r.label)}${r.dur?`  <i>(${fmtLen(r.dur)})</i>`:''}`;
           return `<tr class="cx-ban${blk?' blk':''}"><td colspan="8" style="background:${bg}">${tag(tg)}  ${txt}</td><td class="cx-nw" style="background:${bg}"><b>${clk(r.start)}</b></td><td style="background:${bg}"></td></tr>`}).join('');
@@ -309,7 +309,7 @@
   .cx-t.fx th{white-space:normal}.cx-t.fx td{vertical-align:middle}
   .cx-syn{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
   .cx-ban td{font-weight:400}.cx-ban.blk td{border-bottom-color:#1a1a1a}.cx-ban.blk .cx-tag{border-color:#fff}.cx-tag{font-weight:900;border:1px solid #111;padding:0 4px;font-size:8.5px}
-  .cx-let{font-size:7.5px;font-weight:700}
+  .cx-let{font-size:7.5px;font-weight:700}.cx-memo{text-align:center}.cx-memo img{max-width:100%;max-height:9.6in;object-fit:contain}
   .cx-hi td{background:var(--hi)!important;font-weight:900}
   .cx-stat{display:inline-block;min-width:26px;padding:0 4px;text-align:center;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cx-stat.sw{background:#d3ead8;color:#14532d}.cx-stat.w{background:#ffe38a;color:#111}.cx-stat.wf{background:#f3d6d8;color:#7a1f26}.cx-stat.swf{background:#1a1a1a;color:#fff}.cx-stat.h{background:#d4d4d4;color:#111}
   .cx-who{font:600 15px 'EB Garamond',serif;margin-top:2px}
@@ -393,17 +393,25 @@
   // ---------- building and printing
   const sheetName=rc=>rc.sheet==='Master'?'Master':`${String(rc.name||'').replace(/[^\p{L}\p{N} ._-]/gu,'')}`;
   function footer(M,rc){return `${e(PROD.title||'')}  ·  Call Sheet  ·  ${rc.sheet==='Master'?'Master':e(rc.name||'')+(rc.sheet==='Cast'&&rc.x&&(rc.x.ch||rc.x.role)?' · '+e(rc.x.ch||rc.x.role):rc.x&&rc.x.title?' · '+e(rc.x.title):'')}  ·  Day ${M.d} of ${days().length}${M.date?'  ·  '+e(M.date):''}`}
+  /* CR53, her answer (Dec 27): a scene tagged Nudity / Simulated Sex says Closed Set, and the Closed Set Memo in the Production Book is the last page of
+     that day's sheets. Not in the Book yet: printing or ticking Sent says so and goes ahead */
+  const closed=sc=>{try{return GroveSpecial.closedSet(sc)}catch(x){return false}};
+  const closedDay=M=>!!M&&M.scenes.some(r=>closed(r.sc));
+  function noMemo(M){try{const h=H();if(!closedDay(M)||!h||!h.canSee('clear'))return '';const f=GrovePB.memo();if(f&&f.u)return '';return f&&f.link?`Day ${M.d}: the Closed Set Memo is a link, so send it with the sheet`:`Day ${M.d} has a closed set. Its memo isn’t in the Production Book yet`}catch(x){return ''}}
+  async function memoPages(M){try{if(!closedDay(M))return [];await GrovePrint.filesHere();const f=GrovePB.memo();if(!f||!f.u)return [];const P=await GroveForms.pics(f.u);
+      return await GrovePrint.build(P.map(p=>`<section class="prpage ${p.w>p.h?'landscape':'portrait'}"><div class="cx-memo"><img src="${p.src}" alt="Closed Set Memo"></div></section>`).join(''),{noMark:true,prep:`Day ${M.d} · Closed Set Memo`})}catch(x){console.error(x);return []}}
   async function pagesFor(d,ids,o){o=o||{};MC=null;addCss();const M=GC().model(d);if(!M)return [];const L=o.L||lay();
     try{if(window.GroveTMap){const r=GroveTMap.printHTML(d,{});if(r)await GroveTMap.prefetch(r.urls,4000)}}catch(x){}
     const R=GC().recipients(M);let list=ids==='all'?R:R.filter(r=>ids.includes(r.id));
     if(!list.length&&ids.includes('_master'))list=[masterRc(M)];
-    const out=[];for(const rc of list){if(list.length>1)GrovePrint.step(list.indexOf(rc),list.length);let ps=await GrovePrint.build(sheetHTML(M,rc,L,o),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});
+    const mp=o.ed?[]:await memoPages(M);const out=[];for(const rc of list){if(list.length>1)GrovePrint.step(list.indexOf(rc),list.length);let ps=await GrovePrint.build(sheetHTML(M,rc,L,o),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});
       if(ps.length>2){const p2=await GrovePrint.build(sheetHTML(M,rc,Object.assign({},L,{compact:true}),o),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});if(p2.length<ps.length)ps=p2}
       // the map never runs off the back: when it doesn't fit there, it gets its own sheet
       const over=P=>P.some(p=>{const c=p.querySelector('.pgc');return c&&c._lim&&c.scrollHeight>c._lim+3});
       if(over(ps)&&ps.some(p=>p.querySelector('.tmx'))){const o2=Object.assign({},o,{mapX:true});ps=await GrovePrint.build(sheetHTML(M,rc,L,o2),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});
         if(ps.length>3){const p2=await GrovePrint.build(sheetHTML(M,rc,Object.assign({},L,{compact:true}),o2),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});if(p2.length<ps.length)ps=p2}}
       if(L.wm==='can'||L.wm==='name')ps.forEach(p=>{const f=p.querySelector('.pgf>span');if(!f)return;f.innerHTML=L.wm==='can'?'<img class="cx-wm can" src="wm_closed_r14.png" alt="">':'<span class="cx-wm nm">Clementine Films</span>'});
+      if(mp.length)ps=ps.concat(mp.map(p=>p.cloneNode(true)));
       if(o.even&&ps.length%2){const b=ps[ps.length-1].cloneNode(false);b.innerHTML='';out.push(...ps,b)}else out.push(...ps)}
     if(list.length>1)GrovePrint.step();MC=null;return out}
   // a Master even when no producer / director / 1st AD is on the day yet
@@ -417,7 +425,7 @@
   function printPages(pages,file){return GrovePrint.send(pages,file,'port',even)}
   const fname=(d,label)=>groveFile(label,[d],'');
   function print(d,ids,label){return GrovePrint.job(()=>print0(d,ids,label))}
-  async function print0(d,ids,label){const ps=await pagesFor(d,ids,{even:ids==='all'||ids.length>1});if(!ps.length)return;
+  async function print0(d,ids,label){const ps=await pagesFor(d,ids,{even:ids==='all'||ids.length>1});if(!ps.length)return;{const t=noMemo(GC().model(d));if(t)toast(t,5000)}
     if(ids==='all'){const cp=await callsPages(d,{even:true});ps.unshift(...cp)}await printPages(ps,fname(d,label))}
   async function fill(el,d,ids,o){const my=(fill.n=(fill.n||0)+1);const ps=await pagesFor(d,ids,o);if(my!==fill.n)return;el.innerHTML='';
     if(!ps.length){el.innerHTML='<div class="cs-empty">No one is working this day yet, so there is no sheet to show.</div>';return}
@@ -625,7 +633,7 @@
   api.cut=(s2,k,l)=>upd(L=>{L.cut=L.cut||{};(L.cut[s2]=L.cut[s2]||{})[k]=l||''});
   api.uncut=(s2,k)=>upd(L=>{if(!L.cut||!L.cut[s2])return;delete L.cut[s2][k];if(!Object.keys(L.cut[s2]).length)delete L.cut[s2];if(!Object.keys(L.cut).length)delete L.cut});
   if(window.GroveCut)GroveCut.handle('cs',(s2,k,l)=>api.cut(s2,k,l));
-  api.pagesFor=pagesFor;
+  api.pagesFor=pagesFor;api.noMemo=noMemo;
   if(window.GroveGo&&GroveGo.view)GroveGo.view('call','sheets',()=>({pv,slTab}),o=>{({pv=pv,slTab=slTab}=o)});
   api.remList=remList;api.standLines=standLines;api.mealAt=mealAt;api.lunchOf=lunchOf;
   window.GroveSheets=api;

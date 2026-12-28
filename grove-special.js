@@ -79,7 +79,8 @@
   const D0=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
   const today=()=>I(new Date());
   const fmt=s=>{const d=D0(s);return d?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):''};
-  const bback=(s,n)=>{const d=D0(s);if(!d)return '';let k=0;while(k<n){d.setDate(d.getDate()-1);if(d.getDay()%6)k++}return I(d)};
+  // on an NYU production a business day is a day NYU is open (GroveDates.nyuBack)
+  const bback=(s,n)=>{if(isNYU()&&window.GroveDates&&GroveDates.nyuBack)return GroveDates.nyuBack(s,n);const d=D0(s);if(!d)return '';let k=0;while(k<n){d.setDate(d.getDate()-1);if(d.getDay()%6)k++}return I(d)};
   const addD=(s,n)=>{const d=D0(s);if(!d)return '';d.setDate(d.getDate()+n);return I(d)};
   const tst=t=>{if(typeof toast==='function')toast(t)};
   const sv=()=>{try{saveSoon()}catch(x){}try{pushG()}catch(x){}};
@@ -107,8 +108,13 @@
   function day1(){const L=Object.values(typeof DAYS!=='undefined'?DAYS:{}).map(x=>x&&x.iso).filter(Boolean).sort();return L[0]||sets().first||''}
   function checkout(){const kd=sets().keyDates||{};if(kd.co)return kd.co;try{const h=H();const t=h&&h.get('tl');const m=t&&t.d&&(t.d.ms||[]).find(x=>/equipment check-?out/i.test(x.name||''));if(m&&m.rule&&m.rule.date)return m.rule.date}catch(x){}return ''}
   const retDate=()=>((sets().keyDates||{}).ret)||'';
-  const paDue=()=>day1()?bback(day1(),15):'';
-  const rmDue=()=>day1()?bback(day1(),10):'';
+  // CR39, her answer (Dec 27): whichever is earlier. NYU's Folder 2 guide counts from Day 1 (advisor 15, Risk Management 10); its Production Review page
+  // counts from equipment checkout (the Book 7 business days with no special scenes, 12 with simple ones, 14 with complex ones; Risk Management 10)
+  const early=(...D)=>D.filter(Boolean).sort()[0]||'';
+  const paDue=()=>early(day1()&&bback(day1(),15),checkout()&&bback(checkout(),[7,7,12,14][prodLevel()]||7));
+  const rmDue=()=>early(day1()&&bback(day1(),10),checkout()&&bback(checkout(),10));
+  // CR53: NYU closes the set for nudity and simulated sex
+  const closedSet=sc=>isNYU()&&!!S[sc]&&items(String(sc)).some(x=>x.cat==='intimacy');
   const reviewDue=()=>checkout()?addD(checkout(),-21):'';
 
   // ---------- suggestions (facts → a proposed tag)
@@ -400,7 +406,7 @@
   const pubOf=n=>{if(window.GrovePB&&GrovePB.permOf)return GrovePB.permOf(n)==='Public';const pb0=((PB()||{}).pub||{})[n];return pb0!=null?!!pb0:permitsOf(n).length>0};
   if(window.GroveGo&&GroveGo.view)GroveGo.view('clear','special',()=>({tab}),o=>{({tab=tab}=o)});
   window.GroveSpecial={nyuVerified,pubOf,permitsOf,_grp,_steps,RISK,RISKM,RISK_SHORT,SAFE,SAFEM,catS,items,tagsOf,norm,prodLevel,scLevel,sceneHTML,dayMark,facts,waiting,dismissed,bookRows,rowSt,stepsOf,html,schools,rfDates,
-    paDue,rmDue,reviewDue,day1,checkout,retDate,pageName,isNYU,bback,fmt,upOf,
+    paDue,rmDue,closedSet,reviewDue,day1,checkout,retDate,pageName,isNYU,bback,fmt,upOf,
     level(k,sc){const x=items(sc).find(i=>i.k===k);return x&&x.lv?'L'+x.lv:null},
     // scene panel
     add(sc){PK={sc,cat:CODES[0],sub:'',lvl:3,note:''};rr()},
@@ -439,7 +445,7 @@
       H().put(upKey(key),{t:'pbx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});const B=PB();const r=bookRows().find(y=>y.key===key);if(r&&rowSt(r,B).s===0)GroveSpecial.st(key,1);else rr()};i.click()},
     unup(key,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}if(!canBook())return;H().remove(upKey(key));rr()},
     async linkUp(key){if(!canBook())return;const u=await GroveForms.askLink();if(!u)return;H().put(upKey(key),{t:'pbx',ar:'clear',w:['clear'],d:{link:u,n:'Kept elsewhere',at:Date.now()}});const B=PB();const r=bookRows().find(y=>y.key===key);if(r&&rowSt(r,B).s===0)GroveSpecial.st(key,1);else rr()},
-    view(key){const u=upOf(key);if(!u)return;if(!u.u){if(u.link)window.open(u.link,'_blank','noopener');return}const m=(u.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(u.u),m)},
+    view(key){const u=upOf(key);if(!u)return;if(!u.u){if(u.link)window.open(u.link,'_blank','noopener');return}const m=(u.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(u.u),m,u.n)},
     // reviews & filings
     ra(k,v){rfAdd[k]=k==='n'?Math.max(0,parseInt(v,10)||0):v;if(k!=='w'&&k!=='r'&&k!=='n')rr();else{const b=document.querySelector('.pb-add .ssp-b.o');if(b)b.disabled=!rfAdd.w.trim()}},
     rfNew(){if(!rfAdd.w.trim())return;const x=Object.assign({id:'h'+nid()},rfAdd,{w:rfAdd.w.trim(),r:String(rfAdd.r||'').trim()});rfAdd={w:'',r:'',n:5,a:'d1',t:'ALWAYS',row:true};mut(o=>{o.rf=(o.rf||[]).concat([x])})},

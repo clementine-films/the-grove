@@ -1677,7 +1677,7 @@
       return [l==='ppl'||l==='sent'||l==='story'?'a':'k',A[0],A[1],el?el.cw:(A[2]()||''),bf||'',`${a2}: ${t}`]})}
   // ---------- B (Dec 15): an option's close time = the EARLIEST of the facts it depends on, proposed with its source; she confirms it
   // or types her own. Nothing held → no close time (never invented). phs.cl[decision id][option key] = {ts} typed by her | {ok:ts} confirmed.
-  const bback=(iso,n)=>{const d=D0(iso);if(!d)return '';let k=0;while(k<n){d.setDate(d.getDate()-1);if(d.getDay()%6)k++}return isoD(d)};
+  const bback=(iso,n)=>{if(isNYU()&&window.GroveDates&&GroveDates.nyuBack)return GroveDates.nyuBack(iso,n);const d=D0(iso);if(!d)return '';let k=0;while(k<n){d.setDate(d.getDate()-1);if(d.getDay()%6)k++}return isoD(d)};
   const addDaysI=(iso,n)=>{const d=D0(iso);if(!d)return '';d.setDate(d.getDate()+n);return isoD(d)};
   // vendors' lead times live in her People & Vendors (account level), read once
   let VLEAD=null,vlP=null;function vendLead(name){const k=T(name).toLowerCase();if(!k)return null;if(!VLEAD&&!vlP){try{const c=CFAccount.collection('grove');vlP=c.where('kind','==','pv').get().then(q=>{const M={};q.docs.forEach(d=>{const o=d.data();if(o.type!=='vendor')return;const n=T(o.company||o.contact).toLowerCase();const v=parseFloat(o.lead);if(n&&v>=0)M[n]=v});VLEAD=M;SQC=null;soon()}).catch(()=>{VLEAD={}})}catch(x){VLEAD={}}}return VLEAD&&VLEAD[k]!=null?VLEAD[k]:null}
@@ -3191,7 +3191,7 @@
       if(!u){toast('That file could not be read');return}if(u.length>450000){toast('That file is too large to keep here');return}
       const h=H();if(!h||!canEdit())return;h.put('phf~'+nid(),{t:'phf',ar:'hat',w:['hat'],d:{el:id,n:f.name,m:f.type||'',u,at:Date.now()}});soon()};i.click()},
     fileOpen(fid){const r=safe(()=>H().get(fid),null);if(!r||!r.d||!r.d.u)return;const m=r.d.m||(r.d.u.match(/^data:([^;]+)/)||[])[1]||'';
-      if(/pdf/.test(m)&&window.GroveForms&&GroveForms.show){GroveForms.show(GroveForms.fromB64(r.d.u),m);return}const w=window.open();if(w)w.document.write(`<img src="${r.d.u}" style="max-width:100%">`)},
+      if(/pdf/.test(m)&&window.GroveForms&&GroveForms.show){GroveForms.show(GroveForms.fromB64(r.d.u),m,r.d.n);return}const w=window.open();if(w)w.document.write(`<img src="${r.d.u}" style="max-width:100%">`)},
     fileDel(fid,b){if(!conf(b))return;const h=H();if(h&&canEdit()){h.remove(fid);soon()}},
     print(){return GrovePrint.job(async()=>{const x=prSrc();if(!x.h){toast('Nothing to print yet');return}if(ON())render();await GrovePrint.print(()=>x)})},
     // read by the Cap Solver and later parts

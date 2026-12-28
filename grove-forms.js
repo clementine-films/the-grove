@@ -348,7 +348,20 @@
     return {ok:!!m,kind:m?m[1]:'',pid:m?m[2]:'',vals}}
 
   function save(bytes,name){const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=String(name||'form').replace(/[\\/:*?"<>|]+/g,' ')+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
-  function show(bytes,type){const url=URL.createObjectURL(new Blob([bytes],{type:type||'application/pdf'}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)}
+  /* CR56: a file opens under its own name, so the tab and Save say which form or draft it is. The offline copy (sw.js) hands it over from file/<name>;
+     without it (a first visit, a browser that keeps none) it opens as before. Kept 10 minutes, on this device only */
+  const FC='grove-file';try{if(window.caches)caches.delete(FC)}catch(x){}
+  const nameFor=(n,t)=>{const x={'application/pdf':'.pdf','image/png':'.png','image/webp':'.webp','image/jpeg':'.jpg'}[t]||'';n=String(n||'').replace(/[\\/:*?"<>|#%\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,120);return !n?'':x&&!/\.[a-z0-9]{2,5}$/i.test(n)?n+x:n};
+  function show(bytes,type,name){type=type||'application/pdf';const n=nameFor(name,type);const sw=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!n||!sw||!window.caches)return showB(bytes,type);
+    const w=window.open('','_blank');if(!w)return showB(bytes,type);const u=new URL('file/'+encodeURIComponent(n),location.href.split(/[?#]/)[0]).href;
+    caches.open(FC).then(c=>c.put(u,new Response(new Blob([bytes],{type}),{headers:{'content-type':type,'content-disposition':"inline; filename*=UTF-8''"+encodeURIComponent(n)}}))).then(()=>{w.location=u;setTimeout(()=>caches.open(FC).then(c=>c.delete(u)).catch(()=>{}),6e5)}).catch(()=>{w.location=URL.createObjectURL(new Blob([bytes],{type}))})}
+  // a kept file's pages as pictures (the Closed Set Memo behind a call sheet): [{src,w,h}]
+  async function pics(u){if(!/^data:application\/pdf/.test(u)){const im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u});return [{src:u,w:im.naturalWidth,h:im.naturalHeight}]}
+    await pdfjs();const pdf=await pdfjsLib.getDocument({data:fromB64(u)}).promise;const out=[],c=document.createElement('canvas');
+    for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:1600/Math.max(v0.width,v0.height)});c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+      await pg.render({canvasContext:x,viewport:v}).promise;out.push({src:c.toDataURL('image/jpeg',.88),w:c.width,h:c.height})}
+    c.width=c.height=0;try{pdf.destroy()}catch(x){}return out}
+  function showB(bytes,type){const url=URL.createObjectURL(new Blob([bytes],{type:type||'application/pdf'}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)}
   // P34 (Dec 21): one size for every PDF kept in a production. A record bigger than one Firestore document is kept in pieces by the
   // data layer (grove-data.js PART), so 10 MB fits; past that it belongs in Drive.
   // P34 + her answer (Dec 21, 3:50 AM): a PDF over 10 MB is re-saved with its pages as images at a lower resolution (scans stay readable);
@@ -363,5 +376,5 @@
   // a pasted link to a paper kept elsewhere (Drive, email): one ask, the same everywhere
   async function askLink(title){const v=await GroveAsk.text(title||'Link to the File','','Paste a Drive or other link');const u=String(v||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u)){if(typeof toast==='function')toast('Paste a full link that starts with https://');return ''}return u}
   const MAXPDF=10e6;
-  window.GroveForms={bytesOf,MAXPDF,keepPdf,askLink,tooBig:'This PDF is still over 10 MB after shrinking it. Use Link instead.',richFrom,richText,fonts,docPdf,make,prodLines,prodRole,DOCKEYS,docKeys,tokKey,TOKENS,forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
+  window.GroveForms={bytesOf,MAXPDF,keepPdf,askLink,tooBig:'This PDF is still over 10 MB after shrinking it. Use Link instead.',richFrom,richText,fonts,docPdf,make,prodLines,prodRole,DOCKEYS,docKeys,tokKey,TOKENS,forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show,pics};
 })();

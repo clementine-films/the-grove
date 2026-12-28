@@ -55,7 +55,7 @@ export default async (page,ok,shot,errs)=>{const ev=(f,a)=>page.evaluate(f,a);co
  const c16=await ev(n=>{const k='cr:'+n;const o=[GroveNYUF.count(k)];const h=GroveShell.handle();return {n:GroveNYUF.count(k),na:GroveNYUF.def(k).secs.flatMap(s=>s.rows).length}},loc);ok('a report with no damage leaves out the damage questions ('+c16.n.n+' of '+c16.na+')',c16.n.n<=c16.na-8);
  await ev(()=>GroveNYUF.open('sp'));await w(600);
  const sp=await ev(()=>{const c=()=>GroveNYUF.count('sp').n;const a=c();GroveNYUF.set('sp','pt',[true,false,false,false]);GroveNYUF.set('sp','et',[true,false,false,false]);const b=c();GroveNYUF.set('sp','trv','N/A');const d=c();GroveNYUF.set('sp','trv','YES');const e=c();GroveNYUF.set('sp','et',[true,false,false,true]);const f=c();GroveNYUF.set('sp','trv','N/A');return [a,b,d,e,f]});
- ok('the Safety Plan stops asking about cars and overnights it doesn’t have '+sp.join(' '),sp[1]<sp[0]&&sp[2]<=sp[1]&&sp[3]===sp[2]+2&&sp[4]>sp[3]);
+ ok('the Safety Plan stops asking about cars and overnights it doesn’t have '+sp.join(' '),sp[1]<sp[0]&&sp[2]<=sp[1]&&sp[3]===sp[2]+1&&sp[4]>sp[3]);
  ok('nothing marked Needs You that doesn’t apply',await ev(()=>{const row=[...document.querySelectorAll('.nf-fr[data-f="acc"]')][0];return !!row&&!row.classList.contains('need')&&!row.querySelector('.nf-tag.n')}));await shot('sp');
  // ---- CR26
  await ev(()=>{const h=GroveShell.handle();const d=Object.keys(DAYS)[0];const r=h.get('trv~'+d);const o=JSON.parse(JSON.stringify(r&&r.d||{}));o.veh=(o.veh||[]).filter(v=>v.id!=='vt1').concat([{id:'vt1',name:'Unit Van',kind:'Rental',driver:'',sec:'Riverside Garage'}]);h.put('trv~'+d,{t:'trv',ar:r?r.ar:'call',w:r?r.w:['call'],d:o});window.__td=d});await w(700);

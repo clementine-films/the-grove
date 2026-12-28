@@ -9,6 +9,7 @@
    GroveDates.status(iso, h)  'h' holiday · 'o' off day · 't' company travel · 'n' not in the working week · 'w' working
    GroveDates.deadline(x, h)  a Calendar deadline's date (fixed, or counted back from its shoot day)
    GroveDates.delivery(h)  the production's delivery date
+   GroveDates.nyuBack(iso, n)  n NYU business days before a date (weekends and NYU's closed days skipped)
    GroveDates.cal(iso, sel)  a GroveGo destination: the Schedule's Calendar with that day picked */
 (function(){
   'use strict';
@@ -36,9 +37,17 @@
   function delivery(h){h=h||H0();const kd=((h&&h.doc&&h.doc.settings)||{}).keyDates||{};return ISO.test(kd.deliv||'')?kd.deliv:''}
   // a date counted back from the delivery date (n days; business days when biz)
   function back(n,biz,h){const d=delivery(h);if(!d)return '';let cur=d,k=Math.max(0,+n||0);while(k>0){cur=add(cur,-1);if(!biz||D0(cur).getDay()%6!==0)k--}return cur}
+  /* NYU's business days (Stage B 13, CR39): Monday to Friday, less the days NYU's administrative offices are closed (NYU Human Resources,
+     Managing Time Off, read Dec 27, 2026). Every NYU deadline counts with nyuBack. The list ends July 4, 2028: add the next years when NYU posts
+     them. After it, only weekends are skipped */
+  const NYU_OFF=new Set(['2026-09-07','2026-11-26','2026-11-27','2026-12-23','2026-12-24','2026-12-25','2026-12-28','2026-12-29','2026-12-30','2026-12-31',
+    '2027-01-01','2027-01-18','2027-02-15','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-11-26','2027-12-24','2027-12-27','2027-12-28','2027-12-29','2027-12-30','2027-12-31',
+    '2028-01-03','2028-01-17','2028-02-21','2028-05-29','2028-06-19','2028-07-04']);
+  const nyuOpen=iso=>D0(iso).getDay()%6!==0&&!NYU_OFF.has(iso);
+  function nyuBack(iso,n){if(!ISO.test(iso||''))return '';let cur=iso,k=0;while(k<n){cur=add(cur,-1);if(nyuOpen(cur))k++}return cur}
   const cal=(iso,sel)=>({t:'sched',p:'Schedule',f:sel||(iso?'.calsel .seg button.on':'.calset input[type=date]'),o:{schTab:'Calendar',calSel:iso||null},title:'Schedule · Calendar'});
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // a key date that only shows: a click opens Settings › Days & dates at that box
   const keyFact=(txt,k)=>`<button type="button" class="ggo" title="Settings · Key dates" onclick='event.preventDefault();GroveDetails.go("days",${esc(JSON.stringify(`input[data-kd="${k}"]`))})'>${esc(txt)}</button>`;
-  window.GroveDates={calOf,shootDays,first,last,today,status,deadline,delivery,back,cal,keyFact,add,D0,I};
+  window.GroveDates={calOf,shootDays,first,last,today,status,deadline,delivery,back,nyuOpen,nyuBack,cal,keyFact,add,D0,I};
 })();

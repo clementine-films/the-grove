@@ -333,6 +333,7 @@
     // un-ticking right away takes the tick back out of the log
     sent(id){try{if(window.GroveWeather)GroveWeather.refresh(day)}catch(x){}const M=model(day);const rc=recipients(M).find(r=>r.id===id);setC(day,c=>{c.hist=Array.isArray(c.hist)?c.hist:[];
       if(c.sent[id]){const s0=c.sent[id];c.hist=c.hist.filter(x=>!(x.id===id&&x.at===s0.at));delete c.sent[id];return}
+      {let t='';try{t=GroveSheets.noMemo(M)}catch(x){}if(t)setTimeout(()=>toast(t,5000),50)}
       if(c.pend){c.rev=c.pend;c.revAt=Date.now();c.pend=0}const at=Date.now();const snap=rc?sheetLines(M,rc):{};
       c.sent[id]={at,rev:c.rev||0,by:uid(),snap};c.hist.push({id,at,rev:c.rev||0,by:uid(),name:rc?rc.name||'':'',sheet:rc?rc.sheet:'',snap});
       if(c.hist.length>400)c.hist=c.hist.slice(-400)})},
@@ -603,7 +604,19 @@
   const NYB=[[0.5,2,'20 min','20 min'],[2,4,'2 hr','2 hr'],[6,6,'3 hr','3 hr'],[9,8,'4 hr','6 hr'],[16,9,'5 hr','7 hr'],[18,10,'6 hr','9 hr']];
   const hr=m=>{m=Math.round(m);const h2=Math.floor(m/60),mm=m%60;return h2?`${h2} hr${mm?' '+mm+' min':''}`:`${mm} min`};
   function schoolNext(M){if(!M.iso)return true;const d=isoD(M.iso);d.setDate(d.getDate()+1);const w=d.getDay();return w>0&&w<6}
-  function minorIssues(M,prev,gap){const out=[];if(!nyApplies())return out;
+  /* CR54, NYU's own rules for a child on set (Child Actors handbook; Folder 5 guide), beside New York's hours:
+     - a tutor or studio teacher once they'd miss more than 2 school days: from the 3rd weekday they work. A holiday in the Calendar isn't a school
+       day, and "School Is Out" on the child (People) turns it off. Named once a Studio Teacher or Tutor is on that day's crew
+     - two adults with them at all times unless a parent or legal guardian is: said once, on their first day, until two people are named with
+       them or Two Adults is marked in the Production Book */
+  const kidOn=(k,x)=>(dayBoard()[k]||[]).some(r=>r.t==='STRIP'&&S[r.sc]&&(x.ck!=null?(S[r.sc].cast||[]).map(String).includes(String(x.ck)):splitList((S[r.sc].d||{})['Featured Extras']).includes(x.role)));
+  function nyuKid(M){const out=[];let N=false;try{N=GroveShell.isNYU()}catch(x){}if(!N)return out;const hol=(P.cal&&P.cal.holidays)||[];
+    for(const x of M.cast.concat(M.dps)){const pp=x.pp||{};if(!pp.minor)continue;const y=ageYears(pp.age);if(y!=null&&y>=18)continue;const who=castName(x.ck!=null?x.ch:x.role);const nm=`${e(who)}${x.name?' ('+e(x.name)+')':''}`;
+      const K=days().filter(k=>k<=M.d&&kidOn(k,x));const sch=k=>{const iso=(DAYS[k]||{}).iso;if(!iso||hol.includes(iso))return false;return isoD(iso).getDay()%6!==0};
+      if(!pp.schOut&&sch(M.d)){const n=K.filter(sch).length;if(n>=3&&!M.crew.some(c=>!c.off&&(c.titles||[c.title]).some(t=>/studio teacher|tutor/i.test(t||''))))out.push({ck:x.ck,rule:'Minor: NYU studio teacher',d:M.d,what:`${nm}: school day ${n} of work. NYU asks for a tutor once a child misses more than 2 school days, and no Studio Teacher or Tutor is on this day's crew`,from:'People · Crew'})}
+      if(K[0]===M.d){let w='',done=false;try{w=GrovePB.kidWith(pp);done=GrovePB.twoDone()}catch(z){}if(!w&&!done)out.push({ck:x.ck,rule:'Minor: two adults at all times',d:M.d,what:`${nm}: no parent or guardian is named as on set with them, so NYU asks for two adults with them at all times`,from:'People · On set with them'})}}
+    return out}
+  function minorIssues(M,prev,gap){const out=nyuKid(M);if(!nyApplies())return out;
     for(const x of M.cast){const pp=x.pp||{};if(!pp.minor)continue;const nm=`${e(castName(x.ch))}${x.name?' ('+e(x.name)+')':''}`;const y=ageYears(pp.age);
       if(y==null){out.push({ck:x.ck,rule:'Minor: age needed for New York hours',d:M.d,what:`${nm} is marked as a minor with no age in People, so their hours can't be checked`,from:'Call Sheets · cast call'});continue}
       if(y>=18)continue;const b=NYB.find(r=>y<r[0]);const one=x.status==='SWF'&&y>=0.5;const max=(b[1]+(one?2:0))*60;

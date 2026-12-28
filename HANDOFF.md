@@ -17,7 +17,20 @@ The report names each failure and its home. Before starting, a build looks up it
 - The Plan Timeline stays in Festival Plan, restyled as Mock 6 draws it (rec 130, her answer Dec 27: keep both). The Road to Screen shows festival deadlines only.
 - She sees laptop and phone screenshots before anything merges.
 
-## STAGE B (12), HUB AND PRODUCER HAT, FIX-8 TAB 6 (WITH IM13 AND GS74): BUILT AND LIVE (Dec 27, board-v1798430538). NEXT FOR THE GROVE: STAGE B (13), `design/unmarked-fixes/PROMPT.md`
+## STAGE B (13) PART 1, NYU: BUILT AND LIVE (Dec 27, board-v1798436581). NEXT FOR THE GROVE: PART 2 OF `design/unmarked-fixes/PROMPT.md` (20 items)
+Logic only. No tool file added, no database rule changed, nothing Script Desk or Shot Plot reads changed.
+**Already right:** CR41, CR47, CR49, CR65. **Built:** CR24, CR39, CR40, CR45, CR46, CR53, CR54, CR56, CR57, CR59, CR61. No Screen halves.
+
+**Her answers (Dec 27):** advisor and Risk Management dates are whichever is earlier, counted from Day 1 or from equipment checkout (CR39) · the Intimacy Advisor is due a week before the advisor's date · The Grove makes the Final Script; an upload takes its place and says when it is older than the draft (CR40) · a studio teacher is asked for from the 3rd weekday a child works, a Calendar holiday isn't a school day, School Is Out on the child turns it off (CR54) · the NYU check-in crew stays blank, so that half of CR59 is dropped · a scene tagged Nudity / Simulated Sex says Closed Set on the call sheet, the memo in the Book is the sheet's last page, and with none there sending says so and goes ahead (CR53)
+**Decided here, she can change them:** Location Photos are Filled at 3 (NYU's Folder 3 guide says 3 to 5) · Vendor's Own Agreement is a tick on the vendor, like COI Needed · SAG-AFTRA Production Account is its own row, 30 days before Day 1
+
+**USE THESE:** `GroveDates.nyuBack(iso, n)` for every NYU business day (skips NYU's closed days; the list ends July 4, 2028: add the next years) · `GroveSpecial.paDue()` / `rmDue()` · `GroveSpecial.closedSet(sc)` · `GrovePB.kidWith(person)` ('p' a parent or guardian, '2' two people, '') · `GrovePB.memo()` · `GroveSides.scriptPdf()` · `GroveCosts.setFee(place, text)` · `GroveForms.show(bytes, type, name)`: always pass the name · `GroveForms.pics(dataUrl)` a file's pages as pictures · `GroveScout.panelPh(place)`
+**New stored fields:** `ssb.vag` {vendor:1}, `pbx~F1_script.sfp` (a sum of the script at upload), a person's `schOut`.
+**NYU sources, read Dec 27:** Folder 2, 3, 4 and 5 guides; Production Review: Where to Begin; Child Actors; Closed Set Memo; NYU Human Resources, Managing Time Off.
+**Tested:** `nyu13` 47 (1440, 1280, 390), `nyu13two` 16 (a production saved by ed3d150 on 8003, two people, the offline copy; 1440 and 390), `nyu13blank` 5; older: pbk 147, s10 69, ssf15 94, cpl 112, sign 148, cslogic 60, ct8 78, hat3 224, hublogic 50, tlsteps 91, helper, nyr, nyufill, clr, pbkblank, s10blank. Corrected: a count in `s10` (the driver's accommodations are asked without overnight travel now) and a list in `pbk`.
+**Not tested / failing, with their homes:** NYU's own Word and PDF blanks weren't in the harness, so filling them was not rerun; `s10`'s one Word file check fails the same way on the version before, because its stand-in isn't NYU's file; `forms2` stops after 59 checks because it writes to a folder named `out` that has to exist. All three: Final Fixes, After All Builds.
+
+## STAGE B (12), HUB AND PRODUCER HAT, FIX-8 TAB 6 (WITH IM13 AND GS74): BUILT AND LIVE (Dec 27, board-v1798430538).
 Her prompt: `design/hub-hat-fix8/PROMPT.md`. Logic only. No tool file added, no database rule changed, nothing Script Desk or Shot Plot reads changed.
 **Already right:** HB5 to HB14 (Stage B 4 and the prints), HB24, HB28, HB35, HB63, HB66, the Production Book half of HB87, the NYU vehicle and water lines of HB42, the quantity half of HB60. HB17 to HB19 are drawn in the approved Hub mock.
 
