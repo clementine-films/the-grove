@@ -87,12 +87,15 @@
   // a scene's status is the Script Supervisor's Log's (1.8, Shoot 65); counted once set there or the day's DPR is filed
   function dprMiss(sc){const out=[];if(!(window.GroveDPR&&GroveDPR.scStat))return out;let ks=[];try{ks=Object.keys(DAYS).map(Number).sort((x,y)=>x-y)}catch(z){}
     for(const d of ks){let L=[];try{L=GroveDPR.scStat(d)}catch(z){continue}const x=L.find(r=>String(r.sc)===String(sc));if(x&&x.counted&&(x.st==='Not shot'||x.st==='Omitted'))out.push({d,st:x.st})}return out}
+  // CR22 (hers, Dec 27): while a deal is exclusive, each other brand on screen is answered once: Competes (1) or Doesn't Compete (0), kept in
+  // pl.vs {<clearance>: {c: the category it was asked for, v}}. Another deal exclusive in, or filed under, the same words competes by itself
+  function rivals(c){const p=P(c),cat=String(p.cat||'').trim().toLowerCase();if(!p.ex||!cat||p.pass)return [];
+    return K().needed().filter(o=>o.id!==c.id&&o.kind==='Brands & Logos'&&!(o.pl&&P(o).pass)).map(o=>{const s=(p.vs||{})[o.id];const same=!!o.pl&&String(P(o).cat||'').trim().toLowerCase()===cat;return {id:o.id,n:o.n||'Another brand',v:s&&s.c===cat?s.v:same?1:null}})}
   function flags(c){const p=P(c);if(p.pass)return [];const out=[];
     for(const sc of promScs(p)){if(typeof S!=='undefined'&&!S[sc])out.push({t:`SC ${sc} OMITTED`,l:`Sc ${sc} is promised but no longer in the script.`,r:1});
       else for(const x of dprMiss(sc))out.push({t:`SC ${sc} ${x.st.toUpperCase()} · DAY ${x.d}`,l:`Sc ${sc} is promised and Day ${x.d}'s Script Supervisor's Log marks it ${x.st}.`,r:1})}
-    if(p.ex&&String(p.cat||'').trim()){const cat=String(p.cat).trim().toLowerCase();const re=new RegExp('\\b'+cat.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'s?\\b','i');
-      for(const o of K().all('clc')){if(o.id===c.id||o.nn)continue;const op=o.pl?P(o):null;if(op&&op.pass)continue;
-        const same=op?String(op.cat||'').trim().toLowerCase()===cat:o.kind==='Brands & Logos'&&re.test(o.n||'');if(same)out.push({t:'COMPETING BRAND',l:`${o.n||'Another brand'} is also on screen in ${p.cat} (this deal is exclusive).`})}}
+    {const R=rivals(c);for(const x of R)if(x.v===1)out.push({t:'COMPETING BRAND',l:`${x.n} is also on screen in ${p.cat} (this deal is exclusive).`});
+      const n=R.filter(x=>x.v==null).length;if(n)out.push({t:`${n} BRAND${n===1?'':'S'} TO CHECK`,l:`This deal is exclusive in ${p.cat}. Mark whether ${n===1?'the other brand on screen competes':'each other brand on screen competes'}.`})}
     if(K().isNYU()&&p.st>=3&&!p.sch)out.push({t:'CHECK NYU RULES',l:'School production: check the agreement against NYU’s rules (educational use).'});
     return out}
 
@@ -156,6 +159,7 @@
         <td><input aria-label="Note" value="${e(r.note||'')}" ${dis} onchange="GrovePlace.prom('${id}','${r.id}','note',this.value)"></td>${E?`<td><button class="x" aria-label="Remove promise" onclick="GrovePlace.prom('${id}','${r.id}','del')">✕</button></td>`:''}</tr>`).join('')}</tbody></table>`:''}
       ${E?`<button class="cl-a" style="margin-top:8px" onclick="GrovePlace.prom('${id}','','add')">+ Promise</button>`:(p.prom||[]).length?'':'<div class="pl-ro">None yet.</div>'}
       <div class="g2" style="margin-top:6px">${inp('Exclusive in (category)','cat')}<label class="pl-ck" style="align-items:center;align-self:end;padding-bottom:9px"><input type="checkbox" ${p.ex?'checked':''} ${dis} onchange="GrovePlace.set('${id}','ex',this.checked)"><span>Exclusive</span></label>
+        ${rivals(c).map(x=>`<div class="full pl-cp"><span style="flex:1"><b>${e(x.n)}</b></span><span class="steps" role="group" aria-label="${e(x.n)}" style="margin:0">${[[1,'Competes'],[0,'Doesn’t Compete']].map(([v,l])=>`<button type="button" class="${x.v===v?'on':''}" aria-pressed="${x.v===v}" ${dis} onclick="GrovePlace.vs('${id}','${x.id}',${v})">${l}</button>`).join('')}</span></div>`).join('')}
         ${inp('Contexts to avoid','avoid',{full:1})}${inp('Credit wording','credit',{full:1})}${inp('If it’s cut','cut',{full:1})}</div></details>`;
     b+=`<details open><summary>Checkpoints</summary>${checkpoints(p).map(x=>`<div class="pl-cp"><label class="pl-ck" style="align-items:center"><input type="checkbox" ${x.done?'checked':''} ${dis} onchange="GrovePlace.cp('${id}','${x.k}','done',this.checked)"><span class="${x.done?'dn':''}">${e(x.lab)}</span></label><input type="date" aria-label="${e(x.lab)} date" value="${e(x.d)}" ${dis} onchange="GrovePlace.cp('${id}','${x.k}','d',this.value)"></div>`).join('')}</details>`;
     if(E&&!p.pass){const hasN=needOf(id);const send=[];if(p.deal!=='Paid')send.push(`<button class="cl-btn" onclick="GrovePlace.toNeeds('${id}')">${hasN?'Update in Needs':'Send to Needs'}</button>`);if(p.st>=4)send.push(`<button class="cl-btn" onclick="GrovePlace.toDeliv('${id}')">${delivOf(id)?'Open in Delivery':'Send to Delivery'}</button>`);
@@ -231,8 +235,9 @@
     add(){if(!ed())return;const id='clc~'+K().nid();K().put('clc',{id,n:'New brand',kind:'Brands & Logos',plan:'Permission',st:1,at:Date.now(),pl:newPl()});sel=id;render();setTimeout(()=>{const i=document.querySelector('.clp .nm');if(i){i.focus();i.select()}},60)},
     unmake(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Not A Placement? Click Again';return}const c=K().get(id);if(!c||!ed())return;const x=Object.assign({},c);delete x.pl;K().put('clc',x);sel=null;render()},
     name(id,v){const c=get(id);if(!c||!ed())return;const x=Object.assign({},c,{n:String(v||'').trim()||'Untitled'});K().put('clc',x);render()},
-    set(id,k,v){mut(id,(p,c)=>{if(k==='st'){p.st=+v;p.pass=false;if(+v>=4&&K().cst(c)<3){c.st=3;c.nn=false}}else if(k==='pass')p.pass=!!v;else if(k==='ex'||k==='sch')p[k]=!!v;else p[k]=String(v??'').trim();
+    set(id,k,v){mut(id,(p,c)=>{if(k==='st'){p.st=+v;p.pass=false;if(+v>=4&&K().cst(c)<3){c.st=3;c.nn=false;c.ged=Date.now()}}else if(k==='pass')p.pass=!!v;else if(k==='ex'||k==='sch')p[k]=!!v;else p[k]=String(v??'').trim();
       if(k==='ret'){p.cp=Object.assign({},p.cp);if(p.cp.ret)delete p.cp.ret.d}})},
+    vs(id,o,v){mut(id,p=>{const c=String(p.cat||'').trim().toLowerCase();const was=(p.vs||{})[o];p.vs=Object.assign({},p.vs||{});if(was&&was.c===c&&was.v===v)delete p.vs[o];else p.vs[o]={c,v}})},rivals,
     term(id,k,on){mut(id,p=>{p.terms=Object.assign({},p.terms||{});p.terms[k]=on?1:0;if(!on&&p.cp&&p.cp[k])delete p.cp[k]})},
     cp(id,k,f,v){mut(id,p=>{p.cp=Object.assign({},p.cp||{});const x=Object.assign({},p.cp[k]||{});if(f==='done')x.done=!!v;else x.d=String(v||'');if(k==='ret'&&f==='d')p.ret=x.d;p.cp[k]=x;if(k==='proof'&&f==='done'&&v&&p.st===4)p.st=5})},
     prom(id,rid,f,v){mut(id,p=>{p.prom=(p.prom||[]).slice();if(f==='add'){const used=new Set(p.prom.map(r=>String(r.sc)));const open=Object.keys(cfg().plo||{}).find(sc=>!used.has(sc));p.prom.push({id:K().nid(),sc:open||scList()[0]||'',how:'Seen',min:'',note:''});return}

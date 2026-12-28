@@ -31,7 +31,7 @@
     ['Schedule',[['SD','Shoot days',null,'Schedule',null,'Days'],['PREP','Prep days',null,null,null,'Days'],['WRAP','Wrap days',null,null,null,'Days'],['PICK','Pickup days',null,null,null,'Days'],['TSD','Total shoot days','SD + PICK',null,null,'Days'],['DPW','Days per shoot week',null,null,5,'Days'],
       ['SW','Shoot weeks','SD ÷ DPW',null,null,'Weeks'],['POST','Post weeks',null,null,null,'Weeks'],['NIGHT','Night days',null,'Schedule',null,'Days'],['EXT','Exterior days',null,'Schedule',null,'Days'],['MOVE','Company moves',null,'Schedule',null,'Moves'],['DEVW','Development weeks',null,null,null,'Weeks']]],
     ['Cast',[['PRIN','Principal cast',null,'Schedule',null,'People'],['PDAY','Principal cast days',null,'Schedule',null,'Days'],['SUPP','Supporting cast',null,'Schedule',null,'People'],['SUDAY','Supporting cast days',null,'Schedule',null,'Days'],['DAYP','Day players',null,'Schedule',null,'People'],['DPDAY','Day player days',null,'Schedule',null,'Days'],['FEAT','Featured extras',null,'Schedule',null,'People'],['BG','Background / day',null,'Schedule',null,'People'],['STAND','Stand-ins / day',null,'Schedule',null,'People']]],
-    ['Crew',[['PAID','Crew · paid',null,'People',null,'People'],['UNPD','Crew · unpaid',null,'People',null,'People'],['CREW','Crew headcount','PAID + UNPD',null,null,'People'],['OTB','Overtime basis',null,null,'Daily',''],['STDH','Standard day',null,null,12,'Hours'],['OTH','Overtime / day',null,null,null,'Hours'],['PAW','PA wage','MINW',null,null,'Hour']]],
+    ['Crew',[['PWG','Paid wages',null,'Budget',null,'$'],['PAID','Crew · paid',null,'People',null,'People'],['UNPD','Crew · unpaid',null,'People',null,'People'],['CREW','Crew headcount','PAID + UNPD',null,null,'People'],['OTB','Overtime basis',null,null,'Daily',''],['STDH','Standard day',null,null,12,'Hours'],['OTH','Overtime / day',null,null,null,'Hours'],['PAW','PA wage','MINW',null,null,'Hour']]],
     ['Locations',[['LOCS','Locations',null,'Locations',null,'Locations'],['SETS','Sets',null,'Locations',null,'Sets'],['PARK','Parking days',null,null,null,'Days'],['PERM','Permitted days',null,null,null,'Days']]],
     ['Meals & Transport',[['FED','People fed / day','CREW + PRIN + SUPP + DAYP + FEAT + BG + STAND',null,null,'People'],['VEH','Vehicles',null,'Call Sheets',null,'Vehicles'],['VAND','Van days',null,null,null,'Days']]],
     ['Rentals',[['RW','Rental weeks','ROUNDUP(SW)',null,null,'Weeks'],['RBD','Billing days / week',null,null,3,'Days'],['RWE','Billing days / weekend',null,null,1,'Days']]]];
@@ -111,12 +111,16 @@
   const anyMinor=GroveCache.once(()=>{try{return (H().all('pp')||[]).some(r=>r.d&&r.d.minor&&(!window.GroveGone||GroveGone.live(r.id)))}catch(x){return false}});
   let CH=null;const chart0=GroveCache.once(()=>chartOf(BBr0()));
   function chart(){return FZ?chartOf(FZ):chart0()}
-  function chartOf(b){if(!ITEMS)return {};const nyu=school()==='NYU',minors=anyMinor();const k=JSON.stringify([b.chart,b.setup.type,nyu,minors]);
-    if(!CH||CH.items!==ITEMS)CH={items:ITEMS,m:new Map()};let C=CH.m.get(k);if(!C){if(CH.m.size>8)CH.m.clear();C=chartNew(b,nyu,minors);CH.m.set(k,C)}return C}
-  function chartNew(b,nyu,minors){const C={};const SET=new Set((ITEMS.sets||{})[b.setup.type]||[]);
+  function chartOf(b){if(!ITEMS)return {};const nyu=school()==='NYU',minors=anyMinor();const pw=paycoOut();const k=JSON.stringify([b.chart,b.setup.type,nyu,minors,pw]);
+    if(!CH||CH.items!==ITEMS)CH={items:ITEMS,m:new Map()};let C=CH.m.get(k);if(!C){if(CH.m.size>8)CH.m.clear();C=chartNew(b,nyu,minors,pw);CH.m.set(k,C)}return C}
+  // CR55: the payroll company and whether it carries workers' comp. Not money, so everyone reads it: Insurance and the Production Book do too
+  const payco=()=>{const h=H();const r=h&&h.get('payco');return Object.assign({n:'',wc:0},r&&r.d||{})};
+  // on an NYU film that names one that doesn't carry it, the account workers' comp is in stays in the chart
+  const paycoOut=()=>{const p=payco();return !!p.n&&!p.wc};
+  function chartNew(b,nyu,minors,pw){const C={};const SET=new Set((ITEMS.sets||{})[b.setup.type]||[]);
     for(const [c,cat] of Object.entries(ITEMS.categories)){const oc=b.chart.cats[c]||{};if(oc.del)continue;C[c]={code:c,name:oc.name||cat.name,hide:!!oc.hide,show:!!oc.show,acc:{}};
       for(const [a,ac] of Object.entries(cat.accounts)){const oa=b.chart.accts[a]||{};if(oa.del)continue;
-        if(ac.hide==='NYU'&&nyu&&!oa.show)continue;if(ac.show==='minors'&&!minors&&!oa.show)continue;
+        if(ac.hide==='NYU'&&nyu&&!oa.show&&!(pw&&(ac.items||[]).some(i=>i.name==='Workers\' Comp')))continue;if(ac.show==='minors'&&!minors&&!oa.show)continue;
         C[c].acc[a]=Object.assign({},ac,{code:a,cat:c,name:oa.name||ac.name,hide:!!oa.hide,show:!!oa.show,on:SET.has(a)&&oa.show!==false})}}
     for(const [c,oc] of Object.entries(b.chart.cats))if(!C[c]&&!oc.del&&oc.added)C[c]={code:c,name:oc.name||'New category',hide:!!oc.hide,show:true,acc:{},added:true};
     for(const [a,oa] of Object.entries(b.chart.accts))if(oa.added&&!oa.del&&C[oa.cat]&&!C[oa.cat].acc[a])C[oa.cat].acc[a]={code:a,cat:oa.cat,name:oa.name||'New account',items:[],added:true,show:true};
@@ -135,6 +139,10 @@
     if(r.byYear){const o=Object.assign({},r.byYear[year]||{},ov||{});return {pct:o.pct!=null?o.pct:(r.byYear[year]?r.pct:null),cutoff:r.noCutoff?null:o.cutoff,v:o.v,review:o.review&&!ov}}
     if(r.periods){const d=payDate();const p=r.periods.find(x=>d>=x.from&&d<=x.to)||r.periods[r.periods.length-1];return {v:ov&&ov.v!=null?ov.v:p.v,review:p.review&&!ov}}
     return {pct:ov&&ov.pct!=null?ov.pct:r.pct,cutoff:ov&&ov.cutoff!=null?ov.cutoff:(r.cutoff??null)}}
+  // CR55: the wages a payroll company would pay: every line of someone with a fringe package (not a loan-out, not unpaid, not deferred)
+  function wagesOf(L,g){let t=0;try{const P=new Set(pkgs().filter(p=>(p.fringes||[]).length).map(p=>p.id));for(const a in L.A||{}){const per={};for(const r of L.A[a])if(r.k==='person')per[r.id]={r,s:0,pc:0};
+        for(const r of L.A[a]){if(r.k!=='line'||!r.pr||!per[r.pr])continue;const p=per[r.pr];if(!P.has(r.f||p.r.f)||(r.tg||[]).concat(p.r.tg||[]).includes('DEFERRED'))continue;const gn=goneOf(p.r);if(r.no&&gn&&gn.key===r.no)continue;if(r.u==='%')p.pc+=ev(r.a,g)||0;else p.s+=sub(r,g)||0}
+        for(const k in per)t+=per[k].s*(1+per[k].pc/100)}}catch(x){console.error(x)}return Math.round(t*100)/100}
   function G(b0){const b=b0||BBr(),y=payYear(),g={};if(b._frz)Object.assign(g,b.g);for(const {rows} of gDefs())for(const [c,,f,,d] of rows){if(b.g[c]!=null&&b.g[c]!=='')g[c]=c==='OTB'?b.g[c]:+b.g[c];else if(d!=null)g[c]=d}
     const n=k=>+g[k]||0;g.TSD=n('SD')+n('PICK');g.SW=n('DPW')?Math.round(n('SD')/n('DPW')*100)/100:0;g.RW=Math.ceil(g.SW||0);g.CREW=n('PAID')+n('UNPD');g.FED=g.CREW+n('PRIN')+n('SUPP')+n('DAYP')+n('FEAT')+n('BG')+n('STAND');g.HOTN=n('TRAV')*n('PDD');
     if(b.g.MINW==null){const m=rate('nyc-minwage',y);if(m&&m.v!=null)g.MINW=m.v}
@@ -142,9 +150,10 @@
     if(b.g.MILE==null){const m=rate('irs-mileage',y);if(m&&m.v!=null)g.MILE=m.v}
     if(b.g.PH==null){const a=agreement();const A=SAG&&a&&SAG.agreements[a];if(A&&A.ph)g.PH=A.ph.performers_pct}
     if(b.g.PAW==null&&g.MINW!=null)g.PAW=g.MINW;
+    if(!b._frz)g.PWG=wagesOf(LN(),g);
     const cgs=Object.entries(b.cg||{}).filter(([,o])=>o.f);for(const [c] of cgs)delete g[c];Object.defineProperty(g,'_bad',{value:new Set(cgs.map(z=>z[0])),enumerable:false});for(let p=0;p<=cgs.length&&cgs.length;p++)for(const [c,o] of cgs){const v=ev(o.f,g);if(v!=null){g[c]=Math.round(v*10000)/10000;g._bad.delete(c)}}
     return g}
-  const derived=new Set(['TSD','SW','RW','CREW','FED','HOTN']);
+  const derived=new Set(['PWG','TSD','SW','RW','CREW','FED','HOTN']);
   // a cell: a number, a global code, or a small expression of both (SD + PICK, RW * 2)
   // a formula is anything that isn't a plain number (a global code or arithmetic)
   const isFx=v=>v!=null&&typeof v!=='number'&&String(v).trim()!==''&&!/^[$\d.,\s-]+$/.test(String(v).trim());
@@ -192,7 +201,7 @@
 
   // ---------- the calculation
   function calc(Lx,b0){const L=Lx||LN();const prev=FZ;FZ=b0||(L._v?frozenFor(L._v):null)||(L._v?BB(L._v):null);try{return calc_(L,b0||FZ)}finally{FZ=prev}}
-  function calc_(L,b0){const C=chart(),g=G(b0);const out={gpar:{},acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};const v1=!!(FZ&&FZ._frz&&FZ._mx<2);const WH=v1?{}:FZ&&FZ._frz?FZ.who||{}:whoMap(L);const GN=FZ&&FZ._frz?FZ.gone||{}:goneMap(L);const not=r=>!!(r.no&&r.pr&&GN[r.pr]!=null&&GN[r.pr]===r.no);
+  function calc_(L,b0){const C=chart(),g=G(b0);if(!(FZ&&FZ._frz))g.PWG=wagesOf(L,g);const out={gpar:{},acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};const v1=!!(FZ&&FZ._frz&&FZ._mx<2);const WH=v1?{}:FZ&&FZ._frz?FZ.who||{}:whoMap(L);const GN=FZ&&FZ._frz?FZ.gone||{}:goneMap(L);const not=r=>!!(r.no&&r.pr&&GN[r.pr]!=null&&GN[r.pr]===r.no);
     for(const c in C){let ct=0,cf=0;for(const a in C[c].acc){const rows=(L.A[a]||[]);let at=0,af=0,ad=0,au=0;const per={};let above=0;const gab={};
         // person headers carry the fringe package and tags for their lines
         rows.forEach(r=>{if(r.k==='person')per[r.id]=r});
@@ -774,7 +783,16 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
           // a row that only has the name (not picked from People) follows when nobody else has that name, and is linked from then on
           if(r.pid){const w=whoIs(r);if((w&&w.pid||r.pid)!==pid||!w||w.gone)continue}else if(twin)continue;const d=String(r.d||'');const i=d.lastIndexOf(was);if(i<0||(i&&!/[\s·]/.test(d[i-1]))||(d[i+was.length]&&/\w/.test(d[i+was.length])))continue;r.d=d.slice(0,i)+now+d.slice(i+was.length);if(!r.pid)r.pid=pid;n++}
       if(n)h.sensPut('bbl~'+v.id,'money',L)}}
-  const api={schedFacts,putRow,renamed,inVer,lastLocked,known:t=>known(String(t).toUpperCase(),G()),agreement:()=>agreement(),PAYS,MILES,partsSum,vendTerms,saveVend,linePays,
+  /* the fee is one line, in every version that isn't locked: a share of the paid wages, or the amount typed. It follows by itself */
+  function payLine(o){const h=H(),n=payco().n,v=num(o.v);if(!h||!canEdit())return;for(const x of BB().vers){if(x.locked)continue;const L0=h.sens('bbl~'+x.id);const L=clone(x.id===V()?LN():L0||{A:{}});if(!L.A)continue;let at=null;for(const a in L.A)if(L.A[a].some(z=>z.src==='payco'||(z.sub||[]).some(q=>q.src==='payco')))at=a;
+      if(!n){if(!at)continue;L.A[at]=L.A[at].filter(z=>z.src!=='payco');L.A[at].forEach(z=>{if(z.sub)z.sub=z.sub.filter(q=>q.src!=='payco')});if(!L.A[at].length)delete L.A[at]}
+      else{const to=at||'6401';putRow(L,z=>z.src==='payco',to,{d:'Payroll Service Fee · '+n,a:1,u:'Flat',x:1,r:v==null?'':o.k==='flat'?v:`PWG * ${v} / 100`,src:'payco'},(M,z)=>(M.A[to]=M.A[to]||[]).push(Object.assign({k:'line'},z)))}
+      delete L._v;h.sensPut('bbl~'+x.id,'money',L)}}
+  function setPay(k,v){if(!canEdit()){toast('You can view the budget, not change it');return}const h=H();h.joinStep(()=>{const p=payco();
+      if(k==='n'||k==='wc'){p[k]=k==='n'?String(v||'').trim():v?1:0;if(!p.n)p.wc=0;h.put('payco',{t:'payco',ar:'base',w:['budget'],d:{n:p.n,wc:p.wc}})}
+      else{const b=BB();b.setup.pay=Object.assign({k:'pct'},b.setup.pay||{},{[k]:k==='v'?num(String(v??'').replace('%','')):v});saveBB(b)}
+      if(k!=='wc')payLine(Object.assign({k:'pct'},BB().setup.pay||{}))});render2()}
+  const api={payco,setPay,schedFacts,putRow,renamed,inVer,lastLocked,known:t=>known(String(t).toUpperCase(),G()),agreement:()=>agreement(),PAYS,MILES,partsSum,vendTerms,saveVend,linePays,
     // Still Owed (counts) or Nothing Owed (stays, out of the total): the person's row sets all their lines, a line sets itself
     owe(id){mutL(L=>{const rows=L.A[curA]||[];const r=rows.find(x=>x.id===id);if(!r)return false;const blk=r.k==='person'?r:rows.find(x=>x.id===r.pr);const g=blk&&goneOf(blk);if(!g)return false;
       const set=r.k==='person'?rows.filter(x=>x.k==='line'&&x.pr===r.id):[r];const off=set.every(x=>x.no===g.key);for(const x of set)if(off)delete x.no;else x.no=g.key},1)},

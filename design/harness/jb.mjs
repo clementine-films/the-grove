@@ -14,7 +14,7 @@ const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(St
 await page.goto('http://127.0.0.1:'+(process.env.PORT||8000)+'/');await page.waitForFunction(()=>window.CFAccount);
 await page.evaluate(async e=>{await CFAccount.create(e,'testtest1','Arsh')},`arsh${Date.now()}@example.com`);await page.reload();
 await page.waitForFunction(()=>window.GroveHome&&window.GroveShell,null,{timeout:30000});await page.waitForTimeout(2500);
-if(!process.env.BLANK){await page.evaluate(()=>GroveHome.sample());await page.waitForFunction(()=>GroveShell.handle()&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await page.waitForTimeout(4000);await page.addScriptTag({path:'jbfix.js'})}
+if(!process.env.BLANK){await page.evaluate(()=>GroveHome.sample());await page.waitForFunction(()=>GroveShell.handle()&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await page.waitForTimeout(4000);{if(process.env.KEEPTRV)await page.evaluate(()=>{window.__keepTrv=1});await page.addScriptTag({path:'jbfix.js'});await page.waitForTimeout(600)}}
 const res=[];const ok=(n,c)=>{res.push([n,!!c]);console.log(c?"ok":"FAIL",n)};
 const shot=async n=>page.screenshot({path:`${out}/${n}.png`,fullPage:!!process.env.FULL});
 const step=(await import(process.env.STEPS||'./jbsteps.mjs')).default;

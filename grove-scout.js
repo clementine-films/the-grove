@@ -291,6 +291,18 @@
         +(ed?`<tr><td colspan="7" style="padding:5px 10px"><input class="cl-add" aria-label="Add a note to ${d}" placeholder="Add a note…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveScout.noteAdd('${t.id}','${d}',this.value)"></td></tr>`:''),880),N.length>0,nf?`<span class="cl-tg a">${nf} FIX${nf===1?'':'ES'}</span>`:'')}
     return h+`<div class="sc-ts">${left}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">${setup}${dp}</div></div>`}
 
+  /* PL47: a fix's By is a date. Words saved before it was one are kept: "Day 4" is that shoot day's date and moves with it; others show under the box
+     until a date is picked. With no By it's due the day before the place shoots next (hers, Dec 27) */
+  const isoD=d=>((typeof DAYS!=='undefined'&&DAYS[d])||{}).iso||'';
+  const prevDay=s=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d-1);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+  const todayI=()=>GroveTime.isoDay();
+  const byIso=v=>{v=String(v||'').trim();if(/^\d{4}-\d\d-\d\d$/.test(v))return v;const m=/^day\s*(\d+)$/i.exec(v);return m?isoD(+m[1]):''};
+  function placeDue(loc){if(!loc||typeof BOARD==='undefined')return '';const L=Object.keys(DAYS).filter(d=>isoD(d)&&(dayBoard()[d]||[]).some(r=>r.t==='STRIP'&&S[r.sc]&&S[r.sc].loc===loc)).map(isoD).sort();const n=L.find(x=>x>=todayI());return n?prevDay(n):''}
+  const dueOf=f=>byIso(f.by)||placeDue(f.loc);
+  const byTxt=v=>{const i=byIso(v);return i?new Date(i+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):String(v||'')};
+  // the open fixes, one entry for each place and date: the Production Timeline and The Squeeze both read this
+  function fixDates(){const m=new Map();for(const f of fixes()){if(f.done||!String(f.fix||'').trim())continue;const d=dueOf(f);if(!d)continue;const k=(f.loc||'')+'|'+d;if(!m.has(k))m.set(k,{key:k,loc:f.loc||'',d,L:[],own:new Set()});const g=m.get(k);g.L.push(f.fix);if(f.own)g.own.add(f.own)}
+    return [...m.values()].map(g=>Object.assign(g,{own:[...g.own],n:g.L.length,name:(g.L.length===1?`Fix: ${g.L[0]}`:`${g.L.length} fixes`)+(g.loc?` · ${g.loc}`:'')})).sort((a,b)=>a.d.localeCompare(b.d))}
   // ---------- 60a Fix List: Problems at locked places + ticked tech scout notes + fixes added by hand
   function fixes(){const out=[];
     for(const c of scands())if(c.stage==='Locked'){const A=ansOf(c);for(const [k,gl] of GROUPS)for(const l of lines(c,k))if(l.s==='p'&&!paperF(k,l))out.push({k:['r',c.id,k,l.id].join('|'),fix:probT(c,l,A),loc:c.loc||c.name,from:'Scout report · '+gl,own:l.fo||'',by:l.fb||'',done:!!l.fd})}
@@ -305,12 +317,12 @@
     let h=top('Scouting',vseg(),`<button class="cl-btn" onclick="GroveScout.print(['fix'])">Print</button>`);
     const todo=F.filter(f=>!f.done),done=F.filter(f=>f.done);
     h+=`<div class="cl-sum"><span><b>${F.length}</b>fix${F.length===1?'':'es'}</span><span class="${todo.length?'bad':''}"><b>${todo.length}</b>to do</span><span><b>${done.length}</b>done</span></div>`;
-    const W=[44,0,180,190,160,110,32],HD=['','Fix','Location','From','Owner','By',''];
+    const W=[44,0,180,190,160,150,32],HD=['','Fix','Location','From','Owner','By',''];
     const row=f=>`<tr><td><input type="checkbox" class="cl-ck" aria-label="Done" ${dis} ${f.done?'checked':''} onchange="GroveScout.fix(${J(f.k)},'done',this.checked)"></td>
       <td>${f.mine?`<input class="sc-in b" aria-label="Fix" ${dis} value="${e(f.fix||'')}" onchange="GroveScout.fix(${J(f.k)},'n',this.value)">`:(f.done?e(f.fix):`<b>${e(f.fix)}</b>`)}</td>
       <td>${f.mine?`<select class="sc-in" aria-label="Location" ${dis} onchange="GroveScout.fix(${J(f.k)},'loc',this.value)"><option value=""></option>${places.map(n=>`<option ${f.loc===n?'selected':''}>${e(n)}</option>`).join('')}</select>`:e(f.loc)}</td><td>${e(f.from)}</td>
       <td><select class="sc-in" aria-label="Owner" ${dis} onchange="GroveScout.fix(${J(f.k)},'own',this.value)"><option value=""></option>${CR.map(p=>`<option value="${p.id}" ${f.own===p.id?'selected':''}>${e(p.name)}${p.title?' · '+e(p.title):''}</option>`).join('')}</select></td>
-      <td><input class="sc-in" aria-label="By" ${dis} value="${e(f.by)}" onchange="GroveScout.fix(${J(f.k)},'by',this.value)"></td><td>${f.mine&&ed?`<button class="sc-x" aria-label="Remove" onclick="GroveScout.fixDel(${J(f.k)})">×</button>`:''}</td></tr>`;
+      <td><input type="date" class="sc-in" aria-label="By" ${dis} value="${e(byIso(f.by)||(f.done?'':dueOf(f)))}" ${byIso(f.by)?'':'style="font-style:italic"'} onchange="GroveScout.fix(${J(f.k)},'by',this.value)">${f.by&&!byIso(f.by)?`<b style="display:block">${e(f.by)}</b>`:''}</td><td>${f.mine&&ed?`<button class="sc-x" aria-label="Remove" onclick="GroveScout.fixDel(${J(f.k)})">×</button>`:''}</td></tr>`;
     h+=grp('todo','To do',String(todo.length),tbl(W,HD,todo.map(row).join('')+(ed?`<tr><td colspan="7" style="padding:5px 10px"><input class="cl-add" aria-label="Add a fix" placeholder="Add a fix…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveScout.fixAdd(this.value)"></td></tr>`:''),940),true);
     if(done.length)h+=grp('done','Done',String(done.length),tbl(W,HD,done.map(row).join(''),940),true);
     return h}
@@ -419,7 +431,7 @@
     const D={t:'Tech Scout',run:['Tech Scout',t.loc].filter(Boolean).join(', '),r:`<b>${e(t.loc||'')}</b>${lns([[wd(t.date),t.start].filter(Boolean).join(', '),who])}`};let h='';
     for(const d of DEPTS){const N=(t.notes||[]).filter(n=>n.dept===d);if(!N.length)continue;h+=`<table style="margin-bottom:10px"><colgroup><col><col style="width:26%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th>${d}</th><th>Answer</th><th>Set</th><th>Fix · owner</th></tr></thead><tbody>${N.map(n=>`<tr><td style="height:auto;padding:5px 6px">${e(n.n)}</td><td style="height:auto">${e(n.a||'')}</td><td style="height:auto">${e(n.set||'All')}</td><td style="height:auto">${n.fix?'<b>Fix</b>'+(pname(n.own)?' · '+e(pname(n.own)):''):''}</td></tr>`).join('')}</tbody></table>`}
     return pageH(th,D,h)}
-  function prFix(th){const F=fixes();const tb=(t,R)=>R.length?`<table style="margin-bottom:12px"><colgroup><col style="width:5%"><col><col style="width:18%"><col style="width:20%"><col style="width:15%"><col style="width:10%"></colgroup><thead><tr><th></th><th>${t}</th><th>Location</th><th>From</th><th>Owner</th><th>By</th></tr></thead><tbody>${R.map(f=>`<tr><td style="text-align:center">${f.done?'✓':'<span class="sc-bx"></span>'}</td><td style="height:auto;padding:5px 6px"><b>${e(f.fix)}</b></td><td>${e(f.loc)}</td><td>${e(f.from)}</td><td>${e(pname(f.own))}</td><td>${e(f.by)}</td></tr>`).join('')}</tbody></table>`:'';
+  function prFix(th){const F=fixes();const tb=(t,R)=>R.length?`<table style="margin-bottom:12px"><colgroup><col style="width:5%"><col><col style="width:18%"><col style="width:20%"><col style="width:15%"><col style="width:10%"></colgroup><thead><tr><th></th><th>${t}</th><th>Location</th><th>From</th><th>Owner</th><th>By</th></tr></thead><tbody>${R.map(f=>`<tr><td style="text-align:center">${f.done?'✓':'<span class="sc-bx"></span>'}</td><td style="height:auto;padding:5px 6px"><b>${e(f.fix)}</b></td><td>${e(f.loc)}</td><td>${e(f.from)}</td><td>${e(pname(f.own))}</td><td>${e(byTxt(f.by&&!byIso(f.by)?f.by:f.done?f.by:dueOf(f)))}</td></tr>`).join('')}</tbody></table>`:'';
     const op=F.filter(f=>!f.done);return pageH(th,{t:'Fix List',r:op.length?U().cnt(op.length,'Fix','Fixes')+'Still to Do':''},tb('To Do',op)+tb('Done',F.filter(f=>f.done))||'<p>No Fixes Yet</p>')}
   function printItems(){const its=[{k:'blank',l:'Blank Scout Sheet',fn:prBlank,foot:'Location Scout',file:'Location Scout_Blank'}];const c=rep?get(rep):null;const t=selT?get(selT):null;
     if(c)its.push({k:'report',l:'Scout report · '+c.name,fn:prReport,foot:'Scout Report  ·  '+c.name,file:'Scout Report_'+c.name});
@@ -490,6 +502,7 @@
     fixDel(k){const c=cfg();c.fx=c.fx.filter(y=>y.id!==String(k).split('|')[1]);putCfg(c);render()},
     print(on){GroveLook.open(printItems(),on,'Scouting')},
     // the one Fix List count (P17): the Hub's Locations tile reads this
+    fixDates,byIso,toFix(){view='Fix List';render()},
     fixDue(){try{return fixes().filter(f=>!f.done).length}catch(x){return 0}},
     // for the hub and the sample
     tile(){try{const X=sets();if(!X.length)return '';const C=scands();const n=X.filter(x=>setInfo(x,C).n===4).length;return `${n} of ${X.length} sets locked`}catch(x){return ''}},
@@ -505,4 +518,6 @@
   // the pictures on a place's Breaker box line (the Production Book's Breaker Panel Photo)
   GroveScout.panelPh=n=>{try{return [...new Set(scands().filter(c=>c.stage!=='Dropped'&&(c.loc||c.name)===n).flatMap(c=>lines(c,'power').filter(l=>/^breaker box$/i.test(l.l||'')).flatMap(l=>l.ph||[])))].filter(id=>window.GroveImg&&GroveImg.has(id))}catch(x){return []}};
   GroveScout.photosOf=n=>{try{return scands().filter(c=>c.stage!=='Dropped'&&(c.loc||c.name)===n).flatMap(photos)}catch(x){return []}};
+  {const reg=n=>{if(!window.GroveTL){if((n||0)<80)setTimeout(()=>reg((n||0)+1),100);return}
+    GroveTL.provide(h=>h.canSee('loc')?fixDates().map(g=>({id:'x:fix:'+g.key,name:g.name,d:g.d,stage:'pre',imp:'desk',src:'Fix List',go:"GroveShell.tool('loc','Scouting');GroveScout.toFix()"})):[])};setTimeout(reg,0)}
 })();

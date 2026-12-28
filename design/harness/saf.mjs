@@ -65,7 +65,7 @@ export default async (page,ok,shot,errs)=>{
   const M=await ev(()=>{const M=GroveCall.model(1);const R=GroveCall.recipients(M);const rc=R.find(r=>r.sheet==='Master')||R[0];return GroveSheets.sheetHTML(M,rc)});
   ok('sheet: safety officer printed',/Safety officer: [^<]+/.test(M));
   ok('sheet: hazard lines printed',new RegExp(`Sc ${sc} · Stunts, fights &amp; falls · Stunt coordinator: Dana Cole on set`).test(M)&&new RegExp(`Sc ${sc} · Night exteriors &amp; weather`).test(M));
-  ok('sheet: SAFETY slots on the crew list',/<td colspan="\d">SAFETY<\/td>/.test(M)&&/Stunt coordinator<\/td><td>Dana Cole/.test(M)&&/Picture car coordinator<\/td><td><\/td>/.test(M));
+  ok('sheet: SAFETY slots on the crew list',/<td colspan="\d">SAFETY<\/td>/.test(M)&&/STUNTS<\/td>/.test(M)&&/Stunt Coordinator<\/td><td>Dana Cole/.test(M)&&(M.match(/<td>Dana Cole<\/td>/g)||[]).length===1&&/Picture car coordinator<\/td><td><\/td>/.test(M));
   const day2=await ev(()=>{const M=GroveCall.model(2);const R=GroveCall.recipients(M);return GroveSheets.sheetHTML(M,R.find(r=>r.sheet==='Master')||R[0])});
   ok('Day 2 sheet: officer is the 1st AD, no hazard lines, no SAFETY slots',/Safety officer: [^<]*1st AD/.test(day2)&&!/Stunt coordinator/.test(day2)&&!/>SAFETY</.test(day2));
   ok('Days tab shows the lines under the safety note',await ev(()=>{GroveCall.go&&0;const x=document.querySelector('.cs-sfx');return !!x&&[...x.querySelectorAll('input')].some(i=>/Safety officer/.test(i.value))}));

@@ -13,6 +13,9 @@
   // a title holds a role when that role is one of its parts: "Producer & Director" is both. Line, Executive and Associate Producer are
   // other jobs, so they don't sign a Producer's box (HB36, hers Dec 27)
   const holds=(t,role)=>String(t||'').split(/\s*(?:[&+,/·]|\band\b)\s*/i).some(x=>(role==='Producer'?/^(co-?\s?)?producer$/i:/^director$/i).test(x.trim()));
+  // PD41 (hers, Dec 27): when nobody on the production's team has Producer in their title, its creator signs as Producer, whatever theirs is
+  const noProd=h=>{const M=(h&&h.doc&&h.doc.members)||{};const own=h&&h.doc&&h.doc.memberIds;return !Object.keys(M).some(u=>(!own||own.includes(u))&&M[u]&&holds(M[u].r,'Producer'))};
+  const asProd=h=>{h=h||(window.GroveShell&&GroveShell.handle&&GroveShell.handle());if(!h)return false;const m=h.member&&h.member();return holds(m&&m.r,'Producer')||!!(h.isCreator&&h.isCreator())&&noProd(h)};
   const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
   let ME=null,HELD={},DIR=null,loadedFor=null,loadP=null;
 
@@ -41,7 +44,7 @@
     return null}
   // role: 'Producer' | 'Director'. Returns {img} for my own, {img, for} for a director's I hold, or null.
   function can(role,h){h=h||(window.GroveShell&&GroveShell.handle&&GroveShell.handle());if(!h||!loaded())return null;const m=h.member&&h.member();const r=m?String(m.r||''):'';
-    if(role==='Producer')return ME&&holds(r,'Producer')?{img:ME.img}:null;
+    if(role==='Producer')return ME&&asProd(h)?{img:ME.img}:null;
     if(role==='Director'){if(ME&&holds(r,'Director'))return {img:ME.img};const s=heldFor(h);return s?{img:s.img,for:s.name}:null}
     // her answer (Dec 21, 3:50 AM): the 1st AD can sign the DPR on screen with their own saved signature (signing off still needs Director + Producer)
     if(role==='1st AD')return ME&&GrovePeople.is1stAD(r)?{img:ME.img}:null;
@@ -139,7 +142,7 @@
   function ipDraw(){const b=document.querySelector('#mdl .mbox');if(!b)return;b.innerHTML=`<div class="gs"><h2>${e(ed.label)}</h2><canvas class="gs-pad" id="gsPad" aria-label="Sign here"></canvas>
       <div class="gs-row"><button class="btn" id="gsClear" disabled onclick="GroveSign.clear()">Clear</button><span class="sp"><button class="btn" onclick="GroveSign.ipCancel()">Cancel</button><button class="btn or" id="gsSave" disabled onclick="GroveSign.ipPlace()">Place</button></span></div></div>`;paint()}
   const api={
-    load,loaded,can,holds,open2,mark,date,heldFor,dirName,roleName,
+    load,loaded,can,holds,asProd,open2,mark,date,heldFor,dirName,roleName,
     // the Director signs in person on an owner's computer: drawn here, placed once on this one report, saved nowhere
     inPerson(role,name,cb){const h=window.GroveShell&&GroveShell.handle&&GroveShell.handle();if(!h||!h.isOwner()||typeof modal!=='function')return;if(!document.getElementById('gsCss')){const s=document.createElement('style');s.id='gsCss';s.textContent=css;document.head.appendChild(s)}ipCb=cb;
       ed={who:'ip',how:'draw',strokes:[],ok:true,label:`${role} signs${name?' · '+name:''}`};modal('<div class="gs"></div>');ipDraw()},

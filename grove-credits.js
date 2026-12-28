@@ -121,7 +121,7 @@
     line('crawl','m',{});
     const cat=rows.filter(x=>dep(x.r)==='CATERING & CRAFTY');if(cat.length){line('crawl','h',{x:dlab('CATERING & CRAFTY')});cat.forEach(x=>line('crawl','p',{r:longRole(x.r.title),who:[{pid:x.p.id}],d:'CATERING & CRAFTY'}))}
     line('crawl','thx',{});
-    const pl=(doc().places||[]).filter(x=>x.city||x.state);if(pl.length)line('crawl','t',{x:'Filmed on location in '+pl.map(x=>[x.city,x.state].filter(Boolean).join(', ')).join(' and ')});
+    {const pl=plTxt(filmedAt());if(pl)line('crawl','t',{x:pl,pl:1})}
     line('crawl','t',{x:cpLine(co,by),cp:1});
     line('crawl','t',{x:'The characters and events depicted in this film are fictitious. Any similarity to actual persons, living or dead, is purely coincidental.'});
     return L}
@@ -168,6 +168,7 @@
         if(p.kind==='cast'&&!T(p.credit)&&!T(w.n))add(l.id,{key:`conf:${p.id}`,sig:baseName(p),t:'Name to confirm',d:'No credits name on the Info Form, so this is the legal name',fix:'Keep this name',act:'clear'});
         if(T(w.n)&&T(p.credit)&&T(p.credit)!==T(w.n)&&T(p.credit)!==T(w.fv))add(l.id,{key:`name:${l.id}:${i}`,sig:T(p.credit),t:'Name differs from form',d:'Form: '+T(p.credit),fix:'Use the form’s name',act:`name:${i}`});
         if(l.k==='p'&&!l.cast&&p.kind!=='cast'){const fr=formRole(p.id);if(fr&&fr.toLowerCase()!==T(l.r).toLowerCase()&&!titles(p).some(t=>t.toLowerCase()===fr.toLowerCase()||longRole(t).toLowerCase()===fr.toLowerCase()))add(l.id,{key:`role:${l.id}`,sig:fr,t:'Role differs from form',d:'Form: '+fr,fix:'Use the form’s role',act:'role:'+fr})}})});
+    if(cpNone())o.L.filter(isCp).forEach(l=>add(l.id,{key:'cp',sig:'none',t:'Needs an owner',d:'© Line',fix:'Owner in Rights',act:'rights'}));
     const D=dprDays();o.nc.forEach(pid=>{const L=D.get(pid);if(L&&L.length&&P.has(pid))add('nc:'+pid,{key:`dpr:${pid}`,sig:L.slice().sort().join(','),t:'Worked with no credit',d:'On the DPRs for '+daysTxt(L),fix:'Restore',act:'restore'})});
     return out}
 
@@ -208,10 +209,28 @@
 
   // the © line reads the Rights owner and the year of the first public screening (the current year until then). It follows
   // them until she retypes it (agreed Dec 12, 1:45 PM).
+  const producedBy=()=>people().filter(p=>titles(p).some(t=>cardOf(t)==='Produced by')).map(credName).filter(Boolean).join(', ');
+  // PD42 (hers, Dec 27): nobody to name (no owner in Rights, no company, no Produced By): the line waits in the Credit List and isn't printed
+  const cpNone=()=>{let ow='';try{ow=window.GroveRights?T(GroveRights.owner().n):''}catch(x){}return !(ow||T(settings().company)||producedBy())};
   function cpLine(co,by){let ow='';try{ow=window.GroveRights?T(GroveRights.owner().n):''}catch(x){}let y=null;try{y=window.GroveRights?GroveRights.firstYear():null}catch(x){}
-    const owner=ow||co||(by?by('Produced by').map(credName).join(', '):'');return `© ${y||new Date().getFullYear()}${owner?' '+owner:''}. All rights reserved.`}
+    const owner=ow||co||(by?by('Produced by').map(credName).join(', '):producedBy());return `© ${y||new Date().getFullYear()}${owner?' '+owner:''}. All rights reserved.`}
   const isCp=l=>l.k==='t'&&!l.cpx&&(l.cp||/^© \d{4}\b.*All rights reserved\.$/.test(T(l.x)));
-  const lx=l=>isCp(l)?cpLine(T(settings().company)):T(l.x);
+  // PD43: the places it was filmed: where the scenes on the schedule are, by their locations' addresses. It follows them until it's retyped.
+  // A list signed before Dec 27 keeps the words it was signed with
+  const ST2={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+  const plTxt=L=>L.length?'Filmed on location in '+L.join(' and '):'';
+  const plSet=()=>(doc().places||[]).filter(x=>x.city||x.state);const plName=x=>[x.city,x.state].filter(Boolean).join(', ');
+  function filmedAt(){const S0=plSet(),out=[];let used=[];try{const on=new Set();for(const d of Object.keys(BOARD))for(const r of dayBoard()[d]||[])if(r.t==='STRIP'&&S[r.sc]&&S[r.sc].loc)on.add(S[r.sc].loc);used=[...on]}catch(x){}
+    const add=t=>{if(t&&!out.includes(t))out.push(t)};const nyc=/^(new york( city)?|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island)$/i;
+    for(const n of used){const a0=T((LOCS[n]||{}).address);const m=/(?:^|,)\s*([A-Za-z][A-Za-z .'’-]*?)\s*,\s*([A-Z]{2})\b(?:\s+\d{5}(?:-\d{4})?)?\s*(?:,\s*(?:USA|United States))?\s*$/.exec(a0);
+      const has=x=>!!T(x.city)&&new RegExp('(^|[\\s,])'+T(x.city).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[\\s,])','i').test(a0);
+      const hit=S0.find(has)||(m&&S0.find(x=>nyc.test(m[1])&&m[2]==='NY'&&nyc.test(T(x.city)))||m&&S0.find(x=>!T(x.city)&&[m[2],ST2[m[2]]].some(z=>z&&z.toLowerCase()===T(x.state).toLowerCase())));
+      if(hit)add(plName(hit));else if(m&&ST2[m[2]])add(m[1].trim()+', '+ST2[m[2]])}
+    return out.length?out:S0.map(plName)}
+  const plWas=()=>plTxt(plSet().map(plName));
+  const isPl=l=>l.k==='t'&&!l.plx&&(l.pl||!!T(l.x)&&T(l.x)===plWas());
+  const plOld=()=>{const v=rec().v;const z=v[v.length-1];return !!(z&&z.P&&z.D&&!z.pl)};
+  const lx=l=>isCp(l)?cpLine(T(settings().company)):isPl(l)&&!plOld()?plTxt(filmedAt())||T(l.x):T(l.x);
   // ---------- the list as it reads (what Preview, prints and exports use)
   // festival version: opening titles, end cards and the copyright line start in; everything else starts out
   const inF=(o,l)=>{const f=o.fv||{};return l.id in f?!!f[l.id]:(l.s==='open'||l.s==='end'||isCp(l))};
@@ -220,10 +239,10 @@
   const songsIn=all=>musicLines().filter(m=>all||!m.tag);
   function model(o,P,fest){o=o||rec();P=P||pmap();const live0=l=>l.k!=='p'||!(l.who||[]).length||(l.who||[]).some(w=>!w.pid||P.has(w.pid));const live=fest?l=>live0(l)&&inF(o,l):live0;
     // the heading over the songs. A list signed before it was added still reads the way it was signed (no mh mark), until it changes
-    const v0=o.v[o.v.length-1],noH=!!(v0&&v0.P&&v0.D&&!v0.mh&&vstate(o,P).locked);
+    const v0=o.v[o.v.length-1],noH=!!(v0&&v0.P&&v0.D&&!v0.mh&&vstate(o,P).locked),noC=cpNone()&&!(v0&&v0.P&&v0.D&&!v0.cn&&vstate(o,P).locked);
     const one=l=>{if(l.k==='title')return {k:'title',x:T(l.x)||title()};if(l.k==='p')return {k:'p',r:T(l.r),n:(l.who||[]).filter(w=>!w.pid||P.has(w.pid)).map(w=>whoName(w,P)).filter(Boolean)};
       if(l.k==='m')return {k:'m',L:songsIn().map(({t,l})=>({t,l}))};if(l.k==='thx')return {k:'thx',L:thanks(o).map(x=>x.x)};return {k:l.k,x:lx(l)}};
-    const sec=s=>o.L.filter(l=>l.s===s&&live(l)).map(one).filter(x=>!(x.k==='p'&&!x.n.length&&!x.r)&&!(x.k==='m'&&!x.L.length)&&!(x.k==='thx'&&!x.L.length));
+    const sec=s=>o.L.filter(l=>l.s===s&&live(l)&&!(noC&&isCp(l))).map(one).filter(x=>!(x.k==='p'&&!x.n.length&&!x.r)&&!(x.k==='m'&&!x.L.length)&&!(x.k==='thx'&&!x.L.length));
     const crawl=sec('crawl');if(!noH)crawl.forEach((x,i)=>{const b=crawl[i-1];if(x.k==='m'&&!(b&&b.k==='h'&&T(b.x).toLowerCase()==='music'))x.h=1});
     return {open:sec('open'),end:sec('end'),crawl}}
   function thanks(o){const L=o.L.filter(l=>l.s==='th');return o.thOrd?L:L.slice().sort((x,y)=>T(x.x).localeCompare(T(y.x)))}
@@ -304,7 +323,7 @@
 
   // ---------- Sign-Off
   function signHTML(){const o=rec(),P=pmap(),ed=canEdit();const V=vstate(o,P);const h0=H();const mr=String((h0&&h0.member&&h0.member()&&h0.member().r)||'');
-    const isP=GroveSign.holds(mr,'Producer')||(h0&&h0.isOwner()&&!GroveSign.holds(mr,'Director'));const isD=GroveSign.holds(mr,'Director');
+    const isP=GroveSign.asProd(h0);const isD=GroveSign.holds(mr,'Director');
     const cur=V.last&&!V.signed?V.last:null;const openN=flagN(o,P),missN=unmetN(o,P);const next=V.last?(V.signed?V.last.n+1:V.last.n):1;
     let h=topHTML('Sign-Off',o,'');if(V.dif)h+=difBar(o,V,false);
     const box=(role,k,s,was)=>`<div class="cr-sg"><div class="l">${role}${was?` · <span class="cr-bad">Signed v${was} · Changed Since</span>`:''}</div>${s?`<div class="s">${s.img?`<img alt="" src="${e(s.img)}">`:e(s.n)}</div><div class="d">${e(s.n)} · ${e(longD(s.at))} · ${e(clk(s.at))}${s.ip?' · in person':''}</div>`:`<div class="s e"></div><div class="d">Not signed</div>`}</div>`;
@@ -577,11 +596,11 @@
       if(w.pid){const p=P.get(w.pid);if(v===credName(p)&&!T(w.n))return false;if(p&&(v===T(p.credit)||(!T(p.credit)&&v===baseName(p)))){delete w.n;delete w.fv}else{w.n=v;w.fv=T(p&&p.credit)}}
       else{const q=people().find(x=>credName(x).toLowerCase()===v.toLowerCase());if(q&&!l.who.some(z=>z.pid===q.id)){l.who[i]={pid:q.id};o.nc=o.nc.filter(x=>x!==q.id)}else w.n=v}})},
     role(id,v){mut(o=>{const l=o.L.find(x=>x.id===id);if(!l)return false;l.r=T(v)})},
-    text(id,v){mut(o=>{const l=o.L.find(x=>x.id===id);if(!l)return false;if(isCp(l)&&T(v)!==lx(l)){delete l.cp;l.cpx=1}l.x=T(v)})},
+    text(id,v){mut(o=>{const l=o.L.find(x=>x.id===id);if(!l)return false;if(isCp(l)&&T(v)!==lx(l)){delete l.cp;l.cpx=1}if(isPl(l)&&T(v)!==lx(l)){delete l.pl;l.plx=1}l.x=T(v)})},
     del(id,b){const o0=rec();const l=o0.L.find(x=>x.id===id);if(!l)return;const person=l.k==='p'&&(l.who||[]).some(w=>w.pid);if(!person&&!conf(b))return;
       mut(o=>{const i=o.L.findIndex(x=>x.id===id);if(i<0)return false;const ln=o.L[i];o.L.splice(i,1);(ln.who||[]).forEach(w=>{if(w.pid&&!o.L.some(x=>(x.who||[]).some(z=>z.pid===w.pid))&&!o.nc.includes(w.pid))o.nc.push(w.pid)})})},
     restore(pid){mut(o=>{o.nc=o.nc.filter(x=>x!==pid)});ncOpen=false},
-    fix(lid,key,act){if(act==='clear'){const F=flags(rec());const f=[...F.values()].flat().find(z=>z.key===key);if(f)GroveCredits.clear(key,f.sig);return}
+    fix(lid,key,act){if(act==='rights'){GroveShell.tool('rights','Owner & Sources');return}if(act==='clear'){const F=flags(rec());const f=[...F.values()].flat().find(z=>z.key===key);if(f)GroveCredits.clear(key,f.sig);return}
       if(act==='restore'){GroveCredits.restore(key.slice(4));return}
       mut(o=>{const l=o.L.find(x=>x.id===lid);if(!l)return false;if(act.startsWith('name:')){const w=l.who[+act.slice(5)];if(!w)return false;delete w.n;delete w.fv}else if(act.startsWith('role:'))l.r=act.slice(5)});why.delete(lid)},
     clear(key,sig){mut(o=>{o.clr[key]=sig})},
@@ -601,8 +620,8 @@
     logo(key,k,v){mut(o=>{o.lg[key]=Object.assign({},o.lg[key]||{},{[k]:!!v})})},
     // Sign-Off
     sign(k,inPerson){const go2=img=>{mut(o=>{const P=pmap();const V=vstate(o,P);const sn=snap(o,P);let v=V.last&&!V.signed?V.last:null;
-        if(!v){v={n:(V.last?V.last.n:0)+1,at:Date.now(),snap:sn,mu:1,mh:1};o.v.push(v)}
-        if(V.moved&&v===V.last){/* rec 116: the earlier signature is kept as signed on the list before the change; both sign again */v.old=Object.assign({},v.old||{},v.P?{P:v.P}:{},v.D?{D:v.D}:{});v.snap=sn;v.mu=1;delete v.P;delete v.D}
+        if(!v){v={n:(V.last?V.last.n:0)+1,at:Date.now(),snap:sn,mu:1,mh:1,pl:1,cn:1};o.v.push(v)}
+        if(V.moved&&v===V.last){/* rec 116: the earlier signature is kept as signed on the list before the change; both sign again */v.old=Object.assign({},v.old||{},v.P?{P:v.P}:{},v.D?{D:v.D}:{});v.snap=sn;v.mu=1;v.pl=1;v.cn=1;delete v.P;delete v.D}
         if(v.old)delete v.old[k];
         const dir=[...P.values()].find(p=>titles(p).some(t=>/^director$/i.test(t)));const S2={n:inPerson?(dir?credName(dir):'Director'):meName(),at:Date.now()};
         if(img)S2.img=img;if(inPerson)S2.ip=1;v[k]=S2;if(v.P&&v.D){v.M=model(o,P);writeBack(o)}})};

@@ -42,8 +42,8 @@
 
   // ---------- records
   const blank=()=>({meet:'',crewCall:null,loadIn:null,loadOut:null,veh:[],ppl:{},cargo:{},moves:{}});
-  function plan(d){const h=H();const r=h&&h.get('trv~'+d);return Object.assign(blank(),r&&r.d?JSON.parse(JSON.stringify(r.d)):{})}
-  function save(d,p){const h=H();if(!h||!canEdit())return;dropHomes();cleanPpl(p,HA);h.put('trv~'+d,{t:'trv',ar:'call',w:['call'],d:p})}
+  function plan(d){const h=H();const r=h&&h.get('trv~'+d);const p=Object.assign(blank(),r&&r.d?JSON.parse(JSON.stringify(r.d)):{});return window.GroveCall&&GroveCall.meetFill?GroveCall.meetFill(d,p):p}
+  function save(d,p){const h=H();if(!h||!canEdit())return;dropHomes();cleanPpl(p,HA);if(window.GroveCall&&GroveCall.meetFix)GroveCall.meetFix(p);h.put('trv~'+d,{t:'trv',ar:'call',w:['call'],d:p})}
   function cfg(){const h=H();const r=h&&h.get('trvcfg');return Object.assign({rules:[],goal:'best'},r&&r.d?JSON.parse(JSON.stringify(r.d)):{})}
   function saveCfg(c){const h=H();if(h&&canEdit())h.put('trvcfg',{t:'trvcfg',ar:'call',w:['call'],d:c})}
   function legs(){const h=H();const r=h&&h.get('legs');return (r&&r.d&&r.d.m)||{}}
@@ -89,6 +89,8 @@
     if(seqd){try{onset=seqCall(d);const C=seqCalc(d);const ends=C.rows.map(o=>o.start+(o.tot||0));if(ends.length)wrap=Math.max(...ends)}catch(e){}}
     let CM=null;if(window.GroveCall)try{CM=GroveCall.model(d,{E})}catch(e){CM=null}
     if(CM){onset=CM.onset;wrap=CM.wrapStart}
+    // CT33: a day the Day Tracker is running wraps when every other screen says it does (GroveCall.dayT)
+    let LT=null;try{const t=GroveCall.dayT(d);if(t&&t.live)LT=t}catch(e){}if(LT)wrap=LT.wrap;
     const strips=L?L.rows.filter(r=>r.t==='STRIP'):[];
     // the day's visits (GroveCall.visitsOf) and, from them, each stretch at one location: a day that comes back to a place has it twice
     const visits=CM?CM.visits:GroveCall.visitsOf(strips.map(r=>({sc:r.sc,lab:String(r.sc),start:r.start,end:r.end})));
@@ -113,7 +115,7 @@
       const sp=GP().startSpot(o.p);const typed=pl.from&&GP().STREET.test(pl.from);const from=meet&&meet.home===o.id?meet.name:pl.from?(typed?`${nm||'Someone'}’s start, Day ${d}`:pl.from):sp.at;
       o.home=(typed||(meet&&meet.home===o.id)||(!pl.from&&sp.home))?1:0;o.typedFrom=typed?pl.from:'';
       out.push(Object.assign(o,{name:nm||'Unnamed',rep,call,setBy:Math.min(setBy,rep==='set'?call:setBy),from,
-        rel:o.kind==='crew'?(pl.wrapE!=null?pl.wrapE:CM?CM.release:wrap+(p.loadOut||0)):(o.out!=null?o.out:wrap),drives:o.p.drives,minor:!!o.p.minor,
+        rel:o.kind==='crew'?(pl.wrapE!=null?pl.wrapE:LT?LT.release:CM?CM.release:wrap+(p.loadOut||0)):(o.out!=null?o.out:wrap),drives:o.p.drives,minor:!!o.p.minor,
         titles:(o.p.roles||[]).map(r=>(r.title||'').toLowerCase()),depts:(o.p.roles||[]).map(r=>(r.dept||'').toUpperCase())}))}
     // CT17: the stretch of the day each person first and last works in. Crew: the whole day, unless their own call comes after a move, or their
     // early wrap before one. The set they go to, and the one they leave from, are theirs, not the day's
@@ -210,10 +212,11 @@
       const hasMB=home.some(o=>o!==V.drv&&!drops.includes(o));const rt=v.ret||(V.sk==='home'?(hasMB?'drop':'none'):'meet');const useM=!!F.meet&&rt!=='none';V.hRet=rt;
       if(useM&&rt==='meet')st.push({at:meetName,kind:'meet'});drops.forEach(o=>st.push({at:(p.ppl[o.id]||{}).pick||o.from,kind:'drop',who:[o]}));if(useM&&rt==='drop')st.push({at:meetName,kind:'meet'});
       if(V.drv&&(!F.meet||V.sk==='home'))st.push({at:V.drv.from,kind:'end',who:[V.drv]});
-      let t=dep;const ht=[t];for(let i=1;i<st.length;i++){const m=retLeg(st[i-1].at,st[i].at,'Car',dep,v.name);t+=m||0;ht.push(t)}V.hStops=st;V.hTimes=ht;
+      let t=dep,nm=99;const ht=[t];for(let i=1;i<st.length;i++){const m=retLeg(st[i-1].at,st[i].at,'Car',dep,v.name);if(m==null&&nm===99)nm=i;t+=m||0;ht.push(t)}V.hStops=st;V.hTimes=ht;
       for(const o of home){const R=res.P[o.id];const i=st.findIndex(s=>s.who&&s.who[0]===o);
-        if(i>=0)R.home=ht[i];else if(F.meet&&st.some(s=>s.kind==='meet')){const at=ht[st.findIndex(s=>s.kind==='meet')];const m=retLeg(meetName,o.from,R.mode,dep,o.name);R.home=m!=null?at+m:null;R.homeVia='meet'}
-        else R.home=ht[ht.length-1];R.hLeave=dep}}
+        // a trip with no minutes yet: nobody after it has a time home
+        if(i>=0)R.home=i<nm?ht[i]:null;else if(F.meet&&st.some(s=>s.kind==='meet')){const mi=st.findIndex(s=>s.kind==='meet');const at=mi<nm?ht[mi]:null;const m=retLeg(meetName,o.from,R.mode,dep,o.name);R.home=m!=null&&at!=null?at+m:null;R.homeVia='meet'}
+        else R.home=st.length-1<nm?ht[ht.length-1]:null;R.hLeave=dep}}
     for(const o of F.people){const R=res.P[o.id];if(R.hLeave!=null)continue;const hp=(p.ppl[o.id]||{}).home||{};
       // CT28 (her answer, Dec 27): whoever came by rideshare has no way home until one is picked. "Same" is a rideshare home, from the set they finish at
       const rv=R.veh&&p.veh.find(v=>v.id===R.veh),ride=!!rv&&rv.kind==='Rideshare',toRide=hp.way==='same'&&(ride||p.veh.some(v=>v.id===hp.veh&&v.kind==='Rideshare'));
@@ -547,9 +550,11 @@
   function meetAsk(ph){const F=facts(day);const p=F.plan;const ops=F.ops.slice().sort((a,b)=>(a.type==='Crew Meet'?0:1)-(b.type==='Crew Meet'?0:1));const hs=GP().homeOpts?GP().homeOpts():[];
     const cur=ph==='in'?p.meet:((p.mvm||{})[+ph.slice(2)]||'');
     modal(`<h2>Crew Meet · ${ph==='in'?'getting in':'company move'}</h2><p>Where crew meet before going on together. Set up places in Locations › Set Operations.</p>
-      <select id="jbMeet" style="font:inherit;width:100%;padding:6px">${ops.map(o=>`<option value="${esc(o.id)}" ${cur===o.id?'selected':''}>${esc(o.name||'Unnamed')}${o.type!=='Crew Meet'?' ('+esc(o.type)+')':''}</option>`).join('')}${hs.length?`<optgroup label="Someone’s home">${hs.map(o=>`<option value="${esc(o.id)}" ${cur===o.id?'selected':''}>${esc(o.label)}</option>`).join('')}</optgroup>`:''}</select>
-      <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveTravel.meetSet('${ph}',document.getElementById('jbMeet').value)">Use this Crew Meet</button></div>`)}
-  function meetSet(ph,id){closeModal();if(!id)return;if(ph==='in')setF('meet',id);else mut(p=>{p.mvm=Object.assign({},p.mvm||{},{[+ph.slice(2)]:id})})}
+      <select id="jbMeet" style="font:inherit;width:100%;padding:6px">${ops.map(o=>`<option value="${esc(o.id)}" ${cur===o.id?'selected':''}>${esc(o.name||'Unnamed')}${o.type!=='Crew Meet'?' ('+esc(o.type)+')':''}</option>`).join('')}${hs.length?`<optgroup label="Someone’s home">${hs.map(o=>`<option value="${esc(o.id)}" ${cur===o.id?'selected':''}>${esc(o.label)}</option>`).join('')}</optgroup>`:''}${ph==='in'&&GroveCall.meetDef(day)?'<option value="none">None · Everyone Reports to Set</option>':''}</select>
+      ${ph==='in'?`<label style="display:block;font-weight:700;margin-top:10px">Applies To<select id="jbMeetD" style="font:inherit;width:100%;padding:6px;margin-top:4px"><option value="">Day ${day} Only</option><option value="all">Every Day</option></select></label>`:''}
+      <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveTravel.meetSet('${ph}',document.getElementById('jbMeet').value,(document.getElementById('jbMeetD')||{}).value)">Use this Crew Meet</button></div>`)}
+  function meetSet(ph,id,all){closeModal();if(!id)return;const none=id==='none';if(ph==='in'&&all){const h=H();if(!h||!canEdit())return;const go=()=>{GroveCall.meetEvery(none?'':id);mut(p=>{delete p._md;p.meet='';p._us=1},false)};h.joinStep?h.joinStep(go):go();render();return}
+    if(ph==='in'&&none){meetDel('in');return}if(ph==='in')setF('meet',id);else mut(p=>{p.mvm=Object.assign({},p.mvm||{},{[+ph.slice(2)]:id})})}
   // seen live: removing the Crew Meet keeps the typed crew call (fix-6 1.2)
   function meetDel(ph){if(ph==='in')mut(p=>{p.meet='';for(const k in p.ppl)if(p.ppl[k].way==='meet'){p.ppl[k].way='set';if(!p.veh.some(v=>v.id===p.ppl[k].veh))p.ppl[k].veh=''}});else mut(p=>{const m=Object.assign({},p.mvm||{});delete m[+ph.slice(2)];p.mvm=m});said('Crew Meet removed')}
   // errands: what · who · where · time → destination
@@ -755,7 +760,9 @@
   const vehMax=()=>Math.max(0,...days().map(d=>plan(d).veh.filter(v=>v.kind!=='Rideshare').length));
 
   // ---------- panels
-  function personPanel(F,R,id){const o=F.people.find(x=>x.id===id);if(!o)return '';const p=F.plan;const pl=p.ppl[id]||{};const r=R.P[id];const ed=canEdit();const dis=ed?'':'disabled';const am=view==='am';
+  // CT31: whether this person drives a vehicle that starts at their own home (it isn't waiting for them at the Crew Meet)
+  const isDrvOf=(R,id)=>{const r=R.P[id];const V=r&&r.way==='drive'&&R.V[r.veh];return V?(V.sk==='home'?1:2):0};
+  function personPanel(F,R,id){const o=F.people.find(x=>x.id===id);if(!o)return '';const p=F.plan;const pl=p.ppl[id]||{};const r=R.P[id];const ed=canEdit();const dis=ed?'':'disabled';const am=view==='am'&&phase!=='home';const vh=isDrvOf(R,id);
     const f=(l,i)=>`<div class="gp-f" style="margin-bottom:8px"><label>${l}</label>${i}</div>`;
     const isDrv=r.way==='drive';const wayK=isDrv?'drive':r.way==='meetown'?'meet':r.way;const un=r.way==='none';
     const priv=!!o.typedFrom&&!GP().homeSee(id);
@@ -765,22 +772,22 @@
       ${f('Reports to',`<span class="tv-seg">${F.meet?`<button ${dis} class="${o.rep==='meet'?'on':''}" onclick="GroveTravel.setP('${id}','rep','meet')">Crew meet</button>`:''}<button ${dis} class="${o.rep==='set'||!F.meet?'on':''}" onclick="GroveTravel.setP('${id}','rep','set')">Set</button></span>`)}
       ${f('Their call',`<input ${dis} style="width:110px" value="${pl.call!=null?clk(pl.call):''}" placeholder="${clk(o.rep==='meet'&&F.meet?F.crewCall:o.setBy)}" onchange="GroveTravel.setP('${id}','call',this.value)">`)}
       <label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700"><input type="checkbox" style="width:auto" ${dis} ${pl.off?'checked':''} onchange="GroveTravel.setP('${id}','off',this.checked)">Not traveling with the production this day</label></div>
-      <div class="gp-sec"><h3>Getting in</h3>${isDrv?`<div style="font-size:12.5px;margin-bottom:8px">Drives the <b>${esc(R.V[r.veh].v.name)}</b>${F.meet?' from the crew meet':''}.</div>`:
+      ${phase==='home'?'':`<div class="gp-sec"><h3>Getting in</h3>${isDrv?`<div style="font-size:12.5px;margin-bottom:8px">Drives the <b>${esc(R.V[r.veh].v.name)}</b>${vh===1?(R.V[r.veh].mi>=0?' from home, by the Crew Meet':' from home'):F.meet?' from the crew meet':''}.</div>`:
         f('How',`<span class="tv-seg" style="flex-wrap:wrap">${F.meet?`<button ${dis} class="${wayK==='meet'?'on':''}" onclick="GroveTravel.setP('${id}','way','meet')">Crew meet, then a vehicle</button>`:''}<button ${dis} class="${wayK==='pickup'?'on':''}" onclick="GroveTravel.setP('${id}','way','pickup')">Picked up</button><button ${dis} class="${wayK==='set'?'on':''}" onclick="GroveTravel.setP('${id}','way','set')">Own way to set</button></span>`)}
       ${(wayK==='meet'||wayK==='pickup')&&!isDrv?f('Vehicle',`<select ${dis} onchange="GroveTravel.setP('${id}','veh',this.value)"><option value="">${wayK==='meet'?'Own way from the crew meet':'Choose'}</option>${p.veh.map(v=>`<option value="${v.id}" ${pl.veh===v.id?'selected':''}>${esc(v.name||'Vehicle')} · ${R.V[v.id].aboard.length}/${v.seats||'?'}</option>`).join('')}</select>`):''}
       ${wayK==='pickup'?f('Pickup spot',`<input ${dis} value="${esc(pl.pick||'')}" placeholder="${esc(o.from||'Their start point')}" onchange="GroveTravel.setP('${id}','pick',this.value)">`):''}
-      ${wayK!=='pickup'&&!un?f(wayK==='set'?'Travels by':(isDrv?'Gets to the crew meet by':'Gets to the crew meet by'),`<select ${dis} onchange="GroveTravel.setP('${id}','mode',this.value)">${MODES.map(m=>`<option ${r.mode===m?'selected':''}>${m}</option>`).join('')}</select>`)+(r.own!=null||wayK!=='pickup'?f('Minutes',`<input ${dis} type="number" min="0" step="5" data-fk="pm:${id}" style="width:90px" value="${r.own??''}" placeholder="?" onchange="GroveTravel.leg(${JSON.stringify([o.from,wayK==='set'?setAt(F,o.ri):(F.meet?F.meet.name:''),r.mode,wayK==='set'?o.call:F.crewCall]).replace(/"/g,'&quot;')},this.value)"> <span class="gp-sm" style="display:inline">remembered for this trip</span>`):''):''}
-      ${ed?`<label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700"><input type="checkbox" style="width:auto" ${pl.lk?'checked':''} onchange="GroveTravel.setP('${id}','lk',this.checked)">Keep this when suggesting a plan</label>`:''}</div>`;
+      ${wayK!=='pickup'&&!un&&vh!==1?f(wayK==='set'?'Travels by':(isDrv?'Gets to the crew meet by':'Gets to the crew meet by'),`<select ${dis} onchange="GroveTravel.setP('${id}','mode',this.value)">${MODES.map(m=>`<option ${r.mode===m?'selected':''}>${m}</option>`).join('')}</select>`)+(r.own!=null||wayK!=='pickup'?f('Minutes',`<input ${dis} type="number" min="0" step="5" data-fk="pm:${id}" style="width:90px" value="${r.own??''}" placeholder="?" onchange="GroveTravel.leg(${JSON.stringify([o.from,wayK==='set'?setAt(F,o.ri):(F.meet?F.meet.name:''),r.mode,wayK==='set'?o.call:F.crewCall]).replace(/"/g,'&quot;')},this.value)"> <span class="gp-sm" style="display:inline">remembered for this trip</span>`):''):''}
+      ${ed?`<label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700"><input type="checkbox" style="width:auto" ${pl.lk?'checked':''} onchange="GroveTravel.setP('${id}','lk',this.checked)">Keep this when suggesting a plan</label>`:''}</div>`}`;
     if(wayK==='pickup'&&am&&r.veh){const alt=JSON.parse(JSON.stringify(p));alt.ppl[id]=Object.assign({},alt.ppl[id],{way:F.meet?'meet':'set'});const R2=compute(F,alt);const r2=R2.P[id];const V1=R.V[r.veh],V2=R2.V[r.veh];
       h+=`<div class="gp-sec"><h3>Compare</h3><table class="tv-cmp"><tr><th></th><th>Picked up</th><th>${F.meet?'Meets at the car':'Own way to set'}</th></tr><tr><td>Leaves</td><td class="b">${clk(r.leave)}</td><td class="b">${clk(r2.leave)}</td></tr><tr><td>${esc(V1.v.name)} at set</td><td class="b">${clk(V1.arr)}</td><td class="b">${clk(V2.arr)}</td></tr><tr><td>Everyone on time</td><td>${R.late.length?'No':'Yes'}</td><td>${R2.late.length?'No':'Yes'}</td></tr></table>${ed?`<button class="tv-b" onclick="GroveTravel.setP('${id}','way','${F.meet?'meet':'set'}')">Use ${F.meet?'meets at the car':'own way'}</button>`:''}</div>`}
     // going home
-    const hp=pl.home||{};h+=`<div class="gp-sec"><h3>Going home · released ${clk(o.rel)}</h3>${r.veh&&!isDrv?f('How',`<span class="tv-seg"><button ${dis} class="${hp.way!=='own'&&!r.hUn?'on':''}" onclick="GroveTravel.setHome('${id}','way','same')">${(p.veh.find(v=>v.id===r.veh)||{}).kind==='Rideshare'?'Rideshare':'Same vehicle'}</button><button ${dis} class="${hp.way==='own'?'on':''}" onclick="GroveTravel.setHome('${id}','way','own')">Own way</button></span>`):''}
+    const hp=pl.home||{};h+=`<div class="gp-sec"><h3>Going home · released ${clk(o.rel)}</h3>${isDrv?`<div style="font-size:12.5px;margin-bottom:8px">Drives the <b>${esc(R.V[r.veh].v.name)}</b>.</div>`:''}${r.veh&&!isDrv?f('How',`<span class="tv-seg"><button ${dis} class="${hp.way!=='own'&&!r.hUn?'on':''}" onclick="GroveTravel.setHome('${id}','way','same')">${(p.veh.find(v=>v.id===r.veh)||{}).kind==='Rideshare'?'Rideshare':'Same vehicle'}</button><button ${dis} class="${hp.way==='own'?'on':''}" onclick="GroveTravel.setHome('${id}','way','own')">Own way</button></span>`):''}
       ${(!r.veh||hp.way==='own')&&!isDrv?f('Travels by',`<select ${dis} onchange="GroveTravel.setHome('${id}','mode',this.value)">${MODES.map(m=>`<option ${(hp.mode||r.mode)===m?'selected':''}>${m}</option>`).join('')}</select>`):''}
-      ${r.hUn?'':`<div style="font-size:12.5px">Home about <b>${clk(r.home)}</b></div>`}</div>`;
+      ${r.hUn||r.home==null?'':`<div style="font-size:12.5px">Home about <b>${clk(r.home)}</b></div>`}</div>`;
     const carry=carryP(F,id,phase==='home');if(carry.length)h+=`<div class="gp-sec"><h3>Carrying</h3><div style="font-size:12.5px">${carry.map(esc).join(' · ')}</div></div>`;
     return h}
   function vehPanel(F,R,vid){const p=F.plan;const v=p.veh.find(x=>x.id===vid);if(!v)return '';const V=R.V[vid];const ed=canEdit();const dis=ed?'':'disabled';const f=(l,i)=>`<div class="gp-f" style="margin-bottom:8px"><label>${l}</label>${i}</div>`;
-    const el=eligible(F,cfg().rules.filter(r=>r.on!==false)).slice();{const dv=v.driver&&!el.some(o=>o.id===v.driver)&&F.people.find(o=>o.id===v.driver);if(dv)el.unshift(dv)}const parks=parkOpts(day);const oldPk=v.park&&!parks.some(o=>o.id===v.park)?parkOf(day,v.park):null;const am=view==='am';
+    const el=eligible(F,cfg().rules.filter(r=>r.on!==false)).slice();{const dv=v.driver&&!el.some(o=>o.id===v.driver)&&F.people.find(o=>o.id===v.driver);if(dv)el.unshift(dv)}const parks=parkOpts(day);const oldPk=v.park&&!parks.some(o=>o.id===v.park)?parkOf(day,v.park):null;const am=view==='am'&&phase!=='home';
     let h=`<div class="gp-ph"><h2>${esc(v.name||'Vehicle')}</h2><button class="x" aria-label="Close" onclick="GroveTravel.pickV(null)">✕</button></div>
     <div class="gp-sec"><div class="gp-g">${f('Name',`<input ${dis} value="${esc(v.name||'')}" placeholder="e.g. Minivan" onchange="GroveTravel.setV('${vid}','name',this.value)">`)}${f('Source',`<select ${dis} aria-label="Source" onchange="GroveTravel.setV('${vid}','kind',this.value)">${noSrc(v)?'<option value="" selected>Choose</option>':''}${VKIND.map(k=>`<option ${v.kind===k?'selected':''}>${k}</option>`).join('')}</select>`)}
       ${f('Seats (incl. driver)',`<input ${dis} type="number" min="1" value="${esc(v.seats||'')}" onchange="GroveTravel.setV('${vid}','seats',this.value)">`)}${f('Color',`<select ${dis} onchange="GroveTravel.setV('${vid}','color',this.value)">${COLORS.map((c,i)=>`<option value="${c}" ${v.color===c?'selected':''} style="background:${c};color:#fff">${['Blue','Orange','Green','Plum','Ochre','Teal'][i]}</option>`).join('')}</select>`)}</div>
@@ -941,7 +948,7 @@
     const R=compute(facts(d));if(R.un.length)return {st:'open',why:(R.un.length===1?'1 person':R.un.length+' people')+' unassigned'};const nh=Object.values(R.P).filter(x=>x&&x.hUn).length;if(nh)return {st:'open',why:(nh===1?'1 person':nh+' people')+' with no way home'};if(R.missing.length)return {st:'open',why:plural(R.missing.length,'time')+' missing'};if(R.late.length)return {st:'open',why:(R.late.length===1?'1 person':R.late.length+' people')+' late'};if(R.broken.length)return {st:'open',why:plural(R.broken.length,'rule')+' not met'};
     const noCar=Object.values(R.P||{}).filter(x=>x&&(x.way==='pickup'||x.way==='meet')&&!x.veh).length;if(noCar)return {st:'open',why:(noCar===1?'1 person':noCar+' people')+' with no vehicle'};return {st:'ready'}}catch(x){return {st:'open',why:'Not started'}}}
   if(window.GroveGo&&GroveGo.view)GroveGo.view('call','travel',()=>({day,view,psel,vsel,phase}),o=>{({day=day,view=view,psel=psel,vsel=vsel,phase=phase}=o)});
-  window.GroveTravel={dayState,canShare,_facts:d=>facts(d),nyuRows,dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit()){const F=facts(day);const o=F.plan;const n=blank();['meet','crewCall','ccB','loadIn','loadOut','mvm','gear','castRep'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
+  window.GroveTravel={dayState,canShare,_facts:d=>facts(d),nyuRows,dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit()){const F=facts(day);const o=F.plan;const n=blank();['meet','_md','meetX','crewCall','ccB','loadIn','loadOut','mvm','gear','castRep'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
       for(const id in o.ppl){const x=dayOwn(o.ppl[id]);if(Object.keys(x).length)n.ppl[id]=x}if(o.chg)n.chg=o.chg;
       if(n.meet)for(const x of F.people)if(x.kind==='crew'&&x.rep==='meet')n.ppl[x.id]=Object.assign({},n.ppl[x.id]||{},{way:'meet'});save(day,n)}}render()},
     day(k){day=k;psel=null;vsel=null;resetAsk=false;render()},getDay:()=>day,setDay(k){if(k!=null){day=+k;psel=null;vsel=null;resetAsk=false}},view(v){view=v;render()},pickP(id){psel=id;vsel=null;render()},pickV(id){vsel=id;psel=null;render()},

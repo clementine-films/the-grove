@@ -42,3 +42,6 @@ window.__jb=async function(){const h=GroveBoard.handle();const G=GrovePeople;
   await new Promise(r=>setTimeout(r,800));return 'ok'};
 window.__jbOwn=async function(){const h=GroveBoard.handle();const r=h.get('trv~1');const d=JSON.parse(JSON.stringify(r.d));d.veh=[];for(const k in d.ppl){if(d.ppl[k].off)continue;d.ppl[k]={}}
   h.put('trv~1',{t:'trv',ar:'call',w:['call'],d});await new Promise(r=>setTimeout(r,500));return 'ok'};
+
+// the sample has its own travel plan since Dec 27 (CT30). The older tests were written for a sample without one, so it's taken off here; KEEPTRV=1 keeps it
+if(!window.__keepTrv)(()=>{const h=GroveShell.handle();h.quiet(()=>{h.pay&&h.pay();for(const id of ['trv~1','trv~2','trv~3','trv~4','trv~5','legs'])if(h.get(id))h.remove(id);const r=h.get('cscfg');if(r){const d=JSON.parse(JSON.stringify(r.d));delete d.meet;if(Object.keys(d).length)h.put('cscfg',{t:'cscfg',ar:'call',w:['call'],d});else h.remove('cscfg')}h.pay&&h.pay()})})();

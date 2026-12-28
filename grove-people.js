@@ -434,6 +434,10 @@
   function roleSet(id,i,k,v){const p=get(id)||{id,kind:'crew'};const t0=((p.roles||[])[i]||{}).title;p.roles=(p.roles||[]).slice();p.roles[i]=Object.assign({},p.roles[i]||{},{[k]:k==='dept'?String(v).toUpperCase():v});put(p);if(k==='title'&&v!==t0)jobBack(id,p.roles);pvSync(p);render()}
   function roleAdd(id){let p=get(id);if(!p){if(id.startsWith('pp~c')){const ck=Object.keys(CAST).find(k=>castId(k)===id);p=castPP(ck)}else p=dpPP(dpRoles().find(x=>dpId(x)===id)||'')}p.roles=(p.roles||[]).concat([{dept:'',title:''}]);put(p);render()}
   function roleDel(id,i){const p=get(id);if(!p)return;const r=(p.roles||[])[i];p.roles=(p.roles||[]).filter((_,j)=>j!==i);inOne(()=>{put(p);if(!p.roles.some(x=>r&&nfix(x.title)===nfix(r.title)))jobLeft(id,p,r)});render()}
+  // CR25: someone typed as crew in another tool. Whoever already has that name is the same person (one who left comes back); otherwise they're
+  // added with the title given. Returns their id, or '' when People can't be changed by this person
+  function crewNamed(name,title,dept){const nm=String(name||'').trim();if(!nm)return '';const hit=window.GrovePeople.all().find(p=>nfix(nameOf(p))===nfix(nm)||nfix(p.name)===nfix(nm));if(hit)return hit.id;if(!canEdit())return '';
+    const q={id:'pp~'+GroveData.newId(),kind:'crew',name:nm,roles:[{dept:dept||'PRODUCTION',title:title||''}]};const g=goneCrew(nm);if(g){crewBack(g,q);return g}put(q);return q.id}
   function newCrew(o){if(!canEdit())return;const id='pp~'+GroveData.newId();const p=Object.assign({id,kind:'crew',roles:[{dept:'',title:''}]},o||{});if(String(p.name||'').trim())put(p);else DRAFT={p};sel=id;tab='crew';render();
     setTimeout(()=>{const n=document.querySelector('#pp .gp-f input');if(n)n.focus()},30);return id}
   function del(id,btn){if(DRAFT&&DRAFT.p.id===id){DRAFT=null;sel=null;render();return}if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove? Click again';return}leave(id,1);sel=null;render()}
@@ -637,7 +641,7 @@
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}}}
 
   if(window.GroveGo&&GroveGo.view)GroveGo.view('people loc','people',()=>({tab,sel,locSel2,opSel}),o=>{({tab=tab,sel=sel,locSel2=locSel2,opSel=opSel}=o)});
-  window.GrovePeople={AD1,is1stAD,takeOld,canContact,milesOf,phoneFor,contacts:()=>contactRows(),ops:()=>ops(),castNoSet:castIdSet,castType,dragC(k){dragCk=k},dropC,tab(k){tab=k;sel=null;DRAFT=null;render()},search(v){q=v;GroveKeep.calm('.gp-top input[type=search]',render)},
+  window.GrovePeople={crewNamed,AD1,is1stAD,takeOld,canContact,milesOf,phoneFor,contacts:()=>contactRows(),ops:()=>ops(),castNoSet:castIdSet,castType,dragC(k){dragCk=k},dropC,tab(k){tab=k;sel=null;DRAFT=null;render()},search(v){q=v;GroveKeep.calm('.gp-top input[type=search]',render)},
     pick(id){if(DRAFT&&DRAFT.p.id!==id)DRAFT=null;sel=id;render()},book,avOf,avBox,state:()=>({tab,sel,locSel2,opSel}),restore(o){if(!o)return;if(o.tab)tab=o.tab;if('sel' in o)sel=o.sel;if('locSel2' in o)locSel2=o.locSel2;if('opSel' in o)opSel=o.opSel},
     // open a person on the Roster: their own tab, their panel
     at(id){const p=get(id)||(String(id).startsWith('pp~c')?{kind:'cast'}:String(id).startsWith('pp~d')?{kind:'dp'}:{kind:'crew'});tab=p.kind==='cast'?'cast':p.kind==='dp'?'dp':'crew';sel=id;q='';render()},set,setC,castMeta,role:roleSet,roleAdd,roleDel,newCrew,del,photo,fromDir,dirPick,addDir,paste,pasteGo,

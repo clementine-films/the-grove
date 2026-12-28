@@ -280,6 +280,21 @@ She reads.`};
       const last=brk[brk.length-1][1];SCENES[sc].pg=brk[0][1]===last?brk[0][1]:brk[0][1]+'-'+last;
       out[sc]={brk,text:t,tags:[]};at+=e8}
     return out}
+  // getting there (CT30): everyone meets in Bushwick every day; three vehicles go up to Warwick and come back, and every trip has its minutes
+  function travelSample(h){const M='Bushwick crew meet',O='pp~o',PER=['before 7 AM','7–10 AM','10 AM–4 PM','4–7 PM','after 7 PM'],m={};
+    const leg=(a,b,mode,min)=>{for(const [x,y] of [[a,b],[b,a]])for(const p of PER)m[`${x}→${y}·${mode}·${p}`.toLowerCase()]={m:min,at:1,a:x,b:y,mode,p}};
+    const HOODS={'Fort Greene, BK':[30,22],'Bed-Stuy, BK':[18,12],'Williamsburg, BK':[15,14],'Astoria, Queens':[45,25],'Harlem':[50,35],'Ridgewood, Queens':[20,10],'Sunset Park, BK':[50,30],'Greenpoint, BK':[25,16],'Crown Heights, BK':[35,16],'Flatbush, BK':[45,28],'Jackson Heights, Queens':[40,20],'Clinton Hill, BK':[25,18],'Park Slope, BK':[40,28],'Corona, Queens':[50,25]};
+    const SETS={Orchard:95,Farmhouse:95,'Farm Stand':100};
+    for(const k in HOODS){leg(k,M,'Subway',HOODS[k][0]);leg(k,M,'Car',HOODS[k][1]);for(const s in SETS){leg(k,s,'Own car',SETS[s]+5);leg(k,s,'Car',SETS[s]+5)}}
+    leg('Bushwick, BK',M,'Walk',8);leg('Bushwick, BK',M,'Car',4);for(const s in SETS){leg(M,s,'Car',SETS[s]);leg('Warwick, NY',s,'Own car',10)}
+    leg('Orchard','Farmhouse','Car',3);leg('Orchard','Farm Stand','Car',12);leg('Farmhouse','Farm Stand','Car',12);leg('Orchard','Farmhouse','Own car',3);leg('Orchard','Farm Stand','Own car',12);
+    h.put('legs',{t:'legs',ar:'call',w:['call'],d:{m}});
+    const veh=[{id:'v1',name:'Passenger Van',kind:'Rental',seats:15,driver:O+20,color:'#2f5d8a',start:'home'},{id:'v2',name:'Cargo Van',kind:'Rental',seats:3,driver:O+13,color:'#7a4b8f',start:'home'},{id:'v3',name:'Minivan',kind:'Personal',seats:7,driver:O+1,color:'#bd5103',start:'home'}];
+    const ppl={};const ride=(id,v)=>{ppl[id]={way:'meet',veh:v,mode:/^pp~o(4|8|12|14|21)$/.test(id)?'Walk':'Subway'}};
+    for(const n of [4,5,6,8,9,10,11,14,15,16,17,18,19,21])ride(O+n,'v1');for(const n of [12])ride(O+n,'v2');for(const id of [O+2,O+3,O+7,'pp~c1','pp~c3'])ride(id,'v3');
+    ppl['pp~c2']={way:'set',mode:'Own car',rep:'set'};ppl['pp~dregular']={way:'set',mode:'Own car',rep:'set'};
+    for(let d=1;d<=5;d++)h.put('trv~'+d,{t:'trv',ar:'call',w:['call'],d:{meet:'',crewCall:d===1?240:300,loadIn:15,loadOut:15,veh:JSON.parse(JSON.stringify(veh)),ppl:JSON.parse(JSON.stringify(ppl)),cargo:{},moves:{}}});
+    const c=h.get('cscfg');h.put('cscfg',{t:'cscfg',ar:'call',w:['call'],d:Object.assign({},c&&c.d||{},{meet:{id:'op~meet',from:''}})})}
   const day=list=>[{t:'DAY'},{t:'PREP',label:'Crew call → first shot'},...list.slice(0,2).map(sc=>({t:'STRIP',sc})),{t:'MEAL',label:'MEAL'},...list.slice(2).map(sc=>typeof sc==='object'?sc:({t:'STRIP',sc})),{t:'WRAP',label:'Last shot → wrap'},{t:'END'}];
   const BOARD={1:day([13,1,2,9]),2:day([8,7,{t:'MOVE',label:'COMPANY MOVE: Orchard → Farm Stand',ovr:40},5]),3:day([10,4,3]),4:day([6,14]),5:day([11,12])};
   // the move belongs after the barn scenes on day 2
@@ -295,7 +310,7 @@ She reads.`};
     ['Ada Quinn','ART DEPARTMENT','Production Designer','Fort Greene, BK'],['Sam Cole','PROPS','Prop Master','Crown Heights, BK'],
     ['Wren Ali','WARDROBE','Costume Designer','Bed-Stuy, BK'],['Bea Lindqvist','HAIR & MAKEUP','Key Makeup','Bed-Stuy, BK'],
     ['Gus Patel','TRANSPORTATION','Driver','Jackson Heights, Queens'],['Mo Diallo','PRODUCTION','Production Assistant','Bushwick, BK']];
-  const PEOPLE=crew.map(([name,dept,title,hood],i)=>({id:'pp~o'+(i+1),kind:'crew',name,roles:[{dept,title}],start:{m:'hood',v:hood},drives:i%3?'no':'yes',book:'Confirmed',contact:{cell:`(917) 555-01${pad(i+10)}`}}))
+  const PEOPLE=crew.map(([name,dept,title,hood],i)=>({id:'pp~o'+(i+1),kind:'crew',name,roles:[{dept,title}],start:{m:'hood',v:hood},drives:i%3&&title!=='Driver'?'no':'yes',book:'Confirmed',contact:{cell:`(917) 555-01${pad(i+10)}`}}))
     .concat([{id:'pp~c1',kind:'cast',ck:'1',name:'Tess Albright',union:'SAG-AFTRA Member',start:{m:'hood',v:'Clinton Hill, BK'},drives:'no',book:'Confirmed',contact:{cell:'(917) 555-0142'}},
       {id:'pp~c2',kind:'cast',ck:'2',name:'Harold Brenner',union:'SAG-AFTRA Member',start:{m:'hood',v:'Park Slope, BK'},drives:'yes',book:'Confirmed',contact:{cell:'(646) 555-0188'}},
       {id:'pp~c3',kind:'cast',ck:'3',name:'Luz Cardenas',union:'Non-Union',start:{m:'hood',v:'Corona, Queens'},drives:'no',book:'Confirmed',contact:{cell:'(347) 555-0102'}},
@@ -498,6 +513,7 @@ She reads.`};
     {const G={'hollow creek orchard warwick ny':[41.272,-74.339],'hollow creek farmhouse warwick ny':[41.2736,-74.3372],'field lot by the barn':[41.2727,-74.3383],'route 94 farm stand warwick ny':[41.2489,-74.3806],'pulloff beside the stand':[41.249,-74.3802],'st anthony community hospital warwick':[41.2606,-74.3606]};
       const m={};for(const k in G)m[k]={la:G[k][0],lo:G[k][1],at:Date.now()};h.put('geo',{t:'geo',ar:'call',w:['call'],d:{m}})}
     for(const k in LOCS)h.put('loc~'+k,{t:'loc',ar:'base',w:['sched','loc'],d:{k,s:LOCS[k]}});
+    travelSample(h);
     // DPRs: days 1 and 2 approved, day 3 filled but not approved yet
     const now=Date.now();
     h.put('dpr~1',{t:'dpr',ar:'dpr',w:['dpr'],d:{appr:now-2*864e5,notes:'Lost 20 min to fog at dawn.'}});
@@ -571,7 +587,7 @@ She reads.`};
         {id:'clr~bgs1',kind:'bg',n:'Ana Reyes',as:'Customer',days:'5',st:2,by:'Email',on:D(-2),at:1},{id:'clr~bgs2',kind:'bg',n:'Milo Reyes',as:'Customer',days:'5',minor:true,st:2,by:'Email',on:D(-2),at:2}];
       for(let i=1;i<=21;i++)if(i!==9&&i!==21)rel.push({id:'clr~dm~'+P(i),kind:'deal',st:3,on:D(-12),so:D(-10)});rel.push({id:'clr~dm~'+P(9),kind:'deal',st:2,on:D(-12)});
       const I=(id,n,kind,plan,st,sc,own,x)=>Object.assign({id:'clc~s'+id,n,kind,plan,st,sc,own:P(own),at:id},x||{});
-      GroveClear.seed(h,{rel,items:[I(1,'Radio song in the kitchen','Music','License',2,'10',1,{holder:'[PUBLISHER]',contact:'[NAME · EMAIL]',side2:'[LABEL · MASTER]',askedOn:D(-7),use:'Background · on the radio',len:'20 sec',where:'Festivals only',then:'Replace',with:'Original cue',src:'Licensed',tf:'Temp',wr:[{id:'w1',r:'Composer',n:'Mara Halverson',so:'BMI',ipi:'',sh:50},{id:'w2',r:'Composer',n:'Jonah Pike',so:'BMI',ipi:'',sh:50},{id:'w3',r:'Publisher',n:'Low Tide Songs',so:'BMI',ipi:'',sh:100}]}),
+      GroveClear.seed(h,{rel,items:[I(1,'Radio song in the kitchen','Music','License',2,'10',1,{holder:'Tall Pine Music Publishing',contact:'Dana Whitlock · licensing@tallpinemusic.example',side2:'Night Heron Records · Master',askedOn:D(-7),use:'Background · on the radio',len:'20 sec',where:'Festivals only',then:'Replace',with:'Original cue',src:'Licensed',tf:'Temp',wr:[{id:'w1',r:'Composer',n:'Mara Halverson',so:'BMI',ipi:'',sh:50},{id:'w2',r:'Composer',n:'Jonah Pike',so:'BMI',ipi:'',sh:50},{id:'w3',r:'Publisher',n:'Low Tide Songs',so:'BMI',ipi:'',sh:100}]}),
         I(2,'June’s lullaby (hummed)','Music','Original',3,'6',3,{src:'Original score',tf:'Final',wr:[{id:'w1',r:'Composer',n:'Theo Lang',so:'ASCAP',ipi:'',sh:100},{id:'w2',r:'Publisher',n:'Theo Lang Music',so:'ASCAP',ipi:'',sh:100}]}),
         I(11,'Orchard Hours (Main Theme)','Music','Original',3,'1',1,{src:'Original score',tf:'Final',wr:[{id:'w1',r:'Composer',n:'Theo Lang',so:'ASCAP',ipi:'',sh:100},{id:'w2',r:'Publisher',n:'Theo Lang Music',so:'ASCAP',ipi:'',sh:100}]}),I(3,'Feed bags in the barn','Brands & Logos','Replace',3,'8',16),I(4,'Coffee can label','Brands & Logos','Replace',3,'10',17),I(5,'Truck badge and plates','Brands & Logos','Keep out of frame',2,'12',7),
         I(6,'Family photos, kitchen wall','Artwork & Photos','Permission',3,'3, 4, 10',16,{holder:'Dale H.',where:'All media'}),I(7,'Landscape painting, June’s room','Artwork & Photos','Remove',3,'6',16),

@@ -65,7 +65,7 @@
   const plock=p=>(p&&p.wl)||lockIso()||(p&&p.lock)||'';
   const cuts=()=>{const h=H();if(!h)return [];return h.all('pcut').map(r=>Object.assign({id:r.id},r.d||{})).filter(c=>!c.x).sort((x,y)=>(x.date||'').localeCompare(y.date||''))};
   const lockRt=()=>{const c=cuts().slice(-1)[0];return c&&c.rt!=null?c.rt:null};
-  const isNYU=()=>{const s=doc().settings||{};if('school' in s)return s.school==='NYU';return false};
+  const isNYU=()=>safe(()=>GroveShell.isNYU(H()),false);
   function film(o){const f=Object.assign({},o.film);if(f.rt==null)f.rt=lockRt();if(f.student==null)f.student=isNYU();if(!f.school&&isNYU())f.school='NYU';if(!f.country)f.country='USA';if(!f.done)f.done=lockIso();f.focus=f.focus||[];f.genre=GroveDetails.get('genre');if(isNYU())f.advisor=GroveDetails.get('advisor');return f}
   // the three ranked goals, and the ones that can be added under them. A plan saved with one goal reads as a ranking with that goal first
   const G3={d:'Premiere at an Indie Darling',o:'Oscar-Qualifying',m:'Screen at More Than One Major'},GX=[['buyers','Buyers and Sales'],['audience','Audiences'],['local','Home City'],['school','School and Grading']];

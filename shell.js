@@ -674,7 +674,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(fd){try{await GroveBoard.fdLink(h,fd.o)}catch(x){console.warn('import',x);bad=fd.o.file||fd.o.title||'The script'}}
     hub();if(bad)GroveScript.failed(bad);else if(fd)GroveScript.done(fd,false)}
 
-  window.GroveShell={fresh(){if(view==='stage')spFresh();else if(view==='hub')hubFresh()},isNYU:()=>isNYU(),open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
+  window.GroveShell={fresh(){if(view==='stage')spFresh();else if(view==='hub')hubFresh()},isNYU:h=>h?isNYU0(h):isNYU(),open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
     back,restore,busy:()=>!!H||restoring,subToggle,hover,pin(k){pin=k},
     tool,home,jump,jumpHome,jumpQ,jumpGo,toolChrome,resume,review,closePrompt,openChange,newProduction,np:npSet,npCreate,
     async npFd(){const r=await GroveScript.pick(null);if(r&&np){np.fd=r;np.sd='';drawNP()}},

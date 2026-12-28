@@ -46,8 +46,19 @@
   const blankTRV=()=>({meet:'',crewCall:null,loadIn:null,loadOut:null,veh:[],ppl:{},cargo:{},moves:{}});
   function cs(d){const h=H();const r=h&&h.get('cs~'+d);return Object.assign(blankCS(),r&&r.d?clone(r.d):{})}
   function putCS(d,o){const h=H();if(!h||!canEdit())return false;return h.put('cs~'+d,{t:'cs',ar:'call',w:['call'],d:o})}
-  function tv(d){const h=H();const r=h&&h.get('trv~'+d);return Object.assign(blankTRV(),r&&r.d?clone(r.d):{})}
-  function putTV(d,p){const h=H();if(!h||!canEdit())return false;return h.put('trv~'+d,{t:'trv',ar:'call',w:['call'],d:p})}
+  /* CT13: the Crew Meet used every day, until a day has its own: cscfg.meet = {id, from}. It counts on days shot on or after the day it was set.
+     A plan read here or in Travel carries it as meet with _md; meetFix takes it back off before a save. meetX = no Crew Meet on this day only.
+     A day whose meet is emptied has none, unless _us says to use the everyday one */
+  const isoDay=d=>((typeof DAYS!=='undefined'&&DAYS[d])||{}).iso||'';
+  const meetDef=d=>{const h=H();const r=h&&h.get('cscfg');const m=r&&r.d&&r.d.meet;if(!m||!m.id)return '';const i=isoDay(d);return i&&m.from&&i<m.from||!GP()||!GP().meetOf(m.id)?'':m.id};
+  const meetFill=(d,p)=>{const m=p.meetX?'':meetDef(d);if(m&&(!p.meet||p.meet===m)){p.meet=m;p._md=m}return p};
+  const meetFix=p=>{const m=p._md;if(m&&p.meet===m)p.meet='';else if(!p.meet&&!p._us&&(cfg().meet||{}).id)p.meetX=1;if(p.meet||p._us)delete p.meetX;delete p._md;delete p._us;return p};
+  // v = '' : no Crew Meet every day. Days already shot keep the one they had
+  function meetEvery(v){const h=H();if(!h||!canEdit())return;const t=GroveTime.isoDay();const go=()=>{
+      for(const d of days()){const i=isoDay(d);if(!i||i>=t)continue;const p=tv(d);if(p._md){delete p._md;h.put('trv~'+d,{t:'trv',ar:'call',w:['call'],d:p})}}
+      const c=cfg();if(v)c.meet={id:v,from:t};else delete c.meet;putCfg(c)};h.joinStep?h.joinStep(go):go()}
+  function tv(d){const h=H();const r=h&&h.get('trv~'+d);return meetFill(d,Object.assign(blankTRV(),r&&r.d?clone(r.d):{}))}
+  function putTV(d,p){const h=H();if(!h||!canEdit())return false;meetFix(p);return h.put('trv~'+d,{t:'trv',ar:'call',w:['call'],d:p})}
   function cfg(){const h=H();const r=h&&h.get('cscfg');return Object.assign({places:{}},r&&r.d?clone(r.d):{})}
   function putCfg(c){const h=H();if(h&&canEdit())h.put('cscfg',{t:'cscfg',ar:'call',w:['call'],d:c})}
   const mark=(p,k,w)=>{p.chg=Object.assign({},p.chg||{},{[k]:{u:uid(),at:Date.now(),w}})};
@@ -303,6 +314,9 @@
     rowTime(key,v){const M=model(day);const r=M&&M.rows.find(x=>x.key===key);time(v,t=>setC(day,c=>{if(t==null)delete c.t[key];else c.t[key]={t,src:r&&!r.extra?r.s:null}}))},
     crewCall(v){time(v,()=>{const on=model(day).onset,t=v==null||String(v).trim()===''?null:GroveTime.near(v,on);setT(day,p=>{p.crewCall=t;p.ccB=t==null?null:on;mark(p,'crewCall','Days')})})},
     ccKeep(){const on=model(day).onset;setT(day,p=>{p.ccB=on})},ccMove(t){const on=model(day).onset;setT(day,p=>{p.crewCall=t;p.ccB=on})},
+    meetFill,meetFix,meetEvery,meetDef,
+    meetDay(){const p=tv(day);if(p._md){const d=day;GroveShell.tool('call','Travel');GroveTravel.setDay(d);setTimeout(()=>GroveTravel.meetAsk('in'),200);return}
+      const own=p.meet,h=H();const go=()=>{if(!meetDef(day)&&own)meetEvery(own);const q=tv(day);delete q._md;q.meet='';q._us=1;mark(q,'meet','Days');putTV(day,q)};h.joinStep?h.joinStep(go):go();render()},
     meet(v){setT(day,p=>{p.meet=v;mark(p,'meet','Days')})},
     castRep(v){setT(day,p=>{p.castRep=v})},
     place(ty,v){const c=cs(day);if(c.places[ty]!==undefined)setC(day,c=>{c.places[ty]=v});else{const g=cfg();g.places[ty]=v;putCfg(g);render()}},
@@ -476,7 +490,7 @@
       ${M.locs.map((L,i)=>{const v=locV(M,L.n);const cell=k=>{const val=v[k],T=v[k+'T'],base=String((LOCS[L.n]||{})[k]||'').trim();
           return `<td><input class="cs-tx ${T?'':'w'}" ${dis()} value="${e(val)}" aria-label="${k==='bath'?'Bathroom':k==='hosp'?'Nearest hospital':'Nearest trains'}" onchange="GroveCall.locF(${a(L.n)},'${k}',this.value)">${T?`<button class="cs-tag on" style="margin:4px 0 0" ${dis()} title="Only this day. Click to use the one in Locations" onclick="GroveCall.locF(${a(L.n)},'${k}','')">Today only</button>`:''}${!base&&!T?`<small><a style="color:#bd5103;cursor:pointer;font-weight:900" onclick="GroveCall.locGo(${a(L.n)})">Add in Locations</a></small>`:''}</td>`};
         return `<tr><td>Set${setNos(M,L.n)?' '+setNos(M,L.n):''}</td><td><b>${e(L.n)}</b> <small style="display:inline">Sc ${e(L.scs.join(', '))}</small></td><td>${e((LOCS[L.n]||{}).address||'')}</td>${cell('bath')}${cell('hosp')}${cell('trains')}</tr>`}).join('')||`<tr><td>Set</td><td colspan="5">No location on this day's scenes yet</td></tr>`}
-      <tr><td>Crew Meet</td><td class="${mtip?'cs-tip':''}" ${mtip?`data-tip="${e(mtip)}"`:''}><b>${meetHome(M,M.meetOp?e(M.meetOp.name||M.meetOp.address||'Crew Meet'):'None · everyone reports to set')}</b></td><td>${e(homeAt(M))}</td><td></td><td></td><td></td></tr>
+      <tr><td>Crew Meet</td><td class="${mtip?'cs-tip':''}" ${mtip?`data-tip="${e(mtip)}"`:''}><b>${meetHome(M,M.meetOp?e(M.meetOp.name||M.meetOp.address||'Crew Meet'):'None · everyone reports to set')}</b>${canEdit()&&(M.p.meet||M.p.meetX)?`<button class="cs-tag ${M.p._md?'':'on'}" onclick="GroveCall.meetDay()" title="${M.p._md?'Used every day. Click to change it for this day only':meetDef(M.d)?'Only this day. Click to use the production’s usual place':'Only this day. Click to use it every day'}">${M.p._md?'Every day':'Today only'}</button>`:''}</td><td>${e(homeAt(M))}</td><td></td><td></td><td></td></tr>
       ${SPOT.map(([lab,k])=>{const L=M.spots[lab]||[];if(!L.length)return '';const today=L.some(x=>x.today);const G=window.GroveGo;
         const val=L.map(x=>{const t=x.name?e(x.name):'Add in Locations';const w=L.length>1&&x.loc?` <small style="display:inline">${e(x.loc)}</small>`:'';return (G?G.fact(t,x.dest):t)+w}).join('<br>');
         return `<tr><td>${lab}</td><td><b>${val}</b>${canEdit()?`<button class="cs-tag ${today?'on':''}" onclick="GroveCall.spot('${k}')" title="${today?'Only this day. Click to open it on the day’s Map':'Used every day. Click to add a spot for this day only on the day’s Map'}">${today?'Today only':'Every day'}</button>`:''}</td><td>${e(L.map(x=>x.addr).filter(Boolean).join(' · '))}</td><td></td><td></td><td></td></tr>`}).join('')}

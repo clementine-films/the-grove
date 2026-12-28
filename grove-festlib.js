@@ -212,6 +212,13 @@
   const secNow=(fid,sec)=>{const S=sec&&sheet(fid);return S&&S.al[T(sec).toLowerCase()]||sec||''};
   // names long enough to break a line, or two festivals that would read the same
   const NICK={'Palm Springs ShortFest':'Palm Springs','SXSW Film & TV Festival':'SXSW','Quinzaine des Cinéastes':'Quinzaine','International Film Festival Rotterdam':'Rotterdam','Busan International Short Film Festival':'Busan Short','Internationale Kurzfilmtage Winterthur':'Winterthur','National Film Festival for Talented Youth (NFFTY)':'NFFTY','Athens International Film + Video Festival':'Athens','Sehsüchte International Student Film Festival':'Sehsüchte','Palm Springs International Film Festival':'Palm Springs International','San Jose International Short Film Festival':'San Jose Short','Short Shorts Film Festival & Asia':'Short Shorts'};
+  // PD67: which festivals a name typed in People & Vendors means: its id or full name, then its name without the year, "The" or "42nd Annual",
+  // then what it's called for short. "Sundance 2027" is the Sundance Film Festival; a name two festivals share counts for both
+  const AKA={tiff:'toronto international film festival',iffr:'international film festival rotterdam',nffty:'national film festival for talented youth (nffty)',lff:'bfi london film festival',nyff:'new york film festival',siff:'seattle international film festival','south by southwest':'sxsw film & tv festival'};
+  const nk=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/\b(19|20)\d\d\b/g,' ').replace(/\b\d+(st|nd|rd|th)\b/g,' ').replace(/\bannual\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim().replace(/^the /,'');
+  const nk2=t=>nk(t).replace(/( international)?( short)?( film)?( fest| festival)$/,'').trim();
+  function named(t){const A=all(),x=String(t||'').trim();if(!x)return [];let L=A.filter(S=>S.id===x||low(S.name)===low(x));const k=AKA[nk(x)]?nk(AKA[nk(x)]):nk(x);
+    if(!L.length)L=A.filter(S=>nk(S.name)===k);if(!L.length)L=A.filter(S=>nk(short(S.name))===k);if(!L.length&&nk2(x))L=A.filter(S=>nk2(S.name)===nk2(x)||nk(short(S.name))===nk2(x));return L.map(S=>S.id)}
   const short=n=>NICK[n]||String(n||'').replace(/ (International )?(Short )?Film Festival$| Festival$| International Film Festival$/,'').replace(/^The /,'');
 
   // ---------- a yearly update that differs from an edit: both, one line each. A rule with no edit simply takes the new words,
@@ -572,8 +579,8 @@
     h+=fold('s','Sections',(S.sections.length||'—')+(S.fx.sections.lv&&!S.mine?' '+chip(S.fx.sections.lv==='film'?'film':'yours'):''),secHTML(S),false);
     h+=fold('d','Festival Details','Name, City, Country, Category, Site, Status',detHTML(S),false);
     h+=fold('w','Why Go','Private',whyHTML(S),false);
-    const C=industry().filter(p=>(p.fests||[]).some(x=>x===fid||low(x)===low(S.name))||low(p.org||'').includes(low(short(S.name))));
-    h+=fold('c','Your Contacts',C.length||'—',`<div class="fl-pad">${C.map(p=>`<div class="fl-ct"><b>${e(p.name)}</b><span>${e([p.ik,p.org].filter(Boolean).join(' · '))}</span>${p.champ?'<span class="fl-s ok">Champion</span>':''}${(p.waiv||[]).filter(w=>!w.f||w.f===S.name||w.f===fid).map(w=>`<span class="fl-d">Waiver ${e(w.code||'')}</span>`).join('')}</div>`).join('')||'<div class="fl-d">No contacts yet.</div>'}</div>`,false);
+    const C=industry().filter(p=>(p.fests||[]).some(x=>named(x).includes(fid))||low(p.org||'').includes(low(short(S.name))));
+    h+=fold('c','Your Contacts',C.length||'—',`<div class="fl-pad">${C.map(p=>`<div class="fl-ct"><b>${e(p.name)}</b><span>${e([p.ik,p.org].filter(Boolean).join(' · '))}</span>${p.champ?'<span class="fl-s ok">Champion</span>':''}${(p.waiv||[]).filter(w=>!w.f||named(w.f).includes(fid)).map(w=>`<span class="fl-d">Waiver ${e(w.code||'')}</span>`).join('')}</div>`).join('')||'<div class="fl-d">No contacts yet.</div>'}</div>`,false);
     h+=fold('h','History','Private',histHTML(S),false);
     return h+'</div>'}
   function updHTML(S){const D=DONE[S.id]||{},L=(S.upd||[]).map(u=>({u})).concat(Object.values(D).filter(d=>!(S.upd||[]).some(u=>u.key===d.u.key)));if(!L.length)return '';const s=shipped(S.id)||{};const at=s.researched===true?(DATA.built||''):(s.researched||DATA.built||'');
@@ -664,7 +671,7 @@
   const seen=q=>[...document.querySelectorAll(q)].find(x=>x.offsetParent),inp1=id=>seen('[id="'+id+'"]');
   const act=fn=>(...x)=>{at(()=>fn(...x));rr()};
   window.GroveFestLib={
-    load,ready,all,sheet,nameOf,short,catName,CATS,cycle,rolled,nextCall,KN,kChip,secNow,rev:()=>REV,syncOpen,heal,handover,
+    load,ready,all,sheet,nameOf,named,short,catName,CATS,cycle,rolled,nextCall,KN,kChip,secNow,rev:()=>REV,syncOpen,heal,handover,
     deadlines:(f,s)=>by(deadlines,f,s)||[],notification:(f,s)=>by(notification,f,s),runtime:(f,s)=>by(runtime,f,s),premiere:(f,s)=>by(premiere,f,s),online:(f,s)=>by(online,f,s),completion:(f,s,f0)=>by(completion,f,s,f0),
     opens:(f,s)=>by(opens,f,s),feeFor:(f,s,rt,d,stu)=>by(feeFor,f,s,rt,d,stu)||'',regionOf:(f,s)=>by(regionOf,f,s),text:(f,kind,s)=>by((S,x)=>rowsOf(S,kind,x).map(r=>r.value).join(' '),f,s)||'',STUDENT_SEC,LOCAL_SEC,
     // the one rule of a kind that counts for a section (the rule sheet print)

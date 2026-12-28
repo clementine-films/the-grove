@@ -162,7 +162,7 @@
   function weaponsDef(key){const one=key.split(':')[2];const D=dir();const scs=ssScenes('weapons',one);const N=nds().filter(n=>!n.cut&&WEAP.test(n.n||'')&&(!n.sc||scNums(n.sc).some(k=>scs.includes(k))||!scs.length));
     const dts=()=>{const a=N.map(n=>n.pu).filter(Boolean).sort()[0],b=N.map(n=>n.ret).filter(Boolean).sort().pop();return a||b?[a?'Checkout '+long(a):'',b?'Return '+long(b):''].filter(Boolean).join(' · '):undefined};
     const cast=()=>[...new Set(scs.flatMap(sc=>(S[sc].cast||[]).map(k=>{try{const p=GrovePeople.castPP(k);return nm(p)||(CAST[k]||{}).ch}catch(x){return (CAST[k]||{}).ch}})))].filter(Boolean).join(', ')||undefined;
-    const arm=()=>[...new Set(scs.flatMap(sc=>{const W=(S[sc]||{}).hzw||{};return SP().items(sc).filter(i=>i.cat==='weapons'&&/armorer/i.test(i.spec||'')&&W[i.k]).map(i=>W[i.k])}))].join(', ')||undefined;
+    const arm=()=>[...new Set(scs.flatMap(sc=>{return SP().items(sc).filter(i=>i.cat==='weapons'&&/armorer/i.test(i.spec||'')).map(i=>GroveSafety.who(sc,i.k)).filter(Boolean)}))].join(', ')||undefined;
     return {id:key,title:(SP().RISKM.weapons||{}).name,cat:'weapons',folder:'F2',kind:'ssf',weap:1,secs:[
       {id:'hd',h:'Header',rows:[f('dn','Director’s name & email','txt',()=>D?[nm(D),ct(D).email].filter(Boolean).join(' · '):undefined,'People'),f('pa','Project title / Production Advisor','txt',()=>[title(),PAn()].filter(Boolean).join(' · ')||undefined,'Settings')]},
       {id:'s1',h:'Step 1 · Simulated Weapons Policy Reviewed',rows:[f('w1','Your name','txt',()=>nm(D),'People')]},
@@ -191,7 +191,7 @@
           return lines([d&&DAYS[d]&&DAYS[d].iso?`Day ${d} · ${fmt(DAYS[d].iso)}, Sc ${sc} (Schedule)`:`Sc ${sc} · not scheduled yet`,s.loc?`${l.address||s.loc} · ${pub?'Public':'Private'}${agSigned(s.loc)?' · NYU Location Agreement signed':''} (Locations · Clearances)`:'',/EXT/.test(s.ie||'')?(/INT/.test(s.ie||'')?'Interior and exterior':'Exterior'):'Interior'])}).join('\n'):undefined,'Schedule · Locations')]},
       {id:'b3',h:'3 · Who?',box:2,rows:[f('a3','Response','area',()=>{if(!scs.length)return undefined;const cast=[...new Set(scs.flatMap(sc=>(S[sc].cast||[]).map(k=>{const c=(typeof CAST!=='undefined'&&CAST[k])||{};const A=typeof actorOf==='function'?actorOf(k):c.actor;return A?`${A} (${(c.ch||'').replace(/^./,m=>m)})`:c.ch||''})))].filter(Boolean);
           const out=[cast.length?`Cast: ${cast.join(', ')} (People)`:''];for(const sc of scs){const d=dayOf(sc);let o=null;try{o=d&&window.GroveSafety?GroveSafety.officer(d):null}catch(x){}if(o)out.push(`Safety officer: ${o.name}${o.title?', '+o.title:''} (Day ${d}) · Schedule`);
-            const W=(S[sc]||{}).hzw||{},X=(S[sc]||{}).hzx||{};for(const x of SP().items(sc).filter(i=>GrovePB.catsOf(i).includes(cat)&&i.spec&&!X[i.k]))out.push(`${x.spec}: ${W[x.k]||'not named yet'} (Specialists, Sc ${sc})`)}
+            const X=(S[sc]||{}).hzx||{};for(const x of SP().items(sc).filter(i=>GrovePB.catsOf(i).includes(cat)&&i.spec&&!X[i.k]))out.push(`${x.spec}: ${GroveSafety.who(sc,x.k)||'not named yet'} (Specialists, Sc ${sc})`)}
           return lines([...new Set(out)])},'People · Schedule')]},
       {id:'b4',h:'4 · How?',box:3,rows:[f('a4','Response','area',null,'')]},
       {id:'b5',h:'5 · Supporting Documents',rows:[f('a5','Links to the supporting documents','area',null,'')]}]}}

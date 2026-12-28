@@ -189,7 +189,7 @@
     if(K0.has('intimacy')){R('F5','ia','Intimacy Advisor Consultation',{k:'tick',grp:'Nudity / Simulated Sex',due:addD(advDue(),-7)});// her answer (Dec 27): a week before the advisor's date. CR52: the rider is due 48 hours before the first day one of its scenes shoots
       const d1=Object.keys(typeof BOARD!=='undefined'?BOARD:{}).filter(d=>(dayBoard()[d]||[]).some(r=>r.t==='STRIP'&&K0.get('intimacy').scs.includes(String(r.sc)))).map(isoOf).filter(Boolean).sort()[0];
       R('F5','nr','Nudity and Simulated Sex Rider',{grp:'Nudity / Simulated Sex',sign:1,due:d1?addD(d1,-2):''});R('F5','csm','Closed Set Memo',{grp:'Nudity / Simulated Sex'})}
-    if(paid())R('F5','pay','Payroll Set-Up With an Approved Payroll Company',{k:'tick'});
+    {const pc=((H()&&H().get('payco')||{}).d||{}).n||'';if(paid()||pc)R('F5','pay','Payroll Set-Up With an Approved Payroll Company',{k:'tick',...(pc?{sub:pc}:{})})}
     return out}
 
   // ---------- status: 0 To Do · 1 Filled · 2 Signed · 3 Submitted

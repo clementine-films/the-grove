@@ -48,7 +48,19 @@
 
   // ---------- the day: hazards, specialists, load
   const off=(sc,k)=>!!(((S[sc]||{}).hzx||{})[k]);
-  function dayHaz(d){const out=[];for(const sc of strips(d))for(const x of (SP()?SP().items(sc):[]))out.push({sc,k:x.k,lab:x.lab,spec:off(sc,x.k)?'':x.spec,who:String(((S[sc]||{}).hzw||{})[x.k]||'').trim(),lv:x.lv?'L'+x.lv:null});return out}
+  /* CR25 (hers, Dec 27): a specialist is a person in People. S[sc].hzp = {key: person id} beside the name in hzw, which stays for a scene already shot
+     and for someone who can't change People. who() reads the person, so a name corrected in People is corrected everywhere */
+  const isoDay=d=>((typeof DAYS!=='undefined'&&DAYS[d])||{}).iso||'';
+  const GPp=()=>window.GrovePeople;
+  function who(sc,k,pr){const s=S[sc]||{},t=String((s.hzw||{})[k]||'').trim(),id=(s.hzp||{})[k];if(!id||!GPp())return t;const p=GPp().get(id);
+    if(p&&!GPp().passed(p))return (pr?GPp().creditName(p):'')||GPp().nameOf(p)||t;const i=isoDay(typeof dayOf==='function'?dayOf(dayBoard(),sc):null);return i&&i<GroveTime.isoDay()?t:''}
+  const tcase=t=>String(t||'').replace(/(^|[\s/])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+  const deptOf=t=>/stunt|pyro/i.test(t)?'STUNTS':/makeup/i.test(t)?'HAIR & MAKEUP':/armorer|tool handler/i.test(t)?'PROPS':/driver|picture car/i.test(t)?'TRANSPORTATION':'PRODUCTION';
+  // names typed before they were linked: matched to the person with exactly that name, quietly, with the next change here
+  function link(){if(!GPp())return;let M=null;for(const sc in S){const W=S[sc].hzw;if(!W)continue;for(const k in W){if((S[sc].hzp||{})[k]||!String(W[k]||'').trim())continue;
+        if(!M){M=new Map();for(const p of GPp().all()){const n=String(GPp().nameOf(p)||'').trim().toLowerCase();if(n)M.set(n,M.has(n)?null:p.id)}}
+        const id=M.get(String(W[k]).trim().toLowerCase());if(id)S[sc].hzp=Object.assign({},S[sc].hzp||{},{[k]:id})}}}
+  function dayHaz(d){const out=[];for(const sc of strips(d))for(const x of (SP()?SP().items(sc):[]))out.push({sc,k:x.k,lab:x.lab,spec:off(sc,x.k)?'':x.spec,who:who(sc,x.k,1),lv:x.lv?'L'+x.lv:null});return out}
   // one slot per specialist role the day needs (a name typed on any of its scenes fills it)
   function specs(d){const by=new Map();for(const x of dayHaz(d)){if(!x.spec)continue;const o=by.get(x.spec)||{title:x.spec,names:[],scs:[]};if(x.who&&!o.names.includes(x.who))o.names.push(x.who);if(!o.scs.includes(x.sc))o.scs.push(x.sc);by.set(x.spec,o)}
     return [...by.values()].map(o=>({title:o.title,name:o.names.join(', '),scs:o.scs}))}
@@ -74,7 +86,12 @@
   function sceneSection(sc){ensure();return SP()?SP().sceneHTML(sc):''}
   window.safHz=function(sc,k){if(SP())SP().safeT(sc,k)};
   window.safNoSpec=function(sc,k){const x=SP()&&SP().items(sc).find(i=>i.k===k);if(x)SP().noSpec(sc,x.spec)};
-  window.safWho=function(sc,k,v){const s=S[sc];if(!s)return;v=String(v||'').trim();s.hzw=Object.assign({},s.hzw||{});if(v)s.hzw[k]=v;else delete s.hzw[k];if(!Object.keys(s.hzw).length)delete s.hzw;saveSoon();render()};
+  const setW=(s,k,v,id)=>{const o=(f,x)=>{s[f]=Object.assign({},s[f]||{});if(x)s[f][k]=x;else delete s[f][k];if(!Object.keys(s[f]).length)delete s[f]};o('hzw',v);o('hzp',v?id:'')};
+  window.safWho=function(sc,k,v){const s=S[sc];if(!s)return;v=String(v||'').trim();const h=window.GroveBoard&&GroveBoard.handle();const go=()=>{link();
+      const it=SP()&&SP().items(sc).find(i=>i.k===k),sp=it&&it.spec||'';const id=v&&GPp()&&GPp().crewNamed?GPp().crewNamed(v,tcase(sp),deptOf(sp)):'';const p=id&&GPp().get(id);const n=p&&GPp().nameOf(p)||v;setW(s,k,n,id);
+      // the other scenes that need the same specialist and name nobody get them too
+      if(v&&sp)for(const c in S){if(S[c].cut)continue;for(const x of SP().items(c))if(x.spec===sp&&!off(c,x.k)&&!who(c,x.k)&&!(isoDay(dayOf(dayBoard(),c))&&isoDay(dayOf(dayBoard(),c))<GroveTime.isoDay()))setW(S[c],x.k,n,id)}
+      saveNow()};h&&h.joinStep?h.joinStep(go):go();render()};
   {const _rp=renderPanel;renderPanel=function(E){_rp(E);try{if(selB||selDay||!selSc||!S[selSc])return;const pp=document.getElementById('pp');if(!pp||pp.querySelector('#sfSec'))return;
       const grid=[...pp.querySelectorAll(':scope > .sec')].find(x=>x.querySelector('.g3'));const html=sceneSection(selSc);if(grid)grid.insertAdjacentHTML('afterend',html);else pp.insertAdjacentHTML('beforeend',html)}catch(x){}}}
 
@@ -88,5 +105,5 @@
     const on=[],off=[];for(const l of L){const v=X[l.key]||{};const t=String(v.t||'').trim();const r=Object.assign({},l,{txt:t||l.orig,ed:!!t});(v.x?off:on).push(r)}return {on,off}}
   // specialist slots for a day's sheet: a slot drops when every hazard line needing it was removed from that day's sheet
   function sheetSpecs(d,c){const S2=sheetLines(d,c);const keep=new Set(S2.on.map(l=>l.spec).filter(Boolean));const gone=new Set(S2.off.map(l=>l.spec).filter(Boolean));return specs(d).filter(x=>keep.has(x.title)||!gone.has(x.title))}
-  window.GroveSafety={HZ,flags,dayHaz,specs,lines,load,officer,sheet,sheetLines,sheetSpecs};
+  window.GroveSafety={who,link,HZ,flags,dayHaz,specs,lines,load,officer,sheet,sheetLines,sheetSpecs};
 })();

@@ -158,7 +158,8 @@
   // the current cut: the newest cut once picture is locked
   const curCut=()=>{const C=cuts();return locked()&&C.length?C[C.length-1]:null};
   const lockRt=()=>{const c=curCut()||cuts().slice(-1)[0];return c&&c.rt!=null?c.rt:null};
-  const isNYU=()=>safe(()=>GroveClear.rows().some(r=>r.g==='Producer Role'),false);
+  // PD65: one rule for the whole site: Settings › School (GroveShell.isNYU)
+  const isNYU=()=>safe(()=>GroveShell.isNYU(H()),false);
   function sitePaper(k){
     if(k==='chain'){const c=safe(()=>GroveRights.cleared(),null);if(!c)return {ok:false,d:'Rights & Chain of Title',go:"GroveShell.tool('rights','Chain')",home:'Rights & Chain of Title'};return {ok:c.open===0,d:c.line,go:"GroveShell.tool('rights','Chain')",home:'Rights & Chain of Title'}}
     if(k==='cue'){// every sheet with cues, read together

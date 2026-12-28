@@ -186,7 +186,7 @@
   function addTag(sc,o){const s=S[sc];if(!s||!canTag())return;norm(sc);if(isNYU()){s.risk=(s.risk||[]).concat([Object.assign({id:'r'+nid(),q:'',src:'g'},o)])}else{if((s.safe||[]).some(x=>x.cat===o.cat))return;s.safe=(s.safe||[]).concat([{id:'f'+nid(),cat:o.cat,note:o.note||'',q:'',src:'g'}]);const ix=c=>SAFE.findIndex(x=>x[0]===c);s.safe.sort((a,b)=>ix(a.cat)-ix(b.cat))}
     if(s.hzx){for(const k in s.hzx)if(k.split('.')[0]===o.cat)delete s.hzx[k];if(!Object.keys(s.hzx).length)delete s.hzx}sv();rr()}
   function delTag(sc,id){const s=S[sc];if(!s||!canTag())return;const f=isNYU()?'risk':'safe';const t=(s[f]||[]).find(x=>x.id===id);s[f]=(s[f]||[]).filter(x=>x.id!==id);if(t&&t.src==='sd'&&linked())s.ssx=[...new Set((s.ssx||[]).concat([id]))];if(!s[f].length)delete s[f];
-    if(t){const k=isNYU()?t.cat+'.'+t.sub:t.cat;if(!items(sc).some(x=>x.k===k)){if(s.hzw){delete s.hzw[k];if(!Object.keys(s.hzw).length)delete s.hzw}if(s.hzx){delete s.hzx[k];if(!Object.keys(s.hzx).length)delete s.hzx}}}sv();rr()}
+    if(t){const k=isNYU()?t.cat+'.'+t.sub:t.cat;if(!items(sc).some(x=>x.k===k)){if(s.hzp)delete s.hzp[k];if(s.hzw){delete s.hzw[k];if(!Object.keys(s.hzw).length)delete s.hzw}if(s.hzx){delete s.hzx[k];if(!Object.keys(s.hzx).length)delete s.hzx}}}sv();rr()}
 
   // ---------- the picker (Level → Category → Type, NYU wording, plan / notes)
   let PK=null;
@@ -216,7 +216,7 @@
     if(nyu){if(PK&&PK.sc===sc)h+=pickerHTML(sc);else if(ed)h+=`<button type="button" class="ssp-b" style="margin-top:8px" onclick="GroveSpecial.add(${q(sc)})">${L.length?'Add Another':'Add A Special Scene'}</button>`}
     const sp=L.filter(x=>x.spec&&!X[x.k]);const names=(()=>{try{return GrovePeople.crewRoles().map(x=>GrovePeople.nameOf(x.p)).filter(Boolean)}catch(x){return []}})();
     const uniq=[];const seenS=new Set();for(const x of sp){if(seenS.has(x.spec))continue;seenS.add(x.spec);uniq.push(x)}
-    if(uniq.length)h+=`<div class="ssp-h">Specialists</div><datalist id="sfPpl">${[...new Set(names)].map(n=>`<option value="${e(n)}">`).join('')}</datalist>`+uniq.map(x=>`<div class="sf-sp"><b>${e(x.spec)}</b><input list="sfPpl" ${ed?'':'disabled'} aria-label="${e(x.spec)} for Sc ${e(sc)}" placeholder="Name" value="${e(W[x.k]||'')}" onchange="safWho(${q(sc)},'${x.k}',this.value)">${ed?`<button type="button" style="background:none;border:0;color:#111;font-size:14px;cursor:pointer;padding:0 4px" aria-label="Remove ${e(x.spec)} from Sc ${e(sc)}" onclick="GroveSpecial.noSpec(${q(sc)},'${x.spec}')">✕</button>`:''}</div>`).join('');
+    if(uniq.length)h+=`<div class="ssp-h">Specialists</div><datalist id="sfPpl">${[...new Set(names)].map(n=>`<option value="${e(n)}">`).join('')}</datalist>`+uniq.map(x=>`<div class="sf-sp"><b>${e(x.spec)}</b><input list="sfPpl" ${ed?'':'disabled'} aria-label="${e(x.spec)} for Sc ${e(sc)}" placeholder="Name" value="${e(GroveSafety.who(sc,x.k))}" onchange="safWho(${q(sc)},'${x.k}',this.value)">${ed?`<button type="button" style="background:none;border:0;color:#111;font-size:14px;cursor:pointer;padding:0 4px" aria-label="Remove ${e(x.spec)} from Sc ${e(sc)}" onclick="GroveSpecial.noSpec(${q(sc)},'${x.spec}')">✕</button>`:''}</div>`).join('');
     return h+'</div>'}
   function propLab(p){if(!isNYU())return `<b>${e(SAFEM[p.cat][1])}</b>`;const C=RISKM[p.cat];const sb=p.sub&&C.subs[p.sub];return sb?`${lvChip(sb.lvl===23?3:sb.lvl,1)} <b>${e(catS(p.cat))} — ${e(sb.short)}</b>`:`<b>${e(catS(p.cat))} — <i>type to choose</i></b>`}
 
@@ -309,7 +309,7 @@
     h+=K().grp('ss:prop','Suggested',P.length?`<span class="badge">${P.length}</span>`:'0',P.length?`<div style="padding:4px 0 8px">${P.map(p=>card(p)).join('')}</div>`:`<div style="padding:4px 16px 16px">Nothing waiting.</div>`,'',true);
     const T=Object.keys(S).filter(k=>items(k).length).sort((a,b)=>parseFloat(a)-parseFloat(b)||String(a).localeCompare(b));
     h+=K().grp('ss:tag','Tagged Scenes',String(T.length),T.length?K().tbl([60,0,0,170,70],['Sc','Scene','Tags','Specialist','Day'],T.map(sc=>{const L=items(sc);const X=(S[sc]||{}).hzx||{};const W=(S[sc]||{}).hzw||{};
-        return `<tr><td><b><a onclick="GroveSpecial.goScene(${q(sc)})">${e(sc)}</a></b></td><td>${e(slug(sc))}</td><td>${L.map(x=>`<div>${nyu?lvChip(x.lv,1)+' ':''}${e(x.lab)}${x.note?' · '+e(x.note):''}</div>`).join('')}</td><td>${[...new Set(L.filter(x=>x.spec&&!X[x.k]).map(x=>x.spec+(W[x.k]?': '+W[x.k]:'')))].map(e).join('<br>')||'—'}</td><td>${dayOf(sc)?'Day '+dayOf(sc):'—'}</td></tr>`}).join('')):`<div style="padding:4px 16px 16px">No scenes tagged yet.</div>`,'',true);
+        return `<tr><td><b><a onclick="GroveSpecial.goScene(${q(sc)})">${e(sc)}</a></b></td><td>${e(slug(sc))}</td><td>${L.map(x=>`<div>${nyu?lvChip(x.lv,1)+' ':''}${e(x.lab)}${x.note?' · '+e(x.note):''}</div>`).join('')}</td><td>${[...new Set(L.filter(x=>x.spec&&!X[x.k]).map(x=>x.spec+(GroveSafety.who(sc,x.k)?': '+GroveSafety.who(sc,x.k):'')))].map(e).join('<br>')||'—'}</td><td>${dayOf(sc)?'Day '+dayOf(sc):'—'}</td></tr>`}).join('')):`<div style="padding:4px 16px 16px">No scenes tagged yet.</div>`,'',true);
     const Dz=dismissed();h+=K().grp('ss:dis','Dismissed',String(Dz.length),Dz.length?`<div style="padding:4px 0 8px">${Dz.map(p=>card(p,1)).join('')}</div>`:'<div style="padding:4px 16px 16px">None.</div>');
     return h}
 
@@ -419,7 +419,7 @@
     del(sc,id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}delTag(sc,id)},
     lvSw(sc,id){if(!canTag())return;const t=((S[sc]||{}).risk||[]).find(x=>x.id===id);if(!t)return;t.lvl=+t.lvl===2?3:2;t.ed=Date.now();if(t.src==='sd')t.src='g';sv();rr()},
     safeT(sc,k){if(!canTag()||!SAFEM[k])return;norm(sc);const t=((S[sc]||{}).safe||[]).find(x=>x.cat===k);if(t)delTag(sc,t.id);else addTag(sc,{cat:k})},
-    noSpec(sc,title){const s=S[sc];if(!s||!canTag())return;const X=Object.assign({},s.hzx||{});for(const x of items(sc))if(x.spec===title){X[x.k]=1;if(s.hzw)delete s.hzw[x.k]}s.hzx=X;if(s.hzw&&!Object.keys(s.hzw).length)delete s.hzw;sv();rr()},
+    noSpec(sc,title){const s=S[sc];if(!s||!canTag())return;const X=Object.assign({},s.hzx||{});for(const x of items(sc))if(x.spec===title){X[x.k]=1;if(s.hzp)delete s.hzp[x.k];if(s.hzw)delete s.hzw[x.k]}s.hzx=X;if(s.hzw&&!Object.keys(s.hzw).length)delete s.hzw;sv();rr()},
     // suggestions
     confirm(sc,key){const p=findP(sc,key);if(!p||!canTag())return;if(!isNYU()){addTag(sc,{cat:p.cat});return}
       if(!p.sub){PK={sc,cat:p.cat,sub:'',lvl:3,note:''};try{if(GroveBoard.tool()==='clear'){GroveShell.tool('sched','Schedule');setTimeout(()=>{try{schTab='Board';pick(sc)}catch(x){}rr()},400);return}}catch(x){}rr();return}

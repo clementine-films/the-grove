@@ -118,7 +118,7 @@
   const dirN=()=>firstName(dirFull())||'the director';
   const dpN=()=>firstName(dpFull())||'the DP';
   const personByName=n=>{n=T(n).toLowerCase();if(!n)return '';const c=crew().find(x=>x.n.toLowerCase()===n||x.n.toLowerCase().split(' ')[0]===n||x.t.toLowerCase()===n);return c?c.n:''};
-  const isNYU=()=>{const s=doc().settings||{};return s.school==='NYU'};
+  const isNYU=()=>safe(()=>GroveShell.isNYU(H()),false);
   const nyuLevel=()=>safe(()=>window.GroveSpecial?GroveSpecial.prodLevel():0,0);
   const tagsOf=sc=>safe(()=>window.GroveSpecial?GroveSpecial.tagsOf(sc).map(t=>t.cat):[],[]).concat(((SCN()[sc]||{}).hz)||[]);
   function turns(sc){return safe(()=>Object.values(SEQ.shots||{}).some(x=>x&&String(x.sc)===String(sc)&&x.light&&(SEQ.key[x.light]||{}).turn),false)}
@@ -1534,6 +1534,9 @@
     holds.forEach(x=>{const n=T(x.n);if(!x.due||seen.has(n+x.due))return;seen.add(n+x.due);out.q.push({id:'sch:pb:'+x.id,t:n,f:(x.late?'Late · was due ':'Due ')+dLong(endOf(x.due)),o:meN(),go:['clear','Production Book',x.id],by:endOf(x.due)})});
     const sc=safe(()=>H().get('needs').d.school,null);if(sc&&sc.out&&!sc.got)add('out','Equipment checkout',sc.out,null,['needs','Needs'])},
   // 9 · the travel plan can't make crew call
+  // PL47: open fixes at a place, from a week before they're due. One line for each place and date
+  function fixesOpen(o,F,out){const lim=isoD(new Date(F.now+7*864e5));(safe(()=>GroveScout.fixDates(),[])||[]).forEach(g=>{if(g.d>lim)return;const late=g.d<F.td;
+      out.q.push({id:'fix:'+g.key,t:g.n===1?`${g.L[0]}${g.loc?' at '+g.loc:''} isn’t fixed`:`${plural(g.n,'fix','fixes')} open${g.loc?' at '+g.loc:''}`,f:`${late?'Was due ':'By '}${dLong(endOf(g.d))}${g.n>1?' · '+g.L.slice(0,3).join(', ')+(g.n>3?` +${g.n-3}`:''):''}`,o:ppName(g.own[0])||'',go:['loc','Scouting'],by:endOf(g.d),late:late?1:undefined})})},
   function travel(o,F,out){F.dk.filter(F.upcoming).forEach(d=>{if(!safe(()=>H().get('trv~'+d),null))return;const R=safe(()=>GroveTravel.compute(GroveTravel.facts(d)),null);if(!R)return;const late=(R.late||[]).length,miss=(R.missing||[]).length;if(!late&&!miss)return;const by=F.dCall(d);
       if(!late){out.q.push({id:'trv:'+d,t:`${dayName(d)} travel: ${plural(miss,'leg')} with no minutes`,f:'Type the travel minutes in the Travel plan',o:ad1()||meN(),go:['call','Days'],by});return}
       out.d.push({id:'trv:'+d,k:'knot',t:`${dayName(d)}: ${plural(late,'person','people')} can’t make crew call`,els:elsFor(o,{day:[d]}),by,ev:by,evl:`${dWk(by)} · ${dayName(d)}`,lanes:['ppl','sch','sent','bud'],scs:dayScs(d),nothing:`${dayName(d)}’s call sheet goes out with ${plural(late,'person','people')} arriving after call.`,rec:'A',
