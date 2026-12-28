@@ -8,6 +8,10 @@ Before anything else:
 
 This is the first Stage C build: the pieces every screen shares, once, before any screen is restyled. Change the drawing, not the logic. It goes on its own branch and merges only on my yes.
 
+DRIVE THROUGH
+- I want to get to the Schedule as soon as possible: on a phone most of it is cut off today. Ask me everything in one round before building, then build and test without stopping until you have screenshots to show.
+- Build the phone pieces first: items 2, 4 and 5. On Dec 28 the side menu took 184 of the phone's 390 px on every Schedule page, which leaves 206 for the page. Once the Page picker replaces it, check every Schedule page at 390 px and list what is still cut off for the next build.
+
 READ FIRST
 - HANDOFF.md: the rule at the very top, "RULE FOR EVERY MOCK AND EVERY BUILD", "Working rules (always)", and all of "POLISH STAGE PLAN": WHEN THE APPROVED LOOKS GET BUILT, the shared rules, entry 4 (the Hub, header, Jump To and Changes) and entry 6 (Post Schedule).
 - design/hub-look/: the mock, LIVE-CONTENTS.md, CHECK-4.md. It is the spec for the header, stage row, stage menus and phone bar.
@@ -20,7 +24,7 @@ THE LIST
 1. One header and one stage row on every page and tool (rec 1, fix-1 4.1, fix-5 7.1, P29): the names, ← back naming the page, Undo, Redo and Saved, Jump To, Changes with its count, Script Desk, Shot Plot, Share, the avatar, Producer Hat, the stage menus. The pinned tools row goes. Settings sits under the production's ▾.
 2. The phone bar and ☰. The stage row scrolls away; only the black bar stays.
 3. The Comments button stays where it is live, in the row's own style. GS72 (someone with no Producer Hat) is in the Hub build; if the new row fixes it, close it here and say so.
-4. Side menu, and the Page picker on a phone.
+4. Side menu, and the Page picker on a phone. On a phone no side menu may take width from the page, in any tool.
 5. Docked panel: right side, black head, scrolls on its own (rec 2, P4). GS56: on a phone, an open panel in Clearances & Releases makes the page too wide.
 6. Buttons, tags, badges, status boxes, tabs, folds and the view switch, as the mocks draw them. No partly filled status boxes.
 7. Fonts from vendor/fonts instead of Google, kept across updates. The PDF fonts there stay as they are.
@@ -53,7 +57,7 @@ STEP 1 · CHECK FIRST
 - Run the live site in the cloud harness, on the sample, a blank production, a view-only person and a phone, never on my account. List every control in the live header, stage row, pinned row, side menus, panels and phone header, and where each one goes. Nothing goes missing.
 - Compare the shared parts across the approved mocks. Where two differ (a panel's width, a button's size, a tag's color), list them. The newest approved mock wins unless I say otherwise.
 - Say which list items are already solved, changed by a later decision, or would clash with something built since. Check Shot Plot and Script Desk too: they link into the header and read some of the same names.
-- Ask me the open questions before building: multiple choice, a few at a time, your recommendation first and marked. Skip anything I've already answered.
+- Ask me the open questions before building, all in one round: multiple choice, your recommendation first and marked. Skip anything I've already answered.
 
 STEP 2 · BUILD
 - On a branch. Keep records, field names, data-a actions, ids, save and undo paths, and the redraw rules (GroveKeep.pressed, nothing saved before a person acts, teammates' changes wait for a pause).
@@ -73,5 +77,5 @@ WHEN I SAY YES
 - Merge, push live, and bump the version.
 - HANDOFF.md: the date, my words, the item checklist, and the names other builds must use (one line each).
 - Ledger: the rows in Site-Wide and Hub & Shell, and this step in One Order. Anything found goes to the build that will fix it, or Final Fixes.
-- Give me the prompt for the next build: Grove · Stage C · 2 Schedule. Put this in it: the approved mock (design/schedule-look) was drawn before the light times fix. Its Light view has a Place list with "Another Place" and no link to where the place is set. Keep what is live since the fix (the place named, its link, Not Checked, no place box in the Calendar), drawn in the mock's style. Ask me whether Another Place stays as a quick look that changes nothing.
+- In the same reply, tell me to start Grove · Stage C · 2 Schedule. Its prompt is written: design/schedule-build/PROMPT.md. Before you do, correct anything in it this build changed, and name the shared pieces it must use.
 - If the chat gets too long before then, tell me and give me a prompt to carry on.
