@@ -32,7 +32,6 @@ Her prompt: `design/unmarked-fixes/PART-2.md`. Logic only. No tool file added, n
 **The sample's own travel plan (CT30):** `jb.mjs` takes it off for the older tests, which bring their own; `KEEPTRV=1` keeps it.
 **Not tested / failing, with their homes (Final Fixes, After All Builds):** `tmap` needs a file, `yr.js`, that isn't in the repo, so the Travel map's own test was not rerun · `s10`'s Crowd Notice step can lose a click when two tests run at once; alone it passes.
 
-## STAGE B (13) PART 1, NYU: BUILT AND LIVE (Dec 27, board-v1798436581).
 ## OLDER DRAFTS (Arsh Dhillon, Dec 28, 2026, agreed 12:21 AM): BUILT AND LIVE, with scriptdesk-v75
 She wrote synopses on Draft 1 after importing Draft 2, then linked Draft 1 here. An older draft never sends, so what she linked was a stale copy, and Draft 2 wrote over it as soon as it opened.
 - `GroveSD.scripts()` offers only current drafts: one whose next draft is still in the account is an older one. A draft whose next one was deleted is offered again.
@@ -40,7 +39,7 @@ She wrote synopses on Draft 1 after importing Draft 2, then linked Draft 1 here.
 - Script Desk: the draft menu says "Older Draft, Not Sending"; a synopsis written on an older draft waits in the newest draft's Review (`synBack`); older drafts' copies are marked `lg`, `own:0` (`lkRetire`), so Shot Plot's list leaves them out too, with no change there.
 **Tested:** `olddraft-e2e.mjs` 21 (1440 and 390), sdsyn-e2e 16, sdren-e2e 11. No record or rule changed.
 
-## STAGE B (13) PART 1, NYU: BUILT AND LIVE (Dec 27, board-v1798436581). NEXT FOR THE GROVE: PART 2, `design/unmarked-fixes/PART-2.md` (20 items)
+## STAGE B (13) PART 1, NYU: BUILT AND LIVE (Dec 27, board-v1798436581).
 Logic only. No tool file added, no database rule changed, nothing Script Desk or Shot Plot reads changed.
 **Already right:** CR41, CR47, CR49, CR65. **Built:** CR24, CR39, CR40, CR45, CR46, CR53, CR54, CR56, CR57, CR59, CR61. No Screen halves.
 
