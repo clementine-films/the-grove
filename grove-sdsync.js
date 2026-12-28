@@ -30,10 +30,11 @@
   function feeds(id,pid,on){const col=CFAccount.collection('scriptdesk');if(!col||!id)return;
     return col.doc('g_'+id).set({kind:'g',p:{[pid]:on?true:firebase.firestore.FieldValue.delete()},...(on?{}:{pr:{[pid]:firebase.firestore.FieldValue.delete()}})},{merge:true}).catch(()=>{})}
 
-  // this account's scripts to choose from, newest first: every script's current draft (GS37: one that already feeds a Shot Plot plan too)
+  // this account's scripts to choose from, newest first: every script's current draft and no older one (Dec 28: a draft whose next draft is still in the account is an older one). (GS37: one that already feeds a Shot Plot plan too)
   async function scripts(){const col=CFAccount.collection('scriptdesk');const [a,b,c]=await Promise.all(['m','lm','lg'].map(k=>col.where('kind','==',k).get()));const ls={};
     c.docs.forEach(d=>{const o=d.data();if(o.own)ls[d.id.slice(2)]=o});b.docs.forEach(d=>ls[d.id.slice(2)]=d.data());
-    return a.docs.map(d=>Object.assign({id:d.id.replace(/^m_/,'')},d.data())).filter(m=>ls[m.id]).sort((x,y)=>(y.updated||0)-(x.updated||0)).map(m=>{const t=m.title||'Untitled',l=ls[m.id];
+    const ids=new Set(a.docs.map(d=>d.id)),older=m=>{try{const n=JSON.parse(m.json||'{}').next;return !!n&&ids.has('m_'+n)}catch(x){return false}};
+    return a.docs.map(d=>Object.assign({id:d.id.replace(/^m_/,'')},d.data())).filter(m=>ls[m.id]&&!older(m)).sort((x,y)=>(y.updated||0)-(x.updated||0)).map(m=>{const t=m.title||'Untitled',l=ls[m.id];
       return {id:m.id,title:t,draft:l.draft||(String(l.title||'').startsWith(t+' · ')?l.title.slice(t.length+3):'')}})}
   /* a Script Desk category The Grove calls by another name (renamed or merged here, Dec 16, P10): ECATS[i].sdn lists the names
      it answers to. A category The Grove doesn't have yet is made, so nothing lands in Production notes by mistake. */
