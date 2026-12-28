@@ -1,6 +1,5 @@
 /* The Grove on a phone (P22, Dec 23, 2026). Everything here applies at 700 px and under; a laptop is untouched.
-   1. The header is four single rows (name, buttons, stages, tools) that slide sideways, instead of wrapping into twelve.
-   2. The side menu is one row of tabs across the top on STRIP tools (Clearances already had this).
+   1, 2. The header, the stage row and the side menu's Page picker are shared pieces: grove-shared.css and grove-side.js.
    3. A table wider than the phone turns into cards: one row = one card, each value under its column's name (STACK tools).
       Tables of numbers read across (Shot List, Day Shooting Order, Scene Totals) keep their columns and slide inside their own box.
    Screens with an approved mock (Schedule, Squeeze, Budget, People, Call Sheets, Travel, Locations) keep their pages as they are:
@@ -11,27 +10,7 @@
   const STACK=['seq','onset','dpr','needs','clear','wrap','postsch','deliv','credits','fest','rights','sb','tl'];
   const KEEP='.slw table,.soscroll table,.stwrap table,.prpage table,.prprev table,.spg table,.sd-pv table,.dq-stage table,.keep-cols,.tl-pw table,.ps-gsc table';
   const css=`@media(max-width:700px){
-  html .top.gtop{column-gap:5px;padding:6px 10px}
-  html .gtop .mk{font-size:0;gap:0}html .gtop .mk img{width:26px;height:26px}
-  html .gtop .gcr{min-width:0;max-width:27vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html .gtop span.gcr{max-width:37vw}
-  html .gtop .gsl{margin:0 -1px}html .gtop .gnyu{padding:0 4px;margin:0}
-  html .gtop .r{flex:1 0 100%;margin:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:7px}
-  html .gtop .r>*{flex:none}html .gtop .jump{min-width:0;padding:6px 10px}html .gtop .jump b{display:none}html .gtop .sv{min-width:0}
-  html .gtop .menu{position:fixed;right:8px;top:84px}
-  html .gstg,html .gsub{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-left:8px;padding-right:8px}
-  html .gstg::-webkit-scrollbar,html .gsub::-webkit-scrollbar,html .gtop .r::-webkit-scrollbar,html .wrap.ph-strip .side::-webkit-scrollbar{display:none}
-  html .gstg button,html .gsub button.tb{flex:none;white-space:nowrap}html .gstg button{padding:10px 11px}
-html .gsub{padding:4px 8px}html .gsub button.tb{padding:8px 10px}
-  /* the ▴ closes this row and only a mouse resting on a stage opens it again, so on a phone the row (one line now) stays open */
-  html #gStgRow .gsub,html #gStgRow .gsub[hidden]{display:flex;position:relative;top:auto;box-shadow:none}html .gsub button.sx{display:none}
-  html #gShell .gstg .hat,html .gstg .hat{margin-left:8px}
-  html .wrap.ph-strip{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
-  html .wrap.ph-strip .side{grid-column:1/-1;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:2px;padding:4px 8px;border-right:0;border-bottom:1.5px solid #111;max-width:100vw;scrollbar-width:none}
-  html .wrap.ph-strip .side .grp{display:none}html .wrap.ph-strip .side .nav{flex:0 0 auto;width:auto;white-space:nowrap;padding:9px 12px}
-  html .wrap.ph-strip .side .nav.on{box-shadow:inset 0 -3px 0 #bd5103}
-  html .wrap.ph-strip.collapsed .side{display:none}
   html .wrap.ph-strip .main{padding:14px 12px 60px}
-  html .wrap.mu-on{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:minmax(0,1fr)!important}html .wrap.mu-on .side{display:none!important}
   table.ph-st{display:block;width:100%!important;min-width:0!important}
   .ph-st>colgroup,.ph-st>thead{display:none}.ph-st>tbody{display:block}
   .ph-st>tbody>tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px 10px;border-bottom:1.5px solid #ddd6c9;align-items:start;height:auto}
@@ -83,9 +62,8 @@ html .gsub{padding:4px 8px}html .gsub button.tb{padding:8px 10px}
     requestAnimationFrame(()=>setTimeout(()=>{if(!on.isConnected){const n=[...box.querySelectorAll('button,a')].find(b=>clean(b.textContent)===clean(on.textContent));if(!n)return;on=n}
     const x=on.offsetLeft-box.offsetLeft;box.scrollLeft=Math.max(0,x-(box.clientWidth-on.offsetWidth)/2)},60))}
   function strips(){const w=document.querySelector('.wrap');const t=tool();if(w)w.classList.toggle('ph-strip',STRIP.includes(t));if(!MQ.matches)return;
-    const row=document.getElementById('gStgRow');if(row&&!row.hidden){show(row.querySelector('.gstg'),row.querySelector('.gstg .cur'),'stg');show(row.querySelector('.gsub'),row.querySelector('.gsub .tb.on'),'sub')}
-    show(document.querySelector('.dp-rail'),document.querySelector('.dp-rail>.on'),'day');
-    if(w)show(w.querySelector('.side'),w.querySelector('.side .nav.on'),'side')}
+    const row=document.getElementById('gStgRow');if(row&&!row.hidden)show(row.querySelector('.gstg'),row.querySelector('.gstg .cur'),'stg');
+    show(document.querySelector('.dp-rail'),document.querySelector('.dp-rail>.on'),'day')}
   let q=0;const run=()=>{q=0;strips();tables()};
   function start(){const m=document.getElementById('main');if(!m)return;
     // runs before the page is painted, so a table is never seen in its wide form first

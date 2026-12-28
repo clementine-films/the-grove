@@ -63,14 +63,14 @@
 #gHome[hidden]{display:none}
 #gHome a{color:#bd5103;text-decoration:none;cursor:pointer}#gHome a:hover{color:#8a3a02}
 #gHome button{font-family:Lato,sans-serif;cursor:pointer}
-#gHome .gh-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;height:52px;padding:0 20px;background:#161616;color:#fff}
-#gHome .gh-mark{display:inline-flex;align-items:center;gap:9px;font:600 italic 21px "EB Garamond",serif;color:#f3e7d2}
-#gHome .gh-mark img{width:30px;height:30px;border-radius:6px}
+#gHome .gh-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;height:50px;padding:0 18px;background:#161616;color:#fff}
+#gHome .gh-mark{display:inline-flex;align-items:center;gap:9px;font:600 italic 23px "EB Garamond",serif;color:#f3e7d2}
+#gHome .gh-mark img{width:28px;height:28px;border-radius:6px}
 #gHome .gh-r{margin-left:auto;display:flex;gap:8px;align-items:center;position:relative}
 #gHome .gh-tool{border:1.5px solid #fff;color:#fff!important;padding:5px 11px;font-weight:700}
-#gHome .gh-tool:hover{background:#fff;color:#111!important}
-#gHome .gh-av{width:30px;height:30px;border-radius:50%;border:2px solid #f3e7d2;background:#bd5103;color:#fff;font:900 13px Lato,sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:0}
-#gHome .gh-menu{position:absolute;right:0;top:40px;background:#fff;color:#111;border:1.5px solid #111;min-width:230px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+#gHome .gh-tool:hover{background:#333}
+#gHome .gh-av{width:30px;height:30px;border-radius:50%;border:1.5px solid #f3e7d2;background:#bd5103;color:#fff;font:700 11.5px Lato,sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:0}
+#gHome .gh-menu{position:absolute;right:0;top:40px;background:#fff;color:#111;border:2px solid #111;min-width:230px;box-shadow:0 10px 26px rgba(0,0,0,.22)}
 #gHome .gh-menu[hidden]{display:none}
 #gHome .gh-menu .who{padding:10px 14px;border-bottom:1px solid #ddd6c9;font-size:12px}#gHome .gh-menu .who b{display:block;font-size:13px}
 #gHome .gh-menu button{display:block;width:100%;text-align:left;background:#fff;border:0;padding:10px 14px;font-weight:700;font-size:13px;color:#111}
@@ -281,11 +281,11 @@
     const el=document.createElement('div');el.id='gHome';el.hidden=true;document.body.appendChild(el);
     document.addEventListener('click',e=>{const m=$('ghMenu');if(m&&!m.hidden&&!e.target.closest('#ghMenu,.gh-av'))m.hidden=true;
       if(menuFor&&!e.target.closest('.gh-cmenu,.gh-dots')){menuFor=null;if(tab==='prod')renderProd()}})}
-  function header(){const u=acct()||{};const nm=u.displayName||u.email||'';const ini=(nm.trim()[0]||'?').toUpperCase();const due=dueList().length;
+  function header(){const u=acct()||{};const nm=u.displayName||u.email||'';const ini=window.GroveShell?GroveShell.inis(u):(nm.trim()[0]||'?').toUpperCase();const due=dueList().length;
     return `<header class="gh-top"><span class="gh-mark"><img src="grove-mark.png" alt="">The Grove</span>
     <div class="gh-r"><a class="gh-tool" href="${SD_URL}" target="_blank" rel="noopener">Script Desk</a><a class="gh-tool" href="${SP_URL}" onclick="return GroveSPD.link(event)" target="_blank" rel="noopener">Shot Plot</a>
     <button class="gh-av" aria-label="Account menu" onclick="GroveHome.menu()">${esc(ini)}</button>
-    <div class="gh-menu" id="ghMenu" hidden><div class="who"><b>${esc(u.displayName||'Your account')}</b>${esc(u.email||'')}</div><button onclick="GroveHome.settings()">Account settings</button><button onclick="GroveSign.open()">My signature</button><button onclick="GroveHome.signOut()">Sign out</button></div></div></header>
+    <div class="gh-menu" id="ghMenu" hidden><div class="who"><b>${esc(u.displayName||'Your account')}</b>${esc(u.email||'')}</div><button onclick="GroveHome.settings()">Account Settings</button><button onclick="GroveSign.open()">My Signature</button><button onclick="GroveHome.signOut()">Sign Out</button></div></div></header>
     <nav class="gh-tabs">${[['prod','Productions'],['slate','Production Slate'],['pv','People & Vendors'],['rates','Rate Library'],['rules','Rules & Requirements'],['pace','Pace Record']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveHome.tab('${k}')">${l}${k==='rules'&&due?`<span class="gh-due">${due} due</span>`:''}</button>`).join('')}</nav>
     <div id="ghBody"></div>`}
   async function render(){ensure();prLoaded=false;const el=$('gHome');el.hidden=false;el.innerHTML=header();body();

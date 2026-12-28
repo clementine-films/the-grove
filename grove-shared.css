@@ -1,0 +1,121 @@
+/* The Grove · Shared Pieces (Dec 28, 2026): what every screen shares, drawn once, from the approved mocks (design/hub-look first).
+   Loaded after index.html's own styles. A screen's build uses these names and adds its own under its own prefix; it never
+   restyles these. Text sizes, the one set: --t-page 34 (30 on a phone) · --t-panel 23 · --t-sec 19 · --t-group 16 · --t 13 · --t-s 11.5 */
+:root{--t-page:34px;--t-panel:23px;--t-sec:19px;--t-group:16px;--t:13px;--t-s:11.5px;--rule:#ddd6c9;--desk:#f3f0e9;--tint:#f6ece3;--amb:#fcecc0;--ambt:#5c4200;--gtop:0px;--sd:176px}
+body{font-variant-numeric:lining-nums tabular-nums}
+/* ---- header */
+.gtop{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:9px;height:50px;padding:0 18px;background:#161616;color:#fff;flex:none;white-space:nowrap;font:400 13px/1.4 Lato,sans-serif;box-sizing:border-box}
+.top.gtop[hidden]{display:none}
+.gtop a,.gtop button{color:#fff;font-family:Lato,sans-serif;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.gtop .mk{display:inline-flex;align-items:center;gap:8px;font:italic 600 23px "EB Garamond",serif;color:#f3e7d2;flex:none}.gtop .mk img{width:28px;height:28px;border-radius:6px}
+.gtop .gcrs{display:flex;align-items:center;gap:6px;min-width:0;font-weight:700}.gtop .gsl{color:#fff;flex:none}
+.gtop .gcr{font-weight:700;font-size:13px;color:#fff;background:none;border:0;padding:5px 4px;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:230px}
+.gtop a.gcr:hover,.gtop button.gcr:hover,.gtop .gcv:hover{background:#333}.gtop .cv,.gstg .cv,#gDrw .cv{font-style:normal;font-size:10px}
+.gtop .gcv{background:none;border:0;padding:6px 5px;font-size:11px;flex:none}
+.gnyu{font:700 11px/1.5 Lato,sans-serif;color:#e3d2ff;border:1.5px solid #c9a7ff;padding:0 6px;flex:none}
+.gtop .vo{border:1px solid #fff;font:700 11.5px Lato,sans-serif;padding:1px 6px;flex:none}
+.gtop .r{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+.gtop .tl,.gtop .gback,.gtop .ur{border:1.5px solid #fff;background:none;color:#fff;font:700 13px/1.4 Lato,sans-serif;padding:5px 9px;display:inline-flex;align-items:center;gap:6px;flex:none}
+.gtop .gback{max-width:210px;order:0;margin-left:auto}.gtop .gback .bt{overflow:hidden;text-overflow:ellipsis}.gtop .gback+.gpn{order:0}
+.gtop .gback~.r{margin-left:0}.gtop .gcrs{order:-1}.gtop .mk{order:-2}
+.gtop .tl:hover,.gtop .gback:hover,.gtop .ur:not(:disabled):hover{background:#333}
+.gtop .gshare{background:#bd5103;border-color:#bd5103}.gtop .gshare:hover{background:#a34502}
+html .gtop .ur:disabled{border-style:dashed!important;border-color:#fff!important;color:#fff!important;cursor:default}
+.gtop .jump{background:#2b2b2b;border:0;color:#fff;width:150px;padding:7px 11px;display:flex;justify-content:space-between;font-size:13px}.gtop .jump b{font-weight:400}.gtop .jump:hover{background:#3a3a3a}
+.gtop .sv{font-size:13px;color:#fff;min-width:38px}
+.gtop .av{width:30px;height:30px;border-radius:50%;background:#bd5103;border:1.5px solid #f3e7d2;color:#fff;font:700 11.5px Lato,sans-serif;padding:0;flex:none}
+.gtop a,#gShell .gtop a{color:#fff}#gShell .gtop .mk,.gtop .mk{color:#f3e7d2}.hpl{white-space:pre}
+.gtop .gmb,.gtop .gpn,.gtop .ghat{display:none}
+.gz-bdg{display:inline-block;background:#b00012;color:#fff;border-radius:10px;min-width:19px;text-align:center;font:700 11.5px/1.5 Lato,sans-serif;padding:1px 5px;box-sizing:border-box;flex:none}
+/* narrow laptops: Saved is a mark, the words only when offline */
+@media(max-width:1420px){.gtop{padding:0 12px;gap:7px}.gtop .r{gap:6px}.gtop .jump{width:108px}.gtop .gcr{max-width:170px}.gtop .gback{max-width:150px}
+ .gtop .sv{font-size:0;min-width:16px;text-align:center}.gtop .sv::before{font-size:13px;font-weight:700;content:'✓';display:inline-block}.gtop .sv[data-s=busy]::before{content:'↻';animation:gsv 1.1s linear infinite}.gtop .sv[data-s=off]::before{content:'Offline';font-size:12px}}
+@keyframes gsv{to{transform:rotate(360deg)}}
+/* ---- stage row */
+.gstgw{flex:none;background:#fff}.gstg{display:flex;align-items:stretch;height:44px;background:#fff;border-bottom:1px solid var(--rule);padding:0 20px;white-space:nowrap;box-sizing:border-box;font:400 13px Lato,sans-serif}
+.gstg [data-stg]{display:flex;align-items:center;gap:8px;padding:0 16px;background:none;border:0;border-bottom:3px solid transparent;font:400 13px Lato,sans-serif;color:#111;cursor:pointer}
+.gstg [data-stg].on{font-weight:700}.gstg [data-stg].cur{border-bottom-color:#bd5103;background:var(--tint)}.gstg [data-stg]:hover,.gstg [data-stg][aria-expanded=true]{background:var(--tint)}
+.gstg .dot{width:8px;height:8px;border-radius:50%;background:#bd5103}.gstg .ck{color:#1f6b2a;font-weight:900}
+.gstg .hat,#gShell .gstg .hat{margin:auto 0 auto auto;display:flex;align-items:center;height:32px;padding:0 14px;background:#bd5103;color:#fff;border:0;font:italic 600 17px "EB Garamond",serif;cursor:pointer;position:relative}
+.gstg .hat:hover,#gShell .gstg .hat:hover{background:#a34502}.gstg .hat.cur{box-shadow:0 0 0 2px #111}
+html .gstg .hat .hct,html .gtop .hat .hct{display:inline-block;background:#fff;color:#bd5103;border:0;border-radius:10px;min-width:20px;height:auto;text-align:center;font:900 12px/1.4 Lato,sans-serif;padding:1px 5px;margin-left:8px;box-sizing:border-box}
+.gstg .gcmB{margin:auto 0 auto auto;height:32px;display:inline-flex;align-items:center;gap:7px;border:1.5px solid #111;background:#fff;color:#111;font:700 13px Lato,sans-serif;padding:0 12px;cursor:pointer}.gstg .gcmB:hover{background:var(--tint)}.gstg .gcmB.on{background:#111;color:#fff}
+.gstg .gcmB span{background:#bd5103;color:#fff;padding:0 6px}.gstg .gcmB+.hat,#gShell .gstg .gcmB+.hat{margin-left:10px}
+/* ---- menus: the production, the account, a stage's tools */
+#gMenu{position:fixed;z-index:340;background:#fff;color:#111;border:2px solid #111;box-shadow:0 10px 26px rgba(0,0,0,.22);overflow:auto;box-sizing:border-box;font:400 13px/1.4 Lato,sans-serif;overscroll-behavior:contain}#gMenu[hidden],#gDrw[hidden]{display:none}
+#gMenu button,#gMenu a,#gDrw button,#gDrw a{font-family:Lato,sans-serif;color:#111;cursor:pointer;text-decoration:none;background:none;border:0;text-align:left}
+#gMenu.gm-pop{min-width:210px;padding:6px 0}#gMenu.gm-pop button{display:block;width:100%;padding:8px 14px;font-weight:700;font-size:13px}#gMenu button:hover,#gMenu a:hover{background:var(--tint)}#gMenu .who{padding:8px 14px;border-bottom:1px solid var(--rule)}#gMenu .who b,#gDrw .who b{display:block}
+#gMenu.gm-stg{width:548px;max-width:calc(100vw - 16px)}.gmc{display:grid;grid-template-columns:1fr 1fr}.gmc>div{padding:8px}.gmc>div+div{border-left:1px solid var(--rule)}
+#gMenu .gmt,#gDrw .gmt{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;padding:5px 8px;border-left:4px solid transparent;font-weight:700;font-size:13px}#gMenu .gmt.on{background:var(--tint);border-left-color:#bd5103}.gmt.gms{font-weight:400}.gmt .x em{display:block;font-style:normal;font-size:11.5px}
+.gmt .ic{width:34px;height:30px;flex:none;border:1px solid #111;background:#f3e7d2;overflow:hidden;display:grid;place-items:center}.gmt .ic.k{background:#111}.gmt .ic svg{width:28px;height:28px;display:block}.gmt .gz-bdg{margin-left:auto}
+.gmh{display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid var(--rule);font:600 18px "EB Garamond",serif}
+.gmf{border-top:1px solid var(--rule);padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap}#gMenu .gmf button{padding:6px;font-weight:700;font-size:13px;display:inline-flex;gap:6px;align-items:center}#gMenu .gmf .p{color:#bd5103;margin-right:auto}
+/* ---- side menu */
+.wrap{grid-template-columns:var(--sd) minmax(0,1fr) auto}.wrap.collapsed{--sd:24px}
+body.gcmopen .wrap,body.gcmopen .wrap.collapsed{grid-template-columns:var(--sd) minmax(0,1fr) auto 390px}
+.side{border-right:1px solid var(--rule);padding:14px 0;overscroll-behavior:contain;position:relative}.wrap.collapsed .side{padding:14px 0;border-right:1px solid var(--rule);overflow:hidden}
+.side .grp{font:italic 600 16px "EB Garamond",serif;color:#bd5103;padding:0;margin:12px 16px 3px}.side .gsd-t+.grp{margin-top:0;margin-right:30px}
+.side .nav{font-weight:400;padding:6px 16px 6px 12px;border-left:4px solid transparent}.side .nav.on{font-weight:700;background:var(--tint);border-left-color:#bd5103}.side .nav:hover{background:var(--tint)}
+.side .badge{border-radius:10px;min-width:19px;text-align:center;font:700 11.5px/1.5 Lato,sans-serif;padding:1px 5px;box-sizing:border-box}
+.gsd-t{position:absolute;top:10px;right:4px;width:24px;height:26px;border:0;background:none;font:700 19px/1 Lato,sans-serif;color:#111;cursor:pointer;padding:0 0 3px;text-align:center;z-index:2}.gsd-t:hover{background:var(--tint)}
+.wrap.collapsed .side>*:not(.gsd-t){display:none}.wrap.collapsed .gsd-t{position:static;width:23px;height:100%;padding-top:0;display:flex;justify-content:center;align-items:flex-start}
+.gz-pk[hidden],.gz-pk{display:none}
+/* ---- docked panel: right, black head, scrolls by itself */
+html .panel .pp>.phd:not([data-own]),html .panel .lpp>.phd,html .panel .pp .gz-phd{background:#161616;color:#fff;border-bottom:0;padding:14px 18px}
+html .panel .gp-ph,html .panel .clp>.hd,html .panel .ndp>.hd{background:#161616;color:#fff;border-bottom:0}html .panel .gp-ph{padding:14px 18px;margin:0}html .panel .clp>.hd,html .panel .ndp>.hd{margin:-22px -22px 0;padding:14px 18px}
+html .panel .gp-ph h2,html .panel .clp>.hd h2,html .panel .ndp>.hd h2,html .panel .gp-ph .x,html .panel .clp>.hd .x{color:#fff}html .panel .clp>.hd .nm:not(:focus),html .panel .ndp>.hd .nm:not(:focus){color:#fff!important;background:none}html .panel .clp>.hd small,html .panel .ndp>.hd small{color:#fff}html .panel .clp>.hd>button,html .panel .ndp>.hd>button{background:none;border-color:transparent;color:#fff;font-size:18px}html .panel .clp>.hd .nm:focus,html .panel .ndp>.hd .nm:focus{background:#fff}
+html .panel .pp{position:relative}html .panel .pp>.phd,html .panel .gp-ph,html .panel .clp>.hd,html .panel .ndp>.hd{position:sticky;top:0;z-index:4}html .panel .pp>.pclose{float:none;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;width:44px;height:52px;margin:0 6px -52px auto;padding:0;font-size:18px;color:#fff}
+html .panel .phd h2,html .panel .gz-phd h2{font:600 var(--t-panel)/1.15 "EB Garamond",serif;margin:0}html .panel .pp>.phd:not([data-own]) h2,html .panel .pp>.phd:not([data-own]) button,html .panel .lpp>.phd h2{color:#fff}
+html .panel .gacct-in{max-width:100%;box-sizing:border-box}
+.side .nav .badge{margin-left:5px;flex:none}
+.wrap .panel.open{border-left:1.5px solid #111;scrollbar-gutter:auto}
+#gcmP{border-left:1.5px solid #111;overscroll-behavior:contain}#gcmP .q-hd{background:#161616;color:#fff;padding:14px 18px;position:sticky;top:0;z-index:3;margin-bottom:12px}#gcmP .q-hd h2{font-size:var(--t-panel);color:#fff}#gcmP .q-hd .q-x{color:#fff}
+/* ---- for the screens as each is built (gz-): buttons, tags, status boxes, tabs, the view switch, folds */
+.gz-btn{border:1.5px solid #111;background:#fff;color:#111;padding:6px 12px;font:700 13px/1.4 Lato,sans-serif;white-space:nowrap;cursor:pointer}.gz-btn:hover{background:var(--tint)}.gz-btn.o{background:#bd5103;border-color:#bd5103;color:#fff}.gz-btn.o:hover{background:#a34502}.gz-btn.k{background:#111;color:#fff}.gz-btn.k:hover{background:#333}.gz-btn.s{padding:4px 10px;font-size:12.5px}
+.gz-tag{display:inline-block;padding:1px 8px;font:700 12px/1.45 Lato,sans-serif;border:1px solid transparent;white-space:nowrap}.gz-tag.r{background:#b00012;color:#fff}.gz-tag.a{background:var(--amb);color:var(--ambt)}.gz-tag.ok{background:#d9ecd9;color:#12501a}.gz-tag.p{background:#f6d9dc;color:#8a000e}.gz-tag.l{border-color:#111;font-weight:400}.gz-tag.k{background:#111;color:#fff}.gz-tag.sent{background:repeating-linear-gradient(135deg,#fdf0bd 0 5px,#f7dc82 5px 10px);color:var(--ambt)}
+.gz-tag.nc,.st.NS,.rg .tag.NS{background:#fff;color:#111;border:1.5px dashed #111}
+.gz-tabs{display:flex;gap:24px;border-bottom:1.5px solid #111;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}.gz-tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:0 0 8px;font:400 13px Lato,sans-serif;color:#111;white-space:nowrap;cursor:pointer}.gz-tabs button.on{font-weight:700;border-bottom-color:#bd5103}
+.gz-sw{display:inline-flex;border:1.5px solid #111;background:#fff}.gz-sw button{padding:6px 14px;font:700 13px/1.4 Lato,sans-serif;background:none;border:0;color:#111;cursor:pointer}.gz-sw button.on{background:#111;color:#fff}
+.gz-fold{background:#fff;border:1.5px solid #111;margin-top:14px}.gz-fold>summary,.gz-fold>.fh{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:11px 14px;cursor:pointer;list-style:none;background:none;border:0;color:#111;text-align:left;font:400 13px Lato,sans-serif}.gz-fold>summary::-webkit-details-marker{display:none}.gz-fold>summary::before{content:'▸';font-size:12px;width:12px}.gz-fold[open]>summary::before{content:'▾'}.gz-fold>summary:hover,.gz-fold>.fh:hover{background:var(--tint)}.gz-fold>summary b,.gz-fold>.fh b{font:600 var(--t-sec) "EB Garamond",serif}.gz-fold .v{margin-left:auto}
+/* the Black & White and mark checkboxes on every print page */
+.gp-bw{display:inline-flex;align-items:center;gap:6px;font:700 12.5px Lato,sans-serif;color:#111;cursor:pointer;white-space:nowrap;align-self:center}.gp-bw input{accent-color:#bd5103;margin:0;width:15px;height:15px}
+/* the stage row stays under the header on the Hub, stage pages and Settings too; a link into a section stops below both */
+@media(min-width:701px){#gShell .gstgw{position:sticky;top:50px;z-index:30}#gShell .gt .gt-snav{top:112px}}#gShell [id^="gs_"]{scroll-margin-top:112px}
+@media(max-width:700px){#gShell [id^="gs_"]{scroll-margin-top:62px}}
+/* ---- nothing on screen under 11 px (Dec 28): the screens not restyled yet. A screen's build deletes its own names here. Prints and
+   their previews keep their sizes */
+@media screen{:is(#main,#pp,#gShell,.gsn,.gsn-pk) :is(#gDrw .cv,.bb-badge,.bb-chip,.bb-i > i,.bd thead th .unit,.bd thead tr.gh th,.btag,.cald .sd span,.cl-chip,.cl-lbl,.cl-sc,.cl-t th,.cl-tg,.clp label > span,.cr-sg .l,.cr-t th,.cr-tag,.cr-tt,.cs-dates label > span,.cs-f > span,.cs-lbl,.cs-res,.cs-t small,.cs-tile > span,.dhin .m .k,.dl,.dlg i,.dood .dd,.dp-sum span,.dp-t th,.dv-t th,.dv-tag,.ev,.fp-cfl,.fp-f > span:not(.gdl),.fp-t th,.gnyu2,.gsn .vnum,.gsn .zpn,.gsn-pk .vnum,.gstg .cv,.lp .cx,.lp th,.lv-hs,.lv-k,.lv-p,.lv-src,.lv-t th,.lylist button span,.mbtag,.mu-g4 label > span,.mu-lb,.mu-u,.mu-where > b,.nd-t th,.nd-t tr.dh td,.nd-tg,.ndp label > span,.os-f,.os-fl,.os-imp,.os-st,.os-t th,.os-who,.pbk-due,.pbk-strip .k,.pbk-tag,.ps-cg,.ps-f > span,.ps-fx b,.ps-gh,.ps-rt b,.ps-t th,.ps-vl i,.rg .req,.rg .tag,.rg th,.rg th small,.rm-bar label,.rt-f > span,.rt-sc,.rt-t th,.sb-tag,.sba-pn b,.sba-scl,.sc-cmp th,.sc-st,.scg td.c,.scg td.c .hx,.sl-card label,.sl-h,.sp-col h6,.sp-f span,.sp-ln > b,.sp-nx > b,.sp-s,.sp-split span,.sp-tr u b,.sqdh .k,.sqt th,.sqt th .u,.sqt.so th,.sv-k,.sv-n,.tl-g .more,.tl-it .lb small,.tl-it .lb u,.tl-t b,.tl-today b,.tmh,.wb-chip,.wb-sig > div > b,.wb-tg,.wr-t th,.wr-tg,.zcw,.zdep,.zp-kd,.zp-ln,.zrl,.zsl,.zsl .ax,.ztk):not(:is(.prprev,.page,.dq-stage,.sd-pv,.pgw,.spg,.prpage,.cl-pg,.wbp,.sp-tp,#prbody) *){font-size:11px!important}}
+/* ---- a phone: only the black bar stays; no side menu, no panel, takes width from the page */
+@media(max-width:700px){
+ .gtop{height:52px;padding:0 8px;gap:4px}.gtop .r{display:contents}.gtop .mk,.gtop .gcrs,.gtop .jump,.gtop .tl,.gtop #redoB,.gtop .av{display:none}
+ .gt-np .mk,.gt-np .gcrs{display:inline-flex}
+ .gtop .gmb{display:grid;place-items:center;order:1;position:relative;width:44px;height:44px;background:none;border:0;font-size:21px;padding:0;flex:none}.gtop .gmb .gz-bdg{position:absolute;top:2px;right:-2px}
+ .gtop .gback{order:2;margin:0;border:0;width:40px;height:44px;padding:0;justify-content:center;font-size:21px}.gtop .gback .bt{display:none}
+ .gtop .gpn,.gtop .gback+.gpn{display:block;order:3;flex:1;min-width:0;height:44px;background:none;border:0;padding:0 2px;text-align:left;line-height:1.25}.gtop .gpn[data-off]{cursor:default}.gtop .gpn span,.gtop .gpn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gtop .gpn span{font-size:12px}.gtop .gpn b{font-size:13px}
+ .gtop .ur{order:4;width:40px;height:44px;padding:0;justify-content:center;border:0;font-size:17px}html .gtop .ur:disabled{border:0!important}
+ .gtop .sv{order:5;flex:none;min-width:14px}
+ .gtop .ghat{display:flex;align-items:center;order:6;height:44px;border:0;background:#bd5103;font:italic 600 17px "EB Garamond",serif;padding:0 9px;flex:none}.gtop .ghat .hpl{display:none}html .gtop .hat .hct{margin-left:6px}
+ .gstg{height:46px;padding:0 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.gstg::-webkit-scrollbar{display:none}.gstg [data-stg]{padding:0 12px;flex:none}.gstg .hat,#gShell .gstg .hat{display:none}.gstg .gcmB{flex:none;height:auto;margin:0 6px 0 auto;border-width:0 0 0 1.5px;order:-1}
+ #gMenu,#gMenu.gm-stg{left:8px;right:8px;width:auto;max-width:none}.gmc{grid-template-columns:1fr}.gmc>div+div{border-left:0;border-top:1px solid var(--rule)}#gMenu button,#gMenu a{min-height:44px}
+ #gDrw{position:fixed;inset:0;z-index:345;background:#fff;color:#111;overflow:auto;overscroll-behavior:contain;font:400 15px/1.35 Lato,sans-serif}
+ #gDrw .dh{position:sticky;top:0;z-index:2;height:52px;background:#161616;color:#fff;display:flex;align-items:center;gap:10px;padding:0 4px 0 16px}#gDrw .gdx{margin-left:auto;color:#fff;font-size:20px;width:48px;height:48px;text-align:center}
+ #gDrw .big{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;padding:8px 16px;border-bottom:1px solid var(--rule);font-weight:700;font-size:15px}#gDrw .big .v{margin-left:auto;font-weight:400}#gDrw .big .gz-bdg{margin-left:auto}#gDrw .big .cv{width:14px;font-size:12px}
+ #gDrw .in{padding:4px 14px 10px;border-bottom:1px solid #111}#gDrw .gmt{min-height:46px;font-size:14px}#gDrw .who{padding:18px 16px 8px;border-bottom:1px solid var(--rule);font-size:13px}#gDrw .who b{font-size:15px}
+ /* the page */
+ #gStgRow{position:fixed;top:52px;left:0;right:0;z-index:20;background:var(--paper)}#gStgRow[hidden]{display:none}
+ html .wrap,html body.gcmopen .wrap,html body.gcmopen .wrap.collapsed{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+ html .wrap>.side{display:none!important}html .wrap>.main{grid-column:1;min-width:0}
+ .main{padding:14px 12px 60px}#main{position:relative}html .wrap:has(>.panel.open)>.main{padding-right:14px}#main::before{content:'';display:block;height:var(--gtop);flex:none}
+ .gz-pk:not([hidden]){display:flex;gap:10px;padding:10px 12px 2px;background:var(--paper)}.gz-pk-l{display:flex;align-items:center;gap:10px;flex:1;min-width:0;font-size:13px}.gz-pk select{flex:1;min-width:0;width:100%;min-height:44px;border:1.5px solid #111;border-radius:0;background:#fff;color:#111;font:16px Lato,sans-serif;padding:0 8px}
+ html .cr-ptabs,html .dv-ptabs,html .fp-ptabs,html .ps-ptabs,html .rt-ptabs,html .wr-ptabs,html .tl-ptabs,html .wrap .sb-ptabs,html .mu-ptab{display:none!important}
+ html .wrap>.panel.open,html body.gcmopen #gcmP{position:fixed!important;inset:52px 0 0 0;z-index:45;width:auto!important;max-width:none;border-left:0;overflow:auto;-webkit-overflow-scrolling:touch}html .wrap>.panel.open .pp{width:100%!important;max-width:none}
+ html .panel .x{min-width:44px;min-height:44px}html .wrap>.panel.open{overflow-x:hidden!important}
+ /* the main buttons of the screens not restyled yet: tall enough for a finger */
+ .main .btn,.main .cl-btn,.main .bb-btn,.main .os-b,.main .gp-b,.main .cs-b,.main .hb-b,.main .zb,.main .tv-b,.main .dv-b,.main .fp-b,.main .ps-b,.main .cr-b,.main .rt-b,.main .wr-b,.main .nd-b,.main .nd-btn,.main .sb-b,.main .lv-b,.main .dp-b,.main .tl-b,.panel .btn,.panel .cl-btn,.panel .nd-btn,#gShell .gt-go,#gShell .gt-wb,#gShell .gt-rd,#gShell .gsw button,.schtabs button,.spl-b{min-height:44px}
+ .main table .btn,.main table .cl-btn,.main table .bb-btn{min-height:36px}
+ html #gHome .gh-top{height:52px;padding:0 10px;gap:8px}html #gHome .gh-tool,html #gHome .gh-av{min-height:44px;display:inline-flex;align-items:center;padding:0 9px}html #gHome .gh-av{min-width:44px;padding:0;height:44px;justify-content:center}html #gHome .gh-tabs{flex-wrap:nowrap;overflow-x:auto;padding:0 6px;scrollbar-width:none}html #gHome .gh-tabs button{flex:none;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.gtop .sv::before{animation:none!important}}
+@media print{#gMenu,#gDrw,#gStgRow,.gsd-t{display:none!important}#main::before{display:none}}
+
+#gShell:focus,#gShell [tabindex="-1"]:focus{outline:0}

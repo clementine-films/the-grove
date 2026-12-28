@@ -21,12 +21,6 @@ body.gcm .main{padding-left:46px}
 .gcm-a{display:none;align-items:center;justify-content:center;width:22px;height:20px;padding:0;background:#fff;color:#111;border:1.5px solid #111;cursor:pointer;font:900 13px Lato,sans-serif}
 [data-cm]:hover>.gcm-c>.gcm-m>.gcm-a,.sqdh[data-cm]:hover>.gcm-m>.gcm-a,tr.dh:hover .gcm-a{display:inline-flex}
 .gcm-on>td,.gcm-on>th{box-shadow:inset 0 2.5px 0 #111,inset 0 -2.5px 0 #111}.sqdh.gcm-on{outline:2.5px solid #bd5103;outline-offset:-2.5px}
-.gstg .gcmB{align-self:center;margin-left:auto;margin-right:10px;display:inline-flex;align-items:center;gap:7px;font:900 12.5px Lato,sans-serif;padding:5px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111}
-.gstg .gcmB.on{background:#111;color:#fff}.gstg .gcmB span{background:#bd5103;color:#fff;padding:0 6px}
-.gstg .gcmB+.hat{margin-left:0!important}
-body.gcmopen .wrap{grid-template-columns:184px 1fr auto 420px}
-body.gcmopen .wrap.collapsed{grid-template-columns:0 1fr auto 420px}
-body.gcmopen .panel{right:420px}
 #gcmP{grid-column:4;grid-row:1;display:none;background:#fff;border-left:1.5px solid #111;flex-direction:column;min-height:0;overflow:auto;font:13px/1.45 Lato,sans-serif;color:#111}
 body.gcmopen #gcmP{display:flex}
 #gcmP button{font-family:Lato,sans-serif;cursor:pointer}
@@ -127,7 +121,7 @@ body.gcmopen #gcmP{display:flex}
   function stop(){if(unsub){try{unsub()}catch(x){}unsub=null}H=null;ar=null;list=[];document.body.classList.remove('gcm','gcmopen');const p=$('gcmP');if(p)p.remove()}
 
   function button(){const row=$('gStgRow');if(!row||!ar)return;let b=row.querySelector('.gcmB');
-    if(!b){b=document.createElement('button');b.type='button';b.className='gcmB';b.onclick=()=>toggle();const hat=row.querySelector('.hat');if(hat)hat.parentNode.insertBefore(b,hat);else row.appendChild(b)}
+    if(!b){b=document.createElement('button');b.type='button';b.className='gcmB';b.onclick=()=>toggle();const hat=row.querySelector('.hat');if(hat)hat.parentNode.insertBefore(b,hat);else (row.querySelector('.gstg')||row).appendChild(b)}
     const n=openCounts().all;b.classList.toggle('on',open);b.setAttribute('aria-pressed',open);b.innerHTML=`${BUBL}Comments${n?` <span>${n}</span>`:''}`}
 
   function decorate(){const main=$('main');if(!main||!ar)return;const {n}=openCounts();const talk=H.canTalk(ar);

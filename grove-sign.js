@@ -149,7 +149,7 @@
     ipCancel(){ed=null;ipCb=null;if(typeof closeModal==='function')closeModal()},
     ipPlace(){const cv=document.getElementById('gsPad');const img=cv?crop(cv):null;if(!img)return;const cb=ipCb,nm=ed&&ed.label;ed=null;ipCb=null;if(typeof closeModal==='function')closeModal();if(cb)cb(img)},
     mine:()=>ME,held:()=>HELD,
-    async open(){document.querySelectorAll('.gtop .menu,#ghMenu').forEach(m=>m.hidden=true);if(typeof modal!=='function')return;modal(`<div class="gs"><h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">My Signature</h2></div>`);
+    async open(){document.querySelectorAll('#ghMenu').forEach(m=>m.hidden=true);if(typeof modal!=='function')return;modal(`<div class="gs"><h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">My Signature</h2></div>`);
       await load();ed=ME?null:fresh('me');dirOpen=Object.keys(HELD).length>0;if(document.querySelector('#mdl .gs'))draw()},
     edit(who,pv){ed=fresh(who,pv);if(who==='dir'){dirOpen=true;if(!DIR){loadDir().then(()=>{if(ed&&ed.who==='dir'&&document.querySelector('#mdl .gs'))draw()});DIR=DIR||{}}else loadDir().then(()=>{if(ed&&ed.who==='dir'&&!inked()&&document.querySelector('#mdl .gs'))draw()})}draw()},
     cancel(){ed=null;draw()},

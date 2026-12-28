@@ -2318,14 +2318,14 @@
   function sqCount(){const C=sqRun();return sqOpen(C).length}
   function sqBadge(){if(typeof PROD==='undefined'||!PROD||!H())return;if(!safe(()=>H().canSee('hat'),false))return;let n=0,ids=[];try{const C=sqRun();const O=sqOpen(C);n=O.length;ids=O.map(d=>d.id)}catch(x){return}
     const inHat=ON();if(SQK&&!inHat){const nw=ids.find(id=>!SQK.has(id));if(nw)SQM=nw}if(inHat||(SQM&&!ids.includes(SQM)))SQM=null;SQK=new Set(ids);
-    document.querySelectorAll('.gstg .hat').forEach(b=>{const h=`Producer Hat${n?` <span class="hct">${n}</span>`:''}`;if(b.dataset.sq!==h){b.dataset.sq=h;b.innerHTML=h}b.classList.toggle('mark',!!SQM);b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}})}
+    document.querySelectorAll('.gstg .hat,.gtop .hat').forEach(b=>{const h=`<span class="hpl">Producer </span>Hat${n?` <span class="hct">${n}</span>`:''}`;if(b.dataset.sq!==h){b.dataset.sq=h;b.innerHTML=h}b.classList.toggle('mark',!!SQM);b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}})}
   // outside Producer Hat the count is worked out a moment after the last change, never in the middle of one
-  let SQBT=0;function sqBadgeSoon(paint){if(paint&&SQK){const n=SQK.size;document.querySelectorAll('.gstg .hat').forEach(b=>{if(!b.dataset.sq){const h=`Producer Hat${n?` <span class="hct">${n}</span>`:''}`;b.dataset.sq=h;b.innerHTML=h;b.classList.toggle('mark',!!SQM);b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}}})}clearTimeout(SQBT);SQG++;SQBT=setTimeout(()=>{try{sqSlice(()=>{try{sqBadge()}catch(x){}})}catch(x){}},700)}
+  let SQBT=0;function sqBadgeSoon(paint){if(paint&&SQK){const n=SQK.size;document.querySelectorAll('.gstg .hat,.gtop .hat').forEach(b=>{if(!b.dataset.sq){const h=`<span class="hpl">Producer </span>Hat${n?` <span class="hct">${n}</span>`:''}`;b.dataset.sq=h;b.innerHTML=h;b.classList.toggle('mark',!!SQM);b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}}})}clearTimeout(SQBT);SQG++;SQBT=setTimeout(()=>{try{sqSlice(()=>{try{sqBadge()}catch(x){}})}catch(x){}},700)}
   // A(14) (Dec 15): what's new since her last visit is a count in the side nav only: open decisions and quick fixes first seen after
   // she last left The Squeeze (kept per device); leaving The Squeeze resets it
   let SQIN=0;
   function sqNav(){if(SQPREV==null){const u=ui();SQPREV=+u.sqLast||0}const C=sqRun();const n=SQPREV?sqOpen(C).filter(d=>d.seen>SQPREV).length+C.Q.filter(q=>!q.done&&(C.s.seen||{})[q.id]>SQPREV).length:0;return {n}}
-  function sqNavPaint(){const side=document.querySelector('.wrap .side');if(!side||!ON())return;side.querySelectorAll('button.nav').forEach(b=>{if(b.dataset.p!=='The Squeeze'||b.querySelector('.sqn'))return;const nv=sqNav();b.classList.add('sqnav');b.innerHTML=`<i class="sqn">${fan('sqs')}The Squeeze</i>${nv.n?`<span class="cnt">${nv.n} new</span>`:''}`})}
+  function sqNavPaint(){const side=document.querySelector('.wrap .side');if(!side||!ON())return;side.querySelectorAll('button.nav').forEach(b=>{if(b.dataset.p!=='The Squeeze'||b.querySelector('.hsqn'))return;const nv=sqNav();b.classList.add('sqnav');b.innerHTML=`<i class="hsqn">${fan('sqs')}The Squeeze</i>${nv.n?`<span class="cnt">${nv.n} new</span>`:''}`})}
 
 
   // =====================================================================================================================
@@ -2928,7 +2928,6 @@
   .hb-blks{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.hb-blk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 20px;gap:8px;align-items:center;border:1px solid #111;padding:5px 8px}.hb-blk b{font:900 12px Lato,sans-serif}.hb-blk input,.hb-blk select{border:1px solid #111;padding:3px 5px;font:12.5px Lato,sans-serif}
   .hb-prh h1{font:600 22px 'EB Garamond',Garamond,serif;margin:0}.hb-prh b{display:block;font:900 12px Lato,sans-serif;color:${OR}}.hb-prh span{font:700 11px Lato,sans-serif}
   .hb-prk{font:600 16px 'EB Garamond',Garamond,serif;margin:12px 0 4px}.hb-prt{width:100%;border-collapse:collapse;font:10px Lato,sans-serif}.hb-prt th{background:#111;color:#fff;text-align:left;padding:4px 6px}.hb-prt td{border-bottom:1px solid #ddd6c9;padding:4px 6px;vertical-align:top}.hb-prm{color:#b00012}
-  .gstg .hat.cur,.gstg button.hat.cur{background:${OR}!important;color:#fff!important;opacity:1!important}
   .hb-lst{container-type:inline-size}
   @container (max-width:900px){.hb-erow{grid-template-columns:minmax(0,1fr) 70px 130px 84px 110px 14px}.hb-sth,.hb-srow{grid-template-columns:120px 74px minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.1fr) 14px}}
   @container (max-width:640px){.hb-lks>div{min-width:100%;border-right:0;border-bottom:1px solid #111}.hb-lks>div:last-child{border-bottom:0}.hb-flt input[type=search]{width:100%}.hb-add{margin-left:0}
@@ -2953,7 +2952,7 @@
   .zln{display:inline-flex;align-items:center;gap:5px;font-weight:900;font-size:11px;padding:1px 7px 1px 0;white-space:nowrap}.zln::before{content:"";width:5px;height:15px;background:var(--c);flex:none}
   .L-story{--c:var(--story)}.L-sch{--c:var(--sch)}.L-bud{--c:var(--bud)}.L-ppl{--c:var(--ppl)}.L-sent{--c:var(--sent)}.L-due{--c:var(--due)}
   .zrl{display:inline-block;font-weight:900;font-size:10.5px;background:#111;color:#fff;padding:0 6px;line-height:17px;white-space:nowrap}
-  .sqi{width:1.55em;height:1.55em;flex:none;align-self:center;margin-bottom:-.12em}.sqs{width:20px;height:20px;flex:none}.sqn{display:inline-flex;gap:7px;align-items:center;font-style:normal}
+  .sqi{width:1.55em;height:1.55em;flex:none;align-self:center;margin-bottom:-.12em}.sqs{width:20px;height:20px;flex:none}.hsqn{display:inline-flex;gap:7px;align-items:center;font-style:normal}
   .zempty{font-weight:700}.zcd.late{background:var(--red);color:#fff;padding:2px 8px}.zdg.norail{grid-template-columns:minmax(0,1fr)}
   .zlx{border-top:1px solid var(--ln);padding:9px 12px 12px 94px;font-size:12.5px}
   .zgmd{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:12px;margin-left:auto}.zgmd input{width:38px;border:1.5px solid #111;padding:2px 4px;font:900 12px Lato,sans-serif;text-align:center}
@@ -2967,9 +2966,8 @@
   .zcell .s{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
   .zadd .f input[type=text],.zadd .f select{font:13px Lato,sans-serif;border:1.5px solid #111;padding:5px 8px;width:100%}
   .zpos input[type=checkbox],.zcv input,.zqk input{flex:none}.zav:empty{min-width:18px}
-  .gstg .hat{position:relative}.gstg .hat.mark::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #c0000f}
-  .gstg .hat .hct{background:#fff;color:#bd5103;font:900 11px Lato,sans-serif;min-width:20px;height:20px;border-radius:10px;display:inline-grid;place-items:center;padding:0 5px;border:0}
-  .side .nav.sqnav{display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap}.side .nav.sqnav .sqn{border:0;width:auto;height:auto;min-width:0;padding:0;margin:0;background:none;border-radius:0;display:inline-flex;gap:7px;align-items:center;font-style:normal}
+  .gtop .hat{position:relative}.gstg .hat.mark::after,.gtop .hat.mark::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid #c0000f}
+  .side .nav.sqnav{display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap}.side .nav.sqnav .hsqn{border:0;width:auto;height:auto;min-width:0;padding:0;margin:0;background:none;border-radius:0;display:inline-flex;gap:7px;align-items:center;font-style:normal}
   @media (max-width:1240px){.zsplit.po{grid-template-columns:minmax(0,1fr) minmax(330px,400px)}}
   @media (max-width:900px){.zrg{--zr:110px;--zc:74px}}
   @media (max-width:700px){.zrg{--zr:96px;--zc:70px}.zlx{padding-left:12px}.zhd h1{font-size:26px}.zgmd{margin-left:0}.zsplit.po{grid-template-columns:minmax(0,1fr)}.zmeta .zsnzb{margin-left:0}.zwk{grid-template-columns:1fr}.zpos .row{grid-template-columns:1fr}.zopt li{grid-template-columns:84px minmax(0,1fr)}}
@@ -3216,7 +3214,7 @@
     // P18: the Hub and the stage pages draw the header too, so they ask for the count (worked out a moment later, painted at once if known)
     badge(){if(typeof PROD!=='undefined'&&PROD){sqBadgeSoon(1);return}clearTimeout(SQBT);SQBT=setTimeout(()=>{try{const h=window.GroveShell&&GroveShell.handle&&GroveShell.handle();if(!h||!h.canSee('hat'))return;
       const n=GroveBoard.peek(h,()=>sqOpen(sqRun()).length);if(n==null)return;
-      document.querySelectorAll('.gstg .hat').forEach(b=>{const t=`Producer Hat${n?` <span class="hct">${n}</span>`:''}`;if(b.dataset.sq!==t){b.dataset.sq=t;b.innerHTML=t}b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}})}catch(x){}},400)},ciList:()=>ciList(sqRun(true)),ciPin(key){delete SQT.ci[key];SQT.ci=Object.assign({[key]:'ask'},SQT.ci);render()},
+      document.querySelectorAll('.gstg .hat,.gtop .hat').forEach(b=>{const t=`<span class="hpl">Producer </span>Hat${n?` <span class="hct">${n}</span>`:''}`;if(b.dataset.sq!==t){b.dataset.sq=t;b.innerHTML=t}b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}})}catch(x){}},400)},ciList:()=>ciList(sqRun(true)),ciPin(key){delete SQT.ci[key];SQT.ci=Object.assign({[key]:'ask'},SQT.ci);render()},
     count:()=>safe(()=>sqCount(),0),p3:{brief:id=>{const C=sqRun(true);const d=C.D.find(x=>x.id===id);return d?briefData(C,d):null},inbox:()=>inbox(),sent:id=>sentOf(id),resp:()=>RL.L.slice(),member:n=>memberFor(n),rep:full=>repSrc(!!full)().h,db:id=>dbSrc(id)().h},squeeze:()=>{const C=sqRun(true);return {decisions:C.D,quick:C.Q,rec:C.s,cont:contOf(C)}},
         _reqSug:id=>{const o=rec();const x=elOf(o,id);return x?reqSug(x,o):[]},_suggest:sc=>suggest(sc,rec()),_tray:()=>tray(rec()),_links:id=>{const x=elOf(rec(),id);return x?links(x):[]},_touches:id=>{const o=rec();const x=elOf(o,id);return x?touches(o,x):[]},_ui:()=>ui()};
   {const S0=window.GroveShell;if(S0&&S0.toolChrome&&!S0._sqHook){const tc0=S0.toolChrome;S0.toolChrome=function(){const r=tc0.apply(this,arguments);if(ON()){try{sqBadge()}catch(x){}}else sqBadgeSoon(1);return r};S0._sqHook=1}}

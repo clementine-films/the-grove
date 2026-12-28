@@ -33,7 +33,7 @@ const stroke=async pts=>{const b=await pad();await page.mouse.move(b.x+pts[0][0]
 const scribble=async(k=0)=>{await stroke([[.15,.7],[.2,.28+k],[.25,.72],[.3,.4],[.36,.7],[.42,.5],[.5,.68],[.6,.55],[.75,.66-k]]);await stroke([[.18,.5],[.32,.48]])};
 const inkPx=()=>ev(()=>{const c=document.getElementById('gsPad');if(!c)return -1;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n});
 const upload=async(sel,file)=>{const [fc]=await Promise.all([page.waitForEvent('filechooser',{timeout:8000}),page.click(sel)]);await fc.setFiles(file);await W(900)};
-const openSig=async()=>{await page.click('.gh-av, .gtop .av');await W(250);await page.click('#ghMenu:not([hidden]) button:has-text("My signature"), .gtop .menu:not([hidden]) button:has-text("My signature")');await W(900)};
+const openSig=async()=>{await page.click('.gh-av, .gtop .av');await W(250);await page.click('#ghMenu:not([hidden]) button:has-text("My signature"), #gMenu:not([hidden]) button:has-text("My signature")');await W(900)};
 const done=async()=>{await page.click('.gs .mf button');await W(300)};
 const store=()=>ev(async()=>{const q=await CFAccount.collection('grove').where('kind','==','sig').get();const o={};q.docs.forEach(d=>{const x=d.data();o[d.id]={name:x.name||'',len:(x.img||'').length,ok:x.ok||false}});return o});
 try{
@@ -119,8 +119,8 @@ ok(rules.dirOwn&&rules.dirProd===null&&rules.adAny[0]===null&&rules.adAny[1]===n
 // ================= B. Sample: DPR
 await ev(()=>GroveHome.sample());
 await page.waitForFunction(()=>GroveShell.handle()&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await W(4000);
-await page.click('.gtop .av');await W(250);ok(await vis('.gtop .menu button:has-text("My signature")'),'inside a production the menu has it too');await page.click('.gtop .menu button:has-text("My signature")');await W(900);ok(await vis('.gs-box img'),'opens inside a production');await done();
-await page.click('.gtop .av');await W(250);await page.click('.gtop .menu button:has-text("My signature")');await W(900);ok(await vis('.gs-box img'),'and a second time');await done();
+await page.click('.gtop .av');await W(250);ok(await vis('#gMenu button:has-text("My signature")'),'inside a production the menu has it too');await page.click('#gMenu button:has-text("My signature")');await W(900);ok(await vis('.gs-box img'),'opens inside a production');await done();
+await page.click('.gtop .av');await W(250);await page.click('#gMenu button:has-text("My signature")');await W(900);ok(await vis('.gs-box img'),'and a second time');await done();
 await ev(()=>GroveShell.tool('dpr'));await W(4500);await ev(()=>GroveDPR.day(1));await W(1200);await ev(()=>GroveDPR.side('back'));await W(1500);
 const recSig=d=>ev(d=>{const r=GroveShell.handle().get('dpr~'+d);const s=(r&&r.d&&r.d.sig)||{};const o={};for(const k in s)o[k]={at:s[k].at,by:!!s[k].by,for:s[k].for||'',len:s[k].img.length};return o},d);
 const cell=r=>`.dq-sig .dq-sgc:has(b:text-is("${r} signature"))`;
@@ -161,11 +161,11 @@ await page.click(cell('Producer')+' button:has-text("Remove")');await W(1200);aw
 // B&W
 await page.click('.dp-sp button:has-text("B&W"), .dp-sp label:has-text("B&W"), .dp-sp :text("B&W")').catch(()=>{});await W(700);await ev(()=>GroveDPR.day(1));await W(1000);ok((await page.$$('.dq-sig img')).length===2,'B&W: still there');await page.click('.dp-sp button:has-text("B&W"), .dp-sp label:has-text("B&W"), .dp-sp :text("B&W")').catch(()=>{});await W(700);
 // my saved signature removed: nothing already placed changes, and Sign goes away
-await page.click('.gtop .av');await W(250);await page.click('.gtop .menu button:has-text("My signature")');await W(900);await page.click('.gs>.gs-row button:has-text("Remove")');await W(150);await page.click('.gs>.gs-row button[data-sure]');await W(900);await page.click('.gs .mf button');await W(900);
+await page.click('.gtop .av');await W(250);await page.click('#gMenu button:has-text("My signature")');await W(900);await page.click('.gs>.gs-row button:has-text("Remove")');await W(150);await page.click('.gs>.gs-row button[data-sure]');await W(900);await page.click('.gs .mf button');await W(900);
 ok((await page.$$('.dq-sig img')).length===2,'removing my saved signature leaves the signed report alone');await ev(()=>GroveDPR.day(2));await W(1500);
 ok(!(await has(cell('Producer')+' button.dq-sn'))&&await has(cell('Director')+' button:has-text("Sign")'),'no saved signature: my box stays blank to sign by hand');
 await elShot('.dq-cell[data-s="appr"]','10-dpr-no-saved-signature');
-await page.click('.gtop .av');await W(250);await page.click('.gtop .menu button:has-text("My signature")');await W(900);await scribble();await page.click('#gsSave');await W(1000);await page.click('.gs .mf button');await W(900);
+await page.click('.gtop .av');await W(250);await page.click('#gMenu button:has-text("My signature")');await W(900);await scribble();await page.click('#gsSave');await W(1000);await page.click('.gs .mf button');await W(900);
 ok(await has(cell('Producer')+' button:has-text("Sign")'),'saved again: Sign is back without a refresh');
 
 // ================= C. Sample: forms and releases made on the site

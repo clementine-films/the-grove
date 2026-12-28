@@ -210,7 +210,7 @@ out=GroveHouse.plain({title:'Cast List',right:GroveHouse.cnt(P.length,'Performer
   // ---------- page plumbing
   const PAGES={'Close-Out':closeHTML,'Union':unionHTML,'Wrap Book':()=>window.GroveWBook?GroveWBook.html():''};
   const css=`
-  .wr{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px;font-size:13.5px;color:#111}
+  .wr:not(.gcbx){max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px;font-size:13.5px;color:#111}
   .wr-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.wr-top h1{font:600 32px "EB Garamond",serif;margin:0}.wr-top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .wr-ag{font:900 12.5px Lato,sans-serif;border:1.5px solid #111;padding:3px 8px}.wr-sub{font-weight:700;margin-top:-8px}
   .wr-btn{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111;white-space:nowrap}.wr-btn.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}
