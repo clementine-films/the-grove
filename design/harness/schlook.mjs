@@ -13,6 +13,8 @@ export default async(page0,ok,shot0,errs0)=>{let page=page0,errs=errs0,shot=shot
  const to=async(p,t)=>{await ev(([p,t])=>{selSc=null;selDay=null;selB=null;castKeyOpen=false;if(typeof elSel!=='undefined')elSel=null;if(t)schTab=t;go(p);if(t&&schTab!==t){schTab=t;render()}},[p,t]);await w(420)};
  // ---- every page, twice
  for(const r of [1,2])for(const [p,t] of PG){await to(p,t);await fits(`${t||p} ${r}`)}
+ // ---- a day's own crew pace is set in that day's panel only (Arsh, Dec 28)
+ await to('Setup');ok('Setup has the production pace and no per-day boxes',await ev(()=>{const t=[...document.querySelectorAll('#main .sf .sl')].map(x=>x.textContent);return t.some(x=>/Production Crew Pace/i.test(x))&&!t.some(x=>/Day \d+ Override/i.test(x))}));
  // ---- a phone's two pickers reach every page and view
  if(ph){await to('Schedule','Board');ok('two pickers, Page and View',await n('.gz-pk-s')===1&&await n('.gz-pk-x')===1);const L=await page.locator('.gz-pk-x').locator('option').allTextContents();for(const r of [1,2])for(const t of ['DOOD','Calendar','Board']){const i=L.findIndex(x=>x.trim()===t);await page.locator('.gz-pk-x').selectOption({index:i});await w(350);ok(`View picker opens ${t} ${r}`,await ev(()=>schTab)===t)}}
  if(!blank){
