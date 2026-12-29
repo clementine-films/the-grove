@@ -17,7 +17,29 @@ The report names each failure and its home. Before starting, a build looks up it
 - The Plan Timeline stays in Festival Plan, restyled as Mock 6 draws it (rec 130, her answer Dec 27: keep both). The Road to Screen shows festival deadlines only.
 - She sees laptop and phone screenshots before anything merges.
 
-## STAGE C (3) PART 1, THE SQUEEZE'S LOOK, PHONE INCLUDED: BUILT AND LIVE (Dec 29, board-v1798557195). NEXT: PART 2, THE PRODUCER'S BRIEF, same prompt
+## STAGE C (3) PART 2, THE PRODUCER'S BRIEF: BUILT AND LIVE (Dec 29, board-v1798564482). NEXT: PART 3, DECIDED, NOT APPLIED, `design/squeeze-build/PROMPT-3.md`
+Her yes: "Yes" (Dec 29, 9:06 AM). No database rules changed. Closed: rec 38, HB52 to HB56, GS65.
+
+**USE THESE (grove-hat.js, styles in grove-squeeze.css under `.gq`):**
+- `bFrame(at,close,head,tabs,key,body)`, `bSec`, `bSgl`, `bBtn`, `bX`, `bFold(id,title,value,html)`: the open scene's and element's frame, a section, a suggestion line, a button, a remove, a fold. `gtm(tier)`, `pips(w,cls,suggested,title)`.
+- `hb-` class names on the Brief carry no style of their own any more: they are how keys and tests find things. The old styles nothing used are gone.
+- `impSug(o,x)` is what Decide OFFERS as an importance, also from what an element would serve (HB54). `impOf(o,x)` is what counts, and it didn't change: an offer counts nowhere until it's accepted. `x.impNo` in the Brief's record is an importance she rejected; it is offered again only when the number differs.
+- `GroveHat.goSc(sc)`, `goEl(id)`, `nx(±1)`, `fd(fold)`, `wf(weight)`.
+- `dN(dept)`: a department in Title Case, VFX kept.
+
+**Fixed here:** an element's open item that is only a Quick Fix could land on Status; it opens Decide with that Quick Fix in view.
+
+**Differs from the mock:** a "Not Decided Yet" link stays under the four tiers · the open scene keeps the strip's color, as a band along the top · "Role Description" and "Cast Now" stay for a role · Add All and Dismiss All on Suggested Elements · a lock passed with sets open says Late.
+
+**Removed:** the second list of scenes, weight pips on a row, department subheadings in a tier, the tick boxes on Suggested Elements. **Moved to Decide:** every input of Serves, Departments, Money and Reference. **Into Print ▾:** Printing in B&W, Clementine Films Credit.
+
+**LEFT, WITH A HOME:**
+- **GS87, Final Fixes After All Builds:** three checks in `d15b` are out of date or fail: Room Found has a person already called (A15), the Options Close block in a decision (B), an agreement term titled by the problem with a meal recipe (C). They fail the same way on the version before this one. See whether the site or the check is wrong.
+
+**Tested (cloud harness):** on the stamped copy hat2 219 at 1440, sqbrief 82 at 390, keys 47. During the build: hat2 206 at 390, hat4 110, needs 53 and place 61 at 1440 and 390, hat3 225, hat5 79, hat6 177, hat2b 15 (an old record), hatblank 22, loc8 85, grid 51, hh12b 18, shared 389 at 1440; sqhide 97 and sqbrief 94 at 1280; the private film on every Brief page. New: `sqbrief.mjs` (folds, HB52 to HB55, GS65, keys, view only, without the Hat, two people), `sqbrieftour.mjs` (every page and tab measured).
+**Not tested:** Safari, a real iPhone, the printed Brief by eye, the Brief in prep or after wrap, her live account.
+
+## STAGE C (3) PART 1, THE SQUEEZE'S LOOK, PHONE INCLUDED: BUILT AND LIVE (Dec 29, board-v1798557195)
 Her yes: "Yes" (Dec 29, 7:12 AM). Her prompt: `design/squeeze-build/PROMPT.md`. No database rules changed, no new record.
 
 **Her answers (Dec 28), for all three parts:**
