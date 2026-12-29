@@ -119,7 +119,8 @@
     const here=new Set((sd.rows||[]).filter(r=>r.scn).map(r=>String(r.scn)));
     return L.rows.filter(b=>b.t==='STRIP'&&S[b.sc]&&!S[b.sc].cut&&!shot.has(String(b.sc))&&!here.has(String(b.sc))&&!nos.includes(String(b.sc))).map(b=>Object.assign({},b,{prevSc:L.rows.slice(0,L.rows.indexOf(b)).filter(r=>r.t==='STRIP').map(r=>String(r.sc))}))}
   // a past shoot day keeps the people who were here then (grove-people.js asOf)
-  function model(d,o){return GP()&&GP().asOf?GP().asOf(d,()=>model_(d,o)):model_(d,o)}
+  function model(d,o){return window.GroveSeqSync?GroveSeqSync.held(()=>modelH(d,o)):modelH(d,o)}
+  function modelH(d,o){return GP()&&GP().asOf?GP().asOf(d,()=>model_(d,o)):model_(d,o)}
   function model_(d,o){o=o||{};const E=o.E||evalE();const src=source(d,E);if(!src)return null;
     const c=o.cs||cs(d),p=o.tv||tv(d);const ops=GP()?GP().ops():[];
     // extra rows typed in on the call sheet go after the row they were added under

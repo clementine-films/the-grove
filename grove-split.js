@@ -91,7 +91,7 @@
     daySync();
     main.innerHTML=`<div class="spl${phone()?' ph':''}" style="--w:${w}">${phone()?`<div class="spl-t" role="tablist"><button type="button" role="tab" aria-selected="${m==='a'}" class="${m==='a'?'on':''}" onclick="splPhone('a')">${PAGES[SP.a]}</button><button type="button" role="tab" aria-selected="${m==='b'}" class="${m==='b'?'on':''}" onclick="splPhone('b')">${PAGES[SP.b]}</button></div>`:''}
       <section class="spl-p${phone()&&m!=='a'?' off':''}" data-side="a" data-pg="${SP.a}">${paneHTML('a')}</section><div class="spl-d" role="separator" aria-orientation="vertical" aria-label="Drag to resize" tabindex="0"></div><section class="spl-p${phone()&&m!=='b'?' off':''}" data-side="b" data-pg="${SP.b}">${paneHTML('b')}</section></div>`;
-    fit();marks()}
+    marks();if(window.GroveSeqSync)GroveSeqSync.paint();fit()}
   // ---- one day across both sides: whichever side's day changed last leads (Schedule: a picked day header or a
   // Calendar shoot date; Shooting Order: its day; Call Sheets: its day). On the Schedule the day is marked, not opened.
   let last=null,spDay=null,toDay=false;
