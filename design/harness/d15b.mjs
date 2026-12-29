@@ -87,8 +87,8 @@ export default async (page,ok,shot,errs)=>{
     await click('.hb-wpend .btn.or');await w(1200);ok('A(2): agreed → changed and logged',await ev(([sc,i])=>GroveHat._x.scW(GroveHat._x.rec(),sc)===i&&(GroveHat._x.rec().log||[]).some(l=>/weight .* → /.test(l.t)&&/Agreed with/.test(l.why)),[sc2,nw]))}else ok('A(2): a relied-on weight in the fixture',false);
   // A3 · a revision touches a weighed scene: rescore only it
   await ev(()=>{const k=Object.keys(SCRIPTS).find(sc=>GroveHat._x.scW(GroveHat._x.rec(),sc));if(k)SCRIPTS[k].text=(SCRIPTS[k].text||'')+' A new line.'});await w(200);await ev(()=>{GroveHat.tab('sc')});await w(1200);
-  ok('A(3): the revised scene asks to be rescored (and only it)',await has('.hb-rev')&&await ev(()=>document.querySelectorAll('.hb-srow .hb-cx.am').length>=1));
-  if(await has('.hb-srow .btn.s')){await ev(()=>{const b=[...document.querySelectorAll('.hb-srow .btn.s')].find(x=>/^Keep/.test(x.textContent));if(b)b.click()});await w(1200);ok('A(3): Keep clears it',!(await has('.hb-rev')))}
+  ok('A(3): the revised scene asks to be rescored (and only it)',await has('.hb-rev')&&await ev(()=>document.querySelectorAll('.hb-rev .gq-chp').length===1&&/Rescore/.test(document.querySelector('.hb-lst').textContent)));
+  if(await has('.hb-rev .gq-chp')){await ev(()=>document.querySelector('.hb-rev .gq-chp').click());await w(900);await ev(()=>{const b=[...document.querySelectorAll('.hb-pan .gq-btn.s')].find(x=>/^Keep/.test(x.textContent));if(b)b.click()});await w(1200);ok('A(3): Keep clears it',!(await has('.hb-rev')))}
   // A5 · open items on elements
   await ev(()=>GroveHat.tab('el'));await w(1200);ok('A(5): "N open items ›" on Brief elements',await has('.hb-oi'));
   if(await has('.hb-oi')){await ev(()=>document.querySelector('.hb-oi').click());await w(2000);ok('A(5): it opens The Squeeze',await ev(()=>!!document.querySelector('.sqz')))}

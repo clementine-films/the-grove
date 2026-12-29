@@ -47,6 +47,7 @@ export default async function(page,ok,shot,errs){
   await ev(()=>GroveShell.tool('hat'));await W(2500);
   await ev(()=>{const t=[...document.querySelectorAll('#side .nav')].find(x=>/Producer.s Brief/.test(x.textContent.trim()));t&&t.click()});await W(1800);
   // weight pips on the Scenes tab: set 4, Delete clears (twice)
+  await ev(()=>GroveHat.sc(GroveHat._x.scKeys()[0]));await W(900);
   for(let i=0;i<2;i++){const sw=await ev(()=>{const b=[...document.querySelectorAll('.hb-sw button')].find(x=>!x.disabled&&/weight 4/.test(x.getAttribute('aria-label')||''));if(!b)return null;b.click();return b.getAttribute('aria-label')});await W(900);
     if(!sw){console.log('no weight pips');break}const on=await ev(l=>[...document.querySelectorAll('.hb-sw button')].find(x=>x.getAttribute('aria-label')===l).parentNode.querySelectorAll('.f').length,sw);ok('weight set '+i,on===4);
     await ev(l=>[...document.querySelectorAll('.hb-sw button')].find(x=>x.getAttribute('aria-label')===l).focus(),sw);await key('Delete',900);

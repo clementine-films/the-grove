@@ -11,7 +11,7 @@ export default async (page,ok,shot,errs)=>{
   const side=()=>ev(()=>document.documentElement.scrollWidth>window.innerWidth+2);
   const SD=async(needs,gone)=>{await ev(([needs,gone])=>{const h=GroveBoard.handle(),fp='t'+Date.now();/* linked by this person, this copy already taken in */if(PROD){PROD.sd={id:'s_test',title:'T',by:CFAccount.user().uid};PROD.sdApplied=fp;saveNow()}h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:fp,id:'s_test',o:{scenes:[],needs,needsGone:gone||[]},up:Date.now()}})},[needs,gone]);await w(2600)};
   const brief=async()=>{await ev(()=>GroveShell.tool('hat'));await w(1800);await ev(()=>go('Producer’s Brief'));await w(900);await ev(()=>GroveHat.tab('el'));await w(600)};
-  const openEl=async id=>{await ev(id=>{GroveHat._ui().grp['']=1;GroveHat._ui().open=id;GroveHat.tab('el')},id);await w(800);await ev(()=>GroveHat.ptab&&GroveHat.ptab('decide'));await w(500)};
+  const openEl=async id=>{await ev(id=>{(GroveHat._ui().go=GroveHat._ui().go||{})['']=1;GroveHat._ui().open=id;GroveHat.tab('el')},id);await w(800);await ev(()=>GroveHat.ptab&&GroveHat.ptab('decide'));await w(500)};
   const rep=async(id,ar)=>{await ev(()=>GroveShell.tool('loc','Scouting'));await w(1800);await ev(id=>GroveScout.rep(id),id);await w(1200);if(ar){await ev(a=>GroveScout.repArea(a),ar);await w(700)}};
   const rows=(id,ex)=>ev(([id,ex])=>{const d=GroveShell.handle().get(id).d;return GroveHat.fitRows('place',Object.assign({id},d),ex).map(f=>({n:f.n,v:f.v,key:f.key,lv:f.lv,area:f.area,off:!!f.off}))},[id,ex]);
   const K='FARMHOUSE – KITCHEN',J='FARMHOUSE – JUNE\'S ROOM',P='FARMHOUSE – PORCH';
@@ -64,9 +64,9 @@ export default async (page,ok,shot,errs)=>{
   // ===== the Brief
   await openEl(F.id);await shot('place-brief');
   await ok('the Brief shows each requirement once: four chips',await ev(()=>document.querySelectorAll('.hb-pan .hb-reqs > .hb-req').length)===4);
-  await ok('each chip says which sets it is for: “All sets” on Quiet road, “Kitchen” on Gas stove',await ev(()=>{const t=[...document.querySelectorAll('.hb-pan .hb-req')].map(x=>x.textContent);return t.some(s=>/Quiet road · Essential/.test(s)&&/All sets/.test(s))&&t.some(s=>/Gas stove · Essential/.test(s)&&/Kitchen/.test(s))}));
-  const chip=n=>`.hb-pan .hb-req:has(button:text-matches("^${n}"))`;
-  for(const lv of ['P','O','E','P','O','E']){await click(chip('Quiet road')+' button:first-child');await ok('the level is set once for the place → '+lv,(await LE())[0].req.find(r=>/quiet road/i.test(r.n)).lv===lv)}
+  await ok('each chip says which sets it is for: “All sets” on Quiet road, “Kitchen” on Gas stove',await ev(()=>{const t=[...document.querySelectorAll('.hb-pan .hb-req')].map(x=>x.textContent);return t.some(s=>/Quiet roadEssential/.test(s)&&/All Sets/.test(s))&&t.some(s=>/Gas stoveEssential/.test(s)&&/Kitchen/.test(s))}));
+  const chip=n=>`.hb-pan .hb-req:has(span:text-matches("^${n}"))`;
+  for(const lv of ['P','O','E','P','O','E']){await click(chip('Quiet road')+' button.hb-lv');await ok('the level is set once for the place → '+lv,(await LE())[0].req.find(r=>/quiet road/i.test(r.n)).lv===lv)}
   // which sets: open the picker, add the Porch to Gas stove, take it back out, then All sets, then back to the Kitchen
   await click(chip('Gas stove')+' .hb-scp');await ok('clicking the sets opens the picker under the chips',await has('.hb-scrow'));
   await shot('place-brief-sets');
@@ -74,9 +74,9 @@ export default async (page,ok,shot,errs)=>{
   await ok('the picker stays open after a click',await has('.hb-scrow'));
   await click('.hb-scrow button:text-is("Porch")');await ok('clicked again: back to the Kitchen only',await LE().then(L=>JSON.stringify(L[0].req.find(r=>/gas stove/i.test(r.n)).only)===JSON.stringify([K])));
   await click('.hb-scrow button:text-is("Kitchen")');await ok('the last set can’t be taken out (All sets is the way to share it)',await LE().then(L=>JSON.stringify(L[0].req.find(r=>/gas stove/i.test(r.n)).only)===JSON.stringify([K])));
-  await click('.hb-scrow button:text-is("All sets")');await ok('All sets: shared by the place',await LE().then(L=>!L[0].req.find(r=>/gas stove/i.test(r.n)).only));
+  await click('.hb-scrow button:text-is("All Sets")');await ok('All sets: shared by the place',await LE().then(L=>!L[0].req.find(r=>/gas stove/i.test(r.n)).only));
   await click('.hb-scrow button:text-is("Kitchen")');await click('.hb-scrow button:text-matches("^June.s Room$")');await click('.hb-scrow button:text-is("Porch")');
-  await ok('ticking every set one by one makes it shared too (it reads All sets)',await LE().then(L=>{const r=L[0].req.find(z=>/gas stove/i.test(z.n));return !r.only||r.only.length===0||r.only.length===3}).then(async v=>v&&await ev(()=>/All sets/.test([...document.querySelectorAll('.hb-pan .hb-req')].find(x=>/Gas stove/.test(x.textContent)).textContent))));
+  await ok('ticking every set one by one makes it shared too (it reads All sets)',await LE().then(L=>{const r=L[0].req.find(z=>/gas stove/i.test(z.n));return !r.only||r.only.length===0||r.only.length===3}).then(async v=>v&&await ev(()=>/All Sets/.test([...document.querySelectorAll('.hb-pan .hb-req')].find(x=>/Gas stove/.test(x.textContent)).textContent))));
   await click('.hb-scrow button:text-is("Kitchen")');
   await ok('…and from All sets, one set picked leaves it on that set (the Kitchen)',await LE().then(L=>JSON.stringify(L[0].req.find(r=>/gas stove/i.test(r.n)).only)===JSON.stringify([K])));
   await click('.hb-scrow button:text-is("Done")');await ok('Done closes the picker',!(await has('.hb-scrow')));
@@ -116,15 +116,15 @@ export default async (page,ok,shot,errs)=>{
   await brief();const pid=(await LE())[0].id;await openEl(pid);
   await ok('no second element is made for the sets’ needs: they come to the place',(await LE()).length===1);
   console.log('   DBG',JSON.stringify(await ev(()=>{const p=GroveHat._place();return {sd:p.sd&&p.sd.sets.map(z=>[z.k,z.L.length]),rows:p.rows.map(r=>r.offers.length)}})));
-  await ok('the needs are offered dotted on the place (four)',await ev(()=>document.querySelectorAll('.hb-pan .hb-req.sg').length)===4);
+  await ok('the needs are offered dotted on the place (four)',await ev(()=>document.querySelectorAll('.hb-pan .hb-rqs').length)===4);
   await shot('place-brief-sd');
-  for(let i=0;i<4;i++){await click('.hb-pan .hb-req.sg button:text-is("Accept")')}
+  for(let i=0;i<4;i++){await click('.hb-pan .hb-rqs button:text-is("Accept")')}
   L=await LE();
   await ok('each accepted need is set-only on the place, tied to its own Script Desk need',L[0].req.filter(r=>/^sd:n/.test(r.sg||'')).length===4&&L[0].req.filter(r=>/^sd:n/.test(r.sg||'')).every(r=>r.only&&r.only.length===1));
-  await ok('“Wood floors” is on every set: ONE chip, All sets',await ev(()=>{const c=[...document.querySelectorAll('.hb-pan .hb-reqs > .hb-req')].filter(x=>/wood floors/i.test(x.textContent));return c.length===1&&/All sets/.test(c[0].textContent)}));
+  await ok('“Wood floors” is on every set: ONE chip, All sets',await ev(()=>{const c=[...document.querySelectorAll('.hb-pan .hb-reqs > .hb-req')].filter(x=>/wood floors/i.test(x.textContent));return c.length===1&&/All Sets/.test(c[0].textContent)}));
   await ok('“Big sink” is the Kitchen’s only: set-only chip',await ev(()=>{const c=[...document.querySelectorAll('.hb-pan .hb-req')].find(x=>/Big sink/.test(x.textContent));return !!c&&/Kitchen/.test(c.textContent)}));
   RW=await rows('scand~s1','');await ok('Scouting asks “Wood floors” once for the farmhouse',RW.filter(f=>/wood floors/i.test(f.n)).length===1&&RW.find(f=>/wood floors/i.test(f.n)).area==='');
-  await click(chip('Wood floors')+' button:first-child');await ok('one click sets the level on all three',await LE().then(L=>L[0].req.filter(r=>/wood floors/i.test(r.n)).every(r=>r.lv==='P')));
+  await click(chip('Wood floors')+' button.hb-lv');await ok('one click sets the level on all three',await LE().then(L=>L[0].req.filter(r=>/wood floors/i.test(r.n)).every(r=>r.lv==='P')));
   await click(chip('Wood floors')+' .hb-pen');await page.fill('#hbRqEd','Old wood floors');await page.keyboard.press('Enter');await w(2800);
   await ok('reworded once: all three members change, each waiting for Script Desk',await LE().then(L=>{const M=L[0].req.filter(r=>/^sd:n[123]$/.test(r.sg||''));return M.length===3&&M.every(r=>r.n==='Old wood floors'&&r.ed>0)}));
   await ok('Script Desk is told for each of the three sets',await (async()=>{for(let i=0;i<8;i++){const g=await G();if((g.n||[]).filter(z=>z.x==='Old wood floors').length===3)return true;await w(700)}return false})());

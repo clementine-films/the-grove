@@ -3,7 +3,7 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms);c
   await ev(()=>GroveShell.tool('sched'));await w(2500);await ev(()=>{for(const k in S)S[k].src='sd';render()});await w(1200);
   await ev(()=>{const h=GroveBoard.handle();h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:'t1',id:'s_test',o:{scenes:[],needs:[{set:'FARMHOUSE – PORCH',L:[{id:'n1',x:'wraparound porch',sc:'14',q:'',ed:0,gEd:0},{id:'n2',x:'screen door',sc:'14',q:'',ed:0,gEd:0},{id:'n3',x:'porch swing',sc:'14',q:'',ed:0,gEd:0}]}],needsGone:[]},up:Date.now()}})});await w(3000);
   const id=await ev(()=>GroveHat.rec().el.find(x=>x.src==='set:FARMHOUSE – PORCH').id);
-  await ev(()=>GroveShell.tool('hat'));await w(2000);await ev(()=>go('Producer’s Brief'));await w(700);await ev(id=>{GroveHat.tab('el');GroveHat._ui().grp['']=1;GroveHat._ui().open=id;GroveHat.ptab('decide')},id);await w(800);
+  await ev(()=>GroveShell.tool('hat'));await w(2000);await ev(()=>go('Producer’s Brief'));await w(700);await ev(id=>{GroveHat.tab('el');(GroveHat._ui().go=GroveHat._ui().go||{})['']=1;GroveHat._ui().open=id;GroveHat.ptab('decide')},id);await w(800);
   const toReq=async()=>{await ev(()=>{const r=document.querySelector('.hb-pan .hb-reqs');if(r)r.scrollIntoView({block:'center'})});await w(400)};
   if(ph)await toReq();await shot('1-brief-offered'+sfx);
   await ev(id=>{GroveHat.rqAcc(id,'sd:n1');GroveHat.rqAcc(id,'sd:n2')},id);await w(900);await ev(id=>GroveHat.rqLv(id,'sd_n2'),id);await w(600);if(ph)await toReq();await shot('2-brief-accepted'+sfx);
