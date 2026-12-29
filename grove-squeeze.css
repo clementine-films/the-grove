@@ -477,7 +477,6 @@
 .gq .gq-opw{container:gqo/inline-size}
 @container gqo (max-width:590px){.gq .gq-ops{--n:2!important}.gq .gq-ops.gq-ops>:only-child{grid-column:1/-1}}
 @container gqo (max-width:430px){.gq .gq-ops{--n:1!important}}
-@container gqo (min-width:591px) and (max-width:660px){.gq .gq-ops.many{--n:2!important}}
 .gq .gq-ckl{cursor:pointer}.gq .gq-fx .gq-ck{margin:1px 0 0}.gq .gq-sz1{font-size:20px}.gq .gq-wk label{border:1.5px solid #111;padding:7px 10px;line-height:1.3;cursor:pointer;display:block}.gq .gq-wk label.on{background:#111;color:#fff}.gq .gq-wk label.off{border-style:dashed;cursor:default}.gq .gq-wk label.off b{text-decoration:line-through}.gq .gq-wk input{position:absolute;opacity:0;width:1px;height:1px}.gq .gq-wk label:focus-within{outline:2px solid var(--or);outline-offset:1px}.gq .gq-wl{font-weight:700;font-size:12px;display:block}.gq .gq-wl .gq-in{width:100%}
 .gq .gq-tm.gq-Fixed{background:#111}
 .gq .gq-frm .gq-tgs label{border:1.5px solid #111;padding:4px 10px;font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;background:#fff}.gq .gq-frm .gq-tgs label.on{background:#111;color:#fff}.gq .gq-frm .gq-tgs input{position:absolute;opacity:0;width:1px;height:1px}.gq .gq-frm .gq-tgs label:focus-within{outline:2px solid var(--or);outline-offset:1px}
