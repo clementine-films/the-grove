@@ -53,11 +53,16 @@
   function homes(){const rv=window.GroveCache?GroveCache.rev:0;if(HM.rev===rv&&rv)return HM.m;HM.rev=rv;HM.m={};const G=GP();if(!G||!G.all)return HM.m;
     for(const p of G.all()){const n=norm(G.homeName(p));if(!HM.m[n])HM.m[n]={id:p.id,al:[G.homeAddr(p.id),G.startSpot(p).home?(p.start||{}).v:''].map(norm).filter(Boolean)}}return HM.m}
   const spotsLike=a=>{const h=homes()[norm(a)];return [norm(a)].concat(h?h.al:[])};
+  // the saved trips by where they go and by whose home they start at: a film can have thousands, and one test in Scenarios looks up thousands more
+  // (a change to them always saves a new list, never the same one edited, so the list itself says when to sort them again)
+  let LX={L:null};
+  function legIdx(L){if(LX.L===L)return LX;const I={L,pre:new Map(),ai:new Map(),a:new Map()};const add=(M,q,k)=>{const z=M.get(q);if(z)z.push(k);else M.set(q,[k])};
+    for(const k in L){const x=L[k];add(I.pre,k.slice(0,k.lastIndexOf('·')+1),k);if(x&&(x.ai||x.bi)){if(x.ai)add(I.ai,x.ai,k);add(I.a,norm(x.a),k)}}LX=I;return I}
   function legGet(a,b,mode,t){if(!a||!b)return null;if(norm(a)===norm(b))return 0;const L=legs();const A=spotsLike(a),B=spotsLike(b),md=norm(mode),pr=per(t||420);
     for(const x of A)for(const y of B){const k=`${x}→${y}·${md}·${pr}`;if(L[k])return L[k].m}
-    let best=null;for(const x of A)for(const y of B){const pre=`${x}→${y}·${md}·`;for(const k in L)if(k.startsWith(pre)&&(!best||L[k].at>best.at))best=L[k]}
+    const I=legIdx(L);let best=null;for(const x of A)for(const y of B)for(const k of I.pre.get(`${x}→${y}·${md}·`)||[])if(!best||L[k].at>best.at)best=L[k];
     if(best)return best.m;const ha=(homes()[norm(a)]||{}).id,hb=(homes()[norm(b)]||{}).id;if(!ha&&!hb)return null;
-    for(const k in L){const x=L[k];if(!(x.ai||x.bi)||norm(x.mode)!==md)continue;if((ha?x.ai===ha:norm(x.a)===norm(a))&&(hb?x.bi===hb:norm(x.b)===norm(b))&&(!best||(x.p===pr)-(best.p===pr)>0||(x.p===best.p&&x.at>best.at)))best=x}
+    for(const k of (ha?I.ai.get(ha):I.a.get(norm(a)))||[]){const x=L[k];if(norm(x.mode)!==md)continue;if((ha?x.ai===ha:norm(x.a)===norm(a))&&(hb?x.bi===hb:norm(x.b)===norm(b))&&(!best||(x.p===pr)-(best.p===pr)>0||(x.p===best.p&&x.at>best.at)))best=x}
     return best?best.m:null}
   function legSet(a,b,mode,t,m){const h=H();if(!h||!canEdit())return;dropHomes();const L=Object.assign({},legs());const k=legKey(a,b,mode,t);const ha=(homes()[norm(a)]||{}).id,hb=(homes()[norm(b)]||{}).id;
     if(m==null||m==='')delete L[k];else L[k]={m:Math.max(0,Math.round(+m)),at:Date.now(),a,b,mode,p:per(t||420),...(ha?{ai:ha}:{}),...(hb?{bi:hb}:{})};const r0=h.get('legs');h.put('legs',{t:'legs',ar:'call',w:['call'],d:Object.assign({},r0&&r0.d?JSON.parse(JSON.stringify(r0.d)):{},{m:L})})}

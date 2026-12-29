@@ -1,0 +1,6 @@
+// Travel's saved trip times give the same minutes as the version before (Dec 29). Run it on both, then compare: PORT=8003 OUT=a.json, PORT=8000 OUT=b.json,
+// CLOCK=12 STEPS=./legsame.mjs node jb.mjs out  (SAMPLEJS=… for a film with thousands of trips), then diff a.json b.json
+import fs from 'fs';
+export default async(page,ok)=>{const js=(f,a)=>page.evaluate(f,a);await page.mouse.click(3,3);await page.waitForTimeout(4000);
+const r=await js(()=>{const L=((GroveShell.handle().get('legs')||{}).d||{}).m||{};const G=window.GrovePeople;const names=[...new Set([...Object.values(L).flatMap(x=>[x.a,x.b]),...G.all().map(p=>G.homeName(p)),...G.all().map(p=>G.homeAddr(p.id)),'Nowhere At All'])].filter(Boolean).sort();const modes=[...new Set(Object.values(L).map(x=>x.mode))].sort().concat('Hovercraft');const o=[];const t0=performance.now();
+ for(const a of names)for(const b of names)for(const m of modes)for(const t of [300,600,1020,1380])o.push([a,b,m,t,GroveTravel.legGet(a,b,m,t)].join('|'));return {legs:Object.keys(L).length,o,ms:Math.round(performance.now()-t0)}});fs.writeFileSync(process.env.OUT||'legs.json',r.o.join('\n'));console.log(r.legs+' saved trips, '+r.o.length+' lookups in '+r.ms+' ms');ok('looked up',r.o.length>10)}
