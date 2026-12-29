@@ -129,6 +129,7 @@
     const rk=o=>{if(!o||typeof o!=='object')return o;const out={};for(const k of Object.keys(o).sort((x,y)=>(+x)-(+y))){if(!/^\d+$/.test(k)){out[k]=o[k];continue}const t=mv(k);if(t!=null)out[t]=o[k]}return out};
     SEQ.days=rk(SEQ.days||{});if(SEQ.rev)SEQ.rev=rk(SEQ.rev);if(SEQ.lastO)SEQ.lastO=rk(SEQ.lastO);if(window.eqDayMap)eqDayMap(rk);
     for(const sc in SEQ.base||{}){const v=SEQ.base[sc];if(/^\d+$/.test(String(v))){const t=mv(v);SEQ.base[sc]=t==null?'bone':String(t)}}
+    for(const k in SEQ.bp||{}){const t=mv(SEQ.bp[k]);if(t==null)delete SEQ.bp[k];else SEQ.bp[k]=String(t)}for(const d in SEQ.days)for(const r of SEQ.days[d].rows||[])if(r.mv!=null){const t=mv(r.mv);if(t==null)delete r.mv;else r.mv=t}
     for(const r of SEQ.rules||[])if(r.day!=null&&/^\d+$/.test(String(r.day))){const t=mv(r.day);if(t==null)r.on=false;else r.day=t}
     for(const k in SEQ.acc||{}){SEQ.acc[k]=(SEQ.acc[k]||[]).map(d=>d===0?0:mv(d)).filter(d=>d!=null);if(!SEQ.acc[k].length)delete SEQ.acc[k]}
     for(const k in SEQ.owed||{}){const o=SEQ.owed[k];if(o&&o.d!=null){const t=mv(o.d);if(t==null)delete SEQ.owed[k];else o.d=t}if(o&&o.to!=null&&/^\d+$/.test(String(o.to))){const t=mv(o.to);if(t==null)delete SEQ.owed[k];else o.to=t}}
