@@ -75,6 +75,22 @@ Her yes: "Yes" (Dec 29, 7:12 AM). Her prompt: `design/squeeze-build/PROMPT.md`. 
 **Tested (cloud harness):** hat2 215, hat3 225, hat5 79, hat7 92, keys 47, shared 389 at 1440; hat3 219, hat7 87, shared 311 at 390; hides 97, hat5 79, shared 389 at 1280. Earlier in the build, before small later changes: hat4, hat6 177, the hh12 set, prep, wrapped, view only, two people, a blank production, the private film. New tests: `sqhide.mjs` (what each panel hides, and that nothing moves), `sqkeys.mjs`, `sqstates.mjs`, `sqtour.mjs`. hat3 to hat6 and hh12c find the new elements; checks for what was moved or removed were reworded.
 **Not tested:** Safari, a real iPhone, a press by finger right after typing, her live account.
 
+## THE SCHEDULE STAYS AS BUILT: BUILT AND LIVE (Dec 29, board-v1798573079). NEXT FOR THE SCHEDULE: PHONE DRAGGING, `design/schedule-build/PROMPT-3-PHONE.md`
+Her yes: "Yes" (Dec 29, 11:33 AM). No database rules changed. Closes GS88. **This replaces the Dec 4 decision that the Sequencer changes the Board automatically with a notice.**
+
+**Her answers (Dec 29):** the Schedule takes the Sequencer's changes when she updates a day · Split View shows her Schedule, with marks · until then Call Sheets and Travel follow the Schedule · this first, then phone dragging as its own update.
+
+**How it works (`grove-seqsync.js`):**
+- `due()` lists what the Sequencer has that the Schedule doesn't, worked out from the two as they stand, so a shot moved out and back leaves nothing. Kinds: day, parts, one, order. It never writes.
+- `update(d)` gives one day (with the days its scenes touch) or all of them, as one Undo step. `sync()` no longer moves anything, except the first time a production's shots are ever read.
+- `held(fn)` runs a call sheet or travel plan with the shots in the Schedule's order. A day being shot (Day Tracker started, or shot) keeps the real order. Anything new that prints a day's order for the crew goes through it.
+- `SEQ.bp['14#2']` is the day a split part was last agreed on. A scene row's `mv` is the day the Schedule still has it on. `lastP`, `lastO` and `lastSplit` are still written, so a page left open on an older version moves nothing.
+- Editing the Sequencer needs that tool; updating needs the Schedule. View only sees the list.
+
+**Tested (cloud harness, never her account):** `seqwait` 53 at 1440 and 1280, 49 at 390, on the sample and another film · `seqwho` 31 (view only, one tool only, two people, the version before) · brk 88, drag18 97, flow18 48, slogic 50, g1 56, cslogic 60, sch 49, s10 69, shared 389, schlook 151 (390: 131, blank 38), schp2 129 (390: 127), schp2two 21, parts-e2e 82, live 180, dpr 104, hat4 110. Not tested: a real iPhone, Safari.
+
+**Found, with homes:** GS89, Final Fixes: + Shot, then ✕ on a scene within about a second, joins into one Undo step and Undo leaves it half done (`undoNote` and `joinStep` in `grove-data.js`; same on the version before; q18's "Undo puts it back in place" fails on it). GS90, the phone dragging build: on a phone, a banner dragged to another day and back on the Day Shooting Order fails its check (same on the version before).
+
 ## STAGE C (2) PART 2, THE SCHEDULE'S NEW BEHAVIOR: BUILT AND LIVE (Dec 28, board-v1798511195). THE SCHEDULE IS FINISHED. NEXT: STAGE C (3), THE SQUEEZE, `design/squeeze-build/PROMPT.md`
 Her yes: "Yes" (Dec 28, 6:26 PM). Her prompt: `design/schedule-build/PROMPT-2.md`. No database rules changed. GS82 and GS62 are closed.
 

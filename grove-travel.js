@@ -82,7 +82,8 @@
   function parkOpts(d){if(PKC.d===d&&Date.now()-PKC.at<400)return PKC.L;let L=[];try{L=((GroveCall.spots(d)||{}).Parking||[]).filter(x=>x.name).map(x=>({id:x.today?'map:'+x.id:'loc:'+x.loc,name:x.name,addr:x.addr||''}))}catch(x){}
     const seen=new Set();L=L.filter(x=>seen.has(x.name.toLowerCase())?false:(seen.add(x.name.toLowerCase()),true));PKC={at:Date.now(),d,L};return L}
   function parkOf(d,id){if(!id)return null;const o=parkOpts(d).find(x=>x.id===id);if(o)return o;const op=(GP()?GP().ops():[]).find(x=>x.id===id);return op?{id,name:op.name||op.address||'',addr:op.address||''}:null}
-  function facts(d){return GP()&&GP().asOf?GP().asOf(d,()=>facts_(d)):facts_(d)}
+  function facts(d){return window.GroveSeqSync?GroveSeqSync.held(()=>factsH(d)):factsH(d)}
+  function factsH(d){return GP()&&GP().asOf?GP().asOf(d,()=>facts_(d)):facts_(d)}
   function facts_(d){const E=evalE();const L=E.L[d];const ct=castTimes(E.L)[d]||{};const p=plan(d);
     const seqd=SEQ.days&&SEQ.days[d]&&SEQ.days[d].rows&&SEQ.days[d].rows.length;
     let onset=L?L.call:(DAYS[d]&&DAYS[d].call)||420,wrap=L?L.wrap:onset+600;
@@ -948,7 +949,7 @@
     const R=compute(facts(d));if(R.un.length)return {st:'open',why:(R.un.length===1?'1 person':R.un.length+' people')+' unassigned'};const nh=Object.values(R.P).filter(x=>x&&x.hUn).length;if(nh)return {st:'open',why:(nh===1?'1 person':nh+' people')+' with no way home'};if(R.missing.length)return {st:'open',why:plural(R.missing.length,'time')+' missing'};if(R.late.length)return {st:'open',why:(R.late.length===1?'1 person':R.late.length+' people')+' late'};if(R.broken.length)return {st:'open',why:plural(R.broken.length,'rule')+' not met'};
     const noCar=Object.values(R.P||{}).filter(x=>x&&(x.way==='pickup'||x.way==='meet')&&!x.veh).length;if(noCar)return {st:'open',why:(noCar===1?'1 person':noCar+' people')+' with no vehicle'};return {st:'ready'}}catch(x){return {st:'open',why:'Not started'}}}
   if(window.GroveGo&&GroveGo.view)GroveGo.view('call','travel',()=>({day,view,psel,vsel,phase}),o=>{({day=day,view=view,psel=psel,vsel=vsel,phase=phase}=o)});
-  window.GroveTravel={dayState,canShare,_facts:d=>facts(d),nyuRows,dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit()){const F=facts(day);const o=F.plan;const n=blank();['meet','_md','meetX','crewCall','ccB','loadIn','loadOut','mvm','gear','castRep'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
+  window.GroveTravel={getDay:()=>day,dayState,canShare,_facts:d=>facts(d),nyuRows,dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit()){const F=facts(day);const o=F.plan;const n=blank();['meet','_md','meetX','crewCall','ccB','loadIn','loadOut','mvm','gear','castRep'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
       for(const id in o.ppl){const x=dayOwn(o.ppl[id]);if(Object.keys(x).length)n.ppl[id]=x}if(o.chg)n.chg=o.chg;
       if(n.meet)for(const x of F.people)if(x.kind==='crew'&&x.rep==='meet')n.ppl[x.id]=Object.assign({},n.ppl[x.id]||{},{way:'meet'});save(day,n)}}render()},
     day(k){day=k;psel=null;vsel=null;resetAsk=false;render()},getDay:()=>day,setDay(k){if(k!=null){day=+k;psel=null;vsel=null;resetAsk=false}},view(v){view=v;render()},pickP(id){psel=id;vsel=null;render()},pickV(id){vsel=id;psel=null;render()},

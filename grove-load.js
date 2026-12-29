@@ -63,7 +63,7 @@
     'grove-festlib.js':["GroveFestLib","",""],
     'grove-fest.js':["GroveFest","render",""],
     'grove-festpath.js':["GroveFestPath","","d:click d:change d!:toggle"],
-    'grove-hat.js':["__groveWhy GroveHat","render","d!:click"],
+    'grove-hat.js':["__groveWhy GroveHat","render","d:keydown d:click d!:click"],
     'grove-wbook.js':["GroveWBook","","w:afterprint w!:pointerdown w!:keydown w!:wheel w!:touchmove d:dragstart d:dragover d:drop d:dragend"],
     'grove-scn.js':["GroveScn","render endDrag","d:keydown d:click d:click w:resize"],
     'data/sample-orchard-hours.js':["GroveSample","",""],

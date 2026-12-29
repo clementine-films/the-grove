@@ -3,7 +3,8 @@
    - a shot on the Shot List goes to the day its scene is scheduled on, next to the scene's other shots, in letter order.
      A scene with no shots yet holds its place as a scene row ({t:'BAN',scn}).
    - every Schedule banner comes over (crew call, meal, company move, hold, reset, note, wrap) and follows later changes there.
-   - reordering scenes on a day in the Schedule reorders their shots, as blocks.
+   - reordering scenes on a day in the Schedule reorders their shots, as blocks, while the day's shots are in the Schedule's
+     order. Once they aren't (Arsh Dhillon, Dec 29: the Schedule stays as built until she updates it), the order is left as it is.
    - a scene moved to another day takes its shots along while they are only where the Schedule put them (row.au). Once a
      shot has been moved by hand in the order, the Accept / Deny card in grove-seqsync.js decides instead.
    What is done by hand stays: a moved shot (no row.au), a shot taken off its day (shot.off), a banner or scene row taken
@@ -35,6 +36,8 @@
     if(x.t!=='WRAP'){const w=R.findIndex(r=>r.t==='BAN'&&!r.scn&&kind(r)==='WRAP');if(w>=0&&at>w)at=w}return at}
   const order=L=>L.filter(r=>r.t==='STRIP').map(key);
 
+  // is day R still in the scene order the Schedule last had (so)? A scene in pieces, or in another place, is not
+  function inStep(L,R,so){const K=keys(R,L).filter(k=>k!=null&&so.includes(k)),o=[];for(const k of K)if(o[o.length-1]!==k)o.push(k);return o.join('|')===so.filter(k=>o.includes(k)).join('|')}
   function reorder(L,R,so){const now=order(L);const both=now.filter(k=>so.includes(k));if(both.join('|')===so.filter(k=>now.includes(k)).join('|'))return R;
     const K=keys(R,L);const want=now.filter(k=>K.includes(k));const G={},head=[];let cur=null;
     // a scene's rows with whatever follows them until the next scene; a scene in two pieces comes back together
@@ -57,7 +60,9 @@
     const row=x=>{const c=(carry[String(x.sc)]||[]).find(r=>r.id===x.id);return c||{t:'SHOT',id:x.id,ov:{},tot:null,au:1}};
     for(const d of open){const L=E.L[d].rows;if(!L.some(r=>r.t==='STRIP')&&!SEQ.days[d])continue;const sd=seqDayOf(d);
       // 2 · the Schedule's scene order
-      if(sd.so)sd.rows=reorder(L,sd.rows,sd.so);const R=sd.rows;
+      if(sd.so&&inStep(L,sd.rows,sd.so))sd.rows=reorder(L,sd.rows,sd.so);const R=sd.rows;
+      // a scene moved here by hand before it had shots (GroveSeqSync.moveScene): its first shots come here, not where the Schedule has it
+      for(let i=0;i<R.length;i++){const sc=R[i].scn!=null&&R[i].mv!=null?String(R[i].scn):null;if(sc&&wait[sc]){const rows=wait[sc].map(row);rows.forEach(r=>{delete r.au});R.splice(i,1,...rows);delete wait[sc]}}
       // 3 · banners
       const {B,m,gone}=link(L,R);for(const r of gone)R.splice(R.indexOf(r),1);const nob=(sd.nob||[]).slice(),keep=[];
       for(const b of B){const l=lab(b),n=len(b),p=prev(L,b);let r=m.get(b);
@@ -90,6 +95,21 @@
   // GS39: what day d's order would be with the Schedule's later changes in it, though the Day Tracker has started that day. Nothing is kept
   window.seqFlowDay=function(d,fn){if(!SEQ||SCN)return fn();const K=['days','base','inc','wait'],was={};for(const k of K){was[k]=SEQ[k];if(SEQ[k])SEQ[k]=JSON.parse(JSON.stringify(SEQ[k]))}
     force=+d;try{seqFlow(schedE());return fn()}finally{force=null;for(const k of K)if(was[k]===undefined)delete SEQ[k];else SEQ[k]=was[k]}};
+  /* The shooting orders as the Schedule has them: what Call Sheets and Travel read while the Sequencer's changes wait (Arsh Dhillon,
+     Dec 29). Every shot with its scene, on the scene's day and in its place; the Schedule's banners where the Schedule has them. ds = the
+     days that differ; a day in skip (being shot, or shot) is left alone. Nothing here is kept */
+  window.seqHeld=function(B,ds,skip){const D=JSON.parse(JSON.stringify(SEQ.days)),part={},whole={},first={};
+    for(const d in B)for(const b of B[d])if(b.t==='STRIP'){const sc=String(b.sc),t=[+d,key(b)];if(b.pt){for(const id of b.ids||[])part[id]=t;if(!first[sc])first[sc]=t}else whole[sc]=t}
+    const to=r=>{const sc=r.t==='SHOT'&&SEQ.shots[r.id]?String(SEQ.shots[r.id].sc):null;return sc?part[r.id]||whole[sc]||first[sc]||null:null};const come={},tk=new Map();
+    for(const k in D){if(skip(+k))continue;D[k].rows=(D[k].rows||[]).filter(r=>{if(r.scn!=null&&r.mv!=null){const o=D[r.mv];if(o&&o.nos)o.nos=o.nos.filter(x=>String(x)!==String(r.scn));return false}
+        const t=to(r);if(!t)return true;tk.set(r,t[1]);if(t[0]===+k||skip(t[0]))return true;(come[t[0]]=come[t[0]]||[]).push(r);return false})}
+    for(const d of new Set([...ds,...Object.keys(come).map(Number)])){if(skip(+d)||!B[d])continue;if(!D[d]){if(!come[d])continue;D[d]=JSON.parse(JSON.stringify(seqSeed(+d)))}
+      const L=B[d],R=D[d].rows,{m}=link(L,R),mine=new Map([...m].filter(([b])=>b.t!=='PREP'&&b.t!=='WRAP').map(([b,r])=>[r,b])),G={},head=[],tail=[];let cur=null;
+      for(const r of R){if(mine.has(r))continue;if(r.t==='BAN'&&!r.scn&&kind(r)==='WRAP'){tail.push(r);continue}const k=r.scn!=null?String(r.scn):tk.get(r);if(k!=null)cur=k;(cur==null?head:(G[cur]=G[cur]||[])).push(r)}
+      for(const r of come[d]||[])(G[tk.get(r)]=G[tk.get(r)]||[]).push(r);
+      const out=[...head],done=new Set();for(const b of L){if(b.t==='STRIP'){const k=key(b);if(G[k]&&!done.has(k)){done.add(k);out.push(...G[k])}}else if(mine.has(m.get(b)))out.push(m.get(b))}
+      for(const k in G)if(!done.has(k))out.push(...G[k]);D[d].rows=[...out,...tail]}
+    return D};
   // the Sequencer just changed the Schedule: what it says now is already in the orders
   window.seqFlowSeen=function(){for(const d in SEQ.days){const L=BOARD[d],sd=SEQ.days[d];if(!L||!sd.so)continue;sd.so=order(L);const {m}=link(L.map(b=>b),sd.rows);for(const [b,r] of m)if(r.bt)r.bp=prev(L,b)}};
 
