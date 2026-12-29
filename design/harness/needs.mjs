@@ -12,7 +12,7 @@ export default async (page,ok,shot,errs)=>{
   const G=()=>ev(async()=>{const g=await CFAccount.collection('scriptdesk').doc('g_s_test').get();return g.exists?g.data():{}});
   const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<(ms||9000)){if(await f())return true;await w(400)}return false};
   const SD=async(needs,gone)=>{await ev(([needs,gone])=>{const h=GroveBoard.handle(),fp='t'+Date.now();/* linked by this person, this copy already taken in */if(PROD){PROD.sd={id:'s_test',title:'T',by:CFAccount.user().uid};PROD.sdApplied=fp;saveNow()}h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:fp,id:'s_test',o:{scenes:[],needs,needsGone:gone||[]},up:Date.now()}})},[needs,gone]);await w(2600)};
-  const openEl=async n=>{await ev(()=>go('Producer’s Brief'));await w(700);await ev(()=>GroveHat.tab('el'));await w(400);const id=(await E(n)).id;await ev(id=>{GroveHat._ui().grp['']=1;GroveHat._ui().open=id;GroveHat.ptab&&GroveHat.ptab('decide')},id);await w(700);return id};
+  const openEl=async n=>{await ev(()=>go('Producer’s Brief'));await w(700);await ev(()=>GroveHat.tab('el'));await w(400);const id=(await E(n)).id;await ev(id=>{(GroveHat._ui().go=GroveHat._ui().go||{})['']=1;GroveHat._ui().open=id;GroveHat.ptab&&GroveHat.ptab('decide')},id);await w(700);return id};
   if(process.env.BLANK){await ev(()=>GroveShell.newProduction());await w(1200);await ev(()=>{GroveShell.np('title','Blank Test')});await ev(()=>GroveShell.npCreate());
     await page.waitForFunction(()=>GroveShell.handle()&&GroveShell.handle().doc&&GroveShell.handle().doc.title==='Blank Test'&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await w(3000);
     await ev(()=>GroveShell.tool('hat'));await w(2500);await ev(()=>go('Producer’s Brief'));await w(900);await ok('blank: the Brief opens, no element made',(await R()).el.length===0);
@@ -43,9 +43,9 @@ export default async (page,ok,shot,errs)=>{
 
   // ===== the Brief: dotted chips with Accept / Reject on the set's element
   await ev(()=>GroveShell.tool('hat'));await w(2000);await openEl('Farmhouse – Porch');
-  await ok('two dotted chips, each with Accept and Reject',await ev(()=>{const c=[...document.querySelectorAll('.hb-pan .hb-req.sg')];return c.length===2&&c.every(x=>x.querySelectorAll('button').length===2)&&/wraparound porch · Essential/.test(c[0].textContent)}));
+  await ok('two dotted chips, each with Accept and Reject',await ev(()=>{const c=[...document.querySelectorAll('.hb-pan .hb-rqs')];return c.length===2&&c.every(x=>x.querySelectorAll('button').length===2)&&/wraparound porch · Essential/.test(c[0].textContent)}));
   await shot('needs-brief-offered');
-  await click('.hb-pan .hb-req.sg button:text-is("Accept")');
+  await click('.hb-pan .hb-rqs button:text-is("Accept")');
   await ok('Accept: an Essential requirement tied to the need (same id as the Scouting row)',await E('Farmhouse – Porch').then(x=>x.req.length===1&&x.req[0].id==='sd_n1'&&x.req[0].lv==='E'&&x.req[0].sg==='sd:n1'&&x.req[0].set==='FARMHOUSE – PORCH'&&!x.req[0].ed));
   await ok('the Meets marked before accepting is still there',await rows().then(L=>L.find(f=>f.n==='wraparound porch').v==='m'&&!L.find(f=>f.n==='wraparound porch').off));
   for(const lv of ['P','O','E','P','O','E']){await click('.hb-pan .hb-req:not(.sg) button',0);await ok('the level is hers to change → '+lv,(await E('Farmhouse – Porch')).req[0].lv===lv)}
@@ -60,7 +60,7 @@ export default async (page,ok,shot,errs)=>{
   await ok('Enter keeps the new words on the same requirement',await E('Farmhouse – Porch').then(x=>x.req[0].n==='wraparound porch with a swing'&&x.req[0].id==='sd_n1'&&x.req[0].ed>0));
   await ok('the fit answer is kept through the reword',await rows().then(L=>L.find(f=>f.n==='wraparound porch with a swing').v==='m'));
   await ok('Script Desk is told: the same need id, the new words, its set',await until(()=>G().then(g=>(g.n||[]).length===1&&g.n[0].id==='n1'&&g.n[0].x==='wraparound porch with a swing'&&/^farmhouse – porch$/i.test(g.n[0].set)&&g.n[0].ed>0)));
-  await click('.hb-pan .hb-pen');await page.fill('#hbRqEd','wraparound porch, swing');await click('.hb-pan h4');await w(2600);
+  await click('.hb-pan .hb-pen');await page.fill('#hbRqEd','wraparound porch, swing');await click('.hb-pan .hb-mean');await w(2600);
   await ok('clicking away keeps it too',(await E('Farmhouse – Porch')).req[0].n==='wraparound porch, swing');
   let ed=(await E('Farmhouse – Porch')).req[0].ed;
   // Script Desk has not taken it in yet: its old words must not undo hers
@@ -89,12 +89,12 @@ export default async (page,ok,shot,errs)=>{
   await click('.hb-pan .hb-req:not(.sg) .hb-x',1);await w(2600);
   await ok('second click removes it here',(await E('Farmhouse – Porch')).req.length===2);
   await ok('and tells Script Desk to remove the same need',await until(()=>G().then(g=>(g.nx||[]).includes(typed.sg.slice(3)))));
-  await ok('it is not offered again while Script Desk still lists it',!(await has('.hb-pan .hb-req.sg'))&&(await E('Farmhouse – Porch')).req.length===2);
+  await ok('it is not offered again while Script Desk still lists it',!(await has('.hb-pan .hb-rqs'))&&(await E('Farmhouse – Porch')).req.length===2);
   // reject an offered one (Farm Stand's gravel lot)
-  await openEl('Farm Stand');await ok('Farm Stand carries its own need, dotted',await ev(()=>/gravel lot/.test((document.querySelector('.hb-pan .hb-req.sg')||{}).textContent||'')));
-  await click('.hb-pan .hb-req.sg button:text-is("Reject")');await ok('Reject asks Sure? first (it removes it in Script Desk too)',await has('.hb-pan .hb-req.sg'));
-  await click('.hb-pan .hb-req.sg button.sure');await w(2600);
-  await ok('rejected: gone here, Script Desk told',!(await has('.hb-pan .hb-req.sg'))&&await until(()=>G().then(g=>(g.nx||[]).includes('n3'))));
+  await openEl('Farm Stand');await ok('Farm Stand carries its own need, dotted',await ev(()=>/gravel lot/.test((document.querySelector('.hb-pan .hb-rqs')||{}).textContent||'')));
+  await click('.hb-pan .hb-rqs button:text-is("Reject")');await ok('Reject asks Sure? first (it removes it in Script Desk too)',await has('.hb-pan .hb-rqs'));
+  await click('.hb-pan .hb-rqs button.sure');await w(2600);
+  await ok('rejected: gone here, Script Desk told',!(await has('.hb-pan .hb-rqs'))&&await until(()=>G().then(g=>(g.nx||[]).includes('n3'))));
 
   // ===== removed in Script Desk: gone here
   const N4=[{set:'FARMHOUSE – PORCH',L:[N3[0].L[1]]}];await SD(N4,['n1']);
@@ -102,7 +102,7 @@ export default async (page,ok,shot,errs)=>{
   await ok('the log says where it went',await R().then(o=>o.log.some(l=>/removed/.test(l.t)&&/Script Desk/.test(l.why))));
 
   // ===== deleting the made element: it stays deleted until that set gets a new need
-  await openEl('Farm Stand');await click('.hb-pan .hb-ef button');await click('.hb-pan .hb-ef button');await w(2600);
+  await openEl('Farm Stand');await click('.hb-pan .gq-fdx button');await click('.hb-pan .hb-ask1 button:text-is("Delete")');await w(2600);
   const N5=N4.concat([{set:'FARM STAND',L:[{id:'n3',x:'gravel lot',sc:'5',q:'',ed:0,gEd:0}]}]);await SD(N5);await w(11000);
   await ok('her delete holds (same needs, no element back)',!(await E('Farm Stand')));
   // (n3 was rejected here; a new need n8 arrives on the set)
@@ -113,7 +113,7 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>{const h=GroveBoard.handle();const r=h.get('phb');const d=JSON.parse(JSON.stringify(r.d));d.el.push({id:'e_orch',n:'The orchard',home:'LOCATIONS',tier:'Protect',imp:5,lk:'Orchard',srv:{sc:['1','2','9','13'],day:[],el:[]},req:[{id:'o1',n:'Rows and a hilltop',lv:'E'}],pb:{k:''},cw:'',at:Date.now()});h.put('phb',Object.assign({},r,{d}))});await w(900);
   await SD(N6.concat([{set:'ORCHARD – HILLTOP',L:[{id:'n9',x:'clear view east',sc:'13',q:'',ed:0,gEd:0}]}]));
   await ok('the hilltop’s need is offered on the orchard element; no second element',await R().then(o=>!o.el.some(x=>x.src==='set:ORCHARD – HILLTOP'))&&await ev(()=>GroveHat.rec().el.length===3));
-  await openEl('The orchard');if(process.env.DBG)console.log('   PAN',await ev(()=>(document.querySelector('.hb-pan')||{textContent:'none'}).textContent.slice(0,600)));await ok('dotted on The Orchard',await ev(()=>[...document.querySelectorAll('.hb-pan .hb-req.sg')].some(c=>/clear view east · Essential/.test(c.textContent))));
+  await openEl('The orchard');if(process.env.DBG)console.log('   PAN',await ev(()=>(document.querySelector('.hb-pan')||{textContent:'none'}).textContent.slice(0,600)));await ok('dotted on The Orchard',await ev(()=>[...document.querySelectorAll('.hb-pan .hb-rqs')].some(c=>/clear view east · Essential/.test(c.textContent))));
   await ok('a requirement already typed on that element is shared with Script Desk too',await E('The orchard').then(x=>/^sd:g/.test(x.req[0].sg))&&await until(()=>G().then(g=>(g.n||[]).some(t=>t.x==='Rows and a hilltop'))));
   await shot('needs-brief-orchard');
 

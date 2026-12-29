@@ -139,15 +139,15 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
   const fut=await ev(()=>{const d=new Date();d.setDate(d.getDate()+20);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`});
   for(let r=1;r<3;r++){await tap(inp('Script'));await inp('Script').fill(r===1?fut:'2027-01-15');await inp('Script').press('Tab');await w(1000);
    const L=await ev(()=>GroveTL.locks().script);ok('67 Script lock lives on the Timeline '+r,!!L&&L.d===(r===1?fut:'2027-01-15'),JSON.stringify(L));
-   ok('67 the strip reads it '+r,/checks again/.test(await strip.textContent()))}
+   ok('67 the strip reads it '+r,await ev(()=>[...document.querySelectorAll('.hb-lks label')].some(x=>/Checks again/.test(x.title))))}
   ok('67 the Brief keeps no copy',await ev(()=>!((GroveHat.rec().locks||{}).script)));
   await tool('tl');await w(1500);ok('67 the Timeline shows Script lock',await ev(()=>GroveTL.items().some(x=>x.m&&x.m.lk==='script'&&x.d==='2027-01-15')));await shot('67-timeline');
   await brief();
   await tap(inp('Location'));await inp('Location').fill(fut);await inp('Location').press('Tab');await w(1000);
   const LL=await ev(()=>GroveTL.locks().loc);
   if(BL)ok('67 blank: Location lock planned, not done',!!LL&&!LL.done&&LL.d===fut,JSON.stringify(LL));
-  else{ok('67 every set locked: the Location lock is done',!!LL&&LL.done&&(LL.d===today||!LL.sc),JSON.stringify(LL));ok('67 the strip shows it locked',await page.locator('.hb-lks .lk-done',{hasText:'Location lock'}).count()===1)}
-  await reload();await brief();ok('67 after a refresh: the strip is the same',BL?/checks again/.test(await strip.textContent()):await page.locator('.hb-lks .lk-done',{hasText:'Location lock'}).count()===1);
+  else{ok('67 every set locked: the Location lock is done',!!LL&&LL.done&&(LL.d===today||!LL.sc),JSON.stringify(LL));ok('67 the strip shows it locked',await page.locator('.hb-lks .lk-done',{hasText:'Location Lock'}).count()===1)}
+  await reload();await brief();ok('67 after a refresh: the strip is the same',BL?await ev(()=>[...document.querySelectorAll('.hb-lks label')].some(x=>/Checks again/.test(x.title))):await page.locator('.hb-lks .lk-done',{hasText:'Location Lock'}).count()===1);
   // clearing the script date takes the milestone away
   await tap(inp('Script'));await inp('Script').fill('');await inp('Script').press('Tab');await w(1000);ok('67 cleared: no Script lock',await ev(()=>!GroveTL.locks().script))}
  ok('no page errors',!errs.length);

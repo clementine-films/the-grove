@@ -88,7 +88,7 @@ export default async (page,ok,shot,errs)=>{
   await pick('.hb-own select[aria-label="Try it on"]','12');await click('.hb-own button:text-is("Save")');ok('Save keeps it as hers, for later productions',await ev(()=>(GroveData.getPersonal('_hat').own||[]).some(x=>x.n==='Move it to the stairwell'&&x.blk.length===3&&x.blk[0].v==='cand:scand~s2@Stairwell')));
   ok('it is in the kind list as yours',await ev(()=>[...document.querySelectorAll('#hbChK option')].some(x=>/Move it to the stairwell · yours/i.test(x.textContent))));
   // leave the tab and the tool, refresh
-  await click('.hb-tabs button:has-text("Elements")');await click('.hb-tabs button:has-text("Scenes")');ok('tab left and re-entered',await has(pan));
+  if(page.viewportSize().width<=700){await ev(()=>GroveHat.tab('el'));await w(600);await ev(()=>GroveHat.tab('sc'));await w(600)}else{await click('.hb-tabs button:has-text("Elements")');await click('.hb-tabs button:has-text("Scenes")');}ok('tab left and re-entered',await has(pan));
   await ev(()=>GroveShell.tool('sched'));await w(1300);await ev(()=>GroveShell.tool('hat','Producer’s Brief'));await w(1800);ok('tool left and re-entered',await has('.hb-tabs'));
   await ev(()=>{GroveHat.sc(null);GroveHat.sc('4')});await w(700);await pick('#hbChK','inside');ok('after coming back the recipe still opens (Bring it inside: a place and INT)',await ev(()=>document.querySelectorAll('.hb-own.use .hb-blk').length===2));
   await pick('#hbChK','');ok('picking nothing closes it',!(await has('.hb-own.use')));
