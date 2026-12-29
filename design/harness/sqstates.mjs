@@ -1,5 +1,5 @@
 // The Squeeze in prep, on a shoot day and after wrap; someone who can only look; someone without the Producer Hat; two people at once.
-// STEPS=./states3.mjs node jb.mjs out   (W=390 HH=844 for a phone)
+// STEPS=./sqstates.mjs node jb.mjs out   (W=390 HH=844 for a phone)
 import {fixture} from './fx4.mjs';
 export default async(page,ok,shot,errs)=>{const W=page.viewportSize().width,phone=W<=700;await fixture(page);await page.evaluate(()=>render());const w=ms=>page.waitForTimeout(ms);
 const C=async(p,s)=>{const l=p.locator(s).first();await l.scrollIntoViewIfNeeded({timeout:15000});await l.click({timeout:15000});await p.waitForTimeout(500)};const has=(p,s)=>p.locator(s).count().then(n=>n>0);
