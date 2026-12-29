@@ -66,7 +66,10 @@
     if(write)for(const sc in SEQ.base)if(!P[sc]){delete SEQ.base[sc];delete SEQ.inc[sc];delete SEQ.wait[sc]}
     // a part of a split scene dragged to another day on the Schedule waits here like any other day move
     const R=runs();const live=new Set();
-    for(const d in BOARD)for(const r of BOARD[d]){if(r.t!=='STRIP'||!r.pt)continue;const sc=String(r.sc);const u=(R[sc]||[]).find(u=>u.pt===r.pt);if(!u||u.d===String(d))continue;
+    for(const d in BOARD)for(const r of BOARD[d]){if(r.t!=='STRIP'||!r.pt)continue;const sc=String(r.sc);let u=(R[sc]||[]).find(u=>u.pt===r.pt);
+      // a part split on the Schedule whose shots are still in another day's order (Split Scene, grove-lightfix.js)
+      if(r.jn){const I=new Set(r.ids||[]);const at=[...new Set(Object.keys(SEQ.days).filter(x=>(SEQ.days[x].rows||[]).some(q=>q.t==='SHOT'&&I.has(q.id))))];u=at.length===1&&BOARD[at[0]]&&DAYS[at[0]]?{d:at[0],ids:(r.ids||[]).filter(id=>SEQ.days[at[0]].rows.some(q=>q.id===id))}:null}
+      if(!u||u.d===String(d))continue;
       const key=ukey(sc,r.pt);live.add(key);if(write&&!SEQ.inc[key])SEQ.inc[key]=who(key);
       out.push({sc:key,lab:`Sc ${ptLab(sc,r.pt)}`,scene:sc,part:{sc,pt:r.pt,ids:u.ids.slice()},from:u.d,to:String(d),n:u.ids.length,wait:!!SEQ.wait[key],w:SEQ.inc[key]||{}})}
     if(write)for(const k in SEQ.inc)if(k.includes('#')&&!live.has(k)){delete SEQ.inc[k];delete SEQ.wait[k]}
@@ -153,6 +156,10 @@
     for(const sc of new Set([...was,...Object.keys(R).filter(sc=>R[sc].length>1)])){if(!S[sc])continue;const U=R[sc]||[];
       // parts joined in Script Desk that sat on two days stay on both until their shots are put in a shooting order
       if(U.length<2&&Object.keys(BOARD).some(d=>BOARD[d].some(r=>r.jn&&r.t==='STRIP'&&String(r.sc)===sc)))continue;
+      // the strips are already the runs: only the numbering is brought up to date, and every strip stays where it is
+      if(U.length>1){const P=[];for(const d in BOARD)for(const r of BOARD[d])if(r.t==='STRIP'&&String(r.sc)===sc)P.push([String(d),r]);const key=a=>(a||[]).slice().sort().join(',');const M=U.map(u=>P.find(([d,r])=>d===u.d&&key(r.ids)===key(u.ids)));if(P.length===U.length&&M.every(Boolean)&&new Set(M).size===U.length){U.forEach((u,i)=>{const r=M[i][1];r.pt=u.pt;r.n=U.length;r.ids=u.ids.slice();delete r.jn});SEQ.base[sc]=U[0].d;touched.push(...U.map(u=>u.d));continue}
+        // some parts still wait on their shots: nothing is put back together under them
+        if(P.some(([,r])=>r.jn)&&P.length!==U.length)continue}
       const keep={};for(const d in BOARD)for(const r of BOARD[d])if(r.t==='STRIP'&&String(r.sc)===sc&&r.pt&&r.e8!=null)keep[(r.ids||[]).join(',')]=r.e8;
       const firstDay=(()=>{for(const d of Object.keys(BOARD).map(Number).sort((a,b)=>a-b))if(BOARD[d].some(r=>r.t==='STRIP'&&String(r.sc)===sc))return String(d);return null})();
       for(const d in BOARD)BOARD[d]=BOARD[d].filter(r=>!(r.t==='STRIP'&&String(r.sc)===sc));BONE=BONE.filter(x=>String(x)!==sc);

@@ -58,7 +58,7 @@
     const scCell=Object.keys(by).sort(scCmp).map(sc=>`<div class="lpsc">Sc ${esc(sc)}</div>${by[sc].map(x=>`<span class="lpsh">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}`).join('')+
       `<div style="margin-top:6px"><button type="button" class="add" onclick="lpPick('${L}')">+ Scenes or shots</button></div>`;
     const lidCell=`<div data-cm="light:${esc(L)}"><div class="lpidw"><button type="button" class="lid${k.nat?' nat':''}${lpSel===L?' sel':''}" title="Open Light ID ${esc(L)} · double-click for natural light" onclick="lpOpen('${L}')" ondblclick="lpNat('${L}')">${esc(L)}${k.img&&GroveImg.has(k.img)?'<i class="lidim" aria-hidden="true"></i>':''}</button>
-      <div style="margin-top:6px"><button type="button" class="tn${k.turn?' on':''}" aria-pressed="${k.turn?'true':'false'}" aria-label="Turnaround" onclick="lpTurn('${L}')">${TURNSVG(26)}</button></div></div></div>`;
+      <div style="margin-top:6px"><button type="button" class="tn${k.turn?' on':''}" aria-pressed="${k.turn?'true':'false'}" aria-label="Turnaround" onclick="lpTurn('${L}')">${TURNSVG(26)}</button><button type="button" class="tn lpn${k.nat?' on':''}" aria-pressed="${k.nat?'true':'false'}" aria-label="Natural Light" title="Natural Light" onclick="lpNat('${L}')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.800 1.800M17.200 17.200L19 19M19 5l-1.800 1.800M6.800 17.200L5 19"/></svg></button></div></div></div>`;
     const tr=(r,i)=>`<td>${cell(L,i,'role')}</td><td>${cell(L,i,'fix')}</td><td>${cell(L,i,'grip')}</td><td>${cell(L,i,'gel')}</td>
       <td>${cell(L,i,'dim','Dimmer / CCT')}</td><td>${cell(L,i,'mount','Mounting & Location')}</td>
       <td class="lpend">${pwrCell(L,i)}${onPlan(L,r)?'':`<b class="cx row" title="Remove row" onclick="lpRowDel('${L}',${i})">✕</b>`}</td>`;
@@ -66,7 +66,7 @@
     if(rows.length)h+=tr(rows[0],0)+'</tr>'+rows.slice(1).map((r,i)=>`<tr>${tr(r,i+1)}</tr>`).join('')+`<tr><td colspan="7"><button type="button" class="add" onclick="lpRowAdd('${L}')">+ Row</button></td></tr>`;
     else h+=`<td colspan="7"><button type="button" class="add" onclick="lpRowAdd('${L}')">+ Row</button></td></tr>`;
     h+=`<tr class="foot"><td colspan="9"><div class="lpfoot"><b>Notes</b><input class="lpnote" aria-label="Notes for Light ID ${esc(L)}" value="${esc(k.note||'')}" onchange="SEQ.key['${L}'].note=this.value;render()">
-      <button type="button" class="lpdup" onclick="lpDup('${L}')">Duplicate</button><button type="button" class="lpdel" onclick="if(this.dataset.ok){lpDel('${L}')}else{this.dataset.ok=1;this.textContent='Confirm: delete Light ID ${esc(L)}'}">Delete Light ID</button></div></td></tr></tbody>`;
+      <div class="lpimg">${upSlot('lid',L)}</div><button type="button" class="lpdup" onclick="lpDup('${L}')">Duplicate</button><button type="button" class="lpdel" onclick="if(this.dataset.ok){lpDel('${L}')}else{this.dataset.ok=1;this.textContent='Confirm: delete Light ID ${esc(L)}'}">Delete Light ID</button></div></td></tr></tbody>`;
     return h}
   // shots of a scene that has Light IDs but not on one yet; closing it (✕) lets those shots work the no-lighting way
   function waiting(){const out={};const byScene={};for(const x of seqShots())(byScene[x.sc]=byScene[x.sc]||[]).push(x);
@@ -108,15 +108,9 @@
   function idPanel(L){const k=SEQ.key[L];if(!k)return '';const mine=shotsOf(L);const by={};mine.forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));
     const pw=power().flatMap(s=>s.lines.filter(l=>l.L===L).map(l=>({s,l})));
     return `<div class="lpp"><div class="phd"><h2>Light ID ${esc(L)}</h2><div>${mine.length} shot${mine.length===1?'':'s'}${k.nat?' · natural light':''}${k.turn?' · turnaround':''}</div></div>
-    <div class="sec"><label class="lpsw"><input type="checkbox" ${k.nat?'checked':''} onchange="lpNat('${L}')"><span class="tg" aria-hidden="true"></span> Natural light</label>
-      <label class="lpsw"><input type="checkbox" ${k.turn?'checked':''} onchange="lpTurn('${L}')"><span class="tg" aria-hidden="true"></span> Turnaround (180°)</label></div>
-    <div class="sec"><h3>Image</h3>${upSlot('lid',L)}</div>
-    <div class="sec"><h3>Scenes And Shots</h3>${Object.keys(by).sort(scCmp).map(sc=>`<div class="lpsc">Sc ${esc(sc)}</div>${by[sc].map(x=>`<span class="lpsh">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}`).join('')||'<div class="why">No shots yet.</div>'}
-      <div style="margin-top:8px"><button type="button" class="add" onclick="lpPick('${L}')">+ Scenes or shots</button></div></div>
-    <div class="sec"><h3>Notes</h3><textarea rows="3" style="width:100%" aria-label="Notes for Light ID ${esc(L)}" onchange="SEQ.key['${L}'].note=this.value;render()">${esc(k.note||'')}</textarea></div>
-    ${pw.length?`<div class="sec"><h3>Power</h3>${pw.map(({s,l})=>`<div class="lppnl"><b class="pc${l.pct>100?' over':''}">${l.pct}%</b> of ${esc(s.p.name)} · ${fmtW(l.w)}</div>`).join('')}</div>`:''}</div>`}
+    ${pw.length?'':'<div class="sec"><h3>Power</h3><div>No Power Source Yet</div></div>'}${pw.length?`<div class="sec"><h3>Power</h3>${pw.map(({s,l})=>`<div class="lppnl"><b class="pc${l.pct>100?' over':''}">${l.pct}%</b> of ${esc(s.p.name)} · ${fmtW(l.w)}</div>`).join('')}</div>`:''}</div>`}
   const _rr=render;render=function(){_rr();if(typeof PROD==='undefined'||!PROD||page!=='Lighting Plan')return;
-    if(lpSel&&!SEQ.key[lpSel])lpSel=null;const pp=document.getElementById('pp');
+    if(window.GroveImg)GroveImg.fill(document.getElementById('main'));if(lpSel&&!SEQ.key[lpSel])lpSel=null;const pp=document.getElementById('pp');
     if(lpSel){panel.classList.add('open');pp.innerHTML=`<div class="pclose" onclick="lpSel=null;render()">✕</div>`+idPanel(lpSel);if(window.GroveImg)GroveImg.fill(pp)}};
   // a Light ID brought onto the screen, the cursor in its first field
   function show(L){const c=document.querySelector(`table.lp [data-cm="light:${CSS.escape(String(L))}"]`),tb=c&&c.closest('tbody');if(!tb)return;tb.scrollIntoView({block:'nearest'});const f=tb.querySelector('.gcbi');if(f&&!matchMedia('(pointer:coarse)').matches)f.focus({preventScroll:true})}

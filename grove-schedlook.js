@@ -9,7 +9,7 @@
   const el=(t,c,h)=>{const x=document.createElement(t);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x};
   const on=()=>{try{return typeof PROD!=='undefined'&&!!PROD&&GroveBoard.tool()==='sched'}catch(x){return false}};
   const board=()=>on()&&page==='Schedule'&&schTab==='Board';
-  const can=()=>{try{const h=GroveBoard.handle();return !h||h.canEdit('sched')}catch(x){return true}};
+  const can=()=>{try{const h=GroveBoard.handle();return !h||h.canEdit(['sched'])}catch(x){return false}};
   const days=()=>Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
   const small=/^(a|an|and|or|of|the|by|to|in|on|for|from|with|at|as)$/i;
   const tc=t=>String(t).replace(/[^\s/(·]+/g,(w,i)=>i&&small.test(w)?w.toLowerCase():/^[A-Z0-9&]{2,}$/.test(w)&&w.length<4?w:w[0].toUpperCase()+w.slice(1));
@@ -40,9 +40,10 @@
   function bar(l,fails){return `<span class="sk-hbar">${l.rows.map((r,i)=>{if(r.t==='DAY'||r.t==='END')return '';const a=px(r.start),w=px(r.end)-a;if(w<=0)return '';
       if(r.t!=='STRIP')return `<span class="b" style="left:${a}%;width:${w}%" title="${e(low(r.t))}, ${dura(r.end-r.start)}">${w>(phone()?5.5:2.2)?ico(r.t,17):''}</span>`;const s=S[r.sc];
       return `<button type="button" class="${fails[r.sc]?'bad':''}" data-sc="${e(r.sc)}" style="left:${a}%;width:${w}%;background:${stripColor(s)};color:${stripFg(s)}" aria-label="Scene ${e(ptLab(r.sc,r.pt))}, ${clock(r.start)} to ${clock(r.end)}">${e(String(ptLab(r.sc,r.pt)).split(' ')[0])}</button>`}).join('')}<span class="lim" style="left:${px(l.call+P.maxDay*60)}%"></span></span><span class="sk-hrs">${[360,540,720,900,1080,1260,1440].filter(t=>t<T1-30).map(t=>`<span style="left:${px(t)}%">${clock(t).replace(':00','')}</span>`).join('')}</span>`}
+  const asShot=d=>{try{return !!(window.GroveLive&&GroveLive.asShot&&GroveLive.asShot(d))}catch(x){return false}};
   function dayHead(d,l,fails){const D=DAYS[d]||{},R=l.rows.filter(r=>r.t==='STRIP'),n=nSc(R),sh=shut(d),sn=daySun(d),over=l.wrap-l.call>P.maxDay*60,set=D.sunManual?D.sunset:sn&&sn.set;
     return `<button type="button" class="sk-tw" aria-expanded="${!sh}" aria-label="${sh?'Open':'Fold'} Day ${d}">${sh?'▸':'▾'}</button><span class="t">Day ${d}</span>
-     <span class="sk-who"><span class="dt">${e(D.date||'')}</span>${D.iso===isoNow()?'<span class="sk-today">Today</span>':''}<span class="sk-sub">${n} scene${n===1?'':'s'} · ${phone()?pages(R.reduce((a,r)=>a+pgE8(r),0))+' pgs':pgs(R.reduce((a,r)=>a+pgE8(r),0))}</span></span>
+     <span class="sk-who"><span class="dt">${e(D.date||'')}</span>${D.iso===isoNow()?'<span class="sk-today">Today</span>':''}${asShot(d)?'<span class="sk-shot">Shot</span>':''}<span class="sk-sub">${n} scene${n===1?'':'s'} · ${phone()?pages(R.reduce((a,r)=>a+pgE8(r),0))+' pgs':pgs(R.reduce((a,r)=>a+pgE8(r),0))}</span></span>
      <span class="sk-sun">${sn&&sn.rise!=null?`<span title="Sunrise">${sunI(1)} ${clock(sn.rise)}</span>`:''}${set!=null&&(D.iso||D.sunManual)?`<span title="Sunset">${sunI(0)} ${clock(set)}</span>`:''}</span>
      <span class="sk-mid">${sh?bar(l,fails):''}</span>
      <span class="sk-fg"><span class="m"><span class="k">Crew Call</span><b>${clock(l.call)}</b></span><span class="m${over?' over':''}"><span class="k">Wrap</span><b>${clock(l.wrap)}</b></span></span>`}
@@ -58,10 +59,14 @@
      if(phone()){bdAvail=0;for(const tr of root.querySelectorAll('.dayblock table.bd tr.strip'))if(!tr.closest('.lyscope'))phoneRow(tr);return}
      L=L||curLy();return _al(root,Object.assign({},L,{cols:L.cols.map(c=>c.k==='sc'&&c.w&&c.w<64?Object.assign({},c,{w:64}):c)}))}}
   // beside a panel the columns pair as the mock draws them: the location under the synopsis, BG under Cast, Adjust under Setups
-  Object.assign(BDMIN,{hd:34,sc:54,dn:72,adj:62,es:62});BDPAIR.splice(0,BDPAIR.length,['en','st'],['ie','dn'],['loc','syn'],['adj','es'],['bg','cast']);
+  Object.assign(BDMIN,{hd:34,sc:54,dn:72,adj:68,es:68});BDPAIR.splice(0,BDPAIR.length,['en','st'],['ie','dn'],['loc','syn'],['adj','es'],['bg','cast']);
   function adjIn(tr){const b=tr.querySelector('button.adjb');if(!b)return;const sc=tr.dataset.sc,i=el('input','cb sk-adj');i.value=S[sc].adj?fmtAdj(S[sc].adj):'';i.placeholder='—';i.setAttribute('aria-label','Adjust, scene '+sc);i.dataset.adj=sc;b.replaceWith(i)}
   // typed on the strip as in its panel: 0:15 or +15 adds, −15 takes away, ×1.2 scales, blank clears
   function adjSet(sc,v){v=String(v).trim().replace(/[−–]/g,'-').replace(/^[×*]/,'x');if(v&&!/^[+\-x]/i.test(v))v='+'+v;if(v&&!parseAdj(v).ok){toast('Type a time to add, like 15 or 0:15, or −15 to take away');render();return}S[sc].adj=v;render()}
+  const TWS='<svg width="17" height="12" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="5" r="3"/><circle cx="16" cy="5" r="3"/><path d="M2 15c0-4 2.500-5.500 6-5.500 1.600 0 3 .4 4 1.200 1-.8 2.400-1.200 4-1.200 3.500 0 6 1.500 6 5.500"/></svg>';
+  // a scene the newest draft changed: an asterisk in its revision color (Arsh, Dec 28)
+  const chTx=c=>`Changed in ${/draft|rev/i.test(c.name)||!c.name?c.name||'the Newest Draft':c.name+' Draft'}${c.at?', '+new Date(c.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}`;
+  function chMk(sc){let c=null;try{c=GroveSides.changed(sc)}catch(x){}return c?`<span class="sk-ast" style="color:${c.c}" title="${e(chTx(c))}" role="img" aria-label="${e(chTx(c))}">*</span>`:''}
   function dress(){const E=window._E;if(!E)return;const fails={};for(const r of E.res)if(r.st==='FAIL'&&r.sc)fails[r.sc]=1;
     T1=Math.max(1140,...Object.values(E.L).map(l=>l.wrap+20));const W=(()=>{try{return GroveSeqSync.waits()}catch(x){return {}}})();
     for(const db of boards()){const tr=db.querySelector('tr.dh[data-day]'),d=+tr.dataset.day,l=E.L[d],h=tr.querySelector('.dhin');if(!l||!h||h.classList.contains('sk-band'))continue;
@@ -69,6 +74,8 @@
     const root=main;for(const t of root.querySelectorAll('.dayblock tr.ch th[data-c]'))if(COLN[t.dataset.c]&&!t.querySelector('.bd2'))t.textContent=COLN[t.dataset.c];
     for(const th of root.querySelectorAll('.dayblock tr.ch th'))if(/^Set & synopsis/.test(th.textContent)&&th.firstChild&&th.firstChild.nodeType===3)th.firstChild.textContent='Set & Synopsis';
     for(const tr of root.querySelectorAll('.dayblock tr.strip')){const sc=tr.dataset.sc,s=S[sc];if(!s||tr.closest('.lyscope'))continue;if(can())adjIn(tr);
+      {const t=twins(sc);if(t.length&&!tr.querySelector('.sk-tw2')){const q=est(sc),n=(q.used.takes2||0)+(q.used.change||0),c=tr.querySelector('.set');if(c)c.insertAdjacentHTML('afterend',`<span class="sk-tw2">${TWS}Twin Scene · +${dura(n)}</span>`)}}
+      {const h=chMk(sc),c=tr.querySelector('.scn');if(h&&c&&!c.querySelector('.sk-ast'))c.insertAdjacentHTML('beforeend',h)}
       if(W[sc]||(window.GroveSeqSync&&tr.querySelector('.gsq-not')))tr.classList.add('sk-wait');
       if(/^INT/.test(s.ie)&&s.dn==='NIGHT'&&!tr.querySelector('.sk-moon')){const r=(E.L[tr.dataset.d]||{rows:[]}).rows[+tr.dataset.i],n=daySun(+tr.dataset.d);if(r&&n&&n.rise!=null&&n.set!=null&&r.start<n.set&&r.end>n.rise){const c=tr.querySelector(phone()?'.sk-meta span:nth-child(2)':'[data-c=dn]')||tr.querySelector('.bd2-ie')||tr.querySelector('.set');if(c)c.insertAdjacentHTML('beforeend',' '+moon)}}}
     for(const b of root.querySelectorAll('.dayblock tr.ban .btag')){if(b.previousElementSibling&&b.previousElementSibling.matches('.sk-gi')||b.closest('.lyscope'))continue;b.insertAdjacentHTML('beforebegin',ico(b.textContent.trim()))}
@@ -80,7 +87,7 @@
   // the row of tools over the Board, in the mock's order
   function bar2(E){const bb=document.querySelector('#main>.boardbar:not(.brk)')||document.querySelector('#main .boardbar:not(.brk)');if(!bb||bb.querySelector('.sk-sp'))return;bb.hidden=false;
     const F=el('button','btn sk-fold',days().every(shut)?'Open All Days':'Fold All Days');F.type='button';F.onclick=foldAll;bb.append(F);
-    const L=[...new Set(E.res.filter(r=>r.st==='FAIL'&&r.k==='light'&&r.sc).map(r=>String(r.sc)))];if(L.length){const b=el('button','btn sk-red',`<span class="gz-tag r">${L.length}</span>Outside ${L.length===1?'Its':'Their'} Light`);b.type='button';b.onclick=()=>{const Y=GroveSched.light;if(Y&&Y.on()){const i=L.indexOf(String(Y.at()));if(selSc!=null)pick(L[(i+1)%L.length]);else Y.show(L[(i+1)%L.length]);return}const i=L.indexOf(String(selSc));sdTab='Rules';pick(L[(i+1)%L.length]);seeRow(selSc)};bb.append(b)}
+    const L=[...new Set(E.res.filter(r=>r.st==='FAIL'&&(r.k==='light'||r.rule&&r.rule.type==='Scene between')&&r.sc).map(r=>String(r.sc)))];if(L.length){const b=el('button','btn sk-red',`<span class="gz-tag r">${L.length}</span>Outside ${L.length===1?'Its':'Their'} Light`);b.type='button';b.onclick=()=>{const Y=GroveSched.light;if(Y&&Y.on()){const i=L.indexOf(String(Y.at()));if(selSc!=null)pick(L[(i+1)%L.length]);else Y.show(L[(i+1)%L.length]);return}const i=L.indexOf(String(selSc));sdTab='Rules';pick(L[(i+1)%L.length]);seeRow(selSc)};bb.append(b)}
     const Q=(()=>{try{return Object.keys(GroveSeqSync.waits()).filter(k=>!k.includes('#')&&dayOf(BOARD,k))}catch(x){return []}})();if(Q.length){const b=el('button','btn sk-wq',`<span class="gz-tag k">${Q.length}</span>Waiting on the Sequencer`);b.type='button';b.onclick=()=>{const i=Q.indexOf(String(selSc));pick(Q[(i+1)%Q.length]);seeRow(selSc)};bb.append(b)}
     bb.append(el('span','sk-sp'));const z=document.querySelector('#main .bzoom'),ly=document.querySelector('#main .lysel'),x=document.querySelector('#main .schx');
     if(z)bb.append(z);if(ly){const s=ly.querySelector('select'),ed=ly.querySelector('.lnk');if(s&&ed){s.insertAdjacentHTML('beforeend','<option value="edit">Edit Layouts</option>');s.setAttribute('aria-label','Layout');s.onchange=()=>{if(s.value==='edit'){lyEd=P.layout;go('Layouts');return}P.layout=+s.value;render()};ed.remove()}bb.append(ly)}
@@ -118,14 +125,15 @@
   function phd(pp,big,line,sub,own){const h=pp.querySelector('.phd');if(!h)return null;const x=h.querySelector('.x');h.classList.add('sk-ph');h.classList.toggle('ic',/sk-gi/.test(big));const h2=h.querySelector('h2');h2.innerHTML=big;const mid=el('div','sk-tx',(line||'')+(sub?`<div>${sub}</div>`:''));
     const n=el('span','sk-nv');if(own!==0)n.innerHTML=nav.replace(/^<span[^>]*>|<\/span>$/g,'');n.append(x);for(const b of n.querySelectorAll('[data-st]'))b.onclick=()=>step(+b.dataset.st);x.setAttribute('aria-label','Close');h.replaceChildren(h2,mid,n);return h}
   function scenePanel(pp){const sc=selSc,s=S[sc],old=pp.querySelector('.phd'),slug=old.querySelector('.slug').innerHTML,when=old.lastElementChild.textContent.replace(' – ',' to '),d=dayOf(BOARD,sc);
-    phd(pp,`<span class="sk-sr">Scene </span>${s.pt?e(ptLab(sc)):e(sc)}`,`<div class="slug">${slug}</div>`,e(when));
+    phd(pp,`<span class="sk-sr">Scene </span>${s.pt?e(ptLab(sc)):e(sc)}`,`<div class="slug">${slug}</div>`,e(when)+(c=>c?`<br>${chMk(sc)} ${e(chTx(c))}`:'')((()=>{try{return GroveSides.changed(sc)}catch(x){return null}})()));
     const mv=[...pp.children].find(x=>x.querySelector('#mtD'));if(mv){mv.className='sk-mv';mv.removeAttribute('style');const D=mv.querySelector('#mtD'),un=[...mv.querySelectorAll('.btn')].find(b=>/Unschedule/.test(b.textContent));if(!d)D.insertAdjacentHTML('afterbegin','<option value="" selected>Choose</option>');
       D.setAttribute('aria-label','Move to day');for(const o of D.options)if(DAYS[o.value]&&DAYS[o.value].iso)o.textContent=`Day ${o.value} · ${fmtShort(DAYS[o.value].iso)}`;D.onchange=()=>{if(D.value)moveTo(sc,+D.value,'last')};const sw=el('span','gz-sw');for(const [t,p] of [['Start','first'],['End','last']]){const b=el('button','',t);b.type='button';b.dataset.me=p;b.onclick=()=>{if(D.value)moveTo(sc,+D.value,p)};sw.append(b)}mv.replaceChildren(el('b','','Move To'),D,sw,...(un?[un]:[]))}
     const tabs=pp.querySelector('.shtabs'),body=pp.querySelector('.pbody'),F=pp.querySelector('.g3'),fs=F&&F.closest('.sec'),hs=pp.querySelector('.hdsec'),sf=$('sfSec');if(!tabs||!body||!fs)return;
     const cut=pp.querySelector('.cutsec');(mv||old).after(tabs);if(cut)tabs.after(cut);tabs.classList.add('sk-tabs');{const b=[...tabs.children].find(x=>x.textContent==='Elements');if(b)b.textContent='Breakdown'}
     {const n=(window._E&&_E.res||[]).filter(r=>r.st==='FAIL'&&(r.rule?ruleOnScene(r.rule,sc):r.sc==sc)).length,b=[...tabs.children].find(x=>x.textContent==='Rules');if(n&&b)b.insertAdjacentHTML('beforeend',` <span class="gz-bdg">${n}</span>`)}
     const wait=(()=>{try{return GroveSeqSync.waits()[sc]}catch(x){return null}})();if(wait)tabs.before(el('div','sk-wtp',`<b>Waiting on the Sequencer</b>Day ${e(wait.f)} everywhere else until it is accepted`));
-    const tab=curTab(sc);if(tab==='Rules'&&board()&&GroveSched.light&&(window._E.res||[]).some(r=>r.st==='FAIL'&&r.k==='light'&&r.sc==sc)){const b=el('button','btn','Open in Light');b.type='button';b.style.marginTop='12px';b.onclick=()=>GroveSched.light.open(sc);body.append(b)}if(tab!=='Breakdown'){fs.hidden=true;if(sf)sf.hidden=true;return}
+    const sps=board()&&window.GroveFix?GroveFix.panel(sc):null;if(sps)(pp.querySelector(".sk-mv")||old).after(sps);
+    const tab=curTab(sc);if(tab==='Rules'&&board()&&GroveSched.light&&(window._E.res||[]).some(r=>r.st==='FAIL'&&(r.k==='light'||r.rule&&r.rule.type==='Scene between')&&r.sc==sc)){const b=el('button','btn','Open in Light');b.type='button';b.style.marginTop='12px';b.onclick=()=>GroveSched.light.open(sc);body.append(b)}if(tab!=='Breakdown'){fs.hidden=true;if(sf)sf.hidden=true;return}
     const B=[...body.children].filter(x=>x.classList.contains('shsec')),has=t=>B.find(x=>x.querySelector('h3')&&x.querySelector('h3').textContent.trim().toLowerCase().startsWith(t)),set=has('set and'),cast=has('cast'),dep=has('departments'),nyu=B.find(x=>[...x.querySelectorAll(':scope>.f>label')].some(l=>l.textContent.trim()==='Setting')),more=B.find(x=>x.classList.contains('hz-sp'));
     const qs=more&&[...more.children].find(x=>x.matches('details')&&/^Questions/.test(x.querySelector('summary').textContent.trim()));for(const x of [set,cast,dep])if(x&&x.querySelector('h3'))x.querySelector('h3').remove();
     const ti=nyu?[...nyu.querySelectorAll('textarea')].filter(t=>t.value.trim()).length:0,sp=sf?sf.querySelectorAll('.ssp-r,.ssp-i,[data-ssp]').length:0,sfT=sf&&sf.querySelector('h3');if(sfT)sfT.remove();if(sf){sf.classList.remove('sec')}
@@ -146,7 +154,7 @@
     for(const o of pp.querySelectorAll('select option'))if(/^[A-Z]+$/.test(o.textContent)){o.value=o.textContent;o.textContent=low(o.textContent)}
     const h=pp.querySelector('.sec h3');if(h&&h.textContent==='Banner')h.remove();for(const b of pp.querySelectorAll('.btn'))if(b.textContent==='Delete banner')b.textContent='Delete Banner';const i=[...pp.querySelectorAll('input')].find(x=>/setBanner/.test(x.getAttribute('onchange')||''));if(i)i.value=dura(r.dur);const y=[...pp.querySelectorAll('.why')].find(x=>/^Default for/.test(x.textContent.trim()));if(y)y.firstChild.textContent=`Usually ${dura(P.rows[b.t]||0)}. `}
   {const _rp=renderPanel;renderPanel=function(E){_rp(E);if(!on())return;const pp=$('pp');if(!pp||!pp.firstChild)return;try{panels(pp)}catch(x){console.error('schedule panel',x)}}}
-  function panels(pp){pp.classList.add('sk-pp');label(pp,WORDS);for(const h of pp.querySelectorAll('.sec h3,.sugbx>b,label')){if(h.querySelector('input,select,textarea')||h.closest('.cv-pk,.castsel')||h.textContent.length>48)continue;for(const n of h.childNodes)if(n.nodeType===3&&n.textContent.trim())n.textContent=n.textContent.replace(/\S.*\S|\S/s,tc)}if(page==='Schedule'){if(selB)banPan(pp);else if(selDay)dayPan(pp);else if(selSc!=null&&S[selSc])scenePanel(pp);else if(castKeyOpen)castPan(pp)}}
+  function panels(pp){pp.classList.add('sk-pp');label(pp,WORDS);for(const h of pp.querySelectorAll('.sec h3,.sugbx>b,label')){if(h.querySelector('input,select,textarea')||h.closest('.cv-pk,.castsel,.sk-lfu')||h.textContent.length>48)continue;for(const n of h.childNodes)if(n.nodeType===3&&n.textContent.trim())n.textContent=n.textContent.replace(/\S.*\S|\S/s,tc)}if(page==='Schedule'){if(selB)banPan(pp);else if(selDay)dayPan(pp);else if(selSc!=null&&S[selSc])scenePanel(pp);else if(castKeyOpen)castPan(pp)}}
   // the cast at a glance: who works which day, by kind of role, one row per person
   function castPan(pp){const L=window._E.L,ct=castTimes(L),K=days(),h=pp.querySelector('.phd');h.removeAttribute('style');phd(pp,'Cast','','',0);const G={};for(const k of castKs()){const c=CAST[k];let g='';try{g=GrovePeople.kindOf?GrovePeople.kindOf(k):''}catch(x){}g=g||c.grp||c.kind||'';(G[g]=G[g]||[]).push(k)}
     const row=k=>`<button type="button" class="sk-ck" data-ck="${k}"><b class="n">${castNo(k)}</b><span class="w"><b>${e(CAST[k].ch)}</b>${e(actorOf(k))}</span><span class="d">${K.map(d=>`<i class="${ct[d]&&ct[d][k]?'y':''}" title="Day ${d}">${d}</i>`).join('')}</span></button>`;
@@ -160,5 +168,5 @@
   // an open panel is marked on the page, so the styles need not look for it
   const wp=()=>{const p=$('panel');if(!p)return;const f=()=>document.body.classList.toggle('skp',p.classList.contains('open'));new MutationObserver(f).observe(p,{attributes:true,attributeFilter:['class']});f()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wp);else wp();
   MQ.addEventListener('change',()=>{if(on())render()});
-  window.GroveSched={shut,fold,foldAll,open:d=>{if(shut(d))setF({[d]:0})},page:(k,f)=>{PAGES_[k]=f},see:seeRow,ico,el,e,tc,low,dura,phone,can,days,step,sec,pgs,SUN};
+  window.GroveSched={chMk,shut,fold,foldAll,open:d=>{if(shut(d))setF({[d]:0})},page:(k,f)=>{PAGES_[k]=f},see:seeRow,ico,el,e,tc,low,dura,phone,can,days,step,sec,pgs,SUN};
 })();
