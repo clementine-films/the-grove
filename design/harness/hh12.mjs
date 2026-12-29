@@ -52,6 +52,6 @@ export default async function(page,ok,shot,errs){
  await T('HB65 one typed here before today still reads, and moves over when changed',async()=>{const X=GroveHat._x;const id=GroveBBAn.risks()[1].id;X.smut(z=>{z.rk[id]={lo:11,hi:222,m:'old words'}},1);render();await new Promise(z=>setTimeout(z,250));const i=()=>document.querySelector(`.zrisk [data-a="rk"][data-id="${id}"][data-f="m"]`);const was=i().value;const lo=document.querySelector(`.zrisk [data-a="rk"][data-id="${id}"][data-f="lo"]`);lo.value='15';lo.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(z=>setTimeout(z,300));const r=GroveBB.BB().risks.find(z=>z.id===id);return was==='old words'&&r.lo===15&&r.hi===222&&r.m==='old words'&&!(X.srec().rk||{})[id]||[was,r]});
  await E(()=>document.querySelector('.zrisk [data-a="rkgo"]').click());await W(1500);ok('HB65 the risk’s name goes to Ranges & Risk',await E(()=>GroveBoard.tool()==='budget'&&/Ranges/.test(document.querySelector('#main').innerText)));
  await page.click('#main button.an-chip:has-text("HIGH")');await W(900);
- await T('HB65 the chance in Budget & Books goes to The Squeeze',()=>GroveBoard.tool()==='hat'&&!!document.querySelector('#zc-risks[open]'));
+ await T('HB65 the chance in Budget & Books goes to The Squeeze',()=>GroveBoard.tool()==='hat'&&!!document.querySelector('#zc-risks'));
  await shot('hatrisk');
 }

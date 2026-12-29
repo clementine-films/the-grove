@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## MOCK 4, HUB, STAGE PAGES, SINCE YOU WERE HERE AND PRODUCTION TIMELINE: APPROVED by Arsh Dhillon (Dec 27, 2:07 PM, "Approved"). Entry 4 under POLISH STAGE PLAN. NOT BUILT (Stage C).
-**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → **Stage C (3) The Squeeze, `design/squeeze-build/PROMPT.md`**. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
+**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → **Stage C (3) The Squeeze, Part 1 done and live, Parts 2 and 3 next, `design/squeeze-build/PROMPT.md`**. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
 **STORYBOARD: NO MOCK (Arsh Dhillon, Dec 27, 2026).** What it does was settled on Dec 11 (mock and answers) and is live, so don't reopen it. Stage C restyles it from the live tool and the approved screens, with Sequencer With Frames, and adds rec 55 (the Shot List's folding scene header) and rec 61 (Move Up and Move Down in a panel's menu). She sees laptop and phone screenshots before it merges.
 **WRAP, CREDITS, RIGHTS & CHAIN OF TITLE, DELIVERY CHECKLIST AND FESTIVAL PLAN: NO MOCK (Arsh Dhillon, Dec 27, 2026: skip 7A and 7B).** All five are agreed and live, Festival Path and Festival Sheets included, so don't reopen them. Stage C restyles them from the live tools and the approved screens. **MOCK 6, POST SCHEDULE, IS THE LAST ONE.** For the Stage C build of these tools:
 - Draw two new layouts and get her yes before building them: Submissions as a status board with bands and a side panel (rec 129), and the Wrap Book reading as its contents page (rec 110).
@@ -16,6 +16,42 @@ The report names each failure and its home. Before starting, a build looks up it
 - Also in the restyle: Paperwork's In ZIP column (rec 127), the Drafted tag (rec 126), and the Targets · Rule Sheets · Awards switch.
 - The Plan Timeline stays in Festival Plan, restyled as Mock 6 draws it (rec 130, her answer Dec 27: keep both). The Road to Screen shows festival deadlines only.
 - She sees laptop and phone screenshots before anything merges.
+
+## STAGE C (3) PART 1, THE SQUEEZE'S LOOK, PHONE INCLUDED: BUILT AND LIVE (Dec 29, board-v1798557195). NEXT: PART 2, THE PRODUCER'S BRIEF, same prompt
+Her yes: "Yes" (Dec 29, 7:12 AM). Her prompt: `design/squeeze-build/PROMPT.md`. No database rules changed, no new record.
+
+**Her answers (Dec 28), for all three parts:**
+- Five options or more: three to a row (two at 1280); the decision scrolls, not the page.
+- Over the cap (Part 3): Apply in Scenarios opens with the picked lines already lowered, and Apply changes the budget. The contingency part has no line, so it is Mark as Done.
+- Reopen when things were edited since (Part 3): take back only what's untouched, leave later edits, list what was left alone.
+- Decisions saved before Part 3: plain Decided, no mark, not back in Today, not counted. Reopen on one takes back the notes it can find in the Brief, never schedule or budget changes (they weren't recorded).
+- The Squeeze Report (Part 3): a decided, not applied decision is listed under Today in the report's own format, with "Decided, Not Applied" and the picked option where Recommended prints.
+
+**New file:** `grove-squeeze.css` (prefix `gq-`, everything under `.gq`), in index.html and SHELL. Class names starting with `z` on the page carry no style there: they are how tests and keys find things.
+
+**USE THESE:**
+- `band(d)` (grove-hat.js): the band by calendar day. Today is today or passed, Next 48 Hours the next day and the day after, This Week the four after, Later the rest and anything with no date. `qBand(q)` is the same for a Quick Fix; one with no date sits in This Week.
+- `dT(d)`, `oT(d,o)`, `gT(t)`: a decision's title and detail, an option's title, and Title Case for The Grove's own words. What someone typed stays as typed.
+- `ownT(w)`, `hatN()`: who decides, by full name.
+- `u.p.d` is the open panel's stack: `dec`, `el`, `rsv`. On a laptop a decision is always open; on a phone null is the list.
+- `gridFit()`: Status shows words when there is room and marks when there isn't, so every column stays in view with a panel open.
+
+**Fixed here, found while testing:**
+- G then D, S or L did nothing, live too, and nor did any other G key that names a tab: `goTab` looked for a tab called "tab". The letter after G now comes before a tool's own letter, so G then S is Status and S alone is Snooze.
+- Typing a scene's minutes in Scenarios raised an error in the Schedule's own listener (`grove-schedlook.js`). It leaves Scenarios alone now.
+- Free Contingency changed the first time Status was opened: a risk's hold was only written then. Decide writes it too.
+- GS61 now covers Producer Hat (`grove-keep.js`).
+
+**Differs from the mock:** on a phone the Status tabs wrap, so none slides off the edge.
+
+**Moved:** Snooze from the card to the open decision · backup gaps and the floor's reasons into the reserves · every day's length bar from Full Page to Schedule Slack. **Removed:** the 7-day chart, and the ✕ on the open decision on a laptop.
+
+**LEFT, EACH WITH A HOME:**
+- **GS85, Final Fixes After All Builds:** `GroveShell.tool()` (shell.js) doesn't ask `canSee`. Someone without a tool gets no button for it, but the page still opens, read-only, if something else calls it. Check the tool's guard and what the rules let that person read.
+- **GS86, Stage C, Production Slate:** `hh12old`'s HB31 line (the Slate's calendar) fails since Dec 28. It fails the same way on the version before this one.
+
+**Tested (cloud harness):** hat2 215, hat3 225, hat5 79, hat7 92, keys 47, shared 389 at 1440; hat3 219, hat7 87, shared 311 at 390; hides 97, hat5 79, shared 389 at 1280. Earlier in the build, before small later changes: hat4, hat6 177, the hh12 set, prep, wrapped, view only, two people, a blank production, the private film. New tests: `sqhide.mjs` (what each panel hides, and that nothing moves), `sqkeys.mjs`, `sqstates.mjs`, `sqtour.mjs`. hat3 to hat6 and hh12c find the new elements; checks for what was moved or removed were reworded.
+**Not tested:** Safari, a real iPhone, a press by finger right after typing, her live account.
 
 ## STAGE C (2) PART 2, THE SCHEDULE'S NEW BEHAVIOR: BUILT AND LIVE (Dec 28, board-v1798511195). THE SCHEDULE IS FINISHED. NEXT: STAGE C (3), THE SQUEEZE, `design/squeeze-build/PROMPT.md`
 Her yes: "Yes" (Dec 28, 6:26 PM). Her prompt: `design/schedule-build/PROMPT-2.md`. No database rules changed. GS82 and GS62 are closed.

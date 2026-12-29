@@ -103,8 +103,10 @@
   let hov=null;document.addEventListener('mousemove',ev=>{if(typeof dg==='undefined'||!dg||!board())return;const h=ev.target.closest&&(document.elementFromPoint(ev.clientX,ev.clientY)||ev.target).closest('tr.dh[data-day]'),d=h&&+h.dataset.day;
     if(!d||!shut(d)){clearTimeout(hov&&hov.t);hov=null;return}if(hov&&hov.d===d)return;clearTimeout(hov&&hov.t);hov={d,t:setTimeout(()=>{hov=null;if(!dg)return;setF({[d]:0});const db=h.closest('.dayblock');db.classList.remove('sk-shut');const m=h.querySelector('.sk-mid'),t=h.querySelector('.sk-tw');if(m)m.innerHTML='';if(t)t.textContent='▾'},450)}});
   document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('.sk-tw,.sk-hbar button');if(!t)return;ev.stopPropagation();ev.preventDefault();if(t.matches('.sk-tw'))fold(+t.closest('tr').dataset.day);else{pick(t.dataset.sc);seeRow(t.dataset.sc)}},true);
-  document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.adj)adjSet(t.dataset.adj,t.value)});
-  for(const n of ['click','mousedown'])document.addEventListener(n,ev=>{if(ev.target.dataset&&ev.target.dataset.adj)ev.stopPropagation()},true);
+  // a scene's estimate typed on the Board; Scenarios (#gScn) has a field of its own by the same name, and may have redrawn it by now
+  const inScn=ev=>ev.composedPath().some(n=>n.id==='gScn');
+  document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.adj&&!inScn(ev))adjSet(t.dataset.adj,t.value)});
+  for(const n of ['click','mousedown'])document.addEventListener(n,ev=>{if(ev.target.dataset&&ev.target.dataset.adj&&!inScn(ev))ev.stopPropagation()},true);
 
   // ---- the views of the Schedule page as a second picker on a phone, under the Page picker
   function views(){const s=$('side');if(!s)return;const V=[...document.querySelectorAll('#main>.schtabs>button')].map(b=>b.firstChild?b.firstChild.textContent.trim():'');

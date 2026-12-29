@@ -33,14 +33,15 @@
       sc.focus();sc.select&&sc.select();return true}]]);
 
   // ---------- K34 Producer Hat, an open decision: A B C pick an option, ⌘Return decides, S snoozes
-  const decId=()=>{const a=document.activeElement;const own=a&&a.closest&&a.closest('[data-id]');if(own&&vis(own))return own.dataset.id;
-    const sel=q('.zdc.sel')[0];if(sel)return sel.dataset.id;const go=q('[data-a="go"][data-id]')[0];return go?go.dataset.id:null};
+  // the decision open beside the bands, whatever was clicked last; in Tonight's Calls, the card the cursor is in
+  const decId=()=>{const a=document.activeElement;const own=a&&a.closest&&a.closest('[data-id]');const has=id=>q('[data-a="opt"][data-id],[data-a="go"][data-id]').some(b=>b.dataset.id===id);
+    if(own&&vis(own)&&has(own.dataset.id))return own.dataset.id;const one=q('[data-a="opt"][data-id],[data-a="go"][data-id]')[0];return one?one.dataset.id:null};
   const inDec=(a,id)=>q(`[data-a="${a}"][data-id="${CSS.escape(id)}"]`);
   K.add('hat',[
     ['A · B · C','Pick that option on the open decision',(ev,t)=>{if(t||!plain(ev)||ev.shiftKey||!/^[a-f]$/i.test(ev.key))return false;const id=decId();if(!id)return false;
       const o=inDec('opt',id).find(b=>b.dataset.l===ev.key.toUpperCase());return click(o)}],
     ['⌘Return','Decide',(ev,t)=>{if(!(ev.metaKey||ev.ctrlKey)||ev.key!=='Enter'||ev.shiftKey)return false;const id=decId();if(!id)return false;return click(inDec('go',id)[0])}],
-    ['S','Snooze',(ev,t)=>{if(t||!letter(ev,'s'))return false;const id=decId();if(!id)return false;return click(inDec('sz',id)[0]||inDec('snzgo',id)[0])}]]);
+    ['S','Snooze',(ev,t)=>{if(t||!letter(ev,'s'))return false;const id=decId();if(!id)return false;return click(inDec('psz',id)[0])}]]);
 
   // ---------- K35 Casting (People › Casting): Y M N on the open candidate, F S T set Choice first, second, third
   const clp=()=>q('.clp')[0];
