@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## MOCK 4, HUB, STAGE PAGES, SINCE YOU WERE HERE AND PRODUCTION TIMELINE: APPROVED by Arsh Dhillon (Dec 27, 2:07 PM, "Approved"). Entry 4 under POLISH STAGE PLAN. NOT BUILT (Stage C).
-**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule: Part 1 done and live, **Part 2, `design/schedule-build/PROMPT-2.md`**. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
+**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → **Stage C (3) The Squeeze, `design/squeeze-build/PROMPT.md`**. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
 **STORYBOARD: NO MOCK (Arsh Dhillon, Dec 27, 2026).** What it does was settled on Dec 11 (mock and answers) and is live, so don't reopen it. Stage C restyles it from the live tool and the approved screens, with Sequencer With Frames, and adds rec 55 (the Shot List's folding scene header) and rec 61 (Move Up and Move Down in a panel's menu). She sees laptop and phone screenshots before it merges.
 **WRAP, CREDITS, RIGHTS & CHAIN OF TITLE, DELIVERY CHECKLIST AND FESTIVAL PLAN: NO MOCK (Arsh Dhillon, Dec 27, 2026: skip 7A and 7B).** All five are agreed and live, Festival Path and Festival Sheets included, so don't reopen them. Stage C restyles them from the live tools and the approved screens. **MOCK 6, POST SCHEDULE, IS THE LAST ONE.** For the Stage C build of these tools:
 - Draw two new layouts and get her yes before building them: Submissions as a status board with bands and a side panel (rec 129), and the Wrap Book reading as its contents page (rec 110).
@@ -17,12 +17,51 @@ The report names each failure and its home. Before starting, a build looks up it
 - The Plan Timeline stays in Festival Plan, restyled as Mock 6 draws it (rec 130, her answer Dec 27: keep both). The Road to Screen shows festival deadlines only.
 - She sees laptop and phone screenshots before anything merges.
 
-## STAGE C (2) PART 1, THE SCHEDULE'S LOOK AND EVERY PAGE ON A PHONE: BUILT AND LIVE (Dec 28, board-v1798499939). NEXT: PART 2, `design/schedule-build/PROMPT-2.md`
+## STAGE C (2) PART 2, THE SCHEDULE'S NEW BEHAVIOR: BUILT AND LIVE (Dec 28, board-v1798511195). THE SCHEDULE IS FINISHED. NEXT: STAGE C (3), THE SQUEEZE, `design/squeeze-build/PROMPT.md`
+Her yes: "Yes" (Dec 28, 6:26 PM). Her prompt: `design/schedule-build/PROMPT-2.md`. No database rules changed. GS82 and GS62 are closed.
+
+**Her answers (Dec 28):**
+- Morning, Afternoon and Late Afternoon missed: amber in daylight (no rule row), red after dark. Dec 21 stays: of the others, only Sunrise and Sunset warn.
+- Running over its light: 1 minute, as it was live. The mock had 15.
+- CONTINUOUS (Same, Later, Moments Later) takes the light of the scene it continues, as its strip color does.
+- A changed scene's mark is an asterisk in the revision's color (SP5).
+- A Light ID's home is the Lighting Plan's table; its panel keeps only Power (SP108, SP110).
+- Scene fields stay in all three places (SP101, closed).
+- Split Scene is offered for any scene, on the Board and in Light. The second shot is named 7C pt 2. A shot's pt is always the part it shoots in. Splitting a part again renumbers, until a part is sent or shot, and never for Script Desk's parts.
+
+**What else differs between the mock and live, kept as live:** Evening and Night are still checked · a crew call before 5:00 AM is a tag, not a block · real sun times, not the mock's stand-ins.
+
+**New file:** `grove-lightfix.js` (light fixes, Split Scene, Join). Loaded in index.html after grove-schedlight.js.
+
+**USE THESE:**
+- `GroveFix.shot(d)`: a day that has been shot (As Shot, its date has passed, or today with the Day Tracker started). Ask it before offering any move.
+- `GroveFix.judge`, `test`, `plans`: a changed Board run through the live rules, saying only what gets worse.
+- `GroveSun.need`, `needs`, `half`, `litDn`, `status`, `typedRule`: the windows, which half a scene is in (Morning or Evening), and the light it asks for. `windows(d,name)` takes a D/N in capitals or a rule's name.
+- `halfMk` (index.html) draws the Morning or Evening mark: Board, Light, Rules & Validation, the Sequencer's Checks, and the Stripboard and Scene Breakdown prints.
+- `GroveSides.changed(sc)`: a scene's latest revision, for the asterisk. `GroveSched.chMk` draws it.
+- `canEdit` takes a LIST: `h.canEdit(['sched'])`. A word throws.
+
+**RECORDS (no new ones, new fields only):** a Board part can carry `lb` (the number it shows), `la` and `lz` (its first and last script line) and `jn:1` (its shots aren't in a shooting order yet); a shot can carry `po` (the shot it came from) · a "Scene between" rule may have only `val` or only `to` · `P.twinMin` (30 when unset) · `s.ov.takes2`, `s.ov.change`.
+
+**Moved:** a Light ID's image and Natural Light button, into the Lighting Plan's table · a part's "pt 1", under its scene number. **Removed:** "Write the action…" in Day Shooting Order. **New:** Ways to Fix It · Split Scene and Join the Parts · Light From and Light Until · Another Place · the blackout bar · twin scenes and Setup's Character Change, Twin Scenes · trades, day order and back under 12 hours in Suggestions · renaming a category asks about its tags · a Shot tag on a day that has been shot.
+
+**Tested (cloud harness):** `schp2` 1440 129, 1280 129, 390 127, the film the same way; blank; view only 30 and 30; `schp2two` 21 (two people at once, then the version before reads it); saved before 52; `schlook` 151, 151, 131; all 8 printed reports identical to the version before on the sample. The older tests match their before counts. **Not tested:** Safari, a real iPhone, dragging with a finger, the real place search (stood in for), the live site itself.
+
+**Corrected:** `lt26` checked the old Dusk, Dawn and CONTINUOUS rules; it now checks her Dec 28 answers.
+
+**Found and fixed here:**
+- **GS83:** a view-only person saw editing buttons on the Schedule. Came in with Part 1: `canEdit('sched')`, a word where a list goes, threw, and the fallback was yes.
+- **GS84:** Producer Hat never judged light: it asked `windows()` for 'DUSK' and only 'Dusk' was known. Its scores can change from this build on.
+- Elements, Cast and Locations listed scenes unsorted · Adjust was clipped at 1280 beside a panel.
+
+**Left, with its home:** the ledger row "Day Shooting Order: no daylight Light column" was in no part's list. Home: Stage C, Sequencer With Frames; check first whether that column is still there.
+
+## STAGE C (2) PART 1, THE SCHEDULE'S LOOK AND EVERY PAGE ON A PHONE: BUILT AND LIVE (Dec 28, board-v1798499939). PART 2 IS LIVE TOO, ABOVE
 Her yes: "Yes" (Dec 28, 3:14 PM), for Part 1 only. Her prompt: `design/schedule-build/PROMPT.md`. Drawing only, with GS61 and the crew pace answer; no records or database rules changed.
 
 **Her answers (Dec 28):** on a phone the strip's extra line goes above the set, not below · phone tabs are a second picker · crew pace is changed only in the day's panel, Setup keeps the production pace, paces already typed are kept · Another Place stays, as a quick look that shows that place's light times and changes nothing (built in Part 2).
 
-**GS82, LIGHT WINDOWS: LIVE DOES NOT MATCH THE APPROVED MOCK. NOT BUILT, FIRST IN PART 2.** The mock (approved Dec 20, again Dec 27; `wins()` in design/schedule-look/app.js) gives Dusk, Sunset, Dawn and Sunrise a morning and an evening window, like Magic Hour. 2.6 (Dec 21, `need()` in grove-sun.js) gave them one each, and Part 1's Light view draws from `need()`, so Part 1 missed it. She asked about it on Dec 28 and answered: both windows pass, with a mark for which one the scene is using.
+**GS82, LIGHT WINDOWS: DONE IN PART 2, ABOVE. As it was found:** The mock (approved Dec 20, again Dec 27; `wins()` in design/schedule-look/app.js) gives Dusk, Sunset, Dawn and Sunrise a morning and an evening window, like Magic Hour. 2.6 (Dec 21, `need()` in grove-sun.js) gave them one each, and Part 1's Light view draws from `need()`, so Part 1 missed it. She asked about it on Dec 28 and answered: both windows pass, with a mark for which one the scene is using.
 - Also narrower in the mock: Morning is sunrise to 11:00 AM; Afternoon is 12:00 PM to 44 min before sunset; Late Afternoon is 135 to 14 min before sunset. Live, all three run sunrise to sunset.
 - The mock's minutes around sunrise and sunset are stand-ins. Use the real sun times, mirrored: Dusk's morning is civil dawn to sunrise, Dawn's evening is sunset to civil dusk, Sunset's morning is Sunrise's window, Sunrise's evening is Sunset's.
 - Her Dec 21 answers stay: outside its light, only Sunrise and Sunset warn, everything else fails; Evening and Night keep their checks. "Day wraps by Dusk" stays the evening.
