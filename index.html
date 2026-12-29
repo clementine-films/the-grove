@@ -1906,8 +1906,10 @@ const colName=k=>String((COLS.find(c=>c[0]===k)||[,,k])[2]||'Drag handle').repla
 const BDMIN={hd:24,sc:42,ie:38,dn:70,syn:200,loc:86,pg:44,cast:42,bg:32,es:52,blk:76,adj:52,dur:58,st:68,en:68};
 const BDPAIR=[['en','st'],['ie','dn'],['bg','cast'],['loc','syn'],['adj','es']];
 let bdAvail=0;
+// the Board on the page: in the Schedule, and beside its scenario in Producer Hat
+const bdLive=()=>schTab==='Board'&&(page==='Schedule'||(page==='Scenarios'&&innerWidth>700&&!!document.querySelector('#main .sv-sched .dayblock')));
 function bdRoom(){const m=document.getElementById('main');if(!m||innerWidth<=700||!m.clientWidth)return 0;const c=getComputedStyle(m);return Math.floor((m.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-2)/(parseFloat(m.style.getPropertyValue('--bz')||c.getPropertyValue('--bz'))||1))}
-function bdTight(root,L){const av=bdAvail=bdRoom();if(!av||!(page==='Schedule'&&schTab==='Board'))return L;const on=k=>L.cols.some(c=>c.k===k&&(c.on||LOCKC.includes(k)));const wide=c=>c.w||(c.k==='syn'?260:90);
+function bdTight(root,L){const av=bdAvail=bdRoom();if(!av||!bdLive())return L;const on=k=>L.cols.some(c=>c.k===k&&(c.on||LOCKC.includes(k)));const wide=c=>c.w||(c.k==='syn'?260:90);
  const live=()=>L.cols.filter(c=>on(c.k)&&!off.has(c.k));const off=new Set();if(live().reduce((a,c)=>a+wide(c),0)+4<=av)return L;
  const need=()=>live().reduce((a,c)=>a+Math.min(BDMIN[c.k]||60,wide(c)),0)+4;const pairs=[];
  for(const [a,b] of BDPAIR){if(need()<=av)break;if(!on(a)||!on(b))continue;off.add(a);pairs.push([a,b])}
@@ -1918,7 +1920,7 @@ function bdTight(root,L){const av=bdAvail=bdRoom();if(!av||!(page==='Schedule'&&
  return {name:L.name,castNames:L.castNames,cols:L.cols.map(c=>({...c,on:c.on&&!off.has(c.k),w:c.k==='syn'?null:Math.round(Math.min(BDMIN[c.k]||60,wide(c))+Math.max(0,wide(c)-(BDMIN[c.k]||60))*f)}))}}
 function applyLayout(root,L){L=bdTight(root,L||curLy());const idx=Object.fromEntries(COLS.map((c,i)=>[c[0],i]));const order=L.cols.filter(c=>c.on||LOCKC.includes(c.k)).map(c=>idx[c.k]);const W=Object.fromEntries(L.cols.map(c=>[idx[c.k],c.w]));
  const full=COLS.every((c,i)=>order[i]===i)&&order.length===COLS.length&&L.cols.every(c=>(c.w||null)===(COLS[idx[c.k]][1]||null));if(full)return;
- const tot=order.reduce((a,i)=>a+(W[i]||(COLS[i][0]==='syn'?(L.cols.some(c=>c.k==='syn')&&bdAvail&&root===main&&page==='Schedule'?BDMIN.syn:260):90)),0)+4;root.querySelectorAll('table.bd').forEach(t=>{t.style.width=`max(100%,${tot}px)`;const pb=t.closest('.dayblock,.bonebox');if(pb)pb.style.minWidth=tot+2+'px';const cg=t.querySelector('colgroup');if(cg)cg.innerHTML=order.map(i=>W[i]?`<col style="width:${W[i]}px">`:'<col>').join('');
+ const tot=order.reduce((a,i)=>a+(W[i]||(COLS[i][0]==='syn'?(L.cols.some(c=>c.k==='syn')&&bdAvail&&root===main&&bdLive()?BDMIN.syn:260):90)),0)+4;root.querySelectorAll('table.bd').forEach(t=>{t.style.width=`max(100%,${tot}px)`;const pb=t.closest('.dayblock,.bonebox');if(pb)pb.style.minWidth=tot+2+'px';const cg=t.querySelector('colgroup');if(cg)cg.innerHTML=order.map(i=>W[i]?`<col style="width:${W[i]}px">`:'<col>').join('');
   const EST=['es','esh','blk'];const isE=i=>EST.includes(COLS[i][0]);
   t.querySelectorAll('tr.gh').forEach(tr=>{const runs=[];let k=0;while(k<order.length){const e=isE(order[k]);let j=k;while(j<order.length&&isE(order[j])===e)j++;runs.push([e,j-k]);k=j}
    if(!runs.some(r=>r[0]&&r[1]>1)){t.classList.add('nogh');tr.remove();return}tr.innerHTML=runs.map(([e,n])=>e?`<th colspan="${n}" class="grp">Estimate</th>`:`<th colspan="${n}"></th>`).join('');tr.dataset.done=1});

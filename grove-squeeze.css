@@ -446,6 +446,11 @@
 .gq .gq-nap .gq-cd::before{background:repeating-linear-gradient(135deg,#e0a100 0 4px,#fff 4px 8px)}
 .gq .gq-nab{display:flex;flex-wrap:wrap;gap:6px;padding:7px 12px 11px 54px}
 .gq .gq-nab .gq-btn{white-space:normal;max-width:100%}
+.gq .gq-frc{flex-basis:100%;font-size:12.5px}.gq .gq-dcd .gq-frc{color:#fff}.gq .gq-dcd .gq-frc b{font:700 12.5px Lato,sans-serif;min-width:0}
+.gq .gq-lft{position:relative;padding-right:40px}.gq .gq-lft ul{margin:3px 0 0;padding-left:18px}.gq .gq-lft .gq-x{position:absolute;right:8px;top:7px;border:1px solid #111;background:#fff;width:24px;height:24px;font-weight:700;padding:0;display:grid;place-items:center}
+.gq .gq-wcol>.gq-bnd>.gq-lft{margin:0;border-top:1px solid var(--rule)}
+.zllf{margin-top:6px}.zllf ul{margin:3px 0 0;padding-left:18px}
+.zaw .zaw-na{display:inline-block;margin-left:8px;border:1px solid currentColor;padding:0 6px;font-size:12px}
 /* ---- the page fits the window on a laptop: bands, the open decision and Status scroll on their own */
 @media screen and (min-width:701px){
 .wrap.gq-on>#main{display:flex;flex-direction:column;overflow:hidden;padding:16px 24px 0;background:#f3f0e9}

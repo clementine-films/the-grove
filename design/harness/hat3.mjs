@@ -4,7 +4,10 @@
 // The fixture below wakes the catches on the sample: Brief elements, a 12 hr 50 min Day 5, Marisol uncast, the cap lowered.
 // Part 2B (Dec 14): the Check-In rework, the calculated contingency floor, the five added catches and the Stuck item are tested
 // in the block marked PART 2B and in the Check-In lines of the rail section.
-export async function fixture(page){const w=ms=>page.waitForTimeout(ms);
+export async function fixture(page){
+  // the sample's Day 4 is being shot today, and nothing is ever moved onto a day being shot (Dec 29). These checks move scenes onto it, so its tracker is taken off; KEEPLIVE=1 keeps it
+  if(!process.env.KEEPLIVE)await page.evaluate(()=>{const h=GroveBoard.handle();if(h&&h.get('live~4'))h.quiet(()=>h.remove('live~4'))});
+const w=ms=>page.waitForTimeout(ms);
   await page.evaluate(async()=>{const h=GroveBoard.handle();await GroveBB.load();
     const W={1:4,2:2,3:4,4:1,5:3,6:3,7:5,8:2,9:3,10:5,11:3,12:3,13:4,14:5};const sw={};for(const k in W)sw[k]={w:W[k],why:'',land:k==='13'?['June is keeping it']:k==='14'?['Walt hands June the orchard ledger']:[],ch:[],sug:{}};
     const E=(id,n,home,tier,imp,x)=>Object.assign({id,n,home,tier,imp,srv:{sc:[],day:[],el:[]},req:[],pb:{k:''},cw:'',at:Date.now()},x||{});
@@ -112,9 +115,10 @@ export default async (page,ok,shot,errs)=>{
   await page.locator(pan+' [data-a="rsn"]').fill('Sc 11 travels lighter than the truck.');await w(300);ok('typing the reason enables Decide at once',await ev(()=>!document.querySelector('.zpan [data-a="go"]').disabled&&/Decide A/i.test(document.querySelector('.zpan [data-a="go"]').textContent)));
   await page.locator(pan+' [data-a="rsn"]').dispatchEvent('change');await w(500);await shot('d04-override');
   await click(pan+' [data-a="go"]',0,true);s=await SQ();ok('decided A, logged as an override with both positions',s.D.find(d=>d.id==='len:5').dec.L==='A'&&s.rec.log[0].ov===1&&s.rec.log[0].pos.length===2&&/Override/i.test(s.rec.log[0].why));
-  ok('the panel shows Decided with Reopen; nothing keeps marking the card',await ev(()=>!!document.querySelector('.zpan .zdsb [data-a="reo"]')&&!document.querySelector('.zdc[data-id="len:5"]')));
-  ok('Decided Today lists it',await ev(()=>!!document.querySelector('#zc-done')&&/Day 5 is 12 hr 50 min/i.test(document.querySelector('#zc-done').textContent))||phone);
-  if(!phone)ok('header count went down',await ev(()=>+document.querySelector('.gstg .hat .hct').textContent===window.__hc-1));
+  ok('the panel shows Decided with Reopen; nothing keeps marking the card',await ev(()=>!!document.querySelector('.zpan .zdsb [data-a="reo"]')&&!document.querySelector('.zdc[data-id="len:5"]:not(.znap)')));
+  // GS63 (Dec 29): decided isn't done. It waits in Today, still counted, until it's applied or marked as done (sqnap.mjs walks that)
+  ok('Decided, Not Applied lists it',await ev(()=>!!document.querySelector('#zc-nap')&&/Day 5 is 12 hr 50 min/i.test(document.querySelector('#zc-nap').textContent))||phone);
+  if(!phone)ok('header count waits until it’s carried out',await ev(()=>+document.querySelector('.gstg .hat .hct').textContent===window.__hc));
   await click(pan+' [data-a="reo"]',0,true);s=await SQ();ok('Reopen: open again, logged',!s.D.find(d=>d.id==='len:5').dec&&/Reopened/i.test(s.rec.log[0].ch));
   await click(`${pan} .zopt[data-l="B"]`,0,true);await click(pan+' [data-a="go"]',0,true);s=await SQ();ok('decide again, following his pick',s.D.find(d=>d.id==='len:5').dec.L==='B'&&/pick, followed/i.test(s.rec.log[0].why));
   await click(pan+' [data-a="reo"]',0,true);ok('reopened a second time',await ev(()=>!!document.querySelector('.zpan [data-a="go"]')));

@@ -188,7 +188,8 @@ export default async (page,ok,shot,errs)=>{
   await click('.zpan .zptabs button:has-text("Decide")');await page.selectOption('.zpan select[data-a="posv"]',ask.L);await w(600);await click('.zpan [data-a="go"]');await w(800);
   ok('deciding it adds the change to sc 12 in the Brief, with its recipe and her mark',await R().then(o=>{const c=o.sw['12'].ch.find(x=>x.src==='decision');return !!c&&c.k==='cut'&&c.blk[0].k==='cutsc'&&c.ml[0]===1}));
   await click('.zpan [data-a="reo"]');
-  ok('reopened: the change now reads as agreed ahead',(await D(/^len:5$/)).opts.some(o=>o.kind==='agreed'&&/Cut the scene on sc 12/i.test(o.t)));
+  // GS64 (Dec 29): Reopen takes back the note Decide wrote, so it isn't agreed any more
+  ok('reopened: the change is taken back from the Brief, no longer agreed ahead',!(await D(/^len:5$/)).opts.some(o=>o.kind==='agreed'&&/Cut the scene on sc 12/i.test(o.t))&&!(await R()).sw['12'].ch.some(x=>x.src==='decision'));
   // a typed option that adds a shoot day is held by the Fixed day count
   await ev(()=>{const h=GroveBoard.handle();const r=h.get('phs');const d=JSON.parse(JSON.stringify(r?r.d:{}));d.cx=(d.cx||[]).concat([{id:'ctest',q:'s1',k:'k',t:'Did a scene not get finished?',x:'Sc 3 ran out of light',pk:{sc:'3'},f:'',o:['Reshoot it on another day','Trim the scene so it fits tomorrow','Pay for a pickup day'],by:new Date().toLocaleDateString('en-CA'),at:Date.now()}]);h.put('phs',r?Object.assign({},r,{d}):{t:'phs',ar:'hat',w:['hat'],d})});await w(900);
   const CI=await D(/^ctest$/);

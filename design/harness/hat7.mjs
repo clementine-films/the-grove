@@ -60,13 +60,13 @@ export default async (page,ok,shot,errs)=>{
     ok(`Decide writes the decision (${k})`,r.dec['len:5']&&r.dec['len:5'].L==='A');
     ok(`Decide writes one log entry, as desktop does (${k})`,r.log.length===n0+1&&/^A · /.test(r.log[0].ch)&&/^Day 5 is \d+ hr/.test(r.log[0].t)&&r.log[0].why);
     ok(`the card turns ✓ Decided (${k})`,await has('.zaw-c.dn')&&/✓ Decided · A/.test(await page.locator('.zaw-c.dn .zaw-ok').first().textContent()));
-    ok(`count badge drops (${k})`,(await page.locator('.zaw-n').textContent()).trim()===String(ids.length-1));
-    ok(`Apply in Scenarios › on the decided card (${k})`,await has('.zaw-c.dn [data-a="toscn"]'));
+    /* GS63 (Dec 29): decided still counts until it's applied */ok(`count badge waits until it’s applied (${k})`,(await page.locator('.zaw-n').textContent()).trim()===String(ids.length)&&/Not Applied/.test(await page.locator('.zaw-c.dn .zaw-ok').first().textContent()));
+    ok(`Apply in Scenarios › on the decided card (${k})`,await has('.zaw-c.dn [data-a="apl"]'));
     if(k===1){await shot('aw2-decided')}
     await click('.zaw-c.dn [data-a="reo"]');const r2=await rec();ok(`Reopen undoes it and logs it (${k})`,!r2.dec['len:5']&&r2.log[0].ch==='Reopened');ok(`card is open again (${k})`,await has(card('len:5'))&&!(await has('.zaw-c.dn')))}
   // decide it for the rest of the run, then Apply in Scenarios opens the option as a scenario
   await click(card('len:5')+' .zaw-go');
-  await click('.zaw-c.dn [data-a="toscn"]');await w(800);ok('Apply in Scenarios › opens the option in Scenarios',await pg()==='Scenarios'&&await has('#gScn'));
+  await click('.zaw-c.dn [data-a="apl"]');await w(800);ok('Apply in Scenarios › opens the option in Scenarios',await pg()==='Scenarios'&&await has('#gScn'));
   ok('…with its move in the stack',await ev(()=>{const s=GroveScn.state();return JSON.stringify(s.scn||s.cur||'').includes('12')}));
   await ev(()=>{GroveScn.clear()});await w(400);
   await enter(()=>GroveHat.openSqueeze());ok('back from Scenarios: opens Tonight’s Calls again'+(phone?'':' (desktop: The Squeeze)'),await pg()===(phone?AW:'The Squeeze'));if(!phone)await click('.zaw-btn');
@@ -78,7 +78,7 @@ export default async (page,ok,shot,errs)=>{
     await click('.zf-back');ok(`‹ Tonight’s Calls goes back (${k})`,await pg()===AW&&await has(card(id2)))}
   // ---------- The Squeeze › and back (twice)
   for(const k of [1,2]){await click('.zaw-x');ok(`The Squeeze › (${k})`,await pg()==='The Squeeze'&&await has('.zaw-btn'));
-    ok(`its button counts tonight’s open calls (${k})`,(await page.locator('.zaw-btn').textContent()).includes('· '+(ids.length-1)));
+    ok(`its button counts tonight’s open calls (${k})`,(await page.locator('.zaw-btn').textContent()).includes('· '+(ids.length)));
     await click('.zaw-btn');ok(`Tonight’s Calls › comes back (${k})`,await pg()===AW)}
   // ---------- closing it closes it for the rest of the window on this device (Dec 15, her condition on 13); the black button reopens it
   for(const k of [1,2]){await click('.zaw-cl');ok(`✕ closes Tonight’s Calls (${k})`,await pg()==='The Squeeze');

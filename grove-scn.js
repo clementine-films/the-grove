@@ -11,9 +11,11 @@
    Tabs: Moves · Effects (lenses Effects · Who's Affected · What's Fragile, Against a lock) · Finish. Compare = full width.
    APPLY RULE (her words): held only when the scenario breaks something Fixed or a rule (creates it or makes it worse).
    A break it reduces without clearing can be applied ("20 min left to cut"). Everything else is Needs Attention.
+   Part 3 (Dec 29): a scenario opened from a decision (did) marks it applied, and what Apply changed is kept with the decision, field by
+   field, so Reopen and Undo put back only what nobody has changed since (takeBack). A split scene's part moves alone (fr = its day).
    Kept: drafts on this device per production (localStorage grove-scn~<id>); saved plans in record phn (area hat)
    {v:1, plans:[{id,name,moves,adj,at}]}; an ask is record phsend~scn:<scenario id>:<uid> {scn,did,to,uid,by,at,name,mv}.
-   Move M = {u,on,t,src} + mv {sc,to (day key | 'bone'),ref (scene it lands before)} · rx {sc,k,n,blk,ml} (a scene
+   Move M = {u,on,t,src} + mv {sc,to (day key | 'bone'),ref (scene it lands before),fr (the day of the one part that moves),pl (that part's name)} · rx {sc,k,n,blk,ml} (a scene
    change, the engine's recipe) · ln {key,to} (a budget line's amount; 0 = drop) · lv {lv (a Cap Solver lever)} · pb {el}. */
 (function(){
   'use strict';
@@ -69,13 +71,16 @@
   const lineNow=l=>{if(!l)return 0;if(l.sub)return Math.round((safe(()=>X().lineAmt(l).t,0)||0)*100)/100;const z=liveRows()[l.id];return z?Math.round((z.s||0)*100)/100:0};
   const holder=key=>safe(()=>GroveHat.holds()[key],null)||null;
   const elN=id=>safe(()=>X().elOf(X().rec(),id),null);
+  const scN=m=>m.pl||m.sc;
   function title(m){const x=X();
-    if(m.t==='mv'){const from=x.scDay(m.sc);return m.to==='bone'?`Sc ${m.sc} off the Board`:String(from)===String(m.to)?`Sc ${m.sc} reordered on ${dn(m.to)}`:`Sc ${m.sc} to ${dn(m.to)}`}
+    if(m.t==='mv'){const from=m.fr||x.scDay(m.sc);return m.to==='bone'?`Sc ${scN(m)} off the Board`:String(from)===String(m.to)?`Sc ${scN(m)} reordered on ${dn(m.to)}`:`Sc ${scN(m)} to ${dn(m.to)}`}
     if(m.t==='rx')return `${m.n} · sc ${m.sc}`;
     if(m.t==='ln'){const l=lineOf(m.key);const nm=l?x.lineLabel(l):'a line that was removed';return +m.to>0?`${nm} at ${usd(m.to)}`:`Drop ${nm}`}
     if(m.t==='lv')return m.lv.label||'A Cap Solver move';
     if(m.t==='pb'){const y=elN(m.el);return y?`Plan B for ${y.n}: ${(y.pb||{}).v||''}`:'A Plan B that was removed'}
     return ''}
+  // a budget line's account, with its department, and then its own words: neither is printed twice
+  const lvT=lv=>{const f=String(X().acctFull(lv.a)||''),T=String(lv.label||'').split(' · '),i=T.lastIndexOf(f.split(' · ').pop(),2);return i>=0&&i<T.length-1?[T.slice(0,i+1).join(' · '),T.slice(i+1).join(' · ')]:[f,T.join(' · ')]};
   const mtool=m=>m.t==='mv'||m.t==='rx'?'Schedule':m.t==='pb'?'Producer’s Brief':'Budget & Books';
   function mkind(m){if(m.t==='rx')return 'Change the scene';if(m.t==='mv')return 'Structure';if(m.t==='pb')return 'Plan B';
     if(m.t==='ln'){const h=holder(m.key);return h&&h.tier==='Gives first'?'Gives first':h&&h.tier==='Flex'?'Flex':'Money'}
@@ -85,12 +90,14 @@
   function owner(m){const x=X(),o=x.rec();
     if(m.t==='rx'){const c=((o.sw[m.sc]||{}).ch||[]).find(z=>z.k===m.k);if(c)return {k:'ok',p:x.dirFull()||'the director',note:'Agreed ahead'+(c.at?' · '+x.dLong(c.at):'')}}
     return x.ownerOf(o,{els:mels(m).filter(id=>x.elOf(o,id))})}
-  const blkOf=m=>m.t==='rx'?(m.blk||[]):m.t==='mv'&&m.to!=='bone'?[{k:'day',v:String(m.to)}]:[];
+  const blkOf=m=>m.t==='rx'?(m.blk||[]):m.t==='mv'&&m.to!=='bone'?[Object.assign({k:'day',v:String(m.to)},m.fr?{fr:String(m.fr)}:{})]:[];
   // Dec 15 (call 11): a scene change can be added with empty values; they open inline in the stack, and it counts once they're filled
   const NEEDV=new Set(['room','ie','tod','day','castout','bg','double','add','rem','setups','e8','light','tagadd','tagrem']);
   const blanksB=blk=>(blk||[]).map((b,i)=>[b,i]).filter(([b])=>NEEDV.has(b.k)&&(b.v===''||b.v==null)).map(([,i])=>i);
   const blanks=m=>m.t==='rx'?blanksB(m.blk):[];
-  const missing=m=>{const x=X();if(m.t==='rx'&&x.SCN()[m.sc]&&blanks(m).length)return 'Fill in '+(blanks(m).length===1?'its blank':'its '+blanks(m).length+' blanks')+' to try it';if(m.t==='mv'||m.t==='rx')return !x.SCN()[m.sc]?`Sc ${m.sc} is no longer in the script`:m.t==='mv'&&m.to!=='bone'&&!x.dayKeys().includes(String(m.to))?'That shoot day is gone':'';if(m.t==='ln')return lineOf(m.key)?'':'That budget line is gone';if(m.t==='pb'){const y=elN(m.el);return y&&(y.pb||{}).v?'':'That Plan B is gone'}return ''};
+  // never onto a day that has been shot; a scene staying on its own day is not a move onto it
+  const ontoShot=m=>{const x=X();const to=m.t==='mv'?(m.to==='bone'||String(m.fr||x.scDay(m.sc)||'')===String(m.to)?'':m.to):((m.blk||[]).find(b=>b.k==='day'&&b.v)||{}).v;return to&&x.shotD(to)?to:''};
+  const missing=m=>{const x=X();if(m.t==='rx'&&x.SCN()[m.sc]&&blanks(m).length)return 'Fill in '+(blanks(m).length===1?'its blank':'its '+blanks(m).length+' blanks')+' to try it';if(m.t==='mv'||m.t==='rx')return !x.SCN()[m.sc]?`Sc ${m.sc} is no longer in the script`:m.t==='mv'&&m.to!=='bone'&&!x.dayKeys().includes(String(m.to))?'That shoot day is gone':ontoShot(m)?`${dn(ontoShot(m))} has been shot`:'';if(m.t==='ln')return lineOf(m.key)?'':'That budget line is gone';if(m.t==='pb'){const y=elN(m.el);return y&&(y.pb||{}).v?'':'That Plan B is gone'}return ''};
 
   // ---------- Dec 15 (call 9): facts behind the dashed numbers a new call brings (meals, a rideshare, notice, the drive back)
   const isoL=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -111,20 +118,25 @@
   function homeLegs(d){if(!window.GroveTravel||!safe(()=>H().get('trv~'+d),null))return [];const R=safe(()=>GroveTravel.compute(GroveTravel.facts(+d)),null);const p=safe(()=>GroveTravel.facts(+d).plan,null);if(!R||!p)return [];
     return (p.veh||[]).filter(v=>v.kind!=='Rideshare').map(v=>{const V=R.V[v.id];if(!V||!V.hStops||V.hStops.length<2||V.hDep==null)return null;const m=V.hTimes[1]-V.hTimes[0];const a2=V.hStops[0].at,b2=V.hStops[1].at;return {id:v.id,n:v.name||'Vehicle',a:a2,b:b2,dep:V.hDep,m:isNaN(m)||(m===0&&String(a2||'').trim().toLowerCase()!==String(b2||'').trim().toLowerCase())?null:m,home:V.hTimes[V.hTimes.length-1]}}).filter(Boolean)}
   // ---------- trying a stack on a copy of the production
-  function place(sc,to,ref){sc=String(sc);const rows=[];for(const d in BOARD){const keep=[];for(const r of BOARD[d]){if(r&&r.t==='STRIP'&&String(r.sc)===sc)rows.push(r);else keep.push(r)}BOARD[d]=keep}
+  // fr: only the part on that day moves (a split scene has one part to a day); without it, or for a whole scene, every strip of it does
+  const stripsOf=sc=>{const o=[];sc=String(sc);for(const d in BOARD)(BOARD[d]||[]).forEach((r,i)=>{if(r&&r.t==='STRIP'&&String(r.sc)===sc)o.push({d:String(d),i,r})});return o};
+  const nextOf=q=>{const n=(BOARD[q.d]||[]).slice(q.i+1).find(r=>r&&r.t==='STRIP'&&String(r.sc)!==String(q.r.sc));return n?String(n.sc):''};
+  const renum=sc=>{if(stripsOf(sc).filter(q=>q.r.pt).length)safe(()=>GroveFix.renum(sc))};
+  function putIn(d,items,ref){const D=BOARD[d];let i=ref?D.findIndex(r=>r&&r.t==='STRIP'&&String(r.sc)===String(ref)):-1;if(i<0)i=D.findIndex(r=>r&&r.t==='WRAP');if(i<0)i=D.findIndex(r=>r&&r.t==='END');if(i<0)i=D.length;D.splice(i,0,...items)}
+  function place(sc,to,ref,fr){sc=String(sc);const all=stripsOf(sc);const one=fr&&to!=='bone'&&all.length>1&&all.some(q=>q.d===String(fr))?String(fr):'';const rows=[];for(const d in BOARD){if(one&&String(d)!==one)continue;const keep=[];for(const r of BOARD[d]){if(r&&r.t==='STRIP'&&String(r.sc)===sc)rows.push(r);else keep.push(r)}BOARD[d]=keep}
     const inBone=BONE.some(z=>String(z)===sc);BONE=BONE.filter(z=>String(z)!==sc);if(!rows.length&&!inBone&&!S[sc])return;const items=rows.length?rows:[{t:'STRIP',sc:isNaN(+sc)||String(+sc)!==sc?sc:+sc}];
-    if(to==='bone'||!BOARD[to]){BONE.push(items[0].sc);return}const D=BOARD[to];let i=ref?D.findIndex(r=>r&&r.t==='STRIP'&&String(r.sc)===String(ref)):-1;if(i<0)i=D.findIndex(r=>r&&r.t==='WRAP');if(i<0)i=D.findIndex(r=>r&&r.t==='END');if(i<0)i=D.length;D.splice(i,0,...items)}
+    if(to==='bone'||!BOARD[to]){BONE.push(items[0].sc);return}putIn(to,items,ref);renum(sc)}
   const pairsOf=()=>{const o={};for(const d in BOARD){let p=null;o[d]=new Set();(BOARD[d]||[]).forEach(r=>{if(!r||r.t!=='STRIP')return;const sc=String(r.sc);if(p&&p!==sc)o[d].add(p+'|'+sc);p=sc})}return o};
   function addBanners(adj,pairs0,stamp){let n=0;for(const d in BOARD){const rows=BOARD[d];let prev=null,gap=false;for(let i=0;i<rows.length;i++){const r=rows[i];if(!r)continue;if(r.t==='MOVE'){gap=true;continue}if(r.t!=='STRIP')continue;const sc=String(r.sc);const lc=(S[sc]||{}).loc||'';
         if(prev&&prev.sc!==sc&&lc&&prev.lc&&lc!==prev.lc&&!gap&&!(pairs0[d]&&pairs0[d].has(prev.sc+'|'+sc))){rows.splice(i,0,Object.assign({t:'MOVE',label:'COMPANY MOVE'},adj&&adj['g.move']!=null?{ovr:+adj['g.move']}:{},stamp?{sv:stamp}:{}));i++;n++}prev={sc,lc};gap=false}}return n}
   function applySched(mv,adj,pairs0){const set=(sc,k,v)=>{if(S[sc])S[sc][k]=v};
-    mv.forEach(m=>{if(m.t==='mv')place(m.sc,m.to,m.ref);
+    mv.forEach(m=>{if(m.t==='mv')place(m.sc,m.to,m.ref,m.fr);
       else if(m.t==='rx')(m.blk||[]).forEach(b=>{const v=b.v;if(v===''||v==null){if(b.k==='cutsc')place(m.sc,'bone');return}
-        if(b.k==='day')place(m.sc,v,'');else if(b.k==='setups'){const n=parseInt(v,10);if(!isNaN(n))set(m.sc,'setups',n)}else if(b.k==='e8'){const n=parseFloat(v);if(n>0)set(m.sc,'e8',n)}
+        if(b.k==='day')place(m.sc,v,'',b.fr);else if(b.k==='setups'){const n=parseInt(v,10);if(!isNaN(n))set(m.sc,'setups',n)}else if(b.k==='e8'){const n=parseFloat(v);if(n>0)set(m.sc,'e8',n)}
         else if(b.k==='light')set(m.sc,'light',v);else if(b.k==='castout'){if(S[m.sc])S[m.sc].cast=(S[m.sc].cast||[]).filter(c=>String(c)!==String(v))}
         else if(b.k==='room'){const mm=/^loc:([^@]+)/.exec(String(v));if(mm&&LOCS[mm[1]])set(m.sc,'loc',mm[1])}})});
     addBanners(adj,pairs0||{},0);
-    mv.forEach(m=>{const v=adj[m.u+'.min'];if(v==null||!S[m.sc]||typeof est!=='function')return;const s=S[m.sc];s.adj='';const t0=safe(()=>est(m.sc).total,null);if(t0==null)return;const d=Math.round(v-t0);s.adj=d?(d>0?'+':'')+d:''})}
+    mv.forEach(m=>{const v=adj[m.u+'.min'];if(v==null||m.fr||!S[m.sc]||typeof est!=='function')return;const s=S[m.sc];s.adj='';const t0=safe(()=>est(m.sc).total,null);if(t0==null)return;const d=Math.round(v-t0);s.adj=d?(d>0?'+':'')+d:''})}
   const amtOf=(m,adj)=>adj[m.u+'.to']!=null?+adj[m.u+'.to']:+m.to||0;
   function setLine(L,key,to){const [id,sub]=String(key).split('~');for(const a in L.A){const rows=L.A[a]||[];const i=rows.findIndex(r=>r.id===id);if(i<0)continue;let r=rows[i];
       if(sub){const q=(r.sub||[]).find(z=>z.id===sub);if(!q)return;if(!(to>0)){r.sub=r.sub.filter(z=>z.id!==sub);if(!r.sub.length)rows.splice(i,1);return}r=q}
@@ -142,9 +154,9 @@
     const bud=budPatch(mv,adj);const c0=window.GroveBB&&GroveBB.calc,l0=window.GroveBB&&GroveBB.LN;
     const pairs0=pairsOf();
     try{applySched(mv,adj||{},pairs0);if(typeof applyCal==='function')applyCal();const E=evaluate(BOARD);window._E=E;const dk=x.dayKeys();
-      const W={dk,day:{},call:{},wrap:{},ct:{},mv:{},scd:{},dur:{},bone:BONE.length,res:(E.res||[]).map(r=>({k:r.k,day:r.day==null?'':r.day,st:r.st,text:r.text,reason:r.reason||''})),mvMin:adj&&adj['g.move']!=null?+adj['g.move']:(P.rows?P.rows.MOVE:30),est:null,cap:null,acc:{},D:[],Q:[],M:null};
+      const W={dk,day:{},call:{},wrap:{},ct:{},mv:{},scd:{},dur:{},dp:{},bone:BONE.length,res:(E.res||[]).map(r=>({k:r.k,day:r.day==null?'':r.day,st:r.st,text:r.text,reason:r.reason||''})),mvMin:adj&&adj['g.move']!=null?+adj['g.move']:(P.rows?P.rows.MOVE:30),est:null,cap:null,acc:{},D:[],Q:[],M:null};
       dk.forEach(d=>{const L=E.L[d];W.day[d]=L&&L.wrap!=null&&L.call!=null?Math.round(L.wrap-L.call):0;W.call[d]=L?L.call:null;W.wrap[d]=L?L.wrap:null;W.ct[d]=Object.keys((E.ct||{})[d]||{}).map(String);W.mv[d]=moveCount(d);
-        ((L||{}).rows||[]).forEach(r=>{if(r.t==='STRIP'){W.dur[r.sc]=(W.dur[r.sc]||0)+(r.dur||0);W.scd[r.sc]=String(d)}})});
+        ((L||{}).rows||[]).forEach(r=>{if(r.t==='STRIP'){W.dur[r.sc]=(W.dur[r.sc]||0)+(r.dur||0);W.dp[r.sc+'@'+d]=(W.dp[r.sc+'@'+d]||0)+(r.dur||0);W.scd[r.sc]=String(d)}})});
       if(x.BBready()){if(bud){GroveBB.calc=(Lx,b0)=>c0(Lx||bud.L,b0||bud.b);GroveBB.LN=v=>v?l0(v):clone(bud.L)}
         const Xc=safe(()=>GroveBB.calc(),null);if(Xc){W.est=Math.round(Xc.total*100)/100;for(const a in Xc.acc)W.acc[a]=Math.round((Xc.acc[a].t||0)*100)/100}W.cap=safe(()=>GroveBB.num((bud?bud.b:GroveBB.BB()).setup.cap),null)}
       if(full){const o=x.rec();const F=x.sqFacts();F.s=x.srec();const out={d:[],q:[]};x.CATCHES.forEach(fn=>{try{fn(o,F,out)}catch(z){}});
@@ -153,7 +165,7 @@
       return W}
     finally{if(c0){GroveBB.calc=c0;GroveBB.LN=l0}BOARD=JSON.parse(keepB);BONE=JSON.parse(keepO);for(const sc in keepS)if(S[sc])Object.assign(S[sc],JSON.parse(keepS[sc]));}}
   let WC=new Map();
-  const wkey=(mv,adj,full)=>JSON.stringify([mv.map(m=>[m.t,m.sc,m.to,m.ref,m.k,m.blk,m.key,m.lv,m.el,m.u]),adj,full?1:0]);
+  const wkey=(mv,adj,full)=>JSON.stringify([mv.map(m=>[m.t,m.sc,m.to,m.ref,m.fr,m.k,m.blk,m.key,m.lv,m.el,m.u]),adj,full?1:0]);
   function world(mv,adj,full){mv=mv.filter(m=>m.on!==false&&!missing(m));const k=wkey(mv,adj||{},full);const now=Date.now();const c=WC.get(k);if(c&&now-c.at<600)return c.W;
     const W=GroveChange.sandbox(()=>measure(mv,adj||{},full));if(WC.size>60)WC=new Map();WC.set(k,{at:now,W});return W}
   const worlds=sets=>GroveChange.sandbox(()=>sets.map(s=>measure(s.filter(m=>!missing(m)),{},false)));
@@ -177,7 +189,7 @@
     const W=(p,r,txt)=>{if(!p)return;(who[p]=who[p]||{r:r||'',l:[]}).l.push(txt)};
     // pr = a number The Grove proposes (dotted until she confirms it with ✓ or types her own; its source on hover / tap)
     const inp=(key,val,unit,pre,pr)=>{const mine=adj[key]!=null;const sg=pr&&!mine;return `<span class="vinw${sg?' sg':''}"${sg&&pr.why?` data-why="${e(pr.why)}" title="${e(pr.why)}"`:''}>${pre||''}<input class="vin${mine?' mine':''}${sg?' sg':''}" data-adj="${e(key)}" data-fk="${e(key)}" inputmode="decimal" value="${e(val??'')}" placeholder="${sg&&(val==null||val==='')?'?':''}" aria-label="${e(unit==='$'?'Amount':unit)}">${unit==='$'?'':' '+unit}${sg&&val!=null&&val!==''?`<button type="button" class="vcf" data-cfm="${e(key)}" data-v="${e(val)}" title="Confirm this number" aria-label="Confirm this number">✓</button>`:''}${mine?`<button type="button" class="vrs" data-rst="${e(key)}" title="Back to the suggested number" aria-label="Back to the suggested number">↺</button>`:''}</span>`};
-    const scl=n=>`<b>Sc ${e(n)}</b> ${x.zpips(x.scW(o,n))||''}`;
+    const scl=(n,sc)=>`<b>Sc ${e(n)}</b> ${x.zpips(x.scW(o,sc||n))||''}`;
     const actor=c=>{const C=(typeof CAST!=='undefined'&&CAST[c])||{};const cn=x.castNow(c);return String(C.actor||(cn&&cn.name)||'').trim()};
     const person=c=>actor(c)?`<b>${e(actor(c))}</b> (${e(x.roleName(c))})`:`<b>${e(x.roleName(c))}</b>`;
     mv.forEach(m=>{if(m.t==='mv')write.add('Schedule');else if(m.t==='ln'||m.t==='lv')write.add('Budget & Books');else if(m.t==='pb')write.add('Producer’s Brief');else{const S1=new Set(['day','cutsc','setups','light']);(m.blk||[]).forEach(b=>write.add(S1.has(b.k)?'Schedule':'Producer’s Brief'))}});
@@ -186,7 +198,7 @@
     chg.forEach(d=>{const a=A.day[d],b=bday(d),over=a>MX,worse=over&&a>(B.day[d]||0);const s=over?(worse?'r':'a'):(MX-a<30&&a>b?'a':'k');
       row('Schedule & Shots',s,`<b>${dn(d)}</b> ${hm(b)} → <b>${hm(a)}</b>${over?'':' <span class="ok">✓</span>'}`,over?(worse?`${dn(d)} is ${hm(a)} · over the ${MX%60?hm(MX):MX/60+'-hour'} day`:`${dn(d)} · ${hm(a-MX)} left to cut`):s==='a'?`${dn(d)} · ${hm(MX-a)} under the ${MX%60?hm(MX):MX/60+'-hour'} day`:`${dn(d)} · ${hm(a)}`)});
     mv.forEach(m=>{if(m.t==='rx'&&A.scd[m.sc]&&A.dur[m.sc]!=null)row('Schedule & Shots','k',`${scl(m.sc)} ${e(m.n)} ${inp(m.u+'.min',Math.round(A.dur[m.sc]||0),'min')}`,'',m);if(m.t!=='mv')return;if(m.to==='bone'){row('Schedule & Shots','a',`${scl(m.sc)} off the Board · no shoot day`,`Sc ${m.sc} has no shoot day`,m);return}
-      row('Schedule & Shots','k',`${scl(m.sc)} on ${dn(m.to)} ${inp(m.u+'.min',Math.round(A.dur[m.sc]||0),'min')}`,'',m)});
+      row('Schedule & Shots','k',`${scl(m.pl||m.sc,m.sc)} on ${dn(m.to)} ${m.fr?`<b>${hm(Math.round(A.dp[m.sc+'@'+m.to]||0))}</b>`:inp(m.u+'.min',Math.round(A.dur[m.sc]||0),'min')}`,'',m)});
     {const fk=r=>r.k+'|'+r.day;const was=new Map(B.res.map(r=>[fk(r),r.st]));
       A.res.forEach(r=>{if(r.k==='len'||r.k==='once')return;const b4=was.get(fk(r));const f=r.st==='FAIL',w=r.st==='WARN';const tx=String(r.text||'').trim();
         if((f||w)&&b4!=='FAIL'&&b4!=='WARN'&&b4!=='ACC')row('Schedule & Shots',f?'r':'a',`<b>${f?'A rule breaks':'A rule warns'}</b> · ${e(tx)}`,tx);
@@ -196,7 +208,7 @@
     mv.forEach(m=>{const blk=blkOf(m);if(!blk.length||(m.t!=='mv'&&m.t!=='rx'))return;const R=safe(()=>x.runRecipe(o,String(m.sc),blk,{ml:m.ml||{}}),null);if(!R)return;
       R.T.forEach(t=>{if(SKIP.test(t.w))return;const area=AREAS().includes(t.area)?t.area:'Story';const s=t.amb||t.bad?'a':'k';row(area,s,`<b>${e(t.w)}</b>${t.req?'':` · sc ${e(m.sc)}`} · ${e(t.cap||t.af||'')}`,t.req?t.cap:`${t.w} · sc ${m.sc}: ${t.cap||''}`,m)});
       const land=((o.sw[m.sc]||{}).land||[]).filter(Boolean);land.forEach((t,i)=>{const mk=(m.ml||{})[i];row('Story',mk===0?'a':'k',`${scl(m.sc)} must land “${e(t)}” <button type="button" class="vml ${mk===1?'y':mk===0?'n':''}" data-ml="${e(m.u)}:${i}" aria-label="Must land: ${mk===1?'keeps it':mk===0?'loses it':'not marked'}">${mk===1?'✓ Keeps it':mk===0?'✕ Loses it':'Keeps it?'}</button>`,mk===0?`Sc ${m.sc} loses what must land`:mk===1?`Sc ${m.sc} keeps what must land`:`Sc ${m.sc} · must land to mark`,m)});
-      if(m.t==='mv'&&!land.length&&!R.T.some(t=>t.area==='Story'&&!SKIP.test(t.w)))row('Story','k',`${scl(m.sc)} ${dn(B.scd[m.sc]||'bone')} → ${dn(m.to)}`,`Sc ${m.sc} moves`,m)});
+      if(m.t==='mv'&&!land.length&&!R.T.some(t=>t.area==='Story'&&!SKIP.test(t.w)))row('Story','k',`${scl(m.pl||m.sc,m.sc)} ${dn(m.fr||B.scd[m.sc]||'bone')} → ${dn(m.to)}`,`Sc ${m.sc} moves`,m)});
     mv.forEach(m=>{if(m.t!=='pb')return;const y=x.elOf(o,m.el);if(!y)return;const area=y.home==='CAST'?'Cast':y.home==='LOCATIONS'?'Locations':['CAMERA','ELECTRIC','GRIP','SOUND','PROPS','SET DRESSING','WARDROBE','ART DEPARTMENT'].includes(y.home)?'Gear & Needs':'Story';
       row(area,'a',`<b>${e(y.n)}</b> → its Plan B: <b>${e(y.pb.v)}</b>`,`${y.n} goes to its Plan B`,m,y.cw&&!x.isMe(y.cw)?{ask:y.cw}:null);W(y.cw&&!x.isMe(y.cw)?y.cw:'',x.memberFor(y.cw)?'':'',`${y.n} goes to its Plan B`)});
     // cast: who is called on which day, and the day's times
@@ -229,7 +241,7 @@
     mv.forEach(m=>{const w=owner(m),vw=(scn.view||{})[m.u];if((w.k==='joint'||w.k==='their')&&vw==='no')row(m.t==='ln'||m.t==='lv'?'Budget':m.t==='pb'?'Story':'Crew','a',`<b>${e(w.p)}</b> is not OK with “${e(title(m))}”`,`${w.p} is not OK with it`,m,{ask:w.p});
       if(w.k==='joint'||w.k==='their'||w.k==='ok')W(w.p,'',w.k==='ok'?`${title(m)} · ${w.note}`:title(m))});
     // locations, gear and travel
-    mv.forEach(m=>{if(m.t!=='mv'||m.to==='bone')return;const s=x.SCN()[m.sc]||{};const lc=s.loc||'';if(lc&&String(B.scd[m.sc]||'')!==String(m.to)){const others=x.dayScs(m.to).some(k=>k!==String(m.sc)&&(x.SCN()[k]||{}).loc===lc);if(!others)row('Locations','a',`<b>${e(lc)}</b> also needed ${dn(m.to)} · its owner and permit to check`,`${lc} also needed ${dn(m.to)}`,m)}
+    mv.forEach(m=>{if(m.t!=='mv'||m.to==='bone')return;const s=x.SCN()[m.sc]||{};const lc=s.loc||'';if(lc&&String(m.fr||B.scd[m.sc]||'')!==String(m.to)){const others=x.dayScs(m.to).some(k=>k!==String(m.sc)&&(x.SCN()[k]||{}).loc===lc);if(!others)row('Locations','a',`<b>${e(lc)}</b> also needed ${dn(m.to)} · its owner and permit to check`,`${lc} also needed ${dn(m.to)}`,m)}
       x.needs().forEach(n=>{if(n.cut)return;const scs=scNums(n.sc);if(!scs.includes(String(m.sc)))return;const t=String(n.days||'').toLowerCase().trim();if(!t||t==='all')return;const on=t.split(/[,\s]+/).some(p=>{const r=/^(\d+)\s*[–-]\s*(\d+)$/.exec(p);return r?(+m.to>=+r[1]&&+m.to<=+r[2]):p===String(m.to)});
         if(!on)row('Gear & Needs','a',`<b>${e(n.n)}</b> is set for Day ${e(n.days)} · sc ${e(m.sc)} moves to ${dn(m.to)}`,`${n.n} isn’t booked for ${dn(m.to)}`,m)})});
     A.dk.forEach(d=>{const b=B.mv[d]||0,a=A.mv[d]||0;if(a!==b)row('Travel',a>b?'a':'k',`<b>${dn(d)}</b> company moves ${b} → <b>${a}</b> · ${inp('g.move',A.mvMin,'min')} each`,a>b?`${dn(d)} adds ${x.plural(a-b,'company move')}`:`${dn(d)} saves ${x.plural(b-a,'company move')}`);
@@ -241,7 +253,7 @@
       else row('Budget','k',`Estimate ${usd(b)} → <b>${usd(A.est)}</b>`,`Estimate ${usd(A.est)} · ${sgn(A.est-b)}`);
       mv.forEach(m=>{if(m.t==='ln'){const l=lineOf(m.key);const h=holder(m.key);const s=h&&h.tier==='Fixed'?'r':h&&h.tier==='Protect'?'a':'k';
           row('Budget',s,`<b>${e(l?x.acctFull(l.a):'')}</b> · ${e(l?x.lineLabel(l):'')} ${usd(lineNow(l))} → ${inp(m.u+'.to',amtOf(m,adj),'$','$')}${h&&(s!=='k')?` · ${e(h.tier)} in the Brief`:''}`,s==='r'?`${h.n} is Fixed in the Brief`:s==='a'?`${h.n} is Protect in the Brief`:'',m,h&&h.cw&&!x.isMe(h.cw)?{ask:h.cw}:null)}
-        else if(m.t==='lv'){const lv=m.lv;row('Budget','k',`<b>${e(x.acctFull(lv.a))}</b> · ${e(lv.label||'')}${lv.from!=null&&lv.to!=null&&typeof lv.to==='number'?` ${e(lv.from)} → ${inp(m.u+'.to',adj[m.u+'.to']!=null?adj[m.u+'.to']:lv.to,'','')}`:''}`,'',m)}});
+        else if(m.t==='lv'){const lv=m.lv;row('Budget','k',`<b>${e(lvT(lv)[0])}</b> · ${e(lvT(lv)[1])}${lv.from!=null&&lv.to!=null&&typeof lv.to==='number'?` ${lv.kind==='allow'||lv.kind==='rate'?usd(lv.from):e(lv.from)} → ${inp(m.u+'.to',adj[m.u+'.to']!=null?adj[m.u+'.to']:lv.to,'','')}`:''}`,'',m)}});
       Object.keys(A.acc).filter(a=>Math.abs((A.acc[a]||0)-(B.acc[a]||0))>0.5).sort((p,q)=>Math.abs(A.acc[q]-(B.acc[q]||0))-Math.abs(A.acc[p]-(B.acc[p]||0))).slice(0,5).forEach(a=>row('Budget','k',`<b>${e(x.acctFull(a))}</b> ${usd(B.acc[a]||0)} → <b>${usd(A.acc[a])}</b>`,''))}
     // sent call sheets
     if(A.M&&!base)A.dk.forEach(d=>{const s1=A.M.sent[d],s0=B.M&&B.M.sent[d];if(!s1||!s1.sent||!s1.changed||(s0&&s0.changed>=s1.changed))return;
@@ -265,15 +277,15 @@
   // ---------- candidates: single moves in the Brief's order (change the scene → structure → Gives first → Flex → money)
   let uq=0;const mk=o=>Object.assign({u:'m'+Date.now().toString(36)+(++uq),on:true},o);
   function cands(W,want){const x=X(),o=x.rec();const out=[];const MX=x.maxDay();const days=want&&want.day?[String(want.day)]:W.dk.filter(d=>W.day[d]>MX);
-    days.forEach(d=>{const scs=W.dk.includes(d)?Object.keys(W.scd).filter(sc=>W.scd[sc]===String(d)).sort((p,q)=>(x.scW(o,p)||0)-(x.scW(o,q)||0)):[];
+    days.forEach(d=>{const scs=W.dk.includes(d)?Object.keys(W.scd).filter(sc=>W.dp[sc+'@'+d]!=null).sort((p,q)=>(x.scW(o,p)||0)-(x.scW(o,q)||0)):[];
       scs.slice(0,6).forEach(sc=>{((o.sw[sc]||{}).ch||[]).slice(0,2).forEach(c=>{const K=x.kindOf(c.k)||{};out.push({t:'rx',sc,k:c.k,n:K.n||'A change',blk:clone(x.chBlk(c,sc)),ml:Object.assign({},c.ml||{})})});
         (safe(()=>x.suggest(sc,o),[])||[]).filter(s=>!((o.sw[sc]||{}).sug||{})[s.key]).slice(0,1).forEach(s=>{const blk=x.kindBlk(s.k,sc,s.det||'');if(blk.some(b=>b.v!==''||b.k==='cutsc'))out.push({t:'rx',sc,k:s.k,n:(x.kindOf(s.k)||{}).n||'A change',blk})})});
-      scs.slice(0,3).forEach(sc=>{const to=W.dk.filter(k=>k!==String(d)).map(k=>[k,MX-W.day[k]-(W.dur[sc]||0)]).filter(r=>r[1]>=0).sort((p,q)=>q[1]-p[1])[0];if(to)out.push({t:'mv',sc,to:to[0],ref:''})})});
+      scs.slice(0,3).forEach(sc=>{const pt=!!x.partOn(sc,d);const to=W.dk.filter(k=>k!==String(d)&&!x.shotD(k)&&!(pt&&x.dayScs(k).includes(sc))).map(k=>[k,MX-W.day[k]-(pt?W.dp[sc+'@'+d]||0:W.dur[sc]||0)]).filter(r=>r[1]>=0).sort((p,q)=>q[1]-p[1])[0];if(to)out.push(Object.assign({t:'mv',sc,to:to[0],ref:''},pt?{fr:String(d),pl:x.scP(sc,d)}:{}))})});
     if(W.est!=null&&((want&&want.amt)||(W.cap!=null&&W.est>W.cap+0.5))){const hk=safe(()=>GroveHat.holds(),{})||{};
       Object.keys(hk).filter(k=>hk[k].tier==='Gives first').slice(0,4).forEach(k=>{if(lineNow(lineOf(k))>0)out.push({t:'ln',key:k,to:0})});
       const Mv=safe(()=>GroveBBCap.moves(),[])||[],Lv=safe(()=>GroveBBCap.levers(),[])||[];Mv.map((m,i)=>[m,Lv[i],m.o&&m.o.money&&m.o.from!=null&&m.o.to!=null?m.o.from-m.o.to:0]).filter(z=>z[1]&&z[2]>0.5&&z[1].kind!=='cap'&&z[1].kind!=='g'&&z[0].tier!=='Protect'&&!z[0].ask).sort((p,q)=>(p[0].tier==='Gives first'?0:1)-(q[0].tier==='Gives first'?0:1)||q[2]-p[2]).slice(0,4).forEach(([m,l])=>out.push({t:'lv',tier:m.tier||'',str:m.o.k==='days'||m.o.k==='step'?1:0,lv:{id:l.id,kind:l.kind,a:l.a,line:l.line||null,sub:l.sub||null,g:l.g||null,from:l.from??null,to:l.to??null,label:l.label,el:m.el||''}}))}
     const seen=new Set();return out.filter(c=>{const k=ckey(c);if(seen.has(k))return false;seen.add(k);return true}).slice(0,9)}
-  const ckey=c=>c.t==='mv'?`mv:${c.sc}`:c.t==='rx'?`rx:${c.sc}:${c.k}`:c.t==='ln'?`ln:${c.key}`:c.t==='lv'?`lv:${c.lv.id}`:`pb:${c.el}`;
+  const ckey=c=>c.t==='mv'?`mv:${c.sc}${c.fr?'@'+c.fr:''}`:c.t==='rx'?`rx:${c.sc}:${c.k}`:c.t==='ln'?`ln:${c.key}`:c.t==='lv'?`lv:${c.lv.id}`:`pb:${c.el}`;
   const hasMove=(scn,c)=>scn.moves.some(m=>ckey(m)===ckey(c));
   // ways to fix a tile: offered only if it makes that tile better and blocks nothing new (worked out after the page draws)
   let WAYS=null;
@@ -361,19 +373,20 @@
     ${f==='plan'?`<div class="vform"><b>Plan name</b><input type="text" data-ftxt data-fk="ftxt" value="${e(v.ftxt)}" aria-label="Plan name"><div class="row"><button type="button" class="b bk" data-act="saveplan">Save</button><button type="button" class="b" data-act="fclose">Cancel</button></div></div>`:''}
     ${f==='dec'?`<div class="vform"><b>The call</b><input type="text" data-ftxt data-fk="ftxt" value="${e(v.ftxt)}" aria-label="The call">${decOpts().map((t,i)=>`<div class="vopt"><b>${'ABCD'[i]}</b><span>${e(t)}</span></div>`).join('')}<div class="row"><button type="button" class="b bk" data-act="savedec">Add to The Squeeze</button><button type="button" class="b" data-act="fclose">Cancel</button></div></div>`:''}`}
   const decOpts=()=>{const L=st().scn.filter(s=>s.moves.some(m=>m.on!==false&&!missing(m))).map(s=>s.moves.filter(m=>m.on!==false&&!missing(m)).map(title).join(' + '));return L.length===1?L.concat(['Leave the plan as it is']):L};
-  function doneHTML(){const d=st().done;if(!d||d.hide)return '';const sentN=Object.keys(d.sent||{}).length;const x=X();
-    return `<div class="vapl"><div class="vaph"><span>Applied · ${e(d.name)} · ${e(x.dLong(d.at))} · ${e(x.clk(d.at))}</span><span class="sp"><button type="button" class="b" data-act="undo"${sentN||d.undone?' disabled':''}>Undo</button><button type="button" class="x" data-act="hidedone" aria-label="Close">✕</button></span></div><div class="vapb">
+  function doneHTML(){const v0=st();const d=v0.done;const lf=v0.left&&v0.left.l.length?`<div class="vlft"><button type="button" class="vmx" data-act="hideleft" aria-label="Close">✕</button><b>Changed Since, Left as It Is · ${e(v0.left.t)}</b><ul>${v0.left.l.map(t=>`<li>${e(t)}</li>`).join('')}</ul></div>`:'';if(!d||d.hide)return lf;const gone=!!d.did&&(z=>!z||!z.ap||z.ap.at!==d.at)(X().decOf(d.did));const sentN=Object.keys(d.sent||{}).length;const x=X();
+    return `${lf}<div class="vapl"><div class="vaph"><span>Applied · ${e(d.name)} · ${e(x.dLong(d.at))} · ${e(x.clk(d.at))}</span><span class="sp"><button type="button" class="b" data-act="undo"${sentN||d.undone||gone?' disabled':''}>Undo</button><button type="button" class="x" data-act="hidedone" aria-label="Close">✕</button></span></div><div class="vapb">
     <div class="vapr"><b>Written to</b>${d.write.map(w=>`<span class="vtag">${e(w)}</span>`).join('')}<button type="button" class="vlnk" data-act="golog">Decision Log ›</button></div>
     ${(d.resend||[]).map((r,i)=>`<div class="vapr"><b>${d.sent[i]?'Opened':'To re-send'}</b>${e(r[0])}<button type="button" class="b" data-sent="${i}">${d.sent[i]?'Open again':'Re-send'}</button></div>`).join('')}
     ${sentN?`<div class="vapr"><b>Can’t be undone</b>${(d.resend||[]).filter((r,i)=>d.sent[i]).map(r=>e(r[0])+' went to Call Sheets to re-send').join(' · ')}</div>`:''}</div></div>`}
   const madeHTML=()=>{const m=st().made;return m?`<div class="vcard"><div class="vch"><span class="vtag k">On The Squeeze</span><b>${m.own&&m.own.k!=='you'?'Check with '+e(m.own.p):'You decide'}</b><button type="button" class="vmx" data-act="hidemade" aria-label="Close">✕</button></div><h3>${e(m.t)}</h3>${m.opts.map((o,i)=>`<div class="vopt"><b>${'ABCD'[i]}</b><span>${e(o)}</span></div>`).join('')}<button type="button" class="vlnk" data-act="gosq">Open The Squeeze ›</button></div>`:''};
   const box=(k,ttl,body,n)=>{const v=st();return `<div class="vbx${v.box[k]?' op':''}"><button type="button" class="vbxh" data-box="${k}" aria-expanded="${!!v.box[k]}">${ttl}${n!=null?`<span class="vnum bk">${n}</span>`:''}<span class="car">${v.box[k]?'▾':'›'}</span></button><div class="vbxb">${v.box[k]?body():''}</div></div>`};
-  function addHTML(){const x=X(),o=x.rec(),v=st(),a=v.add,scn=cur();const scs=x.scKeys();const sc=a.sc&&x.SCN()[a.sc]?a.sc:'';const dk=x.dayKeys();
+  function addHTML(){const x=X(),o=x.rec(),v=st(),a=v.add,scn=cur();const scs=x.scKeys();const sc=a.sc&&x.SCN()[String(a.sc).split('@')[0]]?a.sc:'';const dk=x.dayKeys();const at=sc?String(sc).split('@')[1]||x.scDay(sc)||'':'';
+    const mvOpt=scs.flatMap(k=>{const P2=stripsOf(k);return P2.length>1?P2.map(q=>[`${k}@${q.d}`,`${x.scP(k,q.d)} · ${dn(q.d)}`]):[[String(k),`${k} · ${x.scSet2(k)}`]]}).map(([v2,n])=>`<option value="${e(v2)}"${String(sc)===v2?' selected':''}>Sc ${e(n)}</option>`).join('');
     const scOpt=sel=>scs.map(k=>`<option value="${e(k)}"${String(sel)===String(k)?' selected':''}>Sc ${e(k)} · ${e(x.scSet2(k))}</option>`).join('');
     const sc2=a.sc2&&x.SCN()[a.sc2]?a.sc2:'';const kinds=sc2?[...((o.sw[sc2]||{}).ch||[]).map(c=>({v:'ch:'+c.id,n:((x.kindOf(c.k)||{}).n||'A change')+(c.det?' · '+c.det:''),g:'Agreed Ahead'})),...x.kinds().map(K=>({K,blk:safe(()=>x.kindBlk(K.k,sc2,''),[])})).filter(z=>z.blk.length).map(z=>({v:'k:'+z.K.k,n:z.K.n+(blanksB(z.blk).length?' · fill in':''),g:z.K.cat||'Changes'}))]:[];
     const groups=[...new Set(kinds.map(z=>z.g))];const lines=x.BBready()?x.allLines().filter(l=>!l.hasSub&&lineNow(l)>0&&!scn.moves.some(m=>m.t==='ln'&&m.key===l.key)):[];const pbs=o.el.filter(y=>(y.pb||{}).k==='2nd'&&(y.pb||{}).v&&!scn.moves.some(m=>m.t==='pb'&&m.el===y.id));
     return `<div class="vgh">Schedule</div>
-      <div class="vadd"><select data-addk="sc" data-fk="asc" aria-label="Scene to move"><option value="">Move a scene…</option>${scOpt(sc)}</select><select data-addk="day" data-fk="aday" aria-label="To day"${sc?'':' disabled'}><option value="">to…</option>${dk.filter(d=>String(d)!==String(x.scDay(sc)||'')).map(d=>`<option value="${e(d)}"${String(a.day)===String(d)?' selected':''}>${dn(d)}</option>`).join('')}</select><button type="button" class="b" data-act="addmv"${sc&&a.day?'':' disabled'}>Add</button></div>
+      <div class="vadd"><select data-addk="sc" data-fk="asc" aria-label="Scene to move"><option value="">Move a scene…</option>${mvOpt}</select><select data-addk="day" data-fk="aday" aria-label="To day"${sc?'':' disabled'}><option value="">to…</option>${dk.filter(d=>String(d)!==String(at)&&!x.shotD(d)&&!(/@/.test(sc)&&x.dayScs(d).includes(String(sc).split('@')[0]))).map(d=>`<option value="${e(d)}"${String(a.day)===String(d)?' selected':''}>${dn(d)}</option>`).join('')}</select><button type="button" class="b" data-act="addmv"${sc&&a.day?'':' disabled'}>Add</button></div>
       <div class="vadd"><select data-addk="sc2" data-fk="asc2" aria-label="Scene to change"><option value="">Change a scene…</option>${scOpt(sc2)}</select><select data-addk="kind" data-fk="akind" aria-label="Kind of change"${sc2&&kinds.length?'':' disabled'}><option value="">${sc2&&!kinds.length?'Build it in the Brief':'how…'}</option>${groups.map(g=>`<optgroup label="${e(g)}">${kinds.filter(z=>z.g===g).map(z=>`<option value="${e(z.v)}"${a.kind===z.v?' selected':''}>${e(z.n)}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" class="b" data-act="addrx"${sc2&&a.kind?'':' disabled'}>Add</button></div>
       ${x.BBready()?`<div class="vgh">Budget & Books</div><div class="vadd"><select data-addk="ln" data-fk="aln" aria-label="Budget line"><option value="">A line…</option>${lines.map(l=>`<option value="${e(l.key)}"${a.ln===l.key?' selected':''}>${e(lineName(l))} · ${usd(lineNow(l))}</option>`).join('')}</select><button type="button" class="b" data-act="addln"${a.ln?'':' disabled'}>Drop</button><button type="button" class="b" data-act="addlnc"${a.ln?'':' disabled'}>Change</button></div>`:''}
       ${pbs.length?`<div class="vgh">Producer’s Brief</div><div class="vadd"><select data-addk="el" data-fk="ael" aria-label="Plan B"><option value="">Go to a Plan B…</option>${pbs.map(y=>`<option value="${e(y.id)}"${a.el===y.id?' selected':''}>${e(y.n)} → ${e(y.pb.v)}</option>`).join('')}</select><button type="button" class="b" data-act="addpb"${a.el?'':' disabled'}>Add</button></div>`:''}`}
@@ -411,43 +424,108 @@
   function respIn(){const x=X();if(!x)return;const L=x.resp().map(c=>c.resp).filter(r=>r&&/^scn:/.test(r.did||'')&&r.views);if(!L.length)return;let ch=false;st().scn.forEach(scn=>{scn.rsp=scn.rsp||{};L.filter(r=>r.did==='scn:'+scn.id).sort((p,q)=>(p.at||0)-(q.at||0)).forEach(r=>{const k=r.uid||r.by;if((scn.rsp[k]||0)>=(r.at||0))return;scn.rsp[k]=r.at||Date.now();for(const u in r.views)if(scn.moves.some(m=>m.u===u)){scn.view[u]=r.views[u];ch=true}})});if(ch)save()}
 
   // ---------- apply, undo
-  function capture(scn){const mv=scn.moves.filter(m=>m.on!==false&&!missing(m));const U={mv:[],sf:[],ln:null,g:null};const x=X();
-    mv.forEach(m=>{if(m.t!=='mv'&&m.t!=='rx')return;const sc=String(m.sc);const d=x.scDay(sc);let ref='';if(d){const rows=(BOARD[d]||[]);const i=rows.findIndex(r=>r&&r.t==='STRIP'&&String(r.sc)===sc);const nx=rows.slice(i+1).find(r=>r&&r.t==='STRIP'&&String(r.sc)!==sc);ref=nx?String(nx.sc):''}
-      if(!U.mv.some(z=>z.sc===sc))U.mv.push({sc,d:d||'bone',ref});if(S[sc])U.sf.push({sc,v:{setups:S[sc].setups,light:S[sc].light}})});
-    if(mv.some(m=>m.t==='ln'||m.t==='lv')&&x.BBready()){U.ln=clone(GroveBB.LN().A);U.g=clone(GroveBB.BB().g||{})}return U}
+  // What Apply changed, as it was and as it left it. u (kept with the decision, read by everyone in Producer Hat):
+  //   {v:2, stamp, mv:[a scene's strips: {sc, n, was:[{d,ref,row}], now:[days], nb it went to the Boneyard} or {sc, n, o:{d,ref,nx} its place in the day}],
+  //    sf:[{sc,k,a,b}] setups and light · bn:[{d,l,o}] company moves put in · ch:[{t:'ch',sc,id,j}] changes agreed in the Brief ·
+  //    nd:[{id,a,b,n}] a Need's quantity · rd:[{id,j,n}] Needs added · lg:[{k,a,b}] leg times}
+  // m (money, protected): {cv, rows, g, nd:[{id,a,b,n}] a Need's estimate}
+  const eqJ=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+  const snapSc=scs=>scs.map(sc=>({sc,bone:BONE.some(z=>String(z)===sc),at:stripsOf(sc).map(q=>({d:q.d,ref:nextOf(q),row:clone(q.r)}))}));
+  function movedOf(b4){const out=[];b4.forEach(z=>{const now=stripsOf(z.sc),nb=BONE.some(q=>String(q)===z.sc);const n=z.at.length===1||!z.at[0]||!z.at[0].row.pt?z.sc:'';
+      const D1=now.map(q=>q.d),was=z.at.filter(q=>!D1.includes(q.d)),D2=now.filter(q=>!z.at.some(w=>w.d===q.d));
+      if(was.length||D2.length||nb!==z.bone){out.push({sc:z.sc,n:n||(was[0]?z.sc+(was[0].row.lb?' pt '+was[0].row.lb:''):z.sc),was,now:D2.map(q=>q.d),nb:nb&&!z.bone?1:0});return}
+      now.forEach(q=>{const w=z.at.find(y=>y.d===q.d);const nx=nextOf(q);if(w&&w.ref!==nx)out.push({sc:z.sc,n:z.sc,o:{d:q.d,ref:w.ref,nx}})})});return out}
+  // the budget, line by line and field by field: a line taken out, put in, or changed. A sub-line is followed on its own
+  const mapA=A=>{const M=new Map();for(const a in A||{})(A[a]||[]).forEach((r,i,L)=>{if(r&&r.id)M.set(r.id,{a,r,pv:i?L[i-1].id:''})});return M};
+  const fieldsOf=(p,q)=>{const f={};new Set([...Object.keys(p),...Object.keys(q)]).forEach(k=>{if(k!=='sub'&&!eqJ(p[k],q[k]))f[k]=[p[k]??null,q[k]??null]});return f};
+  function budDiff(A0,A1){const p=mapA(A0),q=mapA(A1),out=[];const nm=(a,r)=>`${X().acctFull(a)} · ${r.d||'a line'}`;
+    p.forEach((z,id)=>{const y=q.get(id);if(!y){out.push({id,a:z.a,pv:z.pv,row:z.r,n:nm(z.a,z.r)});return}if(eqJ(z.r,y.r)&&z.a===y.a)return;const o={id,n:nm(z.a,z.r),f:fieldsOf(z.r,y.r)};if(z.a!==y.a){o.mv=[z.a,y.a];o.pv=z.pv}
+      const s0=z.r.sub||[],s1=y.r.sub||[];if(!eqJ(s0,s1)){if(s1.some(k=>!s0.some(w=>w.id===k.id)))o.sub=[z.r.sub??null,y.r.sub??null];else o.sb=s0.map((w,i)=>{const k=s1.find(t=>t.id===w.id);return !k?{id:w.id,i,row:w}:eqJ(w,k)?null:{id:w.id,f:fieldsOf(w,k)}}).filter(Boolean)}out.push(o)});
+    q.forEach((y,id)=>{if(!p.has(id))out.push({id,a:y.a,add:y.r,n:nm(y.a,y.r)})});return out}
+  const setF=(r,f)=>{for(const k in f)if(f[k][0]==null)delete r[k];else r[k]=clone(f[k][0])};
+  const isF=(r,f)=>Object.keys(f).every(k=>eqJ(r[k],f[k][1]));
+  function budBack(A,rows,left){rows.slice().reverse().forEach(z=>{const M=mapA(A),y=M.get(z.id);
+      if(z.row){if(y)return;const L=A[z.a]=A[z.a]||[];const i=z.pv?L.findIndex(r=>r.id===z.pv):-1;L.splice(z.pv&&i<0?L.length:i+1,0,clone(z.row));return}
+      if(z.add){if(!y)return;if(!eqJ(y.r,z.add)){left.push(z.n);return}A[y.a]=A[y.a].filter(r=>r.id!==z.id);return}
+      if(!y||(z.mv&&y.a!==z.mv[1])||!isF(y.r,z.f)||(z.sub&&!eqJ(y.r.sub,z.sub[1]))){left.push(z.n);return}
+      setF(y.r,z.f);if(z.sub){if(z.sub[0]==null)delete y.r.sub;else y.r.sub=clone(z.sub[0])}
+      (z.sb||[]).forEach(k=>{const S0=y.r.sub=y.r.sub||[];const t=S0.find(w=>w.id===k.id);if(k.row){if(!t)S0.splice(Math.min(k.i,S0.length),0,clone(k.row))}else if(!t||!isF(t,k.f))left.push(`${z.n} · ${(t&&t.d)||'a sub-line'}`);else setF(t,k.f)});
+      if(z.mv){A[z.mv[1]]=A[z.mv[1]].filter(r=>r.id!==z.id);const L=A[z.mv[0]]=A[z.mv[0]]||[];const i=z.pv?L.findIndex(r=>r.id===z.pv):-1;L.splice(z.pv&&i<0?L.length:i+1,0,y.r)}})}
+  const budShut=()=>safe(()=>GroveBB.locked(),false);
+  // Reopen and Undo ask first: the same access Apply asked for
+  function cantBack(ap){const h=H();if(ap.s&&!h.canEdit(['sched']))return 'Reopening this needs edit access to the Schedule';if(ap.m&&!safe(()=>GroveBB.canEdit(),false))return 'Reopening this needs edit access to Budget & Books';if(ap.m&&!X().BBready())return 'Budget & Books is still loading';return ''}
+  // put back what is still as Apply left it; what was changed since stays, and is named
+  function takeBack(u,m){const left=[],x=X(),h=H();if(!u)return left;const lab=n=>`Schedule · Sc ${n}`;
+    (u.bn||[]).forEach(b=>{const D=BOARD[b.d]||[];const i=D.findIndex(r=>r&&r.t==='MOVE'&&r.sv===u.stamp);if(i<0)return;if(!eqJ(D[i].label,b.l)||!eqJ(D[i].ovr,b.o)){left.push(`Schedule · Company move on ${dn(b.d)}`);return}D.splice(i,1)});
+    (u.mv||[]).slice().reverse().forEach(z=>{const at=stripsOf(z.sc);
+      if(z.o){const q=at.find(w=>w.d===z.o.d);if(!q||nextOf(q)!==z.o.nx){left.push(`${lab(z.n)}, its place in the day`);return}if(x.shotD(z.o.d)){left.push(`${lab(z.n)}, ${dn(z.o.d)} has been shot`);return}BOARD[z.o.d].splice(q.i,1);putIn(z.o.d,[q.r],z.o.ref);return}
+      const inB=BONE.some(q=>String(q)===z.sc);const here=z.nb?inB&&!at.some(q=>!z.was.length||z.was.some(w=>w.d===q.d)):z.now.length>0&&z.now.every(d=>at.some(q=>q.d===d));
+      if(!here){const n=at.map(q=>dn(q.d));left.push(`${lab(z.n)}, ${n.length?'now on '+list(n):inB?'now in the Boneyard':'no longer in the script'}`);return}
+      const gone=z.was.find(w=>!BOARD[w.d]);if(gone){left.push(`${lab(z.n)}, ${dn(gone.d)} is gone`);return}
+      const sh=z.now.concat(z.was.map(w=>w.d)).find(d=>x.shotD(d));if(sh){left.push(`${lab(z.n)}, ${dn(sh)} has been shot`);return}
+      const cur=at.filter(q=>z.now.includes(q.d)).map(q=>q.r);z.now.forEach(d=>{BOARD[d]=BOARD[d].filter(r=>!cur.includes(r))});if(z.nb)BONE=BONE.filter(q=>String(q)!==z.sc);
+      z.was.forEach((w,i)=>putIn(w.d,[cur.length===z.was.length?cur[i]:clone(w.row)],w.ref));if(!z.was.length)BONE.push(cur[0]?cur[0].sc:z.sc);renum(z.sc)});
+    (u.sf||[]).forEach(z=>{const s=S[z.sc];if(!s)return;if(!eqJ(s[z.k],z.b)){left.push(`Schedule · Sc ${z.sc}, its ${z.k==='light'?'light':'setups'}`);return}if(z.a==null)delete s[z.k];else s[z.k]=z.a});
+    if(m){const bl=[];if(budShut())bl.push('this version is locked');else if((m.rows||[]).length&&m.cv&&safe(()=>GroveBB.BB().cv,'')!==m.cv)bl.push('another version is open');
+      if(bl.length&&((m.rows||[]).length||(m.g||[]).length))left.push(`Budget & Books · ${bl[0]}`);
+      else{if((m.rows||[]).length)GroveBB.mutL(L=>{budBack(L.A,m.rows,left)},1);
+        if((m.g||[]).length)GroveBB.mutBB(b=>{b.g=b.g||{};m.g.forEach(z=>{if(!eqJ(b.g[z.k],z.b))left.push(`Budget & Books · ${z.k}`);else if(z.a==null)delete b.g[z.k];else b.g[z.k]=z.a})},1)}}
+    const nds=h.canEdit(['needs']);const ndLeft=n=>left.push(`Needs · ${n}`);
+    (u.nd||[]).forEach(z=>{const r=h.get(z.id);if(!r||!r.d)return;if(!nds||!eqJ(r.d.q,z.b)){ndLeft(z.n+', how many');return}h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.a})})});
+    ((m&&m.nd)||[]).forEach(z=>{const s=h.sens(z.id)||{};if(!eqJ(s.est,z.b)){ndLeft(z.n+', its estimate');return}h.sensPut(z.id,'money',Object.assign({},s,{est:z.a}))});
+    (u.rd||[]).forEach(z=>{const r=h.get(z.id);if(!r||r.x||!r.d)return;if(!nds||z.j!==JSON.stringify(r.d)){ndLeft(z.n);return}h.remove(z.id)});
+    if((u.lg||[]).length){const r=h.get('legs');const d=clone((r&&r.d)||{m:{}});d.m=d.m||{};let n=0;u.lg.forEach(z=>{if(!eqJ(d.m[z.k],z.b)){left.push('Travel · '+String(z.k).split('·')[0]);return}if(z.a==null)delete d.m[z.k];else d.m[z.k]=z.a;n++});if(n&&h.canEdit(['call']))h.put('legs',{t:'legs',ar:'call',w:['call'],d})}
+    if((u.ch||[]).length)left.push(...x.notesBack(u.ch,''));
+    flush();return [...new Set(left)]}
+  // a scenario or an Undo that belonged to a decision that has been reopened
+  function unlink(did){const v=st();v.scn.forEach(s=>{if(s.did===did){delete s.did;s.moves.forEach(m=>delete m.dm)}});if(v.done&&v.done.did===did)v.done=null;save()}
+  const settle=()=>{flush();if(typeof render==='function')render();if(typeof saveNow==='function')saveNow()};
   function apply(){const v=st(),scn=cur(),x=X();if(!canHat())return;const R=build(scn);if(applyHold(R))return;const mv=scn.moves.filter(m=>m.on!==false&&!missing(m));const h=H();
     const needS=mv.some(m=>m.t==='mv'||(m.t==='rx'&&(m.blk||[]).some(b=>['day','cutsc','setups','light'].includes(b.k)))),needB=mv.some(m=>m.t==='ln'||m.t==='lv');
     if(needS&&!h.canEdit(['sched'])){say('Applying this needs edit access to the Schedule');return}if(needB&&!safe(()=>GroveBB.canEdit(),false)){say('Applying this needs edit access to Budget & Books');return}
-    const U=capture(scn);const titles=mv.map(title);const pairs0=pairsOf();const stamp=Date.now();U.stamp=stamp;
+    if(needB&&budShut()){say('This budget version is locked. Pick another or unlock it');return}
+    // the decision it carries out: still decided, and nobody else has applied it
+    let did=scn.did&&mv.some(m=>m.dm)?scn.did:'';const dz=did?x.decOf(did):null;if(did&&(!dz||!dz.na))did='';
+    if(did&&dz.ap){say(`${dz.ap.by||'Someone'} has already applied this decision`);if(mv.every(m=>m.dm)){clearScn();flush();rerender();return}did=''}
+    const titles=mv.map(title);const pairs0=pairsOf();const stamp=Date.now();const u={v:2,stamp},M={};
+    const scs=[...new Set(mv.filter(m=>m.t==='mv'||m.t==='rx').map(m=>String(m.sc)))];const b4=snapSc(scs),f4=scs.filter(sc=>S[sc]).map(sc=>[sc,S[sc].setups??null,S[sc].light??null]);
     // the Schedule's part
-    mv.forEach(m=>{if(m.t==='mv')place(m.sc,m.to,m.ref);else if(m.t==='rx')(m.blk||[]).forEach(b=>{if(b.k==='cutsc')place(m.sc,'bone');else if(b.v===''||b.v==null)return;else if(b.k==='day')place(m.sc,b.v,'');else if(b.k==='setups'){const n=parseInt(b.v,10);if(!isNaN(n)&&S[m.sc])S[m.sc].setups=n}else if(b.k==='light'&&S[m.sc])S[m.sc].light=b.v})});
+    mv.forEach(m=>{if(m.t==='mv')place(m.sc,m.to,m.ref,m.fr);else if(m.t==='rx')(m.blk||[]).forEach(b=>{if(b.k==='cutsc')place(m.sc,'bone');else if(b.v===''||b.v==null)return;else if(b.k==='day')place(m.sc,b.v,'',b.fr);else if(b.k==='setups'){const n=parseInt(b.v,10);if(!isNaN(n)&&S[m.sc])S[m.sc].setups=n}else if(b.k==='light'&&S[m.sc])S[m.sc].light=b.v})});
     if(needS)addBanners(scn.adj||{},pairs0,stamp);
+    u.mv=movedOf(b4);u.sf=f4.flatMap(([sc,a,b])=>[['setups',a],['light',b]].filter(([k,o])=>!eqJ(S[sc][k],o)).map(([k,o])=>({sc,k,a:o,b:S[sc][k]??null})));
+    u.bn=[];for(const d in BOARD)(BOARD[d]||[]).forEach(r=>{if(r&&r.t==='MOVE'&&r.sv===stamp)u.bn.push({d:String(d),l:r.label??null,o:r.ovr??null})});
     // the budget's part
-    if(needB){const P2=budPatch(mv,scn.adj||{});if(P2){GroveBB.mutL(L=>{L.A=P2.L.A},1);const g1=JSON.stringify(P2.b.g||{});if(g1!==JSON.stringify(GroveBB.BB().g||{}))GroveBB.mutBB(b=>{b.g=P2.b.g},1)}}
+    if(needB){const A0=clone(GroveBB.LN().A),g0=clone(GroveBB.BB().g||{});const P2=budPatch(mv,scn.adj||{});if(P2){GroveBB.mutL(L=>{L.A=P2.L.A},1);const g1=JSON.stringify(P2.b.g||{});if(g1!==JSON.stringify(GroveBB.BB().g||{}))GroveBB.mutBB(b=>{b.g=P2.b.g},1)}
+      M.cv=safe(()=>GroveBB.BB().cv,'')||'';M.rows=budDiff(A0,GroveBB.LN().A);const g2=GroveBB.BB().g||{};M.g=[...new Set([...Object.keys(g0),...Object.keys(g2)])].filter(k=>!eqJ(g0[k],g2[k])).map(k=>({k,a:g0[k]??null,b:g2[k]??null}))}
     // Dec 15 (call 9): the dashed numbers that have a home are written there (the day's catering Need, a rideshare as a Need, a leg home)
-    U.homes=[];(R.homes||[]).forEach(z=>{try{
-      if(z.k==='nd'){const r=h.get(z.id);if(!r||!r.d||!h.canEdit(['needs']))return;const m0=h.sens(z.id)||{};U.homes.push({k:'nd',id:z.id,q:r.d.q,est:m0.est});h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.q})});if(z.est!=null&&x.canMoney())h.sensPut(z.id,'money',Object.assign({},m0,{est:z.est}))}
-      else if(z.k==='rd'){if(!h.canEdit(['needs']))return;const id='nd~'+x.nid();h.put(id,{t:'nd',ar:'needs',w:['needs'],d:{n:`Rideshare · ${z.n} · ${dn(z.d)}`,q:1,dept:'Vehicles',src:'buy',st:1,days:String(z.d)}});if(z.v!=null&&x.canMoney())h.sensPut(id,'money',{est:z.v});U.homes.push({k:'rd',id})}
-      else if(z.k==='lg'&&window.GroveTravel&&h.canEdit(['call'])){if(!U.homes.some(y=>y.k==='lg')){const r0=h.get('legs');U.homes.push({k:'lg',d:r0&&r0.d?clone(r0.d):null})}GroveTravel.leg([z.a,z.b,'Car',z.t],z.m)}}catch(err){}});
-    if(U.homes.some(z=>z.k==='nd'||z.k==='rd'))R.write.push('Needs');if(U.homes.some(z=>z.k==='lg'))R.write.push('Travel');
+    u.nd=[];u.rd=[];u.lg=[];M.nd=[];const lg0=clone((safe(()=>h.get('legs').d.m,{}))||{});let ndW=false;(R.homes||[]).forEach(z=>{try{
+      if(z.k==='nd'){const r=h.get(z.id);if(!r||!r.d||!h.canEdit(['needs']))return;const m0=h.sens(z.id)||{};ndW=true;u.nd.push({id:z.id,a:r.d.q??null,b:z.q,n:r.d.n||'A Need'});h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.q})});if(z.est!=null&&x.canMoney()){M.nd.push({id:z.id,a:m0.est??null,b:z.est,n:r.d.n||'A Need'});h.sensPut(z.id,'money',Object.assign({},m0,{est:z.est}))}}
+      else if(z.k==='rd'){if(!h.canEdit(['needs']))return;ndW=true;const id='nd~'+x.nid();h.put(id,{t:'nd',ar:'needs',w:['needs'],d:{n:`Rideshare · ${z.n} · ${dn(z.d)}`,q:1,dept:'Vehicles',src:'buy',st:1,days:String(z.d)}});if(z.v!=null&&x.canMoney())h.sensPut(id,'money',{est:z.v});u.rd.push({id,j:JSON.stringify(h.get(id).d),n:`Rideshare · ${z.n}`})}
+      else if(z.k==='lg'&&window.GroveTravel&&h.canEdit(['call']))GroveTravel.leg([z.a,z.b,'Car',z.t],z.m)}catch(err){}});
+    {const l2=safe(()=>h.get('legs').d.m,{})||{};for(const k of new Set([...Object.keys(lg0),...Object.keys(l2)]))if(!eqJ(lg0[k],l2[k]))u.lg.push({k,a:lg0[k]??null,b:l2[k]??null})}
+    if(ndW)R.write.push('Needs');if(u.lg.length)R.write.push('Travel');
     // the Brief's part: a scene change is agreed on its scene; the rest is logged
-    const rx=mv.filter(m=>m.t==='rx');if(rx.length)x.mut(z=>{rx.forEach(m=>{const SW=z.sw[m.sc]=z.sw[m.sc]||{};SW.ch=SW.ch||[];if(!SW.ch.some(c=>c.k===m.k))SW.ch.push({id:x.nid(),k:m.k,det:'',blk:clone(m.blk||[]),ml:Object.assign({},m.ml||{}),src:'scenario',at:Date.now()});x.logIt(z,`Sc ${m.sc} · applied ${m.n} from Scenarios`,scn.name)})},true);
+    u.ch=[];const rx=mv.filter(m=>m.t==='rx');if(rx.length)x.mut(z=>{rx.forEach(m=>{const SW=z.sw[m.sc]=z.sw[m.sc]||{};SW.ch=SW.ch||[];if(!SW.ch.some(c=>c.k===m.k)){const c={id:x.nid(),k:m.k,det:'',blk:clone(m.blk||[]),ml:Object.assign({},m.ml||{}),src:'scenario',at:Date.now()};SW.ch.push(c);u.ch.push({t:'ch',sc:String(m.sc),id:c.id,j:x.chKey(c)})}x.logIt(z,`Sc ${m.sc} · applied ${m.n} from Scenarios`,scn.name)})},true);
     const nc=Object.keys(R.asks).filter(p=>R.asks[p].some(m=>!(scn.view||{})[m.u]));const els=[...new Set(mv.flatMap(mels))];
-    x.sqLog(`Applied · ${scn.name}`,titles.join(' + '),[R.tiles.filter(t=>t.st==='a').map(t=>t.cap).join(' · '),nc.length?'Not checked · '+nc.join(', '):''].filter(Boolean).join(' · '),els,mv.filter(m=>m.sc!=null).map(m=>m.sc));
-    v.done={name:scn.name,at:stamp,write:R.write.concat(['Decision Log']),resend:R.resend,sent:{},U,back:{id:scn.id,name:scn.name,moves:clone(scn.moves),adj:clone(scn.adj),view:clone(scn.view),asked:clone(scn.asked)}};
+    x.sqLog(did?dz.q||scn.name:`Applied · ${scn.name}`,(did?'Applied · ':'')+titles.join(' + '),[R.tiles.filter(t=>t.st==='a').map(t=>t.cap).join(' · '),nc.length?'Not checked · '+nc.join(', '):''].filter(Boolean).join(' · '),els,mv.filter(m=>m.sc!=null).map(m=>m.sc),did);
+    const mon=needB||M.nd.length?M:null;if(did)x.setAp(did,{at:stamp,by:x.meN(),s:needS?1:0,m:mon?1:0,u:JSON.stringify(u)},mon);
+    v.left=null;v.done={name:scn.name,at:stamp,did,write:R.write.concat(['Decision Log']),resend:R.resend,sent:{},ap:{s:needS?1:0,m:mon?1:0},U:u,M:mon,back:{id:scn.id,name:scn.name,did,moves:clone(scn.moves),adj:clone(scn.adj),view:clone(scn.view),asked:clone(scn.asked)}};
     clearScn();v.closing=false;flush();save();if(typeof render==='function')render();if(typeof saveNow==='function'&&needS)saveNow()}
-  function undo(){const v=st(),d=v.done;if(!d||d.undone||Object.keys(d.sent||{}).length||!canHat())return;const U=d.U||{};
-    if(U.stamp)for(const d2 in BOARD)BOARD[d2]=BOARD[d2].filter(r=>!(r&&r.t==='MOVE'&&r.sv===U.stamp));
+  // applied by the version before this one: everything as it was at Apply
+  function undoOld(U){if(U.stamp)for(const d2 in BOARD)BOARD[d2]=BOARD[d2].filter(r=>!(r&&r.t==='MOVE'&&r.sv===U.stamp));
     (U.mv||[]).slice().reverse().forEach(z=>place(z.sc,z.d,z.ref));(U.sf||[]).forEach(z=>{if(S[z.sc])Object.assign(S[z.sc],z.v)});
     if(U.ln&&safe(()=>GroveBB.canEdit(),false)){GroveBB.mutL(L=>{L.A=U.ln},1);if(U.g&&JSON.stringify(U.g)!==JSON.stringify(GroveBB.BB().g||{}))GroveBB.mutBB(b=>{b.g=U.g},1)}
-    (U.homes||[]).forEach(z=>{try{const h=H();if(z.k==='nd'){const r=h.get(z.id);if(r&&r.d)h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.q})});if(X().canMoney())h.sensPut(z.id,'money',Object.assign({},h.sens(z.id)||{},{est:z.est}))}else if(z.k==='rd')h.remove(z.id);else if(z.k==='lg')h.put('legs',{t:'legs',ar:'call',w:['call'],d:z.d||{m:{}}})}catch(err){}});
-    X().sqLog(`Undone · ${d.name}`,'Put back as it was','',[],[]);const back=Object.assign(newScn(d.name),d.back||{});if(v.scn.length===1&&!cur().moves.length)v.scn=[back];else if(v.scn.length<3){v.scn.push(back);v.cur=v.scn.length-1}else v.scn[v.cur]=back;
-    v.done=null;flush();save();if(typeof render==='function')render();if(typeof saveNow==='function')saveNow()}
+    (U.homes||[]).forEach(z=>{try{const h=H();if(z.k==='nd'){const r=h.get(z.id);if(r&&r.d)h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.q})});if(X().canMoney())h.sensPut(z.id,'money',Object.assign({},h.sens(z.id)||{},{est:z.est}))}else if(z.k==='rd')h.remove(z.id);else if(z.k==='lg')h.put('legs',{t:'legs',ar:'call',w:['call'],d:z.d||{m:{}}})}catch(err){}})}
+  function undo(){const v=st(),d=v.done;if(!d||d.undone||Object.keys(d.sent||{}).length||!canHat())return;const x=X(),U=d.U||{};let left=[];
+    if(d.did){const z=x.decOf(d.did);if(!z||!z.ap||z.ap.at!==d.at)return}
+    if(U.v){const no=cantBack(d.ap||{});if(no){say(no.replace('Reopening','Undoing'));return}left=takeBack(U,d.M);if(d.did)x.clearAp(d.did)}else undoOld(U);
+    x.sqLog(d.did?(x.decOf(d.did)||{}).q||d.name:`Undone · ${d.name}`,d.did?'Undone, no longer applied':'Put back as it was','',[],[],d.did,left);const back=Object.assign(newScn(d.name),d.back||{});if(v.scn.length===1&&!cur().moves.length)v.scn=[back];else if(v.scn.length<3){v.scn.push(back);v.cur=v.scn.length-1}else v.scn[v.cur]=back;
+    v.left=left.length?{t:d.name,l:left}:null;v.done=null;flush();save();if(typeof render==='function')render();if(typeof saveNow==='function')saveNow()}
   function clearScn(){const v=st();if(v.scn.length>1){v.scn.splice(v.cur,1);v.cur=Math.max(0,v.cur-1)}else v.scn=[newScn('Scenario A')];v.cmp=v.cmp&&v.scn.length>1;v.tile=null;v.form=null;v.fixes=null}
   function resetAll(){const v=st();v.scn=[newScn('Scenario A')];v.cur=0;v.cmp=false;v.tile=null;v.form=null;v.fixes=null}
   const nextName=()=>{const v=st();const used=new Set(v.scn.map(s=>s.name));return ['Scenario A','Scenario B','Scenario C'].find(n=>!used.has(n))||'Scenario '+(v.scn.length+1)};
   function addMove(scn,o){const m=mk(o);const i=scn.moves.findIndex(z=>ckey(z)===ckey(m));if(i>=0){m.u=scn.moves[i].u;scn.moves[i]=Object.assign(m,{on:true})}else scn.moves.push(m);return m}
-  function target(name,fresh){const v=st();let s=cur();if(s.moves.length&&v.scn.length<3){s=newScn(name||nextName());v.scn.push(s);v.cur=v.scn.length-1}else{if(name&&(fresh||/^Scenario [ABC]$/.test(s.name)))s.name=name;if(fresh){s.moves=[];s.adj={};s.view={};s.asked={}}}v.cmp=false;v.tile=null;return s}
+  function target(name,fresh){const v=st();let s=cur();if(s.moves.length&&v.scn.length<3){s=newScn(name||nextName());v.scn.push(s);v.cur=v.scn.length-1}else{if(name&&(fresh||/^Scenario [ABC]$/.test(s.name)))s.name=name;if(fresh){s.moves=[];s.adj={};s.view={};s.asked={}}if(!s.moves.length)delete s.did}v.cmp=false;v.tile=null;return s}
 
   // ---------- the pane beside the tool (one fixed column; the tool keeps the rest of the window)
   let dock=null,pk=null;
@@ -483,15 +561,16 @@
     fclose(){st().form=null;redraw()},
     saveplan(){const v=st(),s=cur();if(!nmut(o=>{o.plans.unshift({id:nid(),name:String(v.ftxt||'').trim()||s.name,moves:clone(s.moves.filter(m=>m.on!==false)),adj:clone(s.adj),at:Date.now()});o.plans=o.plans.slice(0,30)}))return;v.tab='mv';v.box.plans=true;clearScn();rerender()},
     savedec(){const v=st(),x=X();if(!canHat())return;const all=v.scn.flatMap(s=>s.moves.filter(m=>m.on!==false&&!missing(m)));if(!all.length)return;let own={k:'you'};all.forEach(m=>{const w=owner(m);if((w.k==='joint'||w.k==='their')&&own.k==='you')own=w});const opts=decOpts();const t=String(v.ftxt||'').trim()||cur().name;
-      const B=world([],{},false);const now=Date.now();const by=[...new Set(all.filter(m=>m.sc!=null).flatMap(m=>[x.scDay(m.sc),m.t==='mv'?m.to:null]).filter(d=>d&&d!=='bone'&&DAYS[d]&&DAYS[d].iso))].map(d=>new Date(DAYS[d].iso+'T00:00:00').getTime()+(B.call[d]||0)*6e4).filter(ts=>ts>now).sort((p,q)=>p-q)[0]||null;
+      const B=world([],{},false);const now=Date.now();const by=[...new Set(all.filter(m=>m.sc!=null).flatMap(m=>[m.fr||x.scDay(m.sc),m.t==='mv'?m.to:null]).filter(d=>d&&d!=='bone'&&DAYS[d]&&DAYS[d].iso))].map(d=>new Date(DAYS[d].iso+'T00:00:00').getTime()+(B.call[d]||0)*6e4).filter(ts=>ts>now).sort((p,q)=>p-q)[0]||null;
       const id=x.addOwn(t,opts,[...new Set(all.flatMap(mels))],'auto',by);v.made={id,t,opts,own};resetAll();rerender()},
     hidemade(){st().made=null;redraw()},
     discard(){clearScn();rerender()},
     apply(){apply()},undo(){undo()},
+    hideleft(){delete st().left;redraw()},
     hidedone(){const d=st().done;if(d)d.hide=true;redraw()},
     golog(){st().peek=false;save();GroveShell.tool('hat','Decision Log')},
     gosq(){save();if(window.GroveHat)GroveHat.openSqueeze()},
-    addmv(){const v=st(),a=v.add;if(!a.sc||!a.day)return;addMove(cur(),{t:'mv',sc:String(a.sc),to:String(a.day),ref:''});v.add={};rerender()},
+    addmv(){const v=st(),a=v.add;if(!a.sc||!a.day)return;{const [k,fr]=String(a.sc).split('@');addMove(cur(),Object.assign({t:'mv',sc:k,to:String(a.day),ref:''},fr?{fr,pl:X().scP(k,fr)}:{}))}v.add={};rerender()},
     addrx(){const v=st(),a=v.add,x=X(),o=x.rec();if(!a.sc2||!a.kind)return;const sc=String(a.sc2);let M=null;const mc=/^ch:(.+)$/.exec(a.kind);
       if(mc){const c=((o.sw[sc]||{}).ch||[]).find(z=>z.id===mc[1]);if(c)M={t:'rx',sc,k:c.k,n:(x.kindOf(c.k)||{}).n||'A change',blk:clone(x.chBlk(c,sc)),ml:Object.assign({},c.ml||{})}}
       else{const k=a.kind.slice(2);M={t:'rx',sc,k,n:(x.kindOf(k)||{}).n||'A change',blk:clone(x.kindBlk(k,sc,''))};const bl=blanksB(M.blk);if(bl.length)M.bl=bl}if(M)addMove(cur(),M);v.add={};rerender()},
@@ -551,7 +630,7 @@
 
   // ---------- the real tool on the left: drafts drawn on the Board and in the budget
   function decoBoard(){const m=document.getElementById('main');if(!m||!boardLive())return;const scn=cur();const mv=scn.moves.filter(z=>z.on!==false&&(z.t==='mv'||z.t==='rx')&&!missing(z));m.querySelectorAll('.sv-dh').forEach(n=>n.remove());if(!mv.length)return;const fresh=!m.querySelector('tr.strip.sv-dr,tr.strip.sv-gh');
-    if(fresh)mv.forEach(z=>{const n=scn.moves.indexOf(z)+1;const rows=[...m.querySelectorAll(`tr.strip[data-sc="${CSS.escape(String(z.sc))}"]`)].filter(r=>!r.classList.contains('sv-gh'));if(!rows.length)return;
+    if(fresh)mv.forEach(z=>{const n=scn.moves.indexOf(z)+1;const rows=[...m.querySelectorAll(`tr.strip[data-sc="${CSS.escape(String(z.sc))}"]`)].filter(r=>!r.classList.contains('sv-gh')&&(!z.fr||String(r.dataset.d)===String(z.fr)));if(!rows.length)return;
       rows.forEach(tr=>{tr.classList.add('sv-dr');const c=tr.cells[1]||tr.cells[0];if(c&&!c.querySelector('.sv-n')){const b=document.createElement('span');b.className='vnum sv-n';b.textContent=n;c.style.whiteSpace='nowrap';c.insertBefore(b,c.firstChild)}});
       if(z.t!=='mv'||z.to==='bone')return;const dh=m.querySelector(`tr.dh[data-day="${CSS.escape(String(z.to))}"]`);const tb=dh&&dh.closest('table');if(!tb||rows[0].closest('table')===tb&&!z.ref&&String(rows[0].dataset.d)===String(z.to))return;
       rows.forEach(tr=>{const g=tr.cloneNode(true);g.classList.remove('sv-dr','sel','msel');g.classList.add('sv-gh');g.removeAttribute('onclick');g.removeAttribute('data-sc');g.removeAttribute('data-cm');g.querySelectorAll('[onclick],[onmousedown]').forEach(q=>{q.removeAttribute('onclick');q.removeAttribute('onmousedown')});g.querySelectorAll('.sv-n').forEach(q=>q.remove());g.setAttribute('aria-hidden','true');tr.parentNode.insertBefore(g,tr)});
@@ -563,20 +642,22 @@
       if(mv){tr.classList.add('sv-dr');const b=document.createElement('span');b.className='vnum sv-n';b.textContent=scn.moves.indexOf(mv)+1;b.title=title(mv);td.appendChild(b)}
       else{const h=holder(id);const b=document.createElement('button');b.type='button';b.className='sv-lnb';b.textContent=h&&h.tier==='Gives first'?'Drop':'Test';b.title='Test this line in Scenarios';b.setAttribute('aria-label',`Test ${inp.value||'this line'} in Scenarios`);b.addEventListener('click',ev=>{ev.stopPropagation();const gf=h&&h.tier==='Gives first';const mm=addMove(cur(),{t:'ln',key:id,to:gf?0:lineNow(lineOf(id))});const v=st();if(!gf){v.tab='fx';v.lens='fx';v.tile=null}rerender();if(!gf)setTimeout(()=>{const i=dock&&dock.querySelector(`[data-adj="${CSS.escape(mm.u+'.to')}"]`);if(i){i.focus();i.select()}},80)});td.appendChild(b)}})}
   function deco(){try{splitBtn()}catch(x){}if(!hasProd()||!live())return;try{decoBoard()}catch(x){if(window.console)console.warn('Scenarios board',x)}try{decoBud()}catch(x){}}
-  function after(){if(!hasProd()){hide();return}st();if(!live()){hide();try{splitBtn()}catch(x){}return}draw();deco()}
+  function after(){if(!hasProd()){hide();return}st();if(!live()){hide();try{splitBtn()}catch(x){}return}draw();boardFit();deco()}
+  // on the Scenarios page the Board keeps every column in the room beside the pane, as it does beside a panel in the Schedule
+  function boardFit(){const L=onPage()&&document.querySelector('#main .sv-sched');if(!L||L.dataset.ly||typeof bdLive!=='function'||!bdLive())return;L.dataset.ly=1;try{applyLayout(document.getElementById('main'))}catch(x){if(window.console)console.warn('Scenarios layout',x)}}
 
   // a strip dropped on the Board while Scenarios is open is a draft: the move is read, then the Board is put back
   function catcher(name){const orig=window[name];if(typeof orig!=='function')return;const g=function(){if(!boardLive())return orig.apply(this,arguments);const x=X();
-      const where=()=>{const o={};x.scKeys().forEach(sc=>{o[sc]=''});for(const d in BOARD)(BOARD[d]||[]).forEach((r,i)=>{if(r&&r.t==='STRIP')o[String(r.sc)]=d+':'+i});return o};
+      const ky=r=>String(r.sc)+(r.pt?'#'+(r.lb||r.pt):'');const where=()=>{const o={};x.scKeys().forEach(sc=>{if(stripsOf(sc).filter(q=>q.r.pt).length<2)o[sc]=''});for(const d in BOARD)(BOARD[d]||[]).forEach((r,i)=>{if(r&&r.t==='STRIP')o[stripsOf(r.sc).length>1?ky(r):String(r.sc)]=d+':'+i});return o};
       const hint=(typeof dg!=='undefined'&&dg&&dg.sc!=null?[String(dg.sc)]:[]).concat(typeof MSEL!=='undefined'?MSEL.map(String):[]).concat(name==='moveTo'||name==='moveToBone'?[String(arguments[0])]:[]);
       const b4=where(),kB=JSON.stringify(BOARD),kO=JSON.stringify(BONE),nd=Object.keys(DAYS).length,nb=Object.values(BOARD).reduce((s,r)=>s+r.filter(z=>z&&z.t!=='STRIP').length,0);
       const r0=render,t0=window.toast;let called=false,ret;render=function(){called=true};try{window.toast=function(){}}catch(z){}
       try{ret=orig.apply(this,arguments)}finally{render=r0;try{window.toast=t0}catch(z){}}
-      const af=where();const moved=Object.keys(af).filter(sc=>{const p=String(b4[sc]||'').split(':')[0],q=String(af[sc]||'').split(':')[0];return p!==q||(hint.includes(sc)&&b4[sc]!==af[sc])});
+      const af=where();const moved=Object.keys(af).filter(sc=>{const p=String(b4[sc]||'').split(':')[0],q=String(af[sc]||'').split(':')[0];return p!==q||(hint.includes(sc.split('#')[0])&&b4[sc]!==af[sc]&&(!/#/.test(sc)||(typeof dg==='undefined'||!dg||dg.d==null||String(dg.d)===p)))});
       const other=Object.keys(DAYS).length!==nd||Object.values(BOARD).reduce((s,r)=>s+r.filter(z=>z&&z.t!=='STRIP').length,0)!==nb;
-      if(moved.length&&!other){const scn=cur();const dr=moved.map(sc=>{const d=String(af[sc]||'').split(':')[0];if(!d)return {sc,to:'bone',ref:''};const rows=BOARD[d];const i=+af[sc].split(':')[1];const nx=rows.slice(i+1).find(r=>r&&r.t==='STRIP'&&!moved.includes(String(r.sc)));return {sc,to:d,ref:nx?String(nx.sc):''}});
-        BOARD=JSON.parse(kB);BONE=JSON.parse(kO);dr.forEach(z=>{const home=String(b4[z.sc]||'').split(':')[0]||'bone';const ex=scn.moves.find(q=>q.t==='mv'&&String(q.sc)===z.sc);
-          if(String(home)===String(z.to)&&name!=='endDrag'){if(ex)scn.moves.splice(scn.moves.indexOf(ex),1);return}addMove(scn,{t:'mv',sc:z.sc,to:z.to,ref:z.ref})});
+      if(moved.length&&!other){const scn=cur();const dr=moved.map(sc=>{const d=String(af[sc]||'').split(':')[0];if(!d)return {sc,to:'bone',ref:''};const rows=BOARD[d];const i=+af[sc].split(':')[1];const nx=rows.slice(i+1).find(r=>r&&r.t==='STRIP'&&!moved.includes(String(r.sc))&&!moved.includes(ky(r)));return {sc,to:d,ref:nx?String(nx.sc):''}});
+        BOARD=JSON.parse(kB);BONE=JSON.parse(kO);dr.forEach(z=>{const home=String(b4[z.sc]||'').split(':')[0]||'bone';const pt=/#/.test(z.sc)&&home!=='bone';const k=z.sc.split('#')[0];const ex=scn.moves.find(q=>q.t==='mv'&&String(q.sc)===k&&(!pt||String(q.fr)===home));
+          if(String(home)===String(z.to)&&name!=='endDrag'){if(ex)scn.moves.splice(scn.moves.indexOf(ex),1);return}addMove(scn,Object.assign({t:'mv',sc:k,to:z.to,ref:z.ref},pt&&z.to!=='bone'?{fr:home,pl:x.scP(k,home)}:{}))});
         if(typeof MSEL!=='undefined')MSEL=[];flush();save()}
       if(called||moved.length)render();return ret};
     window[name]=g;try{if(name==='endDrag')endDrag=g;else if(name==='msMove')msMove=g;else if(name==='moveTo')moveTo=g;else if(name==='moveToBone')moveToBone=g}catch(z){}}
@@ -595,9 +676,17 @@
     else if(k==='rsend'){const x=X();const S2=myAsks().find(z=>z.scn===v.rcv);if(!S2)return;const p=RCV[S2.scn]||{};const r={did:S2.did,views:Object.assign({},p),by:x.meN(),uid:x.myUid(),at:Date.now()};
       const ok=safe(()=>H().comments.add('hat','scn:'+S2.scn,S2.mv.map(m=>`${m.t}: ${p[m.u]==='no'?'Not OK':'Fine with it'}`).join(' · '),'',[],'',{resp:r}),null);if(!ok){say('Answering needs Producer Hat set to Comment');return}say('Sent');setTimeout(rerender,400)}});
   // a Squeeze option with a recipe, opened as a scenario so its numbers can be changed
-  function fromOption(t,o){const x=X();const rx=o.rx;if(!rx||!x.SCN()[rx.sc])return;const nm=String(t||'').length>44?String(t).slice(0,42).trim()+'…':String(t||'');const s=target(nm,false);const blk=clone(rx.blk||[]);
-    if(blk.length===1&&blk[0].k==='day'&&blk[0].v)addMove(s,{t:'mv',sc:String(rx.sc),to:String(blk[0].v),ref:'',src:'The Squeeze'});else addMove(s,{t:'rx',sc:String(rx.sc),k:o.kk||'opt',n:(o.kk&&(x.kindOf(o.kk)||{}).n)||String(o.t||'A change').replace(/\s*(on|of|for)?\s*sc \d+[A-Z]?\b.*$/i,'')||'A change',blk,src:'The Squeeze'});
-    const v=st();v.tab='fx';v.lens='fx';v.tile='Schedule & Shots';v.peek=false;v.rcv=null;flush();save();if(onPage())render();else x.goPage('Scenarios')}
+  // a scene goes where the option was judged to fit. Scenarios counts more (a company move put in, a meal pushed late): if that place
+  // breaks a rule and another on the same day doesn't, it goes there
+  function bestRef(s){const L=s.moves.filter(m=>m.t==='mv'&&m.to!=='bone'&&BOARD[m.to]&&!missing(m));if(!L.length||L.length>3)return;const red=()=>safe(()=>build(s,{noBase:1}).red,0);let n=red();
+    for(const m of L){if(!n)return;const r0=m.ref;let best=r0;for(const r of ['',...X().dayScs(m.to)].filter((z,i,A)=>z!==r0&&z!==String(m.sc)&&A.indexOf(z)===i).slice(0,9)){m.ref=r;const k=red();if(k<n){n=k;best=r;if(!n)break}}m.ref=best}}
+  // L = the moves, ready made by Producer Hat; did = the decision they come from (Apply then marks it applied)
+  function fromOption(t,L,did){const x=X();L=(L||[]).filter(m=>!missing(m)||m.t==='mv'||m.t==='rx');if(!L.length||(did&&L.every(m=>missing(m)&&(m.t==='ln'||m.t==='lv'))))return false;const nm=String(t||'').length>44?String(t).slice(0,42).trim()+'…':String(t||'');const v=st();const onS=L.some(m=>m.t==='mv'||m.t==='rx');if(onS||X().canMoney())v.tool=onS?'sched':'budget';
+    const at=did?v.scn.findIndex(s=>s.did===did&&s.moves.length):-1;
+    if(at>=0){v.cur=at;v.cmp=false}
+    else if(did&&v.scn.length>=3&&cur().moves.length){say('Three scenarios are open. Apply or discard one first')}
+    else{const s=target(nm,false);if(did)s.did=did;L.forEach(m=>{const c=clone(m);delete c.u;addMove(s,Object.assign(c,{src:'The Squeeze'},did?{dm:1}:{}))});bestRef(s)}
+    v.tab='fx';v.lens='fx';v.tile=L.some(m=>m.t==='mv'||m.t==='rx')?'Schedule & Shots':'Budget';v.peek=false;v.rcv=null;flush();save();if(onPage())render();else x.goPage('Scenarios');return true}
   function readyHTML(){const x=X();return `<div class="zbox">${nrec().plans.map(p=>{const s=planSt(p);return `<div class="zrp"><b>${e(p.name)}</b><span class="tg${s[0]==='a'?' a':''}">${s[0]==='a'?'Needs a look':'Still works'}</span><button type="button" class="zb" data-a="rpopen" data-id="${e(p.id)}">Open in Scenarios ›</button><small>${e(p.moves.map(m=>title(m)).join(' + '))} · ${e(s[1])} · saved ${e(x.dLong(p.at))}</small></div>`}).join('')}</div>`}
   function usePlan(id,risk){const p=nrec().plans.find(z=>z.id===id);if(!p)return;const x=X();const s=target(p.name,st().scn.length>=3&&cur().moves.length>0);s.adj={};p.moves.forEach(m=>{const c=clone(m);delete c.u;const nm=addMove(s,Object.assign(c,{src:'a saved plan'}));for(const k in p.adj||{})if(k.startsWith(m.u+'.'))s.adj[nm.u+k.slice(m.u.length)]=p.adj[k]});
     const v=st();v.tab='fin';v.peek=false;v.rcv=null;flush();save();if(risk&&canHat())x.sqLog(`Ready plan opened · ${p.name}`,`For the risk “${risk}”, now Likely`,'',[],[]);x.goPage('Scenarios')}
@@ -610,7 +699,7 @@
 
   const css=`
 :root{--gsn-w:clamp(430px,36vw,540px)}
-@media (max-width:1100px){:root{--gsn-w:400px}}
+@media (max-width:1300px){:root{--gsn-w:400px}}
 body.gsn-on .wrap{margin-right:var(--gsn-w)}
 .spl-m .sv-phe,.spl-m .sv-phe:hover{background:#bd5103;color:#fff;font:italic 600 17px "EB Garamond",serif;border-bottom:0;border-top:1.5px solid #111;padding:8px 12px;text-align:left;cursor:pointer;white-space:nowrap}
 .spl-w.sv-own.abs{position:absolute;right:0;top:0}.spl-w.sv-own.sv-bb{order:0;margin-right:8px}.spl-w.sv-own.sv-bb .spl-b{border:1.5px solid #111;background:#fff;color:#111;padding:3px 10px;font:900 12px Lato,sans-serif;cursor:pointer}.spl-w.sv-own.sv-bb .spl-b.on{background:#111;color:#fff}.spl-w.sv-own.sv-bb+*{margin-left:0!important}
@@ -645,6 +734,7 @@ body.gsn-on .wrap{margin-right:var(--gsn-w)}
 .gsn select,.gsn .vgf input{font:900 11.5px Lato,sans-serif;border:1.5px solid #111;background:#fff;color:#111;padding:3px 4px;max-width:100%}
 .gsn .vempty,.sv-page .vempty{padding:14px;font:italic 500 18px "EB Garamond",serif}
 .gsn .vnote,.sv-page .vnote{font-weight:700;font-size:12px;margin:8px 0}
+.gsn .vlft{position:relative;border-left:7px solid #e0a100;background:#fff8e4;padding:8px 36px 8px 12px;margin-bottom:10px}.gsn .vlft ul{margin:3px 0 0;padding-left:18px}.gsn .vlft .vmx{position:absolute;right:7px;top:7px}
 .gsn .vheld{border:2.5px solid var(--red);color:var(--red);font-weight:900;padding:7px 10px;margin-bottom:10px}
 .gsn .vasks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.gsn .vasks .b{display:inline-flex;gap:6px;align-items:center}
 .gsn .vbx{border:1.5px solid #111;margin-bottom:10px}
@@ -666,7 +756,7 @@ body.gsn-on .wrap{margin-right:var(--gsn-w)}
 .gsn .vgrp{font:600 19px "EB Garamond",serif;margin:12px 0 6px;display:flex;gap:8px;align-items:baseline}.gsn .vgrp .c{font:900 12px Lato,sans-serif}
 .gsn .vtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}
 .gsn .vt{border:1.5px solid #111;background:#fff;min-width:0}.gsn .vt.r{border:2.5px solid var(--red)}.gsn .vt.a{border:2.5px solid var(--amb)}.gsn .vt.sel{box-shadow:5px 5px 0 #111}
-.gsn .vth{display:flex;gap:8px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--ln);background:#fff;padding:7px 9px;text-align:left}.gsn .vth:hover{background:var(--tint)}.gsn .vth .ta{font-weight:900;font-size:11.5px}.gsn .vth .car{margin-left:auto;font-weight:900}.gsn .vth .nums{display:flex;gap:3px}
+.gsn .vth{display:flex;gap:8px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--ln);background:#fff;padding:7px 9px;text-align:left}.gsn .vth:hover{background:var(--tint)}.gsn .vth .ta{font-weight:900;font-size:11.5px}.gsn .vth .car{margin-left:auto;font-weight:900}.gsn .vth .nums{display:flex;gap:3px;flex-wrap:wrap;min-width:0}
 .gsn .zln{display:inline-flex;align-items:center;gap:5px;font-weight:900;font-size:11px;white-space:nowrap}.gsn .zln:before{content:"";width:10px;height:10px;background:var(--c)}
 .gsn .L-story{--c:var(--story)}.gsn .L-sch{--c:var(--sch)}.gsn .L-bud{--c:var(--bud)}.gsn .L-ppl{--c:var(--ppl)}.gsn .L-sent{--c:var(--sent)}.gsn .L-due{--c:var(--due)}
 .gsn .vcap{padding:7px 9px 0;font:600 17px/1.2 "EB Garamond",serif}.gsn .vt.r .vcap{color:var(--red)}.gsn .vt.a .vcap{color:var(--ambk)}
@@ -708,7 +798,7 @@ body.gsn-on .wrap{margin-right:var(--gsn-w)}
 .gsn .vcard{border:1.5px solid #111;border-left:8px solid var(--or);padding:10px 12px;margin-bottom:12px}.gsn .vcard h3{font-size:20px;margin:4px 0}.gsn .vch{display:flex;gap:8px;align-items:center}
 .sv-page .vtl{display:flex;border-bottom:1.5px solid #111;gap:2px;overflow-x:auto;margin-bottom:12px}
 .sv-page .vtl button{border:0;background:none;padding:9px 14px;font:900 13px Lato,sans-serif;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap;cursor:pointer;color:#111}.sv-page .vtl button.on{border-bottom-color:#bd5103;color:#bd5103}
-.sv-left{min-width:0}.sv-left .ph1 h1,.sv-left .bb-h1{font-size:22px}
+.sv-left{min-width:0}@media (max-width:700px){.sv-left.sv-budget{overflow-x:auto}}.sv-left .ph1 h1,.sv-left .bb-h1{font-size:22px}
 tr.strip.sv-dr>td,.bb-t tr.sv-dr>td{background-image:repeating-linear-gradient(45deg,rgba(17,17,17,.16) 0 3px,transparent 3px 9px)}
 tr.strip.sv-gh>td{opacity:1;border-style:dashed}tr.strip.sv-gh{pointer-events:none}
 .sv-n{margin-right:5px;vertical-align:middle}.sv-dh{margin-left:8px;font:900 11.5px Lato,sans-serif;background:#bd5103;color:#fff;padding:1px 7px}.sv-dh.r{background:#c0000f}
@@ -720,6 +810,6 @@ tr.strip.sv-gh>td{opacity:1;border-style:dashed}tr.strip.sv-gh{pointer-events:no
 @media print{.gsn,.gsn-pk,.sv-lnb,.sv-n,.sv-dh,.sv-gh{display:none!important}body.gsn-on .wrap{margin-right:0}}`;
   const sty=document.createElement('style');sty.id='gScnCss';sty.textContent=css;document.head.appendChild(sty);
 
-  window.GroveScn={pageHTML,after,entry,toggle,inboxHTML,openAsk,fromOption,readyHTML,usePlan,plans:()=>hasProd()?nrec().plans:[],embeds:()=>hasProd()&&onPage()?st().tool:'',
+  window.GroveScn={cantBack,takeBack,unlink,settle,pageHTML,after,entry,toggle,inboxHTML,openAsk,fromOption,readyHTML,usePlan,plans:()=>hasProd()?nrec().plans:[],embeds:()=>hasProd()&&onPage()?st().tool:'',
     open(){const v=st();v.open=true;v.closing=false;rerender()},state:()=>st(),build:()=>build(cur()),world,add:(o)=>{const m=addMove(cur(),o);flush();rerender();return m},clear(){resetAll();st().done=null;st().made=null;flush();rerender()},title,solve,flush};
 })();

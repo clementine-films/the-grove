@@ -177,5 +177,5 @@
   function panel(sc){sc=String(sc);const L=partsOf(sc),at=L.length?L.map(r=>[r,+Object.keys(BOARD).find(d=>BOARD[d].includes(r))]):[[null,dayOf(BOARD,sc)]].filter(x=>x[1]),ed=can();if(!at.length)return null;const on=SP&&SP.sc===sc&&!SP.light;
     const B=at.map(([r,d])=>{const q=r||BOARD[d].find(x=>strip(x)&&String(x.sc)===sc);return `<div class="r"><span><b>${r?e(ptLab(sc,r.pt)):'Day '+d}</b>${r?` Day ${d} · `:' · '}${pages(rowE8(q))} ${rowE8(q)>8?'pages':'page'}</span>${ed&&!shot(d)&&canSplit(sc,q)?`<button type="button" class="btn ${on&&SP.d===d?'on':''}" data-spo="${e(sc)}" data-d="${d}" aria-expanded="${!!(on&&SP.d===d)}">Split Scene</button>`:''}</div>`}).join('');
     if(!L.length&&!/data-spo/.test(B))return null;return el('div','sk-sps',B+(ed&&joinable(sc)?`<button type="button" class="btn" data-spj="${e(sc)}">Join the Parts</button>`:'')+(on?`<div class="sk-spw">${splitHTML()}</div>`:''))}
-  window.GroveFix={run,lens:lens,shot,cards,plans,panel,judge,test,look,apart,join,movesIn,say,mini,state:()=>SP,close:()=>{SP=null}};
+  window.GroveFix={renum,run,lens:lens,shot,cards,plans,panel,judge,test,look,apart,join,movesIn,say,mini,state:()=>SP,close:()=>{SP=null}};
 })();

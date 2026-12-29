@@ -45,7 +45,7 @@
       t.classList.remove('gz-fit','gz-fit2');if(over()){t.classList.add('gz-fit');if(over()){t.classList.add('gz-fit2');if(over())left=true}}}
     if(left&&again!==1&&tuck(true))fit(1)}
   // the Board draws its own columns; drawn again only when the room for it has changed
-  let bw=0;function board(){if(MQ.matches||typeof bdRoom!=='function'||typeof schTab==='undefined'||page!=='Schedule'||schTab!=='Board'||!document.querySelector('#main .dayblock'))return;const r=bdRoom();if(r&&Math.abs(r-bdAvail)>1&&r!==bw){bw=r;if(window.GroveKeep&&GroveKeep.pressed&&GroveKeep.pressed())return void setTimeout(()=>{bw=0;board()},120);render();bw=0}}
+  let bw=0;function board(){if(MQ.matches||typeof bdRoom!=='function'||typeof schTab==='undefined'||!bdLive()||!document.querySelector('#main .dayblock'))return;const r=bdRoom();if(r&&Math.abs(r-bdAvail)>1&&r!==bw){bw=r;if(window.GroveKeep&&GroveKeep.pressed&&GroveKeep.pressed())return void setTimeout(()=>{bw=0;board()},120);render();bw=0}}
   const refit=()=>{fit();board()};
   // ---- leaving a page or tool closes its panel, by the panel's own ✕ (Esc: closeTop in grove-keys.js)
   const xOf=()=>{const p=$('panel');return p&&p.classList.contains('open')?[...p.querySelectorAll('.pclose,.x,[aria-label="Close"]')].find(b=>b.getClientRects().length&&/^\s*[✕×✖]\s*$/.test(b.textContent)):null};
