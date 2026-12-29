@@ -109,39 +109,72 @@
     return T}
   const WIN=['Dawn','Morning golden hour','Daylight','Golden hour','Blue hour','Dusk','Night'];
   function winOf(T,name){const w=(a,b)=>a!=null&&b!=null&&b>a?[[a,b]]:[];
-    switch(name){case 'Dawn':return w(T.cD,T.rise);case 'Morning golden hour':return w(T.bD,T.gE);case 'Daylight':return w(T.rise,T.set);
-      case 'Golden hour':return w(T.gS,T.bS);case 'Blue hour':return w(T.cD,T.bD).concat(w(T.bS,T.cK));case 'Dusk':return w(T.set,T.cK);
+    switch(name){case 'Dawn':case 'Dusk':return w(T.cD,T.rise).concat(w(T.set,T.cK));case 'Morning golden hour':return w(T.bD,T.gE);case 'Daylight':return w(T.rise,T.set);
+      case 'Golden hour':return w(T.gS,T.bS);case 'Blue hour':return w(T.cD,T.bD).concat(w(T.bS,T.cK));
       case 'Night':return T.cK!=null&&T.cD!=null?[[T.cK-1440,T.cD],[T.cK,T.cD+1440]]:[]}return []}
-  function windows(k,name,sc){const iso=DAYS[k]&&DAYS[k].iso;if(!iso)return [];return winOf(full(iso,sc!=null?placeSc(sc,k):placeDay(k)),name)}
+  function windows(k,name,sc){const iso=DAYS[k]&&DAYS[k].iso;if(!iso)return [];const T=full(iso,sc!=null?placeSc(sc,k):placeDay(k));return WIN.includes(name)?winOf(T,name):need(T,name)||[]}
 
   // ---------- Real light / Any time
   // 2.6 (P38, Arsh Dec 21): Real light is opt-in per scene. EXT Magic Hour and EXT Dusk start as Real light; every other scene
   // starts as Any time until someone switches it (INT scenes can be switched too). Any time = no light check.
   const real=s=>s.rl?s.rl==='real':(/EXT/.test(s.ie||'')&&/^(MAGIC HOUR|DUSK)$/.test(String(s.dn||'').trim().toUpperCase()));
   // the window a scene's own D/N asks for, when it needs real light.
-  // Magic Hour = golden hour, morning (end of blue hour to end of golden hour) or evening (golden hour to blue hour);
-  // Dusk = sunset to civil dusk; Dawn = civil dawn to sunrise; Sunrise = civil dawn to end of morning golden hour;
-  // Sunset = golden hour to civil dusk; Evening = sunset to the end of nautical twilight (her Dec 21 answer).
-  function need(T,dn){const w=(a,b)=>a!=null&&b!=null&&b>a?[[a,b]]:null;
-    switch(String(dn||'').trim().toUpperCase()){case 'DAY':case 'MORNING':case 'AFTERNOON':case 'LATE AFTERNOON':return w(T.rise,T.set);
-      case 'SUNRISE':return w(T.cD,T.gE);case 'DAWN':return w(T.cD,T.rise);case 'SUNSET':return w(T.gS,T.cK);
-      case 'MAGIC HOUR':{const a=w(T.bD,T.gE)||[],b=w(T.gS,T.bS)||[];return a.length||b.length?a.concat(b):null}
-      case 'DUSK':return w(T.set,T.cK);case 'EVENING':return w(T.set,T.nK);
+  // Light that comes twice a day passes in either one, first the morning's, then the evening's (GS82, as the approved mock; Arsh, Dec 28):
+  // Magic Hour = the golden hours; Dusk and Dawn = civil dawn to sunrise, or sunset to civil dusk;
+  // Sunrise and Sunset = civil dawn to the end of golden hour, or the start of golden hour to civil dusk.
+  // Morning = sunrise to 11:00 AM; Afternoon = 12:00 PM to 44 min before sunset; Late Afternoon = 135 to 14 min before sunset;
+  // Evening = sunset to the end of nautical twilight (her Dec 21 answer).
+  const TWICE=/^(MAGIC HOUR|DUSK|DAWN|SUNSET|SUNRISE)$/,CONTD=/^(CONTINUOUS|SAME|LATER|MOMENTS LATER)$/;
+  const HOURS=/^(MORNING|AFTERNOON|LATE AFTERNOON)$/;
+  function need(T,dn){const w=(a,b)=>a!=null&&b!=null&&b>a?[[a,b]]:null,two=(a,b)=>{const r=(a||[]).concat(b||[]);return r.length?r:null};
+    switch(String(dn||'').trim().toUpperCase()){case 'DAY':return w(T.rise,T.set);
+      case 'MORNING':return w(T.rise,660);case 'AFTERNOON':return T.set==null?null:w(720,T.set-44);case 'LATE AFTERNOON':return T.set==null?null:w(T.set-135,T.set-14);
+      case 'SUNRISE':case 'SUNSET':return two(w(T.cD,T.gE),w(T.gS,T.cK));case 'DAWN':case 'DUSK':return two(w(T.cD,T.rise),w(T.set,T.cK));
+      case 'MAGIC HOUR':return two(w(T.bD,T.gE),w(T.gS,T.bS));
+      case 'EVENING':return w(T.set,T.nK);
       case 'NIGHT':return T.cK!=null&&T.cD!=null?[[T.cK-1440,T.cD],[T.cK,T.cD+1440]]:null}return null}
   // Sunrise and Sunset can be cheated: outside their light they WARN (the scene's own checks only). Everything else FAILs.
   const CHEAT=/^(SUNRISE|SUNSET)$/;
   const LIT=['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','MAGIC HOUR','DUSK','EVENING','NIGHT'];
   const m24=m=>((Math.round(m)%1440)+1440)%1440;
+  // the light a scene asks for: a CONTINUOUS scene's is the scene's it continues from, as its strip color is (Arsh, Dec 28)
+  function litDn(sc){const dn=k=>String((S[k]||{}).dn||'').trim().toUpperCase();if(!CONTD.test(dn(sc)))return dn(sc);const K=Object.keys(S).filter(k=>!S[k].cut||k===String(sc)).sort(scCmp);
+    for(let i=K.indexOf(String(sc))-1;i>=0;i--)if(!CONTD.test(dn(K[i])))return dn(K[i]);return ''}
+  /* Light From and Light Until (Arsh, Dec 20) are the scene's own Scene between rule, its only home. While that rule is on, it is the light
+     the scene needs, in place of its D/N. An end left blank is the D/N's own: val or to is null in the rule. */
+  const typedRule=sc=>typeof RULES==='undefined'?null:RULES.find(r=>r.type==='Scene between'&&r.on!==false&&String(r.subj)===String(sc))||null;
+  function between(r,W){if(r.val!=null&&r.to!=null)return [[r.val,r.to>r.val?r.to:r.to+1440]];return (W&&W.length?W:[[0,1440]]).map(([p,q])=>[r.val!=null?r.val:p,r.to!=null?r.to:q]).filter(([p,q])=>q>p)}
+  const dayW=(sc,d)=>{const iso=DAYS[d]&&DAYS[d].iso,pl=iso&&placeSc(sc,d);return pl&&pl.lat!=null&&pl.tz?need(full(iso,pl),litDn(sc))||[]:[]};
+  const betweenTxt=r=>r.val!=null&&r.to!=null?`between ${clock(r.val)} and ${clock(r.to)}`:r.val!=null?`from ${clock(r.val)}`:`until ${clock(r.to)}`;
+  // typed in Shoot Time: writes that rule, and takes it away when both ends are blank
+  function typeLight(sc,k,v){v=String(v||'').trim();const m=v?toClock(v):null;if(v&&m==null){toast('Type a time like 4:15 PM');render();return}
+    let r=RULES.find(x=>x.type==='Scene between'&&String(x.subj)===String(sc)&&x.on!==false);if(!r){if(m==null)return;r={id:Math.max(0,...RULES.map(x=>x.id))+1,type:'Scene between',subj:String(sc),val:null,to:null,must:true,why:'',on:true,acc:false};RULES.push(r)}
+    r[k]=m;if(r.val==null&&r.to==null)RULES=RULES.filter(x=>x!==r);render()}
+  // the two fields: typed = solid, worked out from the D/N = dashed
+  function lightFields(sc){const s=S[sc],r=typedRule(sc);if(!s||!real(s)&&!r)return '';const d=dayOf(BOARD,sc)||Object.keys(DAYS)[0],W=d?dayW(sc,d):[];
+    return [['val','Light From',0],['to','Light Until',1]].map(([k,l,i])=>{const v=r&&r[k]!=null?clock(r[k]):'',ph=W.map(w=>clock(m24(w[i])));const p=ph.length>1&&ph.every(x=>x.slice(-2)===ph[0].slice(-2))?ph.map((x,j)=>j<ph.length-1?x.slice(0,-3):x).join(' or '):ph.join(' or ');
+      return `<div class="ef sk-lfu"><label for="lf-${k}">${l}</label><input id="lf-${k}" class="${v?'':'wko'}" value="${v}" placeholder="${p||'Not Set'}" onchange="GroveSun.typeLight('${sc}','${k}',this.value)"></div>`}).join('')}
+  const betweenW=(r,d,sc)=>between(r,dayW(sc!=null?sc:r.subj,d));
+  // the windows a scene needs on a day, for the Light view: typed ones first
+  function needs(sc,d){const r=typedRule(sc);return r?betweenW(r,d,sc):dayW(sc,d)}
+  // Morning or Evening: which of the two a scene is using. '' when its light comes once, or it is outside both
+  function halfIn(dn,W,a,b){if(!TWICE.test(dn))return '';const w=(W||[]).find(x=>inWin([x],a,b));return !w?'':(w[0]+w[1])/2<720?'Morning':'Evening'}
+  function half(sc,d,a,b){if(!S[sc]||!real(S[sc])||typedRule(sc)||!TWICE.test(litDn(sc)))return '';return halfIn(litDn(sc),dayW(sc,d),a,b)}
   const winTxt=W=>[...new Set(W.map(([p,q])=>clock(m24(p))+' – '+clock(m24(q))))].join(' or ');
   // one scene's light on one shoot day, run from a to b (minutes from midnight). null = no check (Any time, or a D/N with no light).
   // st: PASS / FAIL / WARN / NS (Not Checked: the light can't be worked out, no shoot date or no place).
-  function check(sc,d,a,b){const s=S[sc];if(!s||!real(s))return null;const dn=String(s.dn||'').trim().toUpperCase();if(!LIT.includes(dn))return null;
-    const cheat=CHEAT.test(dn),nm=dn.toLowerCase(),iso=DAYS[d]&&DAYS[d].iso;
+  function check(sc,d,a,b){const s=S[sc];if(!s||!real(s)||typedRule(sc))return null;const dn=litDn(sc);if(!LIT.includes(dn))return null;
+    let cheat=CHEAT.test(dn);const nm=dn.toLowerCase(),iso=DAYS[d]&&DAYS[d].iso;
     if(!iso)return {st:'NS',cheat,dn,why:'Set the first shoot day in the Calendar to work out the light'};
     const pl=placeSc(sc,d);if(!pl||pl.lat==null||pl.lng==null||isNaN(+pl.lat)||!pl.tz)return {st:'NS',cheat,dn,why:noPlace(sc)};
-    const W=need(full(iso,pl),dn);if(!W||!W.length)return {st:'NS',cheat,dn,why:`No ${nm} at ${pl.label||'this place'} on this date`};
-    const ok=inWin(W,a,b);return {st:ok?'PASS':cheat?'WARN':'FAIL',cheat,dn,win:winTxt(W),place:pl.label||'',a,b,
-      why:`Runs ${clock(m24(a))} – ${clock(m24(b))}; ${nm} is ${winTxt(W)}${pl.label?' at '+pl.label:''}`}}
+    const T=full(iso,pl),W=need(T,dn);if(!W||!W.length)return {st:'NS',cheat,dn,why:`No ${nm} at ${pl.label||'this place'} on this date`};
+    const ok=inWin(W,a,b),hf=ok?halfIn(dn,W,a,b):'';
+    // Morning, Afternoon and Late Afternoon can be cheated while the sun is up; after dark they fail (Arsh, Dec 28)
+    if(!ok&&HOURS.test(dn)&&T.rise!=null&&T.set!=null&&inWin([[T.rise,T.set]],a,b))cheat=true;
+    return {st:ok?'PASS':cheat?'WARN':'FAIL',cheat,dn,half:hf,win:winTxt(W),place:pl.label||'',a,b,
+      why:`Runs ${clock(m24(a))} – ${clock(m24(b))}${hf?`, the ${hf.toLowerCase()}’s ${nm}`:''}; ${nm} is ${winTxt(W)}${pl.label?' at '+pl.label:''}`}}
+  // one answer for the Light view and the light fixes: typed times first, then the D/N. null = nothing to check
+  function status(sc,d,a,b){const r=typedRule(sc);if(!r)return check(sc,d,a,b);const W=betweenW(r,d,sc);return {st:!W.length?'NS':inWin(W,a,b)?'PASS':r.must===false?'WARN':'FAIL',rule:r,a,b}}
   // a scene's light across the days it's on (split parts are checked on their own day); worst result first
   const RK={FAIL:4,WARN:3,NS:2,PASS:1};
   function sceneCheck(L,sc){const out=[];for(const d in L){const rows=(L[d].rows||[]).filter(r=>r.t==='STRIP'&&String(r.sc)===String(sc));if(!rows.length)continue;
@@ -150,11 +183,11 @@
   // the latest a day can wrap "by SUNSET" or "by DUSK": civil dusk, never sunset + 30 min. null = can't be worked out (no date).
   function wrapLim(d,val){const D=DAYS[d];if(!D)return null;if(String(val).toUpperCase()==='DUSK'){if(!D.iso)return null;const T=full(D.iso,placeDay(d));return T.cK!=null?T.cK:null}
     if(D.iso){const T=full(D.iso,placeDay(d));if(!D.sunManual)return T.set!=null?T.set:null}return D.sunManual?D.sunset:null}
-  const inWin=(W,a,b)=>W.some(([p,q])=>(a>=p-1&&b<=q+1)||(a+1440>=p-1&&b+1440<=q+1));
+  const inWin=(W,a,b)=>W.some(([p,q])=>(a>=p-1&&b<=q+1)||(a+1440>=p-1&&b+1440<=q+1)||(a-1440>=p-1&&b-1440<=q+1));
   // real-light scenes sitting outside their light, on a metrics() result
   function misfits(m){const out=[];for(const d in m.days){const iso=DAYS[d]&&DAYS[d].iso;if(!iso)continue;const seen={};
       for(const r of m.days[d].rows){if(r.t!=='STRIP'||!S[r.sc]||!real(S[r.sc]))continue;(seen[r.sc]=seen[r.sc]||[r.start,r.end])[1]=r.end}
-      for(const sc in seen){const W=need(full(iso,placeSc(sc,d)),S[sc].dn);if(W&&!inWin(W,seen[sc][0],seen[sc][1]))out.push(sc)}}
+      for(const sc in seen){const W=needs(sc,d);if(W.length&&!inWin(W,seen[sc][0],seen[sc][1]))out.push(sc)}}
     return out}
 
   // ---------- the Light calculator
@@ -210,7 +243,9 @@
   const sumCD=m=>Object.values(m.castDays||{}).reduce((a,x)=>a+x,0);
   const span=m=>{let n=0;for(const d in m.days)for(const c in m.days[d].cast){const x=m.days[d].cast[c];n+=Math.max(0,x.out-x.call)}return n};
   function build(){const base={BOARD};const bm=onBoard(BOARD,()=>measure(true));const b={loc:locCh(bm),max:maxLen(bm),cd:sumCD(bm),span:span(bm),mis:misfits(bm)};
-    const G={bal:[],loc:[],cd:[],span:[],light:[]};
+    const G={bal:[],loc:[],cd:[],span:[],light:[],hold:[]},FX=window.GroveFix,gone=d=>!!FX&&FX.shot(d);
+    // days between someone's first and last that they don't work
+    const ds=Object.keys(BOARD).map(Number).sort((a,c)=>a-c),holds=m=>{const o={};for(const c in m.castDays){const w=ds.map((d,i)=>(m.days[d]||{cast:{}}).cast[c]?i:-1).filter(i=>i>=0);o[c]=w.length?w.at(-1)-w[0]+1-w.length:0}return o},h0=holds(bm),lim=P.maxDay*60,over=ds.filter(d=>!gone(d)&&bm.days[d]&&bm.days[d].len>lim);
     const consider=(st,mv)=>{const m=onBoard(st,()=>measure(true));const nf=m.res.filter(r=>!bm.res.some(q=>q.text===r.text));
       // never offered: a new failure of anything but an Avoid rule
       if(nf.some(r=>{const q=RULES.find(u=>ruleText(u)===r.text);return !q||q.must!==false}))return;
@@ -219,18 +254,30 @@
       const push=(g,gain,head)=>G[g].push(Object.assign({gain,head,fx,side:fx.length},mv));
       if(b.mis.length-mis.length>0&&!newMis.length){const fixed=b.mis.filter(x=>!mis.includes(x));push('light',fixed.length*100-fx.length,`puts Sc ${fixed.join(', ')} inside ${fixed.length>1?'their':'its'} light`)}
       if(newMis.length)return;                       // no other idea may push a real-light scene out of its light
+      const un=over.filter(d=>m.days[d].len<=lim);if(un.length)push('bal',5000+un.length*100-fx.length,`Day ${un.join(', ')} back under ${P.maxDay} hours`);
+      if(mv.sw!=null){const h=holds(m),tot=(x,q)=>Object.keys(q).reduce((a,c)=>a+(x.castDays[c]||0)+q[c],0),L=Object.keys(h0).filter(c=>h[c]<h0[c]&&(m.castDays[c]||0)<=(bm.castDays[c]||0));if(L.length&&tot(m,h)<tot(bm,h0))push('hold',L.reduce((a,c)=>a+h0[c]-h[c],0)*100-fx.length,L.map(c=>`${castName(CAST[c].ch)}, ${h0[c]-h[c]} fewer hold day${h0[c]-h[c]===1?'':'s'}`).join(' · '))}
       if(mv.to!==mv.from){
         if(b.max-mx>=15&&lc<=b.loc)push('bal',b.max-mx,`longest day ${dur(b.max-mx)} shorter`);
         if(b.cd-cd>=1){const who=Object.keys(bm.castDays).filter(c=>(bm.castDays[c]||0)>(m.castDays[c]||0)).map(c=>CAST[c]?castName(CAST[c].ch):'#'+c);push('cd',(b.cd-cd)*100-fx.length,`${listAnd(who)} work${who.length===1?'s':''} one day fewer`)}}
       if(b.loc-lc>=1&&mx<=Math.max(b.max,P.maxDay*60))push('loc',(b.loc-lc)*100-fx.length,`${b.loc-lc} fewer location change${b.loc-lc===1?'':'s'}`);
       if(mv.to===mv.from&&b.span-sp>=30&&lc<=b.loc)push('span',b.span-sp,`cast on set ${dur(b.span-sp)} less in total`)};
     const ks=Object.keys(base.BOARD).map(Number).sort((a,c)=>a-c);let n=0;const CAP=900;
-    for(const from of ks){const rows=base.BOARD[from];const strips=rows.map((r,i)=>[r,i]).filter(([r])=>r.t==='STRIP'&&!r.pt);
+    for(const from of ks){if(gone(from))continue;const rows=base.BOARD[from];const strips=rows.map((r,i)=>[r,i]).filter(([r])=>r.t==='STRIP'&&!r.pt);
       for(const [r,i] of strips){
-        for(const to of ks){if(to===from||n>=CAP)continue;n++;const st=boardWith(from,to);const [x]=st[from].splice(i,1);const R=st[to];const w=R.findIndex(q=>q.t==='WRAP');R.splice(w<0?R.length:w,0,x);consider(st,{sc:String(r.sc),from,to})}
+        for(const to of ks){if(to===from||n>=CAP||gone(to))continue;n++;const st=boardWith(from,to);const [x]=st[from].splice(i,1);const R=st[to];const w=R.findIndex(q=>q.t==='WRAP');R.splice(w<0?R.length:w,0,x);consider(st,{sc:String(r.sc),from,to})}
         for(const [r2,j] of strips){if(r2===r||n>=CAP)continue;for(const aft of [0,1]){if((aft?j+1:j)===i||(aft?j+1:j)===i+1)continue;n++;const st=boardWith(from);const R=st[from];const [x]=R.splice(i,1);const k=R.findIndex(q=>q.t==='STRIP'&&String(q.sc)===String(r2.sc)&&!q.pt);R.splice(k+aft,0,x);consider(st,{sc:String(r.sc),from,to:from,ref:String(r2.sc),aft})}}}}
-    const top=(a)=>{a.sort((x,y)=>y.gain-x.gain||x.side-y.side);const seen=new Set(),out=[];for(const x of a){const k=x.sc+'>'+x.to+(x.ref||'')+x.aft;if(seen.has(x.sc)||seen.has(k))continue;seen.add(x.sc);out.push(x);if(out.length>=3)break}return out};
-    return [['Light',top(G.light)],['Balance days',top(G.bal)],['Fewer location changes',top(G.loc)],['Fewer cast work days',top(G.cd)],['Shorter cast days',top(G.span)]]}
+    if(FX){// two scenes trade days, each into the other's place. As many as can be tried in about a second
+      const t0=performance.now();onBoard(BOARD,()=>measure(true));const TC=Math.min(700,Math.max(60,Math.round(900/Math.max(.5,performance.now()-t0))));let t=0;const A={},auto=FX.movesIn(BOARD),at=r=>String(r.sc);
+      for(const d of ks)if(!gone(d))A[d]=FX.apart(d,BOARD[d]);const D=Object.keys(A).map(Number);
+      for(const a of D)for(const b of D){if(b<=a)continue;for(const x of A[a].items)for(const y of A[b].items){if(x.t!=='STRIP'||y.t!=='STRIP'||x.pt||y.pt||t>=TC)continue;t++;const B={[a]:FX.join(A[a],A[a].items.map(r=>r===x?y:r),auto),[b]:FX.join(A[b],A[b].items.map(r=>r===y?x:r),auto)};consider(Object.assign({},BOARD,B),{sc:at(x),sw:at(y),from:a,to:b,B})}}
+      // one day in another order: less waiting for its cast
+      const len=FX.lens();for(const d of D){const I=A[d].items;if(I.length<3||I.length>6)continue;const perms=l=>l.length<2?[l]:l.flatMap((x,i)=>perms([...l.slice(0,i),...l.slice(i+1)]).map(p=>[x,...p])),wait=R=>{const c={};let meal=null,late=0;for(const q of R){if(q.r.t==='MEAL'&&meal==null)meal=q.s-R[0].s;if(q.r.t==='STRIP'){if(meal!=null)late=1;for(const k of rowCast(q.r)){(c[k]=c[k]||[q.s,q.e])[1]=q.e}}}return {n:Object.values(c).reduce((a,x)=>a+x[1]-x[0],0),meal,late}},R0=FX.run(BOARD[d],d,DAYS[d].call,len),w0=wait(R0);
+        const L=[];for(const p of perms(I)){const rows=FX.join(A[d],p,auto),w=wait(FX.run(rows,d,DAYS[d].call,len));if(w0.n-w.n<45||w0.meal!=null&&(w.meal<Math.min(150,w0.meal)||w0.late&&!w.late))continue;L.push([w0.n-w.n,rows])}
+        for(const [v,rows] of L.sort((x,y)=>y[0]-x[0]).slice(0,5)){const n0=G.span.length;consider(Object.assign({},BOARD,{[d]:rows}),{sc:at(rows.find(r=>r.t==='STRIP')),from:d,to:d,order:1,B:{[d]:rows}});if(G.span.length>n0)break}}
+      // a scene outside its light, by a way that breaks nothing (the Light view's own)
+      for(const sc of b.mis){const d=dayOf(BOARD,sc);if(gone(d)||G.light.some(x=>x.sc===String(sc)))continue;const p=FX.plans(sc,d).flatMap(q=>Object.values(q.best)).filter(q=>!q.why.length).sort((x,y)=>x.c-y.c)[0];if(!p)continue;const m=FX.test(p.B,p.calls,()=>measure(true)),mv={sc:String(sc),from:d,to:p.d,lk:p.k,B:p.B,calls:p.calls},fx=effects(bm,m,mv,[]);if(p.calls[p.d]!==DAYS[p.d].call)fx.unshift(`Day ${p.d} Crew Call <s>${clock(DAYS[p.d].call)}</s> → <b>${clock(p.calls[p.d])}</b>`);G.light.push(Object.assign({gain:90,side:fx.length,fx,head:`puts Sc ${sc} inside its light`},mv))}}
+    const top=(a)=>{a.sort((x,y)=>y.gain-x.gain||x.side-y.side);const seen=new Set(),out=[];for(const x of a){const k=x.sc+'>'+x.to+(x.ref||'')+x.aft+(x.sw||'')+(x.order||'');if(seen.has(x.sc)||seen.has(k))continue;seen.add(x.sc);out.push(x);if(out.length>=3)break}return out};
+    return [['Light',top(G.light)],['Fewer Hold Days',top(G.hold)],['Balance days',top(G.bal)],['Fewer location changes',top(G.loc)],['Fewer cast work days',top(G.cd)],['Shorter cast days',top(G.span)]]}
   function effects(bm,m,mv,nf){const fx=[];const ds=[...new Set([mv.from,mv.to])];
     for(const d of ds){const a=bm.days[d],c=m.days[d];if(a&&c&&a.len!==c.len)fx.push(`Day ${d} runs <s>${hm(a.len)}</s> → <b>${hm(c.len)}</b>, ${dur(Math.abs(c.len-a.len))} ${c.len>a.len?'longer':'shorter'}${c.len>P.maxDay*60?' <b class="bad">over the limit</b>':''}`)}
     for(const k in CAST)for(const d of ds){const p=(bm.days[d]||{cast:{}}).cast[k],q=(m.days[d]||{cast:{}}).cast[k];
@@ -248,7 +295,7 @@
        <div class="sugb"><button class="btn sm" onclick="GroveSun.sug(${i},true)">Preview as a scenario</button><button class="btn sm or" onclick="GroveSun.sug(${i},false)">Apply</button></div></div>`}).join('')}</details>`).join('')}
   function place(sc,ref,aft){const d=dayOf(BOARD,sc);if(!d||dayOf(BOARD,ref)!==d)return;const R=BOARD[d];const i=R.findIndex(r=>r.t==='STRIP'&&r.sc==sc);const [x]=R.splice(i,1);const k=R.findIndex(r=>r.t==='STRIP'&&r.sc==ref);R.splice(k+(aft?1:0),0,x)}
   function sug(i,asScn){const x=sugList[i];if(!x)return;if(asScn&&!SCN)newScenario();
-    if(x.to!==x.from)moveTo(x.sc,x.to,'last');else{place(x.sc,x.ref,x.aft);render()}
+    if(x.B){for(const d in x.B)BOARD[d]=x.B[d].map(r=>Object.assign({},r));for(const d in x.calls||{})DAYS[d].call=x.calls[d];render()}else    if(x.to!==x.from)moveTo(x.sc,x.to,'last');else{place(x.sc,x.ref,x.aft);render()}
     if(asScn){schTab='Board';scnOpen=true;render()}else toast('Done. ⌘Z undoes it.')}
 
   // ---------- keyboard shortcuts on the stripboard (Mac keys)
@@ -272,7 +319,7 @@
     if(list.length>1)moveMany(list,n,'last');else moveTo(list[0],n,'last');render();show(list[0])}
   document.addEventListener('keydown',ev=>{
     if(ev.key==='Escape'&&document.getElementById('sunov')){close();return}
-    if(typeof PROD==='undefined'||!PROD||page!=='Schedule'||schTab!=='Board'||typing()||ev.metaKey||ev.ctrlKey)return;
+    if(typeof PROD==='undefined'||!PROD||page!=='Schedule'||schTab!=='Board'||typing()||(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.sk-spw'))||ev.metaKey||ev.ctrlKey)return;
     if(document.getElementById('sunov')||document.querySelector('.wrap').hidden)return;
     const k=ev.key;const done=()=>{ev.preventDefault();ev.stopPropagation()};
     // ? is the site-wide key list (grove-keys.js), which lists these Board keys too
@@ -333,5 +380,5 @@
   @media print{.sunov,.schx{display:none!important}}`;document.head.appendChild(css);
 
   const regKeys=()=>{if(window.GroveKeys)GroveKeys.add('sched',KEYS.filter(([k])=>!/^(\?|Esc|⌘ Z|L$)/.test(k)).map(([k,t])=>[k,t+' (Board)',null]));};if(window.GroveKeys)regKeys();else document.addEventListener('DOMContentLoaded',regKeys);
-  window.GroveSun={weekDay,tog:(n,o)=>{sgOpen[n]=o},need,check,sceneCheck,wrapLim,winTxt,CHEAT,inWin,tzOff,placeOn,placeDay,placeSc,noPlace,full,windows,WIN,real,misfits,cities,oneCity,cityFact,cityBox,setLocCity,needsCity,toLoc,sugHTML,sugData,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
+  window.GroveSun={asPlace:g=>({lat:g.lat,lng:g.lng,tz:zoneOf(g.tz,g.lng,g.name),label:g.name}),status,betweenTxt,typeLight,lightFields,needs,half,litDn,typedRule,betweenW,TWICE,weekDay,tog:(n,o)=>{sgOpen[n]=o},need,check,sceneCheck,wrapLim,winTxt,CHEAT,inWin,tzOff,placeOn,placeDay,placeSc,noPlace,full,windows,WIN,real,misfits,cities,oneCity,cityFact,cityBox,setLocCity,needsCity,toLoc,sugHTML,sugData,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
 })();

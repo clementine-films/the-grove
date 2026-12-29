@@ -1,0 +1,13 @@
+// The Morning or Evening mark, everywhere a scene's light check shows: Board, Day Schedule, Light, Rules & Validation, Sequencer, prints
+export default async(p,ok,shot)=>{const ev=(f,a)=>p.evaluate(f,a),w=ms=>p.waitForTimeout(ms);await ev(()=>GroveShell.tool('sched'));await w(1300);
+ await ev(()=>{P.cal.start=new Date(Date.now()+864e5*4).toISOString().slice(0,10);S['7'].ov=Object.assign({},S['7'].ov);const d=dayOf(BOARD,'7'),T=GroveSun.full(DAYS[d].iso||DAYS[1].iso,GroveSun.placeDay(d));const r=BOARD[d].find(x=>x.sc=='7');BOARD[d]=BOARD[d].filter(x=>x!==r);const i=BOARD[d].findIndex(x=>x.t==='STRIP');BOARD[d].splice(i,0,r);S['7'].dn='MAGIC HOUR';S['7'].rl='real';render();const L=evaluate(BOARD).L[d].rows,a=L.find(x=>x.sc=='7');DAYS[d].call+=Math.round(T.bD+1-a.start);render()});await w(600);
+ const c=await ev(()=>{const d=dayOf(BOARD,'7'),a=evaluate(BOARD).L[d].rows.find(x=>x.sc=='7');return [d,a.start,a.end,GroveSun.check('7',d,a.start,a.start+20)]});console.log(JSON.stringify(c));
+ const has=(sel)=>ev(sel=>[...document.querySelectorAll(sel)].some(x=>/Morning/.test(x.textContent)),sel);
+ await ev(()=>{for(const k of ['7']){S[k].adj='x0.2'};render()});
+ const len=await ev(()=>{const a=evaluate(BOARD).L[dayOf(BOARD,'7')].rows.find(x=>x.sc=='7');return [a.start,a.end,GroveSun.check('7',dayOf(BOARD,'7'),a.start,a.end)]});console.log(JSON.stringify(len));await shot('half-board');
+ ok('Board strip',await has('#main tr.strip[data-sc="7"]'));await ev(()=>go('Rules & Validation'));await w(500);await shot('half-rules');ok('Rules & Validation',await has('#main'));
+ for(const t of ['Day Schedule']){await ev(t=>{go('Schedule');schTab=t;render()},t);await w(600);console.log(t,await has('#main'));await shot('half-day')}
+ await ev(()=>{go('Schedule');schTab='Board';GroveSched.light.show('7')});await w(600);ok('Light',await has('#main'));await shot('half-light');
+ await ev(()=>GroveShell.tool('sched','Print & Reports'));await w(2500);const L=await ev(()=>[...document.querySelectorAll('.prr')].map(x=>x.textContent.trim()));for(const x of await p.locator('.prr input:checked').all())await x.click().catch(()=>0);
+ for(let i=0;i<L.length;i++){await p.locator('.prr input').nth(i).click();await w(2500);console.log('  print',L[i],await ev(()=>[...document.querySelectorAll('#prPages .prpage')].some(g=>/Morning/.test(g.textContent))));if(/strip/i.test(L[i]))await shot('half-print');await p.locator('.prr input').nth(i).click();await w(300)}
+ await ev(()=>GroveShell.tool('seq'));await w(1500);await ev(()=>{const g=(window.seqGo||window.go);try{go('Checks')}catch(e){}});await w(700);console.log('  seq checks',await has('#main'));await shot('half-seq')}

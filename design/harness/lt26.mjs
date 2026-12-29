@@ -25,13 +25,13 @@ export default async function(page,ok,shot,errs){const w=ms=>page.waitForTimeout
  const W=await ev(()=>{const d=dayOf(BOARD,'9');const iso=DAYS[d].iso;const T=GroveSun.full(iso,GroveSun.placeDay(d));
    const mh=GroveSun.need(T,'MAGIC HOUR'),du=GroveSun.need(T,'DUSK'),dw=GroveSun.need(T,'DAWN'),ev2=GroveSun.need(T,'EVENING');
    const c=(sc,dn,a,b)=>{const keep=[S[sc].dn,S[sc].rl];S[sc].dn=dn;S[sc].rl='real';const r=GroveSun.check(sc,d,a,b);[S[sc].dn,S[sc].rl]=keep;return r&&r.st};
-   return {mh:mh.length,mhMorn:mh[0][0]===T.bD&&mh[0][1]===T.gE,mhEve:mh[1][0]===T.gS&&mh[1][1]===T.bS,du:du[0][0]===T.set&&du[0][1]===T.cK,dw:dw[0][0]===T.cD&&dw[0][1]===T.rise,eve:ev2[0][0]===T.set&&ev2[0][1]===T.nK,
+   return {mh:mh.length,mhMorn:mh[0][0]===T.bD&&mh[0][1]===T.gE,mhEve:mh[1][0]===T.gS&&mh[1][1]===T.bS,du:du.length===2&&du[0][0]===T.cD&&du[0][1]===T.rise&&du[1][0]===T.set&&du[1][1]===T.cK,dw:JSON.stringify(dw)===JSON.stringify(du),eve:ev2[0][0]===T.set&&ev2[0][1]===T.nK,
      inMorn:c('9','MAGIC HOUR',T.bD+2,T.gE-2),inEve:c('9','MAGIC HOUR',T.gS+2,T.bS-2),noon:c('9','MAGIC HOUR',720,760),duskOk:c('9','DUSK',T.set+1,T.cK-1),duskLate:c('9','DUSK',T.set+1,T.set+40),
-     sunrise:c('9','SUNRISE',720,760),sunset:c('9','SUNSET',600,660),dawn:c('9','DAWN',720,760),day:c('9','DAY',T.set+30,T.set+60),night:c('9','NIGHT',720,760),evening:c('9','EVENING',600,660),cont:c('9','CONTINUOUS',600,660)}});
- eq('Magic Hour = morning and evening golden hour',[W.mh,W.mhMorn,W.mhEve],[2,true,true]);eq('Dusk = sunset to civil dusk; Dawn = civil dawn to sunrise; Evening = sunset to nautical dusk',[W.du,W.dw,W.eve],[true,true,true]);
+     sunrise:c('9','SUNRISE',720,760),sunset:c('9','SUNSET',600,660),dawn:c('9','DAWN',720,760),day:c('9','DAY',T.set+30,T.set+60),night:c('9','NIGHT',720,760),evening:c('9','EVENING',600,660),cont:c('9','CONTINUOUS',600,660),contOf:c('9',GroveSun.litDn((()=>{S['9'].dn_=S['9'].dn;S['9'].dn='CONTINUOUS';return '9'})()),600,660),back:(S['9'].dn=S['9'].dn_,delete S['9'].dn_,1)}});
+ eq('Magic Hour = morning and evening golden hour',[W.mh,W.mhMorn,W.mhEve],[2,true,true]);eq('Dusk and Dawn = civil dawn to sunrise, and sunset to civil dusk (Dec 28); Evening = sunset to nautical dusk',[W.du,W.dw,W.eve],[true,true,true]);
  eq('Magic Hour passes in either golden hour, fails at noon',[W.inMorn,W.inEve,W.noon],['PASS','PASS','FAIL']);
  eq('Dusk passes inside civil dusk, fails past it (no sunset + 30)',[W.duskOk,W.duskLate],['PASS','FAIL']);
- eq('Sunrise and Sunset WARN; Dawn, Day, Night, Evening FAIL; Continuous has no check',[W.sunrise,W.sunset,W.dawn,W.day,W.night,W.evening,W.cont],['WARN','WARN','FAIL','FAIL','FAIL','FAIL',null]);
+ eq('Sunrise and Sunset WARN; Dawn, Day, Night, Evening FAIL; Continuous is checked as the scene it continues (Dec 28)',[W.sunrise,W.sunset,W.dawn,W.day,W.night,W.evening,W.cont===W.contOf],['WARN','WARN','FAIL','FAIL','FAIL','FAIL',true]);
  // ---------- the scene panel: Light select by mouse, Rules tab
  await ev(()=>{jump('9')});await w(900);await page.locator('#pp .shtabs button',{hasText:'Shoot time'}).click();await w(500);
  const sel=page.locator('#pp select').filter({has:page.locator('option',{hasText:'Real light'})}).first();

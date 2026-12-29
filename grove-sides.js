@@ -293,7 +293,9 @@ async function scriptPdf(){const TT=title().replace(/^Sample · /,'');const M=pa
       // the script's own number, once: a scene kept here in parts is one scene on NYU's copy
       const nm=typeof scBase==='function'?scBase(el.sc):nameOn(el.sc);if(el.first&&!seen.has(nm)){seen.add(nm);const yy=72+el.row*12+10;put(pg,nm,96,yy,{r:1,b:1});if(el.t==='h')put(pg,nm,552,yy,{b:1})}}});
   doc.setTitle(clean(TT+' · Final Script'));return new Uint8Array(await doc.save())}
-window.GroveSides={scriptPdf,page,fill,build,sets,dayScenes,pageMap,REVS,
+window.GroveSides={
+  // the current draft changed this scene's words: {c, name, at}; c = its revision color, black when the draft isn't named for one
+  changed(sc){if(!newIn(sc))return null;const r=rev();return {c:r?r[1]:'#111',name:draft(),at:+SCRIPTS[sc].ch.at||0}},scriptPdf,page,fill,build,sets,dayScenes,pageMap,REVS,
   set(k,v){mut(s=>{s[k]=v})},
   on(id,v){mut(s=>{s.on=Object.assign({},s.on||{},{[id]:!!v})})},
   n(id,v){mut(s=>{s.n=Object.assign({},s.n||{},{[id]:Math.max(1,Math.min(50,parseInt(v,10)||1))})})},

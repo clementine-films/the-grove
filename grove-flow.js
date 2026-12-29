@@ -24,7 +24,7 @@
   const kind=r=>/^\s*WRAP/i.test(r.label)?'WRAP':/CREW CALL/i.test(r.label)?'PREP':/MEAL|LUNCH/i.test(r.label)?'MEAL':r.move||/MOVE/i.test(r.label)?'MOVE':'';
   const scOf=r=>r.scn?String(r.scn):r.t==='SHOT'&&SEQ.shots[r.id]?String(SEQ.shots[r.id].sc):null;
   // each row's scene, with the part number when the Schedule shows the scene in parts
-  function keys(R,L){const parts={};for(const b of L)if(b.t==='STRIP'&&b.pt)for(const id of b.ids||[])parts[id]=key(b);return R.map(r=>r.t==='SHOT'&&parts[r.id]||scOf(r))}
+  function keys(R,L){const parts={};for(const b of L)if(b.t==='STRIP'&&b.pt)for(const id of b.ids||[])parts[id]=key(b);const row={};for(const b of L)if(b.t==='STRIP'&&b.pt)row[String(b.sc)]=key(b);return R.map(r=>r.t==='SHOT'&&parts[r.id]||r.scn&&row[String(r.scn)]||scOf(r))}
   // Schedule banners and the rows that stand for them
   function link(L,R){const B=L.filter(isB),free=R.filter(r=>r.t==='BAN'&&!r.scn),m=new Map();const take=(b,f)=>{const i=free.findIndex(f);if(i>=0){m.set(b,free[i]);free.splice(i,1)}};
     for(const b of B)take(b,r=>r.bt===b.t&&r.bl===lab(b));for(const b of B)if(!m.has(b))take(b,r=>r.bt===b.t);
@@ -49,6 +49,9 @@
     const at={};for(const d in SEQ.days)for(const r of SEQ.days[d].rows||[])if(r.t==='SHOT'&&SEQ.shots[r.id]){const sc=String(SEQ.shots[r.id].sc);(at[sc]=at[sc]||[]).push({d:+d,r})}
     const carry={};for(const sc in at){if(many.has(sc)||!S[sc])continue;const A=at[sc],to=on[sc];if(!A.every(x=>x.r.au&&!started(x.d))||A.every(x=>x.d===to)||(to!=null&&started(to)))continue;
       for(const x of A){const sd=SEQ.days[x.d];sd.rows=sd.rows.filter(r=>r!==x.r)}carry[sc]=A.map(x=>x.r);if(SEQ.base)SEQ.base[sc]=to!=null?String(to):'bone'}
+    // a part split on the Schedule: its shots follow it, when the Schedule had placed them
+    for(const d of ds)for(const b of BOARD[d]){if(b.t!=='STRIP'||!b.pt||!b.jn||started(d))continue;const I=new Set(b.ids||[]),A=(at[String(b.sc)]||[]).filter(x=>I.has(x.r.id));if(!A.length||A.every(x=>x.d===d)||!A.every(x=>x.r.au&&!started(x.d)))continue;
+      for(const x of A){const sd=SEQ.days[x.d];sd.rows=sd.rows.filter(r=>r!==x.r)}carry[String(b.sc)]=(carry[String(b.sc)]||[]).concat(A.map(x=>x.r))}
     const placed=new Set();for(const d in SEQ.days)for(const r of SEQ.days[d].rows||[])if(r.t==='SHOT')placed.add(r.id);
     const has={};const wait={};for(const x of seqShots()){const sc=String(x.sc);has[sc]=1;if(!placed.has(x.id)&&!x.off&&!(SEQ.owed&&SEQ.owed[x.id])&&S[sc]&&!S[sc].cut)(wait[sc]=wait[sc]||[]).push(x)}
     const row=x=>{const c=(carry[String(x.sc)]||[]).find(r=>r.id===x.id);return c||{t:'SHOT',id:x.id,ov:{},tot:null,au:1}};
@@ -67,11 +70,14 @@
       if(keep.length)sd.nob=keep;else delete sd.nob;
       // 4 · scenes: their shots, or a row holding the scene's place
       const nos=(sd.nos||[]).filter(sc=>on[sc]===d&&!has[sc]);if(nos.length)sd.nos=nos;else delete sd.nos;
-      for(const b of L){if(b.t!=='STRIP'||b.pt)continue;const sc=String(b.sc);if(!S[sc]||S[sc].cut)continue;const W=wait[sc]||[],n=Math.round(b.end-b.start)||0;const h=R.findIndex(r=>r.scn&&String(r.scn)===sc);
+      for(const b of L){if(b.t==='STRIP'&&b.pt&&b.jn&&S[b.sc]&&!S[b.sc].cut){const sc=String(b.sc),I=new Set(b.ids||[]),W=(wait[sc]||[]).filter(x=>I.has(x.id));if(W.length){R.splice(spot(L,R,m,b),0,...W.map(row));wait[sc]=wait[sc].filter(x=>!I.has(x.id));if(!wait[sc].length)delete wait[sc]}
+          const q=R.find(r=>r.scn&&String(r.scn)===sc),n=Math.round(b.end-b.start)||0;if(q){q.label='Sc '+ptLab(sc,b.pt);if(q.bm!==n){q.min=n;q.bm=n}}
+          else if(!W.length&&!has[sc])R.splice(spot(L,R,m,b),0,{t:'BAN',scn:sc,label:'Sc '+ptLab(sc,b.pt),min:Math.round(b.end-b.start)||0,bm:Math.round(b.end-b.start)||0});continue}
+        if(b.t!=='STRIP'||b.pt)continue;const sc=String(b.sc);if(!S[sc]||S[sc].cut)continue;const W=wait[sc]||[],n=Math.round(b.end-b.start)||0;const h=R.findIndex(r=>r.scn&&String(r.scn)===sc);
         if(W.length&&!R.some(r=>r.t==='SHOT'&&scOf(r)===sc)&&!elsewhere(sc,d)){const rows=W.map(row);if(h>=0)R.splice(h,1,...rows);else R.splice(spot(L,R,m,b),0,...rows);delete wait[sc];
           if(SEQ.base)SEQ.base[sc]=String(d);if(SEQ.inc)delete SEQ.inc[sc];if(SEQ.wait)delete SEQ.wait[sc];continue}
         if(!has[sc]&&h<0&&!nos.includes(sc))R.splice(spot(L,R,m,b),0,{t:'BAN',scn:sc,label:'Sc '+sc,min:n,bm:n});
-        else if(h>=0){if(R[h].bm==null)R[h].bm=n;else if(R[h].bm!==n){R[h].min=n;R[h].bm=n}}}
+        else if(h>=0){if(/^Sc .* pt \d+$/.test(R[h].label||''))R[h].label='Sc '+sc;if(R[h].bm==null)R[h].bm=n;else if(R[h].bm!==n){R[h].min=n;R[h].bm=n}}}
       sd.so=order(L)}
     // 5 · a new shot of a scene already in an order goes beside its neighbors
     for(const sc in wait){const all=seqShots().filter(x=>String(x.sc)===sc);for(const x of wait[sc]){const i=all.indexOf(x);let t=null,after=1;
