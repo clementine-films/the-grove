@@ -75,7 +75,28 @@ Her yes: "Yes" (Dec 29, 7:12 AM). Her prompt: `design/squeeze-build/PROMPT.md`. 
 **Tested (cloud harness):** hat2 215, hat3 225, hat5 79, hat7 92, keys 47, shared 389 at 1440; hat3 219, hat7 87, shared 311 at 390; hides 97, hat5 79, shared 389 at 1280. Earlier in the build, before small later changes: hat4, hat6 177, the hh12 set, prep, wrapped, view only, two people, a blank production, the private film. New tests: `sqhide.mjs` (what each panel hides, and that nothing moves), `sqkeys.mjs`, `sqstates.mjs`, `sqtour.mjs`. hat3 to hat6 and hh12c find the new elements; checks for what was moved or removed were reworded.
 **Not tested:** Safari, a real iPhone, a press by finger right after typing, her live account.
 
-## THE SCHEDULE STAYS AS BUILT: BUILT AND LIVE (Dec 29, board-v1798573079). NEXT FOR THE SCHEDULE: PHONE DRAGGING, `design/schedule-build/PROMPT-3-PHONE.md`
+## STAGE C 2.3, PHONE DRAGGING ON THE SCHEDULE: BUILT AND LIVE (Dec 29, board-v1798614056)
+Her prompt: `design/schedule-build/PROMPT-3-PHONE.md`, agreed Dec 29; she said yes to the screenshots the same night. No records or database rules changed. Closes GS90.
+
+**New file:** `grove-schedtouch.js` (after grove-schedlook.js). Press and hold (380 ms) anywhere on a scene or banner picks it up; a swipe scrolls.
+- It is the mouse's own drag: `startDrag`, then the finger's moves passed on as `mousemove` and `mouseup`. Anything added to `startDrag`, `moveDrag` or `endDrag` works for a finger too. Don't write a second one.
+- It listens for touch events on `.dayblock` and `#bonebox` only. A page can only be kept still by a touchmove listener that was there before the touch began; pointer events alone can't do a hold that still lets a swipe scroll.
+- Taken away (touchcancel, the page hidden, Escape), or the Board changed under it: nothing moves. A redraw asked for mid-drag waits for the drop.
+
+**USE THESE:**
+- `stripAt(sc)`: where a scene is on the Board; for a split scene, the part whose panel is open (`pick(sc,pt)`), else its first.
+- `stepTo(sc,dir)` says where one place up or down is, `moveStep(sc,dir)` does it. Move Up, Move Down and ⌥↑ ⌥↓ are the same move.
+- `GroveSched.own(fn)`: a move that is its own Undo step however soon after the last one. Every control in Move To and a finger's drop go through it.
+
+**Changed on the way (all in Move To, or needed by it):** a split scene's panel is the part that was tapped, and Move To moves that part (it always moved the first) · Unschedule takes a split scene whole, as dragging it does (it left the other part on the day and put the scene in the Boneyard too) · view only no longer shows Move To · a step within a day in Scenarios is a draft · a dragged part's label says which part · the day picker and Unschedule are on one line, Start, End, Move Up and Move Down under it.
+
+**GS90:** the app was right, the check was wrong: it used a mouse wheel at phone size and let go while the day buttons were still sliding. By real touch events the banner goes out and back. `drag18` waits for the page to rest now.
+
+**GS89, its cause, for Final Fixes:** saving waits 500 ms. A second action begun in that time is saved together with the first; and an Undo pressed in that time saves the last action into the step before it (`undoGo` in grove-keys.js: `joinStep(saveNow)`), then takes back both. `GroveSched.own` is the way round it; a mouse drag and ⌥↑ ⌥↓ still have it.
+
+**Tests:** `touch.mjs`, `touch2.mjs` (see design/harness/README.md). `touch` 121 at 390, 117 at 1280 and 1440 with a touch screen; her other film 121 and 117; blank 115 and 111 · `touch2` 13 at 390, 14 at 1280 · drag18 97, 76 at 390 (was 75 of 76) · schlook 151, 131, view only 142 · schp2 129, 127 · seqwait 53, 49 · seqwho 31 · flow18 48 · slogic 50 · brk 88 · sch 49, 25 · g1 56 · shared 389, 311 · live 180 · hat4 110 · hat6 177 · s10 69 · cslogic 60 · q18 66, its one failure is GS89 · every printed report the same as the version before. **Corrected, out of date:** `lt26` (42): its setups check counted a day whose count comes from real shots. **Not tested:** a real iPhone, Safari, a real phone call.
+
+## THE SCHEDULE STAYS AS BUILT: BUILT AND LIVE (Dec 29, board-v1798573079). PHONE DRAGGING IS LIVE TOO, ABOVE
 Her yes: "Yes" (Dec 29, 11:33 AM). No database rules changed. Closes GS88. **This replaces the Dec 4 decision that the Sequencer changes the Board automatically with a notice.**
 
 **Her answers (Dec 29):** the Schedule takes the Sequencer's changes when she updates a day · Split View shows her Schedule, with marks · until then Call Sheets and Travel follow the Schedule · this first, then phone dragging as its own update.

@@ -2,7 +2,7 @@ import {chromium} from 'playwright-core';import fs from 'fs';
 const out=process.argv[2]||'jb';fs.mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const W=+(process.env.W||1440),Hh=+(process.env.HH||1000);
-const ctx=await browser.newContext({viewport:{width:W,height:Hh},deviceScaleFactor:process.env.DSF?+process.env.DSF:1,serviceWorkers:'block',hasTouch:W<700,isMobile:W<700});
+const ctx=await browser.newContext({viewport:{width:W,height:Hh},deviceScaleFactor:process.env.DSF?+process.env.DSF:1,serviceWorkers:'block',hasTouch:W<700||!!process.env.TOUCH||!!process.env.TOUCH,isMobile:W<700});
 await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});
 // CLOCK=9: the page thinks it's 9 AM today (tests of what's still possible to decide depend on the hour)
 if(process.env.CLOCK){const d=new Date();d.setHours(+process.env.CLOCK,0,0,0);await ctx.addInitScript(off=>{const D=Date;const N=function(...a){return new.target?(a.length?new D(...a):new D(D.now()+off)):new D(D.now()+off).toString()};N.prototype=D.prototype;N.now=()=>D.now()+off;N.parse=D.parse;N.UTC=D.UTC;window.Date=N},d-Date.now())}

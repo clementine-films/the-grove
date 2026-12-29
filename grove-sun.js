@@ -305,11 +305,7 @@
   const typing=()=>{const a=document.activeElement;return !!a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable)};
   const order=()=>{const o=[];for(const d of Object.keys(BOARD).map(Number).sort((a,b)=>a-b))for(const r of BOARD[d])if(r.t==='STRIP'&&!o.includes(String(r.sc)))o.push(String(r.sc));return o};
   const show=sc=>requestAnimationFrame(()=>{const el=document.querySelector(`tr.strip[data-sc="${CSS.escape(String(sc))}"]`);if(el)el.scrollIntoView({block:'nearest'})});
-  function nudge(sc,dir){const d=dayOf(BOARD,sc);if(!d)return;const R=BOARD[d];const i=R.findIndex(r=>r.t==='STRIP'&&r.sc==sc);const lo=Math.max(1,R.findIndex(r=>r.t!=='DAY')),w=R.findIndex(r=>r.t==='WRAP'),hi=(w<0?R.length:w)-1;
-    const ks=Object.keys(BOARD).map(Number).sort((a,b)=>a-b),n=ks[ks.indexOf(d)+dir];const j=i+dir;
-    if(j<lo||j>hi||(R[j]&&(R[j].t==='PREP'||R[j].t==='DAY'))){if(n==null)return;const [x]=R.splice(i,1);const T=BOARD[n];if(dir>0){const p=T.findIndex(r=>r.t==='STRIP');const q=T.findIndex(r=>r.t==='WRAP');T.splice(p>=0?p:(q<0?T.length:q),0,x)}else{const q=T.findIndex(r=>r.t==='WRAP');T.splice(q<0?T.length:q,0,x)}}
-    else{const [x]=R.splice(i,1);R.splice(j,0,x)}
-    render();show(sc)}
+  function nudge(sc,dir){if(!stepTo(sc,dir))return;moveStep(sc,dir);show(sc)}
   /* a week from day d (K23): the shoot day nearest to seven days away in that direction, or, before there are dates, as many shoot days as
      the working week has. null when there is none that way */
   function weekDay(d,dir){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b),i=ks.indexOf(+d);const L=dir>0?ks.slice(i+1):ks.slice(0,Math.max(0,i)).reverse();if(!L.length)return null;const at=k=>DAYS[k]&&DAYS[k].iso?Date.parse(DAYS[k].iso+'T12:00:00Z')/864e5:null,a=at(d);

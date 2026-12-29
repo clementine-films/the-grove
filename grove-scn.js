@@ -568,7 +568,7 @@
   // a strip dropped on the Board while Scenarios is open is a draft: the move is read, then the Board is put back
   function catcher(name){const orig=window[name];if(typeof orig!=='function')return;const g=function(){if(!boardLive())return orig.apply(this,arguments);const x=X();
       const where=()=>{const o={};x.scKeys().forEach(sc=>{o[sc]=''});for(const d in BOARD)(BOARD[d]||[]).forEach((r,i)=>{if(r&&r.t==='STRIP')o[String(r.sc)]=d+':'+i});return o};
-      const hint=(typeof dg!=='undefined'&&dg&&dg.sc!=null?[String(dg.sc)]:[]).concat(typeof MSEL!=='undefined'?MSEL.map(String):[]).concat(name==='moveTo'||name==='moveToBone'?[String(arguments[0])]:[]);
+      const hint=(typeof dg!=='undefined'&&dg&&dg.sc!=null?[String(dg.sc)]:[]).concat(typeof MSEL!=='undefined'?MSEL.map(String):[]).concat(name==='moveTo'||name==='moveToBone'||name==='moveStep'?[String(arguments[0])]:[]);
       const b4=where(),kB=JSON.stringify(BOARD),kO=JSON.stringify(BONE),nd=Object.keys(DAYS).length,nb=Object.values(BOARD).reduce((s,r)=>s+r.filter(z=>z&&z.t!=='STRIP').length,0);
       const r0=render,t0=window.toast;let called=false,ret;render=function(){called=true};try{window.toast=function(){}}catch(z){}
       try{ret=orig.apply(this,arguments)}finally{render=r0;try{window.toast=t0}catch(z){}}
@@ -576,11 +576,11 @@
       const other=Object.keys(DAYS).length!==nd||Object.values(BOARD).reduce((s,r)=>s+r.filter(z=>z&&z.t!=='STRIP').length,0)!==nb;
       if(moved.length&&!other){const scn=cur();const dr=moved.map(sc=>{const d=String(af[sc]||'').split(':')[0];if(!d)return {sc,to:'bone',ref:''};const rows=BOARD[d];const i=+af[sc].split(':')[1];const nx=rows.slice(i+1).find(r=>r&&r.t==='STRIP'&&!moved.includes(String(r.sc)));return {sc,to:d,ref:nx?String(nx.sc):''}});
         BOARD=JSON.parse(kB);BONE=JSON.parse(kO);dr.forEach(z=>{const home=String(b4[z.sc]||'').split(':')[0]||'bone';const ex=scn.moves.find(q=>q.t==='mv'&&String(q.sc)===z.sc);
-          if(String(home)===String(z.to)&&name!=='endDrag'){if(ex)scn.moves.splice(scn.moves.indexOf(ex),1);return}addMove(scn,{t:'mv',sc:z.sc,to:z.to,ref:z.ref})});
+          if(String(home)===String(z.to)&&name!=='endDrag'&&name!=='moveStep'){if(ex)scn.moves.splice(scn.moves.indexOf(ex),1);return}addMove(scn,{t:'mv',sc:z.sc,to:z.to,ref:z.ref})});
         if(typeof MSEL!=='undefined')MSEL=[];flush();save()}
       if(called||moved.length)render();return ret};
-    window[name]=g;try{if(name==='endDrag')endDrag=g;else if(name==='msMove')msMove=g;else if(name==='moveTo')moveTo=g;else if(name==='moveToBone')moveToBone=g}catch(z){}}
-  ['endDrag','msMove','moveTo','moveToBone'].forEach(catcher);
+    window[name]=g;try{if(name==='endDrag')endDrag=g;else if(name==='msMove')msMove=g;else if(name==='moveTo')moveTo=g;else if(name==='moveToBone')moveToBone=g;else if(name==='moveStep')moveStep=g}catch(z){}}
+  ['endDrag','msMove','moveTo','moveToBone','moveStep'].forEach(catcher);
 
   // ---------- the Scenarios page inside Producer Hat: the same pane, with a tool picker for the left
   function pageHTML(){const v=st();const x=X();if(v.rcv){const h=rcvHTML();if(h)return `<div class="sv-page">${h}</div>`}

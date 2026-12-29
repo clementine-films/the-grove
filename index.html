@@ -964,7 +964,7 @@ function boneRow(sc,fails){const s=S[sc];if(!s)return '';const st=`style="backgr
 function halfMk(sc,d,r){const h=S[sc]&&GroveSun.half(sc,d,r.start,r.end);return h?`<span class="hfm">${h}</span>`:''}
 function stripRow(r,d,fails,i){const why=(window._why||{})[r.sc];const sc=r.sc,s=S[sc],e=est(sc),bg=stripColor(s),st=`style="background:${bg};color:${stripFg(s)}"`;
  const cin=(fn,val,cls,bold,mk)=>`<td class="r ${cls||''}" ${st}><span class="cbw">${mk||''}<input class="cb" style="width:${Math.max(1,String(val).length)+1.6}ch;${bold?'font-weight:900':''}" value="${val}" ${val===''?'placeholder="—"':''} onclick="event.stopPropagation()" onmousedown="event.stopPropagation()" onchange="${fn}"></span></td>`;
- return `<tr data-sc="${sc}" data-cm="sc:${esc(String(sc))}" class="strip ${MSEL.includes(String(sc))?'msel':''} ${selSc==sc?'sel':''} ${fails[sc]?'rowbad':''}" data-d="${d||0}" data-i="${i}" onclick="if(!justDragged)pick('${sc}')">
+ return `<tr data-sc="${sc}" data-cm="sc:${esc(String(sc))}" class="strip ${MSEL.includes(String(sc))?'msel':''} ${selSc==sc?'sel':''} ${fails[sc]?'rowbad':''}" data-d="${d||0}" data-i="${i}" onclick="if(!justDragged)pick('${sc}'${r.pt?','+r.pt:''})">
  <td class="hd" ${st} onmousedown="startDrag(event,${d||0},${i},'${sc}')" title="Drag to move">${fails[sc]?`<span class="errbar" title="Show the problem" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}⋮⋮${d?`<button class="ins" title="Add a banner below" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();insBan(${d},${i})">+</button>`:''}</td><td class="scn" ${st}>${S[sc]&&S[sc].pt?esc(ptLab(sc,r.pt)):sc+(r.pt?`<span class="ptl">pt ${r.lb||r.pt}</span>`:'')}${fails[sc]?`<span class="flag2" title="Show the problem" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}</td><td ${st}>${s.ie}</td><td ${st}>${dnTxt(s)}${d?halfMk(sc,d,r):''}</td>
  <td ${st}><div class="set">${esc(s.set)}</div>${r.pt?`<div class="ptn">${S[r.sc].pt?'':'pt '+(r.lb||r.pt)+(partShots(r)?' · ':'')}${esc(partShots(r))}</div>`:''}<div class="syn2">${esc(s.syn)}</div></td><td ${st}>${esc(s.loc)}</td>${r.pt&&d?cin(`setPartE8(${d},${i},this.value)`,pages(rowE8(r)),'',0,''):`<td class="r" ${st}>${pages(s.e8)}</td>`}<td ${st}>${castCell(rowCast(r))}</td><td class="r" ${st}>${s.bg||'—'}</td>
  ${cin(`setS('${sc}','setups',this.value===''?null:+this.value)`,S[sc].setups??'','ga',0,SG(sc,'setups'))}${cin(`setBlock('${sc}',this.value)`,est(sc).has?est(sc).blk+' min':'','gb',0,SG(sc,'block'))}<td class="r adjc" ${st}><button class="adjb" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'—'}</button></td><td class="r dur" ${st}><b>${hms(r.pt&&r.dur!=null?r.dur:e.total)}</b></td>
@@ -976,7 +976,7 @@ function renderPanel(E){const pnl=panel,pp=document.getElementById('pp');
  if(selB&&BOARD[selB.d]&&BOARD[selB.d][selB.i]){pnl.classList.add('open');pp.innerHTML=banPanel(E,selB.d,selB.i);return}
  if(selDay){pnl.classList.add('open');pp.innerHTML=dayPanel(E,selDay);return}
  if(!selSc||!S[selSc]){pnl.classList.remove('open');pp.innerHTML='';return}
- pnl.classList.add('open');const sc=selSc,s=S[sc],e=est(sc),d=dayOf(BOARD,sc),row=d?E.L[d].rows.find(r=>r.sc==sc):null;
+ pnl.classList.add('open');const sc=selSc,s=S[sc],e=est(sc),at=stripAt(sc),d=at&&at.d,row=at?E.L[d].rows[at.i]:null;
  const inp=(k,l)=>`<div class="f"><label>${l}</label><input value="${String(s[k]).replace(/"/g,'&quot;')}" onchange="setS('${sc}','${k}',this.value)"></div>`;
  const sel=(k,l,o)=>`<div class="f"><label>${l}</label><select onchange="setS('${sc}','${k}',this.value)">${optsOf(o,s[k])}</select></div>`;
  const lsel=(k,l,o)=>`<label>${l}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===s[k]?'selected':''}>${x}</option>`).join('')}</select>`;
@@ -1266,7 +1266,7 @@ function addRule(){if(!document.getElementById('bt')||!bt.value||!window.b1||b1.
 function tog(id,k){const r=RULES.find(x=>x.id===id);r[k]=!r[k];render()}
 function delRule(id){RULES=RULES.filter(r=>r.id!==id);render()}
 // ===== actions =====
-function go(p){const ch=page!==p;page=p;render();if(ch){const m=document.getElementById('main');if(m)m.scrollTop=0}}function pick(sc){selSc=sc;selDay=null;selB=null;render()}function jump(sc){page='Schedule';selSc=sc;render()}
+function go(p){const ch=page!==p;page=p;render();if(ch){const m=document.getElementById('main');if(m)m.scrollTop=0}}function pick(sc,pt){selSc=sc;selPt=pt?{sc:String(sc),pt}:null;selDay=null;selB=null;render()}function jump(sc){page='Schedule';selSc=sc;render()}
 function setS(sc,k,v){S[sc][k]=v;render()}
 function setParts(t){const m=String(t||'').split(/\s+[–—-]\s+/);return [m[0]||'',m.slice(1).join(' – ')]}
 function setSet(sc,main,sub){const [a,b]=setParts(S[sc].set);main=(main??a).trim().toUpperCase();sub=(sub??b).trim().toUpperCase();S[sc].set=main+(sub?' – '+sub:'');render()}
@@ -1318,7 +1318,7 @@ function drop(d,i){if(!drag)return;const same=drag.d==d,from=drag.i;const item=t
 
 let justDragged=false,dg=null;
 function startDrag(ev,d,i,sc){if(ev.button!==0)return;ev.preventDefault();ev.stopPropagation();
- const row=ev.target.closest('tr');const lab=sc?`Sc ${sc} · ${S[sc].set}`:(BOARD[d][i].t+' · '+(BOARD[d][i].label||''));
+ const row=ev.target.closest('tr');const lab=sc?`Sc ${ptLab(sc,d?BOARD[d][i].pt:0)} · ${S[sc].set}`:(BOARD[d][i].t+' · '+(BOARD[d][i].label||''));
  const g=document.createElement('div');g.textContent=lab;g.style.cssText='position:fixed;left:0;top:0;will-change:transform;z-index:99;pointer-events:none;background:#111;color:#fff;font:700 12px Lato;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';document.body.appendChild(g);
  row.style.opacity='.35';dg={d,i,sc,g,row,target:null,startY:ev.clientY,moved:false};
  if(sc)markDays();moveDrag(ev);
@@ -1343,8 +1343,16 @@ function endDrag(){document.removeEventListener('mousemove',moveDrag);document.r
   else{let i=t.i;if(dg.d==t.d&&dg.i<i)i--;const rows=BOARD[t.d];i=Math.max(1,Math.min(i,rows.findIndex(r=>r.t==='END')));if(rows[i-1]&&rows[i-1].t==='WRAP')i--;if(i<2&&rows[1]&&rows[1].t==='PREP')i=2;rows.splice(i,0,item)}
   selB=null;justDragged=true;setTimeout(()=>justDragged=false,50)}
  dg=null;render()}
-function moveToBone(sc){const from=dayOf(BOARD,sc);if(!from)return;BOARD[from].splice(BOARD[from].findIndex(r=>r.sc==sc),1);BONE.push(sc);render()}
-function moveTo(sc,d,pos){const from=dayOf(BOARD,sc);let item;if(from){const k=BOARD[from].findIndex(r=>r.sc==sc);item=BOARD[from].splice(k,1)[0]}else{BONE=BONE.filter(x=>x!=sc);item={t:'STRIP',sc}}
+// where a scene is on the Board; for a split scene, the part whose panel is open, else its first
+let selPt=null;
+function stripAt(sc){let f=null;for(const d in BOARD)for(let i=0;i<BOARD[d].length;i++){const r=BOARD[d][i];if(r.t!=='STRIP'||String(r.sc)!==String(sc))continue;if(!f)f={d:+d,i,r};if(!r.pt||!selPt||selPt.sc!==String(sc))return f;if(r.pt===selPt.pt)return {d:+d,i,r}}return f}
+// a split scene goes to the Boneyard whole, as it does when it is dragged there
+function moveToBone(sc){if(!stripAt(sc))return;for(const d in BOARD)BOARD[d]=BOARD[d].filter(r=>!(r.t==='STRIP'&&String(r.sc)===String(sc)));if(!BONE.some(x=>String(x)===String(sc)))BONE.push(sc);render()}
+// one place up or down, past a banner too; from the top of a day to the end of the day before, from the bottom to the start of the next
+function stepTo(sc,dir){const a=stripAt(sc);if(!a)return null;const R=BOARD[a.d],w=R.findIndex(r=>r.t==='WRAP'),j=a.i+dir;if(j>0&&j<(w<0?R.length:w)&&R[j].t!=='PREP'&&R[j].t!=='DAY')return {d:a.d,i:j,a};
+ const ks=Object.keys(BOARD).map(Number).sort((x,y)=>x-y),d=ks[ks.indexOf(a.d)+dir];if(d==null)return null;const T=BOARD[d],p=dir>0?T.findIndex(r=>r.t==='STRIP'):-1,q=T.findIndex(r=>r.t==='WRAP');return {d,i:p>=0?p:q<0?T.length:q,a}}
+function moveStep(sc,dir){const n=stepTo(sc,dir);if(!n)return;const [x]=BOARD[n.a.d].splice(n.a.i,1);BOARD[n.d].splice(n.i,0,x);if(n.d!==n.a.d&&window.GroveSched)GroveSched.open(n.d);render()}
+function moveTo(sc,d,pos){const from=stripAt(sc);let item;if(from){item=BOARD[from.d].splice(from.i,1)[0]}else{BONE=BONE.filter(x=>x!=sc);item={t:'STRIP',sc}}
  const rows=BOARD[d];let i=pos==='first'?2:rows.findIndex(r=>r.t==='WRAP');rows.splice(i,0,item);render()}
 function toast(t,ms){if(matchMedia('(pointer:coarse)').matches)t=String(t).replace(' ⌘Z undoes it.','');const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',ms||1800)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selSc&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){selSc=null;render()}});
@@ -2773,5 +2781,5 @@ boot();
 <script src="grove-toolkeys.js"></script><script src="grove-grid.js"></script><script>GroveLoad.at('grove-bbkeys.js')</script><script src="grove-morekeys.js"></script>
 <script src="grove-side.js"></script><script src="grove-look.js"></script><script src="grove-phone.js"></script>
 <script src="grove-schedlook.js"></script>
-<script src="grove-schedpages.js"></script><script src="grove-schedlight.js"></script><script src="grove-lightfix.js"></script>
+<script src="grove-schedtouch.js"></script><script src="grove-schedpages.js"></script><script src="grove-schedlight.js"></script><script src="grove-lightfix.js"></script>
 </body></html>
