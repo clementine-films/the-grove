@@ -26,7 +26,7 @@
   const TABS={sched:{S:['Schedule','Board'],C:['Schedule','Calendar'],D:['Schedule','Day Schedule'],O:['Schedule','DOOD'],M:['Schedule','Schedule Summary'],U:['Schedule','Suggestions'],N:['Scene Data'],Y:null},
     seq:{S:['Shot List'],O:['Day Shooting Order'],L:['Lighting Plan'],Q:['Equipment'],T:['Timing'],K:['Checks'],R:['Revisions']},
     dpr:{F:['tab','Front'],K:['tab','Back']},
-    hat:{D:['tab','Decide'],S:['tab','Status'],L:['tab','Log']},
+    hat:{D:['The Squeeze','Decide'],S:['The Squeeze','Status'],L:['Decision Log']},
     budget:{U:['tab','Budget'],E:['tab','Expenses'],I:['tab','Incoming'],C:['tab','Cash'],N:['tab','Needs']}};
   function tabKeys(t){const out={};const fixed=TABS[t]||{};const used=new Set(['H','P','B']);
     for(const k in fixed){used.add(k);if(fixed[k])out[k]=fixed[k]}
@@ -36,7 +36,7 @@
     return out}
   function toolPages(t){try{return [...document.querySelectorAll('.wrap .side .nav a, .wrap .side button[data-pg], .wrap nav:not(.bb-crumb) a')].map(a=>a.textContent.trim()).filter(Boolean)}catch(x){return []}}
   // go to a tab: the page in the side menu, then (when given) the tab inside it, by its words on screen
-  function goTab(spec){if(!spec)return;let i=0;if(spec[0]!=='tab'){try{if(typeof page!=='undefined'&&page!==spec[0]&&typeof go==='function')go(spec[0])}catch(x){}i=1}
+  function goTab(spec){if(!spec)return;const i=1;if(spec[0]!=='tab'){try{if(typeof page!=='undefined'&&page!==spec[0]&&typeof go==='function')go(spec[0])}catch(x){}}
     const want=spec[i];if(!want)return;setTimeout(()=>{const b=[...document.querySelectorAll('.wrap button, .wrap a, .wrap [role=tab]')].find(x=>vis(x)&&x.textContent.trim().replace(/\s+\d+$/,'')===want);if(b)b.click()},0)}
 
   // ---------- Esc: a field first (left unchanged), then the topmost thing open
@@ -144,6 +144,8 @@
     // ⌘P: the tool's own print page
     if(cmd&&!ev.shiftKey&&!ev.altKey&&k.toLowerCase()==='p'){const t=toolId();const f=PRINT[t];if(f){ev.preventDefault();ev.stopImmediatePropagation();f();return}
       const b=[...document.querySelectorAll('.wrap button')].find(x=>vis(x)&&/^(Print|⎙ Print|Print…)/.test(x.textContent.trim()));if(b){ev.preventDefault();b.click()}return}
+    // the letter after G belongs to G, before any tool's own letter (G then S is Status, S alone is Snooze)
+    if(!typing&&!cmd&&!ev.altKey&&gAt&&Date.now()-gAt<1500&&/^[a-z]$/i.test(k)&&!ev.shiftKey){gAt=0;if(gKey(k)){ev.preventDefault();ev.stopImmediatePropagation()}return}
     // tool keys registered by a tool (checked first, so a tool can take a key in its own place)
     const t=toolId();for(const it of REG[t]||[]){const fn=it[2];if(typeof fn!=='function')continue;try{if(fn(ev,typing)===true){ev.preventDefault();return}}catch(x){console.warn(x)}}
     if(typing){
@@ -169,7 +171,6 @@
       return}
     // not typing: letters, G sequences, rows
     if(cmd||ev.altKey&&!/^Arrow/.test(k))return;
-    if(gAt&&Date.now()-gAt<1500&&/^[a-z]$/i.test(k)&&!ev.shiftKey){gAt=0;if(gKey(k)){ev.preventDefault();ev.stopImmediatePropagation()}return}
     if((k==='g'||k==='G')&&!ev.shiftKey){gAt=Date.now();ev.preventDefault();return}
     if(k==='?'){ev.preventDefault();ev.stopImmediatePropagation();help();return}
     if(k==='/'){const s=[...document.querySelectorAll('input[type=search],input[placeholder*="Search" i],input[placeholder*="Find" i],input[aria-label*="Search" i],input[aria-label*="Find" i]')].find(vis);if(s){ev.preventDefault();s.focus();s.select&&s.select()}return}
