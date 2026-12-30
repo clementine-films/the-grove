@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## MOCK 4, HUB, STAGE PAGES, SINCE YOU WERE HERE AND PRODUCTION TIMELINE: APPROVED by Arsh Dhillon (Dec 27, 2:07 PM, "Approved"). Entry 4 under POLISH STAGE PLAN. NOT BUILT (Stage C).
-**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → **Stage C (3) The Squeeze, Part 1 done and live, Parts 2 and 3 next, `design/squeeze-build/PROMPT.md`**. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
+**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → Stage C (3) The Squeeze, all three parts, done and live → **Stage C (4) Casting, next, `design/casting-build/PROMPT.md`**. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
 **STORYBOARD: NO MOCK (Arsh Dhillon, Dec 27, 2026).** What it does was settled on Dec 11 (mock and answers) and is live, so don't reopen it. Stage C restyles it from the live tool and the approved screens, with Sequencer With Frames, and adds rec 55 (the Shot List's folding scene header) and rec 61 (Move Up and Move Down in a panel's menu). She sees laptop and phone screenshots before it merges.
 **WRAP, CREDITS, RIGHTS & CHAIN OF TITLE, DELIVERY CHECKLIST AND FESTIVAL PLAN: NO MOCK (Arsh Dhillon, Dec 27, 2026: skip 7A and 7B).** All five are agreed and live, Festival Path and Festival Sheets included, so don't reopen them. Stage C restyles them from the live tools and the approved screens. **MOCK 6, POST SCHEDULE, IS THE LAST ONE.** For the Stage C build of these tools:
 - Draw two new layouts and get her yes before building them: Submissions as a status board with bands and a side panel (rec 129), and the Wrap Book reading as its contents page (rec 110).
@@ -17,7 +17,7 @@ The report names each failure and its home. Before starting, a build looks up it
 - The Plan Timeline stays in Festival Plan, restyled as Mock 6 draws it (rec 130, her answer Dec 27: keep both). The Road to Screen shows festival deadlines only.
 - She sees laptop and phone screenshots before anything merges.
 
-## STAGE C (3) PART 2, THE PRODUCER'S BRIEF: BUILT AND LIVE (Dec 29, board-v1798564482). NEXT: PART 3, DECIDED, NOT APPLIED, `design/squeeze-build/PROMPT-3.md`
+## STAGE C (3) PART 2, THE PRODUCER'S BRIEF: BUILT AND LIVE (Dec 29, board-v1798564482). PART 3 IS LIVE TOO, ABOVE
 Her yes: "Yes" (Dec 29, 9:06 AM). No database rules changed. Closed: rec 38, HB52 to HB56, GS65.
 
 **USE THESE (grove-hat.js, styles in grove-squeeze.css under `.gq`):**
@@ -75,7 +75,55 @@ Her yes: "Yes" (Dec 29, 7:12 AM). Her prompt: `design/squeeze-build/PROMPT.md`. 
 **Tested (cloud harness):** hat2 215, hat3 225, hat5 79, hat7 92, keys 47, shared 389 at 1440; hat3 219, hat7 87, shared 311 at 390; hides 97, hat5 79, shared 389 at 1280. Earlier in the build, before small later changes: hat4, hat6 177, the hh12 set, prep, wrapped, view only, two people, a blank production, the private film. New tests: `sqhide.mjs` (what each panel hides, and that nothing moves), `sqkeys.mjs`, `sqstates.mjs`, `sqtour.mjs`. hat3 to hat6 and hh12c find the new elements; checks for what was moved or removed were reworded.
 **Not tested:** Safari, a real iPhone, a press by finger right after typing, her live account.
 
-## THE SCHEDULE STAYS AS BUILT: BUILT AND LIVE (Dec 29, board-v1798573079). NEXT FOR THE SCHEDULE: PHONE DRAGGING, `design/schedule-build/PROMPT-3-PHONE.md`
+## STAGE C (3) PART 3, DECIDED, NOT APPLIED: BUILT AND LIVE (Dec 30, board-v1798617850). THE SQUEEZE IS FINISHED. NEXT: STAGE C (4), CASTING, `design/casting-build/PROMPT.md`
+Her yes: "Yes" (Dec 29, 11:23 PM). Her prompt: `design/squeeze-build/PROMPT-3.md`. No database rules changed. Closes GS63 and GS64.
+
+**How it works (grove-hat.js, its own block at "STAGE C (3), PART 3"; grove-scn.js):**
+- A decision with something to carry out stays in Today, hatched yellow, until it is applied in Scenarios or marked as done. `sqWait()` is who is waiting; the Producer Hat count, the Hub, Status, the Report and Tonight's Calls all count them. Anything new that counts open decisions adds them too.
+- Saved on `dec[id]`: `na` what is left to apply (s schedule, e estimate, h by hand), `mv` the moves, `nt` what it wrote in the Brief, `ap` when and by whom it was applied, `dn` marked as done. It lives beside `off` and doesn't touch it. No `na`, `ap` or `dn` = saved before this build, or nothing to carry out: plain Decided.
+- **`phap`** is new: the money half (the lines, was and now), a protected record under the rule `phold` already uses, read only by people with budget access.
+- Apply and Undo in Scenarios write and clear it (`_x.setAp`, `_x.clearAp`), so Undo works from any device. Both keep what they changed field by field: Undo and Reopen put back only what nobody edited since, and list the rest under "Changed Since, Left as It Is". A locked budget version is never written.
+- Options that Decide itself carries out in the Brief get no mark. Nor do Go Ahead Without It and Live With It. A waiting decision whose cause goes away by itself stops counting and stays under Decided Today.
+- Parts of a split scene: a move carries `fr`, the day its part is on now. `F.free(d)` is a day a scene may still move to: never one shot or being shot.
+
+**Also here:**
+- The Scenarios pane covered the Board's columns, live too. `boardFit()` keeps them beside it: measured at 1440 and 1280.
+- Travel's saved trips are indexed (`legIdx` in grove-travel.js). A film with 3,530 of them froze for about a minute in the harness when Scenarios opened a schedule change; about 6 seconds now. The index is per list: legs are always saved as a new list, never edited in place. Keep it that way.
+- Several changes applied at once print as a list in the Decision Log.
+
+**Differs from the mock:** Mark as Done reads "✓ Done", not "✓ Applied" · dropping a shot has both buttons, because Scenarios can only record that it was agreed · Reopen is also on Decided Today and in the Decision Log.
+**Removed:** nothing. In Tonight's Calls the button on a decided card shows only while something is left to apply.
+
+**LEFT, EACH WITH A HOME:**
+- **GS92, Final Fixes After All Builds:** when the Estimate has cents, the over-the-cap decision rounds up and the reserves and bars round to the nearest dollar, so one amount can read $992 and $991. Older than this build.
+- **GS93, Final Fixes After All Builds:** Scenarios wasn't in the mock: its scenario titles, "fine", "unchanged", "Save as plan" and "Make it a decision" aren't in Title Case, and a new amount is typed without its $.
+- **`tmsteps` needs `yr.js`,** a file that isn't in the repo, as `tmap` does: with `tmap`'s row in Final Fixes.
+
+**Tested (cloud harness, never her account), on the merged version with phone dragging:** `sqnap` 93 at 1440, 1280 and 390 · `sqnapseq` 18 at 1440 (nothing left to update on the Schedule after apply, undo, reopen) · touch 121, touch2 13 at 390 · drag18 97 · seqwait 53 · hat3 225, hat4 110, hat7 92 · hh12b 18 at 1440 and 390 · shared 389, 311. Before that merge: `sqnapall` on the sample, blank, prep, wrapped and the private film · `sqnapfull` (Full Page, Shared View, Brief) · `sqnaptwo` 20 at 1440 and 390 (saved before, view only, no budget access, two people, no Hat) · hat2 219, hat5 79, hat6 177, hh12 set, cslogic 60, csaddr 45 · `legsame`, 21,952 trip lookups the same as the version before. **Reworded, for GS63 and GS64:** checks in hat3, hat4, hat7, sqstates; `hh12e` looked for old wording.
+**Not tested:** Safari, a real iPhone, her live account.
+
+## STAGE C 2.3, PHONE DRAGGING ON THE SCHEDULE: BUILT AND LIVE (Dec 29, board-v1798614056)
+Her prompt: `design/schedule-build/PROMPT-3-PHONE.md`, agreed Dec 29; she said yes to the screenshots the same night. No records or database rules changed. Closes GS90.
+
+**New file:** `grove-schedtouch.js` (after grove-schedlook.js). Press and hold (380 ms) anywhere on a scene or banner picks it up; a swipe scrolls.
+- It is the mouse's own drag: `startDrag`, then the finger's moves passed on as `mousemove` and `mouseup`. Anything added to `startDrag`, `moveDrag` or `endDrag` works for a finger too. Don't write a second one.
+- It listens for touch events on `.dayblock` and `#bonebox` only. A page can only be kept still by a touchmove listener that was there before the touch began; pointer events alone can't do a hold that still lets a swipe scroll.
+- Taken away (touchcancel, the page hidden, Escape), or the Board changed under it: nothing moves. A redraw asked for mid-drag waits for the drop.
+
+**USE THESE:**
+- `stripAt(sc)`: where a scene is on the Board; for a split scene, the part whose panel is open (`pick(sc,pt)`), else its first.
+- `stepTo(sc,dir)` says where one place up or down is, `moveStep(sc,dir)` does it. Move Up, Move Down and ⌥↑ ⌥↓ are the same move.
+- `GroveSched.own(fn)`: a move that is its own Undo step however soon after the last one. Every control in Move To and a finger's drop go through it.
+
+**Changed on the way (GS91; all in Move To, or needed by it):** a split scene's panel is the part that was tapped, and Move To moves that part (it always moved the first) · Unschedule takes a split scene whole, as dragging it does (it left the other part on the day and put the scene in the Boneyard too) · view only no longer shows Move To · a step within a day in Scenarios is a draft · a dragged part's label says which part · the day picker and Unschedule are on one line, Start, End, Move Up and Move Down under it.
+
+**GS90:** the app was right, the check was wrong: it used a mouse wheel at phone size and let go while the day buttons were still sliding. By real touch events the banner goes out and back. `drag18` waits for the page to rest now.
+
+**GS89, its cause, for Final Fixes:** saving waits 500 ms. A second action begun in that time is saved together with the first; and an Undo pressed in that time saves the last action into the step before it (`undoGo` in grove-keys.js: `joinStep(saveNow)`), then takes back both. `GroveSched.own` is the way round it; a mouse drag and ⌥↑ ⌥↓ still have it.
+
+**Tests:** `touch.mjs`, `touch2.mjs` (see design/harness/README.md). `touch` 121 at 390, 117 at 1280 and 1440 with a touch screen; her other film 121 and 117; blank 115 and 111 · `touch2` 13 at 390, 14 at 1280 · drag18 97, 76 at 390 (was 75 of 76) · schlook 151, 131, view only 142 · schp2 129, 127 · seqwait 53, 49 · seqwho 31 · flow18 48 · slogic 50 · brk 88 · sch 49, 25 · g1 56 · shared 389, 311 · live 180 · hat4 110 · hat6 177 · s10 69 · cslogic 60 · q18 66, its one failure is GS89 · every printed report the same as the version before. **Corrected, out of date:** `lt26` (42): its setups check counted a day whose count comes from real shots. **Not tested:** a real iPhone, Safari, a real phone call.
+
+## THE SCHEDULE STAYS AS BUILT: BUILT AND LIVE (Dec 29, board-v1798573079). PHONE DRAGGING IS LIVE TOO, ABOVE
 Her yes: "Yes" (Dec 29, 11:33 AM). No database rules changed. Closes GS88. **This replaces the Dec 4 decision that the Sequencer changes the Board automatically with a notice.**
 
 **Her answers (Dec 29):** the Schedule takes the Sequencer's changes when she updates a day · Split View shows her Schedule, with marks · until then Call Sheets and Travel follow the Schedule · this first, then phone dragging as its own update.

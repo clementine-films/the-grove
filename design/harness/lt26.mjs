@@ -78,8 +78,8 @@ export default async function(page,ok,shot,errs){const w=ms=>page.waitForTimeout
  // ---------- SH12 no "0 set ups"
  const su=await ev(()=>{const keep={};for(const k in S){keep[k]=S[k].setups;S[k].setups=null}render();const t=document.querySelector('.eod')?document.querySelector('.eod').textContent:'';for(const k in S)S[k].setups=keep[k];render();return t});
  await tool('sched','Schedule');
- const su2=await ev(()=>{const keep={};for(const k in S){keep[k]=S[k].setups;S[k].setups=null}render();const t=[...document.querySelectorAll('.eod')].map(x=>x.textContent).join('|');for(const k in S)S[k].setups=keep[k];render();return t});
- ok('no setups typed → no "set ups" on the end-of-day lines',!/set ups/.test(su2));
+ const su2=await ev(()=>{const keep={};for(const k in S){keep[k]=S[k].setups;S[k].setups=null}render();/* a day whose scenes have shots in the Sequencer counts those */const has=d=>BOARD[d].some(r=>r.t==='STRIP'&&Object.values(SEQ.shots).some(x=>String(x.sc)===String(r.sc)));const t=[...document.querySelectorAll('#main tr.end[data-d]')].filter(x=>!has(x.dataset.d)).map(x=>x.textContent).join('|')+([...document.querySelectorAll('.eod')].some(x=>/\b0 set ups/.test(x.textContent))?' 0 set ups':'');for(const k in S)S[k].setups=keep[k];render();return t});
+ ok('no setups typed → no "set ups" on the end-of-day lines',su2.length>20&&!/set ups/.test(su2));
  // ---------- SH19 MEAL MEAL
  const ml=await ev(()=>{const d=Object.keys(BOARD).find(k=>BOARD[k].some(r=>r.t==='MEAL'));const r=BOARD[d].find(r=>r.t==='MEAL');const was=r.label;r.label='MEAL';render();const t=[...document.querySelectorAll('tr.ban.MEAL')].map(x=>x.querySelector('.bl').textContent).join('|');r.label=was;render();return t});
  ok('a MEAL banner labeled MEAL no longer reads MEAL MEAL',!/MEAL\s*MEAL/.test(ml));

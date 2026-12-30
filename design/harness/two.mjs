@@ -1,6 +1,6 @@
 // a second signed-in person on the same production. const max=await second(page,ok,{a,ed,owner})
 export async function second(page,o={}){
-  const vp=page.viewportSize(),phone=vp.width<=700;const ctx=await page.context().browser().newContext({viewport:vp,serviceWorkers:'block',hasTouch:phone,isMobile:phone});
+  const vp=page.viewportSize(),phone=vp.width<=700;const ctx=await page.context().browser().newContext({viewport:vp,serviceWorkers:'block',hasTouch:phone||!!o.touch,isMobile:phone});
   await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});await ctx.route(/tile\.openstreetmap|arcgisonline|nominatim|open-meteo|google\.com/,r=>r.fulfill({status:200,contentType:'text/plain',body:''}));
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e.stack||e)));
   await p.goto(page.url().split('#')[0]);await p.waitForFunction(()=>window.CFAccount);
