@@ -88,7 +88,7 @@ Her prompt: `design/schedule-build/PROMPT-3-PHONE.md`, agreed Dec 29; she said y
 - `stepTo(sc,dir)` says where one place up or down is, `moveStep(sc,dir)` does it. Move Up, Move Down and ⌥↑ ⌥↓ are the same move.
 - `GroveSched.own(fn)`: a move that is its own Undo step however soon after the last one. Every control in Move To and a finger's drop go through it.
 
-**Changed on the way (all in Move To, or needed by it):** a split scene's panel is the part that was tapped, and Move To moves that part (it always moved the first) · Unschedule takes a split scene whole, as dragging it does (it left the other part on the day and put the scene in the Boneyard too) · view only no longer shows Move To · a step within a day in Scenarios is a draft · a dragged part's label says which part · the day picker and Unschedule are on one line, Start, End, Move Up and Move Down under it.
+**Changed on the way (GS91; all in Move To, or needed by it):** a split scene's panel is the part that was tapped, and Move To moves that part (it always moved the first) · Unschedule takes a split scene whole, as dragging it does (it left the other part on the day and put the scene in the Boneyard too) · view only no longer shows Move To · a step within a day in Scenarios is a draft · a dragged part's label says which part · the day picker and Unschedule are on one line, Start, End, Move Up and Move Down under it.
 
 **GS90:** the app was right, the check was wrong: it used a mouse wheel at phone size and let go while the day buttons were still sliding. By real touch events the banner goes out and back. `drag18` waits for the page to rest now.
 
