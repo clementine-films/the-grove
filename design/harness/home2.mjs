@@ -240,7 +240,7 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
   ok('12 name only shows here',await page.locator('.clp .hd .ggo').count()>=1&&await page.locator('.clp input.nm').count()===0);
   await twice('12 name',()=>page.locator('.clp .hd .ggo').first(),{t:()=>GroveBoard.tool()==='people'&&page==='Casting',f:'input[aria-label="Name"]'},()=>GroveBoard.tool()==='clear');
   await tool('people','Casting');await ev(()=>GroveCast.openRole('b:WALK-ONS'));await w(800);
-  await page.locator(`tr[data-cid="${cid}"] input[aria-label="Minor"]`).click();await w(600);
+  await ev(c=>GroveCast.pick(c,encodeURIComponent('b:WALK-ONS')),cid);await w(400);await page.locator('#cwp-min').click();await w(600);
   await tool('clear','Releases');ok('12 minor set in Casting shows in Clearances',await ev(()=>GroveClear._k.relRows().find(r=>r.n==='Walk On Wendy').minor===true));
   await refresh();await tool('clear','Releases');ok('12 refresh: still one',await ev(()=>GroveClear._k.relRows().filter(r=>r.n==='Walk On Wendy').length)===1)}}
  if(want('13')){
@@ -248,8 +248,8 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
   await ev(()=>GroveTeam.settings('details'));await w(1000);const sel=page.locator('select[data-f="agreement"]');ok('13 agreement in Production Details',await sel.count()===1);
   await sel.selectOption('STUDENT');await w(800);
   await tool('people','Casting');await ev(()=>GroveCast.view('Breakdown'));await w(800);
-  const u=page.locator('.lb',{hasText:'Union status'}).locator('.ggo');ok('13 Casting shows it',/Student Film/.test(await u.innerText().catch(()=>'')));
-  ok('13 no typed title / producer / director / dates / place',await page.locator('.cs-bd input[onchange*="\'title\'"],.cs-bd input[onchange*="\'producer\'"],.cs-bd input[onchange*="\'director\'"],.cs-bd input[onchange*="\'shoot\'"],.cs-bd input[onchange*="\'place\'"],.cs-bd input[onchange*="\'union\'"]').count()===0);
+  const u=page.locator('#cwx-union');ok('13 Casting shows it',/Student Film/.test(await u.innerText().catch(()=>'')));
+  ok('13 no typed title / producer / director / dates / place',await page.locator('.cw-bd [data-cc="proj"][data-k="title"],.cw-bd [data-cc="proj"][data-k="producer"],.cw-bd [data-cc="proj"][data-k="director"],.cw-bd [data-cc="proj"][data-k="shoot"],.cw-bd [data-cc="proj"][data-k="place"],.cw-bd [data-cc="proj"][data-k="union"]').count()===0);
   await u.click();await w(1300);ok('13 union → Settings field',await focusIs('select[data-f="agreement"]'));
   await tool('budget','Budget');await ev(()=>{try{GroveBB.tab&&GroveBB.tab('Setup')}catch(x){}});await w(800);
   ok('13 the Budget reads it',await ev(()=>GroveBB.agreement())==='STUDENT');

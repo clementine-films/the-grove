@@ -86,7 +86,7 @@
 
   // who gets which form
   function people(k){const out=[];try{
-    if(k==='cast'){Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)).forEach(ck=>{const p=GrovePeople.castPP(ck);const n=GrovePeople.nameOf(p);if(n)out.push({g:'Cast',id:p.id,n,as:(CAST[ck]||{}).ch||''})});
+    if(k==='cast'){Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)).forEach(ck=>{const p=GrovePeople.castPP(ck);const n=GrovePeople.nameOf(p);if(n&&!(p.of&&GrovePeople.mainId(p.id)!==p.id))out.push({g:'Cast',id:p.id,n,as:[ck,...GrovePeople.alsoOf(p.id).map(i=>Object.keys(CAST).find(x=>GroveGone.cid(x)===i)).filter(x=>x!=null)].map(x=>(CAST[x]||{}).ch||'').filter(Boolean).join(' / ')})});
       GrovePeople.dpRoles().forEach(r=>{const p=GrovePeople.dpPP(r);if(p.name)out.push({g:'Featured Extras',id:p.id,n:p.name,as:r})})}
     else for(const p of GrovePeople.all().filter(p=>p.kind==='crew'&&p.name)){const r=(p.roles||[])[0]||{};out.push({g:r.dept||'CREW',id:p.id,n:p.name,as:r.title||''})}}catch(x){}return out}
   const themeOf=c=>{if(/^#[0-9a-f]{6}$/i.test(c.theme||''))return c.theme;try{const t=GroveBB.theme();if(/^#[0-9a-f]{6}$/i.test(t))return t}catch(x){}return '#111111'};
@@ -154,7 +154,11 @@
     if(m==='minor')return p.minor?'Yes':'No';if(m==='license')return p.drives?(p.drives==='no'?'No':'Yes'):'';if(m==='drive')return p.drives==='yes'?'Yes':p.drives==='nc'?'No':'';if(m==='union')return p.union||'';if(m==='role'||m==='dept')return ((p.roles||[])[0]||{})[m==='role'?'title':'dept']||'';return p[m]||''}
   function norm(m,v){if(m==='union'){const t=String(v).toLowerCase();return /equity|\baea\b/.test(t)?'EQUITY':/eligible/.test(t)?'SAG-AFTRA Eligible':/non/.test(t)?'Non-Union':/sag/.test(t)?'SAG-AFTRA Member':''}if(m==='nyuAff'){const t=String(v).toLowerCase();return /^\s*(non|not)\b/.test(t)?'Non-NYU':/alum/.test(t)?'NYU Alumnus':/student|tisch|grad/.test(t)?'NYU Student':''}if(m==='dept')return String(v||'').trim().toUpperCase();if(m==='minor'||m==='license'||m==='drive'||m==='bg')return v?(yes(v)?'Yes':'No'):'';return String(v||'').trim()}
   function changes(pid,vals,c){const out=[],k=kOf(pid);for(const q of qsOf(c||cfg(),k)){const m=mapOf(q,k);if(!m||vals[q.id]==null)continue;const nv=norm(m,ansText(q,vals[q.id]));if(!nv)continue;const was=cur(pid,m);if((m==='role'?String(was).trim().toLowerCase()!==nv.toLowerCase():String(was).trim()!==nv))out.push({q,m,nv,was})}return out}
-  function review(pid,vals){if(!canContact())return;const h=H();const c=cfg();const kind=kOf(pid);const kept=isC(pid)?GC().fkept(pid):h.sens&&h.sens('ifa~'+pid);vals=vals||(kept&&kept.vals)||{};const P=whoOf(pid,kind)||{n:''};const Ch=changes(pid,vals,c);const ed=canEdit();
+  // a candidate's answers, for the Info Form tab of their panel (Casting): what would change their record, and the rest
+  function ans(pid){if(!canContact()||!isC(pid))return null;const kept=GC().fkept(pid),vals=kept&&kept.vals;if(!vals)return null;const c=cfg(),Ch=changes(pid,vals,c);
+    return {ch:Ch.map(x=>({m:x.m,l:MAPL[x.m]||x.m,nv:x.nv,was:x.was||''})),rest:qsOf(c,kOf(pid)).filter(q=>vals[q.id]!=null&&ansText(q,vals[q.id]).trim()&&!Ch.some(x=>x.q.id===q.id)&&q.t!=='Signature').map(q=>({f:q.f,a:ansText(q,vals[q.id])}))}}
+  function take(pid,ms){if(!canForm()||!isC(pid))return;const A=ans(pid);if(!A)return;const P={};for(const x of A.ch)if(ms.includes(x.m))P[x.m]=x.nv;if(Object.keys(P).length)GC().fset(pid,P);GC().fmark(pid,{wait:0});render()}
+  function review(pid,vals){if(!canContact())return;if(isC(pid)&&window.GroveCastWall){GroveCastWall.review(pid);return}const h=H();const c=cfg();const kind=kOf(pid);const kept=isC(pid)?GC().fkept(pid):h.sens&&h.sens('ifa~'+pid);vals=vals||(kept&&kept.vals)||{};const P=whoOf(pid,kind)||{n:''};const Ch=changes(pid,vals,c);const ed=canEdit();
     const rest=qsOf(c,kind).filter(q=>vals[q.id]!=null&&ansText(q,vals[q.id]).trim()&&!Ch.some(x=>x.q.id===q.id)&&!['Signature'].includes(q.t));
     const b=modal(`<div class="clp if-rv" style="padding:0;gap:14px"><div class="hd"><h2>${e(P.n)}</h2><button class="cl-btn" aria-label="Close" onclick="closeModal()">✕</button></div>
       ${Ch.length?`<table class="cl-t"><colgroup><col style="width:36px"><col style="width:170px"><col><col></colgroup><thead><tr><th></th><th>Goes to</th><th>Answer</th><th>Now</th></tr></thead><tbody>${Ch.map((x,i)=>`<tr><td><input type="checkbox" class="cl-ck ifc" data-i="${i}" checked ${ed?'':'disabled'} aria-label="Accept"></td><td><b>${e(MAPL[x.m]||x.m)}</b></td><td style="white-space:pre-wrap">${e(x.nv)}</td><td class="${x.was?'was':''}" style="white-space:pre-wrap">${e(x.was||'')}</td></tr>`).join('')}</tbody></table>
@@ -174,7 +178,7 @@
     main.innerHTML=`<div class="cl">${view==='Questions'||kind==='aud'?questionsHTML():sentHTML()}</div>`;panel.classList.remove('open');document.getElementById('pp').innerHTML=''}}
 
   if(window.GroveGo&&GroveGo.view)GroveGo.view('people','info',()=>({kind,view}),o=>{({kind=kind,view=view}=o)});
-  window.GroveInfo={tog(k,on){open.set(k,!!on)},kind(k){kind=k;render()},view(v){view=v;render()},pdf,upload,review,accept,
+  window.GroveInfo={tog(k,on){open.set(k,!!on)},kind(k){kind=k;render()},view(v){view=v;render()},pdf,upload,review,accept,ans,take,
     busy(id){return !!busy[id]},audQs(){return qsOf(cfg(),'aud').filter(q=>q.inc!==false)},
     async audAll(ids){for(const id of ids){await pdf(id,1);await new Promise(r=>setTimeout(r,400))}},
     skip(pid){if(isC(pid)){GC().fmark(pid,{wait:0});closeModal();render();return}const c=cfg();if(c.st[pid]){delete c.st[pid].wait;putCfg(c)}closeModal();render()},

@@ -153,10 +153,12 @@
     // cast
     const gn=k=>CAST[k]||!window.GroveGone?{}:GroveGone.wasCh(k);
     const cb={};for(const r of scenes)for(const k of r.cast){const x=cb[k]||(cb[k]={first:r.start,last:r.end,scs:[]});x.first=Math.min(x.first,r.start);x.last=Math.max(x.last,r.end);x.scs.push(r.lab)}
-    const cast=Object.keys(cb).sort(castCmp).map(k=>{const pp=GP()?GP().castPP(k):{id:'pp~c'+k};const pl=p.ppl[pp.id]||{};const cc=c.cast[k]||{};const x=cb[k];
+    // an actor in two of the day's roles comes once: called for the first of them, released after the last
+    const who=k=>GP()&&GP().mainId?GP().mainId(GP().castPP(k).id):'pp~c'+k;const span={};for(const k in cb){const w=who(k),s=span[w]||(span[w]={first:1e9,last:-1e9});s.first=Math.min(s.first,cb[k].first);s.last=Math.max(s.last,cb[k].last)}
+    const cast=Object.keys(cb).sort(castCmp).map(k=>{const pp=GP()?GP().castPP(k):{id:'pp~c'+k};const pid=who(k);const pl=p.ppl[pid]||{};const cc=c.cast[k]||{};const x=Object.assign({},cb[k],span[pid]);
       const wcall=r15(x.first-P.prep);const call=pl.call!=null?pl.call:wcall;const st=code[k]||'W';
       const rem=[];if(st==='WF'||st==='SWF')rem.push('Wraps from the show today');if(pl.way==='pickup'){const sp=GP()?GP().startSpot(pp):{at:''};const at=pl.pick||(sp.home?'':sp.at);rem.push('Picked up'+(at?', '+at:''))}
-      return {ck:k,id:pp.id,...(pp._g?{gid:pp._g}:{}),pp,name:(GP()?GP().creditName(pp):'')||(CAST[k]||{}).actor||gn(k).n||'',ch:(CAST[k]||{}).ch||gn(k).ch||'',status:st,first:x.first,last:x.last,scs:x.scs,
+      return {ck:k,id:pid,...(pp._g?{gid:pp._g}:{}),pp,name:(GP()?GP().creditName(pp):'')||(CAST[k]||{}).actor||gn(k).n||'',ch:(CAST[k]||{}).ch||gn(k).ch||'',status:st,first:x.first,last:x.last,scs:x.scs,
         call,callT:pl.call!=null,wcall,hmu:cc.hmu!=null?cc.hmu:call,hmuT:cc.hmu!=null,onset:cc.onset!=null?cc.onset:x.first,onsetT:cc.onset!=null,
         rep:pl.rep||castRep,repT:!!pl.rep,rem:cc.rem!=null?cc.rem:rem.join('; '),remT:cc.rem!=null,release:x.last,minor:!!(pp.minor)}});
     // featured extras
@@ -207,8 +209,10 @@
   const isMaster=x=>x.titles.some(t=>/producer/i.test(t)||/^director$/i.test(t.trim())||GP().is1stAD(t));
   function recipients(M){const out=[];const crew=M.crew.filter(x=>!x.off);
     crew.filter(isMaster).forEach(x=>out.push({id:x.id,name:x.name,sub:x.title,sheet:'Master',x}));
-    M.cast.forEach(x=>out.push({id:x.id,name:x.name||castName(x.ch),sub:`${castNo(x.ck)} · ${x.ch}`,sheet:'Cast',x}));
-    M.dps.forEach(x=>out.push({id:x.id,name:x.name||castName(x.role),sub:x.role,sheet:'Cast',x}));
+    // an actor in two roles gets one sheet, with both characters on its line
+    const seen={},mid=id=>GP()&&GP().mainId?GP().mainId(id):id;const add=(x,name,sub)=>{const k=mid(x.id),o=x.name&&seen[k];if(o){o.sub+=', '+sub;return}out.push(seen[k]={id:k,name,sub,sheet:'Cast',x})};
+    M.cast.forEach(x=>add(x,x.name||castName(x.ch),`${castNo(x.ck)} · ${x.ch}`));
+    M.dps.forEach(x=>add(x,x.name||castName(x.role),x.role));
     crew.filter(x=>!isMaster(x)).forEach(x=>out.push({id:x.id,name:x.name,sub:x.title,sheet:'Crew',x}));
     return out}
   /* a sheet sent before Dec 25 kept the crew's release under "Est. wrap" and had no line for the wrap itself: read it as the release
@@ -599,7 +603,7 @@
   function pageHTML(side){const ks=days();if(!ks.length)return `<div class="cs-empty">No shoot days yet. Build the Schedule first.</div>`;if(!ks.includes(day))day=ks[0];if(window.GroveWeather&&(pageHTML._d!==day||Date.now()-(pageHTML._t||0)>6e4)){pageHTML._d=day;pageHTML._t=Date.now();try{GroveWeather.refresh(day)}catch(x){}}
     curE=evalE();const M=model(day,{E:curE});if(!M)return `<div class="cs-empty">Day ${day} has nothing scheduled yet.</div>`;
     syncSrc(day,M);
-    const counts={sch:plural(M.scenes.length,'scene'),cast:`${M.cast.length}${M.dps.length?` + ${plural(M.dps.length,'featured extra')}`:''}${M.bg.length?' + BG':''}`,crew:`${M.crew.filter(x=>!x.off).length}${M.crew.some(x=>x.exc)?` · ${plural(M.crew.filter(x=>x.exc).length,'exception')}`:''}`};
+    const counts={sch:plural(M.scenes.length,'scene'),cast:`${new Set(M.cast.map(x=>x.id)).size}${M.dps.length?` + ${plural(M.dps.length,'featured extra')}`:''}${M.bg.length?' + BG':''}`,crew:`${M.crew.filter(x=>!x.off).length}${M.crew.some(x=>x.exc)?` · ${plural(M.crew.filter(x=>x.exc).length,'exception')}`:''}`};
     const tabs=[['day','Day',''],['sch','Schedule',counts.sch],['cast','Cast',counts.cast],['crew','Crew',counts.crew]];
     let mid=`<div class="cs-top"><h1>Day ${day}${M.date?' · '+e(M.date):''}</h1>${window.GroveSplit?GroveSplit.head('Days',side):''}${M.c.rev?`<span class="cs-rev">REVISED · Rev ${M.c.rev} · ${e(clk((()=>{const d=new Date(M.c.revAt||Date.now());return d.getHours()*60+d.getMinutes()})()))}</span>`:''}</div>${ccCard(M)}${tiles(M)}
       <div class="schtabs" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" class="${tab===k?'on':''}" onclick="GroveCall.tab('${k}')">${l}${n?` · ${e(n)}`:''}</button>`).join('')}</div>`;

@@ -50,6 +50,7 @@
     'grove-music.js':["GroveMusic","",""],
     'grove-info.js':["GroveInfo","render",""],
     'grove-cast.js':["GROVE_AR GroveLook GroveCast","render",""],
+    'grove-castwall.js':["GroveCastWall","","d:click d:change d:dragstart d:dragover d:drop d:dragend"],
     'grove-scout.js':["GroveScout","render",""],
     'grove-timeline.js':["GroveTL","render","d!:pointerdown d:pointermove d:pointerup d:keydown"],
     'grove-slate.js':["GroveSlate","","d!:pointerdown d:pointermove d:pointerup"],
@@ -75,7 +76,7 @@
   // a method one file replaces on another's object
   const METHODS={'grove-nyuforms.js':['GroveSpecial.html','GroveSpecial.schoolsExtra']};
   const BUDGET=['grove-bbinfo.js','grove-budget.js','grove-bbsetup.js','grove-bbexp.js','grove-bbcost.js','grove-bbcash.js','grove-bbcap.js','grove-bbanalysis.js','grove-bbprint.js','grove-bbnav.js','grove-bbkeys.js'];
-  const TOOLS={budget:BUDGET,people:['grove-people.js','grove-cast.js','grove-info.js'],loc:['grove-people.js','grove-scout.js'],
+  const TOOLS={budget:BUDGET,people:['grove-people.js','grove-cast.js','grove-castwall.js','grove-info.js'],loc:['grove-people.js','grove-scout.js'],
     clear:['grove-clear.js','grove-pbook.js','grove-music.js'],call:['grove-call.js','grove-travel.js','grove-tmap.js','grove-remind.js','grove-sheets.js','grove-csver.js'],
     live:['grove-live.js'],dpr:['grove-dpr.js'],onset:['grove-onset.js'],needs:['grove-needs.js'],sb:['grove-sb.js'],tl:['grove-timeline.js'],wrap:['grove-wrap.js'],postsch:['grove-post.js'],
     credits:['grove-credits.js'],rights:['grove-rights.js'],deliv:['grove-deliv.js'],fest:['grove-fest.js','grove-festpath.js'],hat:['grove-hat.js']};
@@ -123,7 +124,7 @@
   function prod(){PROD.forEach(need);const go=()=>LATER.forEach(f=>{if(need(f)&&window.GroveBoard&&GroveBoard.tool()&&window.GroveShell)GroveShell.toolChrome()});
     if(LATER.some(f=>F[f]&&!F[f].st))setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):go(),900)}
   // the Hub's own files run one at a time while the Productions page sits idle, so opening a production doesn't wait for them
-  const HUB=new Set('people travel weather call live dpr budget bbsetup bbexp bbcash bbanalysis needs clear place music cast scout timeline sb wrap post credits rights deliv festlib fest scn hat'.split(' ').map(x=>'grove-'+x+'.js'));
+  const HUB=new Set('people travel weather call live dpr budget bbsetup bbexp bbcash bbanalysis needs clear place music cast castwall scout timeline sb wrap post credits rights deliv festlib fest scn hat'.split(' ').map(x=>'grove-'+x+'.js'));
   const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1200}):setTimeout(f,60);
   function warm(){const L=Object.keys(F).filter(f=>HUB.has(f)&&!F[f].st);const next=()=>{const f=L.shift();if(!f)return;if(!F[f].st&&TXT[f]!=null)need(f);idle(next)};idle(next)}
   const begin=()=>setTimeout(()=>ready().then(warm),0);

@@ -9,20 +9,20 @@ export default async function(page,ok,shot,errs){const w=ms=>page.waitForTimeout
  const clean=(n,P)=>{if(process.env.DUMP&&!/^#2|long/.test(n))console.log('T',n,'::',P[0].t.slice(0,1900));ok(n+': prints, nothing cut off, no empty page',P.length>0&&P.every(p=>p.W>300&&p.H>300&&!p.bad.length&&p.t.length>40));if(P.some(p=>p.bad.length))console.log('  ',P.flatMap(p=>p.bad).slice(0,5))};
  const go=async(t,p)=>{await ev(([t,p])=>GroveShell.tool(t,p),[t,p]);await w(1300)};
  const btn=(sel,t)=>page.locator(`${sel}:text-is("${t}")`).first();
- const casting=async v=>{await go('people','Casting');await btn('.cl-top .cl-seg button',v).click();await w(500)};
+ const casting=async v=>{await go('people','Casting');await page.locator('#cwt-'+v).click();await w(500)};
  const M='#mdl .mbox ';const tick=async(l,on)=>{const c=page.locator(M+'.cs-pk',{hasText:l}).first().locator('input');if(await c.isChecked()!==on){await c.click();await w(200)}};
  const only=async l=>{const L=await page.locator(M+'.cs-pk').allInnerTexts();for(const x of L)if(x.trim()!==l)await tick(x.trim(),false);await tick(l,true)};
  const doPrint=()=>printed(async()=>{await btn(M+'button','Print').click()});
  const labels=async()=>(await page.locator(M+'.cs-pk').allInnerTexts()).map(x=>x.trim());
 
  // ---- Casting Breakdown, from its own page (sample and blank)
- for(let k=1;k<=2;k++){await casting('Breakdown');await btn('.cl-g button','Print').click();await w(400);const L=await labels();ok(`#${k} the panel lists Casting Breakdown`,L.includes('Casting Breakdown'));ok(`#${k} no Self-Tapes list`,!L.some(x=>/self-tape/i.test(x)));
+ for(let k=1;k<=2;k++){await casting('Breakdown');await page.locator('#cwpb').click();await w(400);const L=await labels();ok(`#${k} the panel lists Casting Breakdown`,L.includes('Casting Breakdown'));ok(`#${k} no Self-Tapes list`,!L.some(x=>/self-tape/i.test(x)));
   await only('Casting Breakdown');const P=await doPrint();clean(`#${k} Breakdown`,P);ok(`#${k} the film is the title`,P[0].t.startsWith(BL?'Blank Prints Casting Breakdown':'Sample · Orchard Hours Casting Breakdown'));
   if(!BL){ok(`#${k} submit box, dates, roles`,/Submit by Mon|Submit by [A-Z][a-z]{2}, /.test(P[0].t)&&/Auditions/.test(P[0].t)&&/Callbacks/.test(P[0].t)&&/Needs: Comfortable driving a pickup/.test(P[0].t)&&/Customers Background, 6 People, 1 Shoot Day/.test(P[0].t));ok(`#${k} black and cream to start, credit off`,P[0].th==='#111111'&&!/Clementine Films •/.test(P[0].t))}else ok(`#${k} blank: No Roles Yet`,/No Roles Yet/.test(P[0].t))}
  await go('clear','Clearances');
  if(BL){ok('blank: no Print log button without items',await btn('button','Print log').count()===0);const E=await printed(()=>ev(()=>GrovePrint.print(()=>GroveClear.logSrc())));clean('blank log',E);ok('blank: an empty log says so',/Nothing to Clear Yet/i.test(E[0].t)||(console.log(E[0].t),false));
-  await casting('Sessions');await btn('.cl-empty button, .cs-left button','+ Session').click();await w(300);await btn('#mdl button','Add').click();await w(900);await btn('.cl-g summary button','Print').click();await w(400);ok('blank: room, sign-in, form, breakdown',(await labels()).length===4);
-  for(const l of ['Room Schedule','Audition Sign-In','Audition Form · 1 Blank']){await only(l);const P=await doPrint();clean('blank '+l,P);if(l==='Room Schedule')ok('blank room: the hours read Open',/10:00 AM to 1:00 PM Open/.test(P[0].t));await btn('.cl-g summary button','Print').click();await w(400)}await btn(M+'button','✕').click();
+  await casting('Sessions');await page.locator('#cwns').click();await w(300);await btn('#mdl button','Add').click();await w(900);await page.locator('#cwspr').click();await w(400);ok('blank: room, sign-in, form, breakdown',(await labels()).length===4);
+  for(const l of ['Room Schedule','Audition Sign-In','Audition Form · 1 Blank']){await only(l);const P=await doPrint();clean('blank '+l,P);if(l==='Room Schedule')ok('blank room: the hours read Open',/10:00 AM to 1:00 PM Open/.test(P[0].t));await page.locator('#cwspr').click();await w(400)}await btn(M+'button','✕').click();
   await go('onset','Skins');await w(500);const S0=await printed(()=>ev(()=>GrovePrint.print(()=>({h:GroveOnset.skinsSrc([]),sel:[['skins','Skins']],opt:{},file:'Skins'}))));clean('blank Skins',S0);ok('blank Skins sheet',S0.length===1&&/^Skins Blank Prints/.test(S0[0].t)&&/Group: ___/.test(S0[0].t));await shot('blank');ok('no page errors',!errs.length);return}
 
  // ---- Clearances Log
@@ -35,8 +35,8 @@ export default async function(page,ok,shot,errs){const w=ms=>page.waitForTimeout
  {const P=await printed(()=>btn('button','Print log').click());const t=P[0].t;ok('both sides cleared: the song moves down, copy missing',/Radio song in the kitchen Festivals only/.test(t)&&t.indexOf('Radio song')>t.indexOf('Cleared Item'));ok('Not Cleared asks what replaces it',/Choose what replaces it\./.test(t)&&/Not Cleared/.test(t));ok('No Owner shows',/No Owner/.test(t));ok('Not Needed is left out',!/Sale papers/.test(t))}
 
  // ---- the session prints, from the Print button on the slots
- const ses=async i=>{await casting('Sessions');await page.locator('.cs-left .cs-rc').nth(i).click();await w(400)};
- const openP=async()=>{await btn('.cl-g summary button','Print').click();await w(400)};
+ const ses=async i=>{await casting('Sessions');await page.locator('.cw-sc').nth(i).click();await w(400)};
+ const openP=async()=>{await page.locator('#cwspr').click();await w(400)};
  for(let k=1;k<=2;k++){await ses(1);await openP();let L=await labels();ok(`#${k} auditions: five prints`,JSON.stringify(L)===JSON.stringify(['Room Schedule','Audition Sign-In','Audition Forms · 8 and 1 Blank','Casting Breakdown',L[4]])&&/^Candidates · /.test(L[4]));
   for(const l of L.slice(0,2)){await tick(l,false);await tick(l,true);await tick(l,false)}ok(`#${k} ticks go on and off`,!(await page.locator(M+'.cs-pk input').first().isChecked()));
   await only('Room Schedule');let P=await doPrint();clean(`#${k} Room Schedule`,P);ok(`#${k} rows, boxes, open times`,/10:00 AM Tess Albright June Sides: Sc 3, 10 Yes Maybe No/.test(P[0].t)&&/11:00 AM to 11:20 AM Open/.test(P[0].t)&&/12:00 PM to 1:00 PM Open/.test(P[0].t)&&!/9:54 AM/.test(P[0].t));
@@ -47,7 +47,7 @@ export default async function(page,ok,shot,errs){const w=ms=>page.waitForTimeout
   await go('people','Roster')}
 
  // ---- Candidates: the switches, the look, preview; then Skins from Casting
- const role=async t=>{await casting('Candidates');await page.locator('.cs-left .cs-rc',{hasText:t}).first().click();await w(400);await casting('Breakdown');await btn('.cl-g button','Print').click();await w(400)};
+ const role=async t=>{await casting('Candidates');await page.locator('.cw-bnd .bm',{hasText:t}).first().click();await w(400);await casting('Breakdown');await page.locator('#cwpb').click();await w(400)};
  for(let k=1;k<=2;k++){await role('MARISOL');await only('Candidates · Marisol');const pv=page.locator(M+'label',{hasText:'Private Notes'}).locator('input'),lk=page.locator(M+'label',{hasText:/^\s*Links/}).locator('input');ok(`#${k} both switches start off`,!(await pv.isChecked())&&!(await lk.isChecked()));
   let P=await doPrint();clean(`#${k} Candidates`,P);const t=P[0].t;ok(`#${k} three choices, stage, marks`,/First Choice Luz Cardenas Second Choice Inés Valdez Third Choice Camila Rojas/.test(t)&&/Casting Stage Confirmed Callback Callback/.test(t)&&/aria-label="Yes"/.test(P[0].html)&&/Maybe \(tape, /.test(t));
   ok(`#${k} None, the conflict, the backup`,/Conflicts None None Day 5/.test(t)&&/Cast: Luz Cardenas If that changes: Inés Valdez is next, free on Day 2, 5\./.test(t));ok(`#${k} others: X and dashes`,/Other Candidates/.test(t)&&/Marta Peña Reached Out, [A-Z][a-z]{2} \d+ – –/.test(t)&&/aria-label="No"/.test(P[0].html));ok(`#${k} no notes or links`,!/Took the adjustment/.test(t)&&!/Headshot/.test(t));
@@ -83,7 +83,7 @@ export default async function(page,ok,shot,errs){const w=ms=>page.waitForTimeout
    put('clc~z'+i,'clc','clear',{n:X+'poster on the far wall '+i,kind:'Artwork & Photos',plan:['License','','Permission','Replace'][i%4],st:1+i%4,sc:String(1+i%12),holder:X,then:'Replace',with:'a poster we make ourselves, printed at school',note:'A long note about where this hangs, who made it, and why the scene needs it. '.repeat(3),at:i})}
   const sl={};for(let t=540,i=0;t<1080;t+=10,i++)sl['t'+t]={c:'cand~z'+i%45,rk:'c:3',note:i%6?'':'Long note on the read. '.repeat(20)};put('cses~z','cses','people',{kind:'Auditions',date:'2027-02-10',start:540,end:1080,slot:10,place:X+'Studios, Room 4B · 520 Eighth Avenue, Sixteenth Floor · New York',reader:X,sl});
   const c=JSON.parse(JSON.stringify(h.get('castcfg').d));for(const k in c.roles)c.roles[k].desc='A long description of who they are and what they want. '.repeat(14);put('castcfg','castcfg','people',c)});await w(1800);
- await casting('Sessions');await page.locator('.cs-left .cs-rc').last().click();await w(500);await openP();for(const l of (await labels()).filter(x=>!/^Candidates|^Skins/.test(x))){await only(l);P=await doPrint();clean('long '+l+' ('+P.length+' pages)',P);await openP()}await btn(M+'button','✕').click();await w(200);
+ await casting('Sessions');await page.locator('.cw-sc').last().click();await w(500);await openP();for(const l of (await labels()).filter(x=>!/^Candidates|^Skins/.test(x))){await only(l);P=await doPrint();clean('long '+l+' ('+P.length+' pages)',P);await openP()}await btn(M+'button','✕').click();await w(200);
  await role('MARISOL');await only('Candidates · Marisol');P=await doPrint();clean('long Candidates ('+P.length+' pages)',P);ok('column names come back on page 2',/Name Casting Stage Audition/.test(P[1].t));await role('CUSTOMERS');await only('Skins · Day 5');P=await doPrint();clean('long Skins ('+P.length+' pages)',P);ok('the group’s name comes back',/Customers · Continued/.test(P[1].t));
  await go('clear','Clearances');P=await printed(()=>btn('button','Print log').click());clean('long Clearances ('+P.length+' pages)',P);
  // everything at once

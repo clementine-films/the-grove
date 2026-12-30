@@ -36,5 +36,5 @@ export default async(page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),ev
  // PL44: Casting, a candidate open, then Sessions with a real mouse
  await tool('people','Casting',1500);for(let i=0;i<4;i++){await ev(()=>{GroveCast.view('Candidates');const c=GroveBoard.handle().all('cand').find(r=>!r.d.bg);GroveCast.pick(c.id,encodeURIComponent(c.d.roles[0]))});await w(600);
   if(W<700){continue}const box=page.locator('#pp input:visible').first();if(i%2){await box.click();await page.keyboard.press('End');await page.keyboard.type('x')}
-  await page.locator('.cl-seg button,.gp-seg button',{hasText:/^Sessions/}).first().click();await w(500);T('PL44 the first click opens Sessions '+(i+1)+(i%2?' with a box being typed in':''),await ev(()=>GroveCast.state().view==='Sessions'))}
+  await page.locator('#cwt-Sessions').click();await w(500);T('PL44 the first click opens Sessions '+(i+1)+(i%2?' with a box being typed in':''),await ev(()=>GroveCast.state().view==='Sessions'))}
  T('no page errors',!errs.length,errs.slice(0,3))};

@@ -270,7 +270,7 @@
     for(const x of o.scenes||[]){let n=sdNum(x.num);if(!n)continue;
       seen.add(n);
       const ie=((x.ie||'INT').replace(/\./g,'').replace(/\s/g,'')||'INT').replace('EXT/INT','INT/EXT');
-      const cast=[...new Set((x.cast||[]).map(nm=>{const k=castKey(nm);if(!k)return null;if(!names[k]){const id=nextId(k);CAST[id]={ch:k,actor:''};names[k]=id}CAST[names[k]].sd=true;return names[k]}).filter(Boolean))].sort((a,b)=>a-b);
+      const cast=[...new Set((x.cast||[]).map(nm=>{const k=castKey(nm);if(!k)return null;if(!names[k]){const id=nextId(k);CAST[id]={ch:k,actor:'',hs:1};names[k]=id}CAST[names[k]].sd=true;return names[k]}).filter(Boolean))].sort((a,b)=>a-b);
       for(const nm of x.minors||[]){const k=castKey(nm);if(names[k]){CAST[names[k]].minor=true;CAST[names[k]].minSd=1;sdMin.add(names[k])}
         else kidEls.add(k)}
       const pgS=String(x.pg||'').trim(),pgE=String(x.pgEnd||'').trim();
@@ -364,7 +364,7 @@
     // elements left in no scene
     for(const id of off){const e=EL[id];if(!e||elScenes(id).length)continue;
       // a Featured Extra Script Desk made Cast: the person goes with them
-      if(e.cat==='Featured Extras'){const ck=Object.keys(CAST).find(k=>castKey(CAST[k].ch)===castKey(e.name));if(ck!=null){if(!CAST[ck].actor)try{CAST[ck].actor=GrovePeople.dpPP(e.name).name||''}catch(x){}moved.push(e.name+' to Cast');exPerson('e:'+id,'c:'+ck);CAST[ck].hire='dp';try{GroveLinks.dpToCast(e.name,ck);GroveHire.budget('d',ck,e.name,CAST[ck].ch,CAST[ck].actor)}catch(x){console.error(x)}delete EL[id];if(elSel===id)elSel=null;continue}}
+      if(e.cat==='Featured Extras'){const ck=Object.keys(CAST).find(k=>castKey(CAST[k].ch)===castKey(e.name));if(ck!=null){if(!CAST[ck].actor)try{CAST[ck].actor=GrovePeople.dpPP(e.name).name||''}catch(x){}moved.push(e.name+' to Cast');exPerson('e:'+id,'c:'+ck);CAST[ck].hire='dp';delete CAST[ck].hs;try{GroveLinks.dpToCast(e.name,ck);GroveHire.budget('d',ck,e.name,CAST[ck].ch,CAST[ck].actor)}catch(x){console.error(x)}delete EL[id];if(elSel===id)elSel=null;continue}}
       const to=[...fresh].map(x=>EL[x]).find(t=>t&&t.id!==id&&t.cat!==e.cat&&(low(t.name)===low(e.name)||e.gnm&&low(t.name)===low(e.gnm.from)));
       // renamed here and moved there before Script Desk took the new name in: the new name goes along
       if(to&&e.gnm&&!to.gnm&&low(to.name)!==low(e.name)){to.name=e.name;to.gnm=e.gnm;for(const k in S)if((S[k].els||[]).includes(to.id))syncD(k)}

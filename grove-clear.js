@@ -187,8 +187,8 @@
   const locAsk=r=>r.g!=='Locations'||r.as==='Locked'||rst(r)>1||r.nn&&!!get(r.id)||!!relFile(r);
   function relRows(){return allRows().filter(locAsk)}
   function allRows(){const out=[];const R=id=>get(id)||{};
-    if(typeof CAST!=='undefined')Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)).forEach(k=>{let p;try{p=GrovePeople.castPP(k)}catch(x){return}const nm=GrovePeople.nameOf(p);if(!nm)return;const id='clr~'+p.id;const r=R(id);
-      out.push(Object.assign({g:'Cast',ha:GroveHire.ofCast(k),id,pid:p.id,n:nm,as:(CAST[k]||{}).ch||'',days:castDays(k),minor:!!p.minor,dk:p.minor?'minor':'release'},r))});
+    if(typeof CAST!=='undefined')Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)).forEach(k=>{let p;try{p=GrovePeople.castPP(k)}catch(x){return}const nm=GrovePeople.nameOf(p);if(!nm||p.of&&GrovePeople.mainId(p.id)!==p.id)return;const id='clr~'+p.id;const r=R(id);const more=GrovePeople.alsoOf(p.id).map(i=>Object.keys(CAST).find(x=>GroveGone.cid(x)===i)).filter(x=>x!=null);
+      out.push(Object.assign({g:'Cast',ha:GroveHire.ofCast(k),id,pid:p.id,n:nm,as:[k,...more].map(x=>(CAST[x]||{}).ch||'').filter(Boolean).join(' / '),days:more.length?[...new Set([k,...more].flatMap(x=>castDays(x)))].sort((a,b)=>a-b):castDays(k),minor:!!p.minor,dk:p.minor?'minor':'release'},r))});
     try{GrovePeople.dpRoles().forEach(role=>{const p=GrovePeople.dpPP(role);if(!p.name)return;const id='clr~'+p.id;out.push(Object.assign({g:GroveHire.ofRole(role)==='Background'?'Background':'Featured Extras',ha:GroveHire.ofRole(role),id,pid:p.id,n:p.name,as:role,days:dpDays(role),minor:!!p.minor,dk:p.minor?'minor':'release'},R(id)))})}catch(x){}
     // 1.8 home 12: the crowd lives in Casting; this list reads it (name, role, days, minor) and keeps only the release
     const named={};const CB=window.GroveCast&&GroveCast.bgConfirmed?GroveCast.bgConfirmed():[];const ins=new Set();

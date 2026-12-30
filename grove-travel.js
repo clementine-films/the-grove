@@ -105,9 +105,9 @@
     const setName=sets[0]||'';const ops=GP().ops();const meet=GP().meetOf(p.meet);
     const crewCall=p.crewCall!=null?(p.crewCall-onset>720?p.crewCall-1440:p.crewCall):(meet?onset-60:onset);
     const people=[];const seen=new Set();
-    if(CM){for(const x of CM.cast){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().castPP(x.ck),kind:'cast',call:x.wcall,out:x.release,label:x.ch,ri:x.ri,rj:x.rj})}
+    if(CM){for(const x of CM.cast){if(seen.has(x.id)){const o=people.find(o=>o.id===x.id);if(o&&x.ch)o.label+=' / '+x.ch;continue}seen.add(x.id);people.push({id:x.id,p:GP().get(x.id)||GP().castPP(x.ck),kind:'cast',call:x.wcall,out:x.release,label:x.ch,ri:x.ri,rj:x.rj})}
       for(const x of CM.dps){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().dpPP(x.role),kind:'dp',call:x.wcall,out:x.release,label:x.role,ri:x.ri,rj:x.rj})}}
-    else for(const ck in ct){const pp=GP().castPP(ck);if(seen.has(pp.id))continue;seen.add(pp.id);people.push({id:pp.id,p:pp,kind:'cast',call:ct[ck].call,out:ct[ck].out,label:`${(CAST[ck]||{}).ch||''}`})}
+    else for(const ck in ct){let pp=GP().castPP(ck);if(GP().mainId(pp.id)!==pp.id)pp=GP().get(GP().mainId(pp.id))||pp;if(seen.has(pp.id)){const o=people.find(o=>o.id===pp.id);if(o){o.call=Math.min(o.call,ct[ck].call);o.out=Math.max(o.out,ct[ck].out);o.label+=' / '+((CAST[ck]||{}).ch||'')}continue}seen.add(pp.id);people.push({id:pp.id,p:pp,kind:'cast',call:ct[ck].call,out:ct[ck].out,label:`${(CAST[ck]||{}).ch||''}`})}
     if(!CM)for(const role of GP().dpRoles()){const sc=strips.filter(r=>String((S[r.sc].d||{})['Featured Extras']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).includes(role));if(!sc.length)continue;
       const pp=GP().dpPP(role);if(seen.has(pp.id))continue;seen.add(pp.id);const f=Math.min(...sc.map(r=>r.start)),l=Math.max(...sc.map(r=>r.end));
       people.push({id:pp.id,p:pp,kind:'dp',call:Math.floor((f-P.prep)/5)*5,out:l+P.release,label:role})}

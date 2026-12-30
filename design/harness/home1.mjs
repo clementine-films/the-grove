@@ -10,9 +10,9 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
  ok('advisor no longer in Settings',await ev(()=>![...document.querySelectorAll('.gt label')].some(l=>/Production Advisor/.test(l.textContent))));await shot('settings');
  // ---- Casting shows both, doesn't edit them
  await tool('people','Casting');await page.locator('#main button, #main [role=tab]',{hasText:/^Breakdown/}).first().click();await w(800);await ev(()=>document.querySelectorAll('#main details').forEach(d=>d.open=true));await w(200);
- const cast=await ev(()=>{const g=document.querySelector('.cas-g2.cs-bd');return g?{t:g.innerText,inp:[...g.querySelectorAll('textarea')].length}:null});
+ const cast=await ev(()=>{const g=document.querySelector('.cw-bd');return g?{t:g.innerText,inp:[...g.querySelectorAll('textarea')].filter(x=>!x.closest('.cw-rb')).length}:null});
  ok('Casting breakdown reads them',!!cast&&/one night to keep the orchard/.test(cast.t)&&/Family Drama/.test(cast.t)&&cast.inp===0,cast);await shot('casting');
- if(cast){await page.locator('.gdl-b').first().click();await w(700);ok('Settings link opens the card',await ev(()=>{const c=document.getElementById('gs_details');return !!c&&c.contains(document.activeElement)}))}
+ if(cast){await page.locator('#cwx-genre').first().click();await w(700);ok('Settings link opens the card',await ev(()=>{const c=document.getElementById('gs_details');return !!c&&c.contains(document.activeElement)}))}
  // ---- Press Kit, Pitch packet
  await tool('deliv','Press Kit');ok('Press Kit reads the logline',/one night to keep the orchard/.test(await main())&&await ev(()=>!document.getElementById('dvTlog')));await shot('presskit');
  // ---- Festival Plan

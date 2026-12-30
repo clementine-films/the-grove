@@ -68,7 +68,7 @@ export default async (page,ok,shot,errs)=>{
   const two=await ev(()=>{const h=GroveShell.handle();const C=h.all('cand').map(r=>Object.assign({id:r.id},r.d||{}));for(const k of Object.keys(CAST)){const rk='c:'+k;const p=GrovePeople.castPP(k);const L=C.filter(c=>(c.roles||[]).includes(rk));const cf=L.find(c=>c.pid===p.id&&((c.st||{})[rk]||{}).round===4);const oth=L.find(c=>c!==cf&&c.name&&c.name!==(cf||{}).name);if(cf&&oth)return {k,rk,pid:p.id,cid:oth.id,name:oth.name}}return null});
   if(two){await ev(([id])=>{GrovePeople.set(id,'minor',true);GrovePeople.setC(id,'gName','Old Guardian');GrovePeople.setC(id,'gCell','(212) 555-0000');GrovePeople.set(id,'agent','Old Agent')},[two.pid]);await w(800);
     await ev(()=>GroveShell.tool('people','Casting'));await w(1800);await ev(([c,rk])=>{GroveCast.openRole(encodeURIComponent(rk));GroveCast.pick(c)},[two.cid,two.rk]);await w(1200);
-    const st=page.locator('.clp .steps button',{hasText:'Confirmed'});if(await st.count()){await st.click();await w(2000)}
+    const st=page.locator('#pp .cw-trk button',{hasText:'Confirmed'});if(await st.count()){await st.click();await w(2000)}
     const P2=await ev(id=>({p:GrovePeople.get(id),c:GrovePeople.contact(id)}),two.pid);
     await ok(`a second actor confirmed (${two.name}): nothing of the actor before stays (guardian, agent, under 18)`,P2.c.gName!=='Old Guardian'&&P2.c.gCell!=='(212) 555-0000'&&P2.p.agent!=='Old Agent'&&!P2.p.minor)}
   else await ok('a role with a confirmed actor and another candidate exists',false);

@@ -83,7 +83,7 @@
   // ---------- reading
   const fold=p=>{if(p.roles&&p.roles.some(x=>FOLD[x.dept]))p.roles=p.roles.map(x=>FOLD[x.dept]?Object.assign({},x,{dept:FOLD[x.dept]}):x);return kid(p)};
   // everyone here now; asOf(day, …) = everyone who was here that shoot day
-  const recs=()=>{const h=H();if(!h)return [];const L=h.all('pp').filter(r=>GG().live(r.id)||((r.d||{}).roles||[]).length).map(r=>{const w=ASOF&&then(r.id);return w||fold(Object.assign({},r.d||{},{id:r.id}))});return ASOF?L.concat(leftCrew()):L};
+  const recs=()=>{const h=H();if(!h)return [];const L=h.all('pp').filter(r=>GG().live(r.id)||((r.d||{}).roles||[]).length).map(r=>{const w=ASOF&&then(r.id);return w||fold(both(Object.assign({},r.d||{},{id:r.id})))});return ASOF?L.concat(leftCrew()):L};
   // a role marked a minor in Script Desk is one here until someone says otherwise in People (mnS = from Script Desk, never stored)
   const roleKid=(cat,n)=>{n=String(n||'').replace(/\s*\(\d+\)\s*$/,'').trim().toLowerCase();return !!n&&Object.values(typeof EL==='undefined'?{}:EL).some(e=>e.cat===cat&&e.minor&&String(e.name).trim().toLowerCase()===n)};
   function kid(p){if(p&&p.minor==null&&(p.kind==='cast'?(CAST[p.ck]||{}).minor:p.kind==='dp'?roleKid('Featured Extras',p.role):false)){p.minor=true;p.mnS=1}return p}
@@ -92,16 +92,22 @@
   const passed=p=>!!p&&p.kind==='crew'&&p.book==='Passed'&&!(ASOF&&ASOF<(p.bookOn||GG().today()));
   // PL9: + New Person, before there is a name: nothing is saved, listed or counted yet. c = contact typed meanwhile
   let DRAFT=null;
-  const get=id=>{const h=H();if(ASOF){const w=then(id);if(w)return w}if(DRAFT&&DRAFT.p.id===id&&!(h&&h.get(id)))return JSON.parse(JSON.stringify(DRAFT.p));const r=h&&h.get(id);return r?kid(Object.assign({},r.d||{},{id})):null};
+  const get=id=>{const h=H();if(ASOF){const w=then(id);if(w)return w}if(DRAFT&&DRAFT.p.id===id&&!(h&&h.get(id)))return JSON.parse(JSON.stringify(DRAFT.p));const r=h&&h.get(id);return r?kid(both(Object.assign({},r.d||{},{id}))):null};
+  /* one actor, two characters (Plays Both, Dec 30): the second character's record is only {kind, ck or role, name, of, book}. of = the record that
+     holds the actor's facts; everything else about them is read from it and saved to it, so there is one contact, one set of conflicts, one form */
+  const OWN=['id','kind','ck','role','of','book','_new'];
+  const mainId=id=>{const h=HC();const r=h&&h.get(id);const o=r&&r.d&&r.d.of;return o&&h.get(o)?o:id};
+  function both(p){if(!p||!p.of)return p;const h=HC();const m=h&&h.get(p.of);if(!m||!m.d)return p;const o=Object.assign({},m.d);for(const k of [...OWN,'roles'])delete o[k];for(const k of OWN)if(p[k]!==undefined)o[k]=p[k];o.name=m.d.name||p.name;return o}
+  const alsoOf=id=>{const h=H();return h?h.all('pp').filter(r=>r.d&&r.d.of===id&&r.id!==id).map(r=>r.id):[]};
   const castId=ck=>'pp~c'+String(ck).replace(/[^A-Za-z0-9]/g,'_');
   const dpId=role=>'pp~d'+String(role).toLowerCase().replace(/[^a-z0-9]+/g,'_');
   function castPP(ck){const id=castId(ck);return get(id)||kid({id,kind:'cast',ck:String(ck),_new:true})}
-  function dpRoles(){const set=new Set();for(const k in S){const v=S[k].d&&S[k].d['Featured Extras'];String(v||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>set.add(x))}return [...set].sort()}
+  function dpRoles(){const set=new Set();if(typeof EL!=='undefined')for(const e of Object.values(EL))if(e&&e.nis&&e.cat==='Featured Extras')set.add(e.name);for(const k in S){const v=S[k].d&&S[k].d['Featured Extras'];String(v||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>set.add(x))}return [...set].sort()}
   function dpPP(role){const id=dpId(role);return get(id)||kid({id,kind:'dp',role,_new:true})}
   // contacts are also read off a tool (Members & access invites from People): the production's own handle then
   const HC=()=>H()||(window.GroveShell&&GroveShell.handle&&GroveShell.handle());
   const contact=id=>{const h=HC();if(!h||!h.sens)return {};if(ASOF){const w=then(id);if(w&&w._g)id=w._g}
-    if(DRAFT&&DRAFT.p.id===id)return DRAFT.c||{};
+    if(DRAFT&&DRAFT.p.id===id)return DRAFT.c||{};id=mainId(id);
     // someone without access to contacts recast the role: what's under the role's id is still the last actor's (settle moves it)
     const m=GG().map();for(const g in m){const s=m[g];if(s&&s.pend&&s.pend.includes('contact')){if(s.of===id)return {};if(g===id)return h.sens(s.of)||{}}}return h.sens(id)||{}};
   // P39 (Dec 21): the one phone a person is reached on: a minor's guardian when one is given, everywhere a phone prints
@@ -135,7 +141,9 @@
     const L=avOf(p).map(a=>Object.assign({},a));const save=()=>set(id,'av',L.map(a=>Object.assign({},a)));
     const push=L.push,splice=L.splice;L.push=function(...a){const r=push.apply(L,a);save();return r};L.splice=function(...a){const r=splice.apply(L,a);save();return r};
     return {get av(){return L},set av(v){}}}
-  function bookCell(p){const cb=window.GroveCast&&GroveCast.bookOf?GroveCast.bookOf(p):null;const b=cb?cb.txt:p.book;return b?`<span class="gp-tag ${b==='Confirmed'?'':'o'}">${esc(b)}</span>`:''}
+  function bookCell(p){const cb=window.GroveCast&&GroveCast.bookOf?GroveCast.bookOf(p):null;const b=cb?cb.txt:bookW(p.book);return b?`<span class="gp-tag ${b==='Confirmed'?'':'o'}">${esc(b)}</span>`:''}
+  // one word per state, the same in Casting (the stored word is unchanged)
+  const bookW=b=>b==='Offer out'?'Offer Out':b||'';
   /* CT9: the name that prints on a call sheet, Today's Calls, the Sent list and the DPR: their Credit Name, the full name when there is none.
      namesAs(map, fn) runs fn with the credit names a signed DPR was made with ({id: {n: full name, c: credit name}}; {} = none), so one added later doesn't read as a change */
   let NMS=null;function creditName(p){if(!p)return '';const full=nameOf(p);if(!full)return '';if(NMS){for(const k of [p._g,p.id])if(k&&NMS[k]&&NMS[k].n===full)return NMS[k].c;return full}return String(p.credit||'').trim()||full}
@@ -218,7 +226,7 @@
   function mvS(a,b){const h=H();const d=h.sens(a);if(!some(d)||!h._sens.has(a))return;const k=h._sens.get(a).k;const o=JSON.parse(JSON.stringify(d)),t=h.sens(b)||{};for(const x in t)if(t[x]!==''&&t[x]!=null)o[x]=t[x];h.sensPut(b,k,JSON.parse(JSON.stringify(o)));h.sensPut(a,k,{})}
   const ctOn=()=>{const h=H();return !!h&&h.sensCan('contact','e')&&!!(h._sensIn&&h._sensIn.contact)};
   const PAPERS=['clr~','clx~','clm~','cla~','clr~dm~','clx~dm~','clm~dm~','clr~rp~','clx~rp~','clm~rp~'];
-  const ppo=(g,p,x)=>{const d=Object.assign({},p);delete d.id;delete d._new;delete d.mnS;delete d._g;H().put('ppo~'+g,{t:'ppo',ar:'people',w:['people'],d:Object.assign({p:d},x||{})})};
+  const ppo=(g,p,x)=>{const d=Object.assign({},p);delete d.id;delete d.of;delete d._new;delete d.mnS;delete d._g;H().put('ppo~'+g,{t:'ppo',ar:'people',w:['people'],d:Object.assign({p:d},x||{})})};
 
   // crew taken off the production: lines, contact and papers stay filed under their id
   function leave(id,own){const h=H(),p=get(id);if(!h||!p||!canEdit())return;const now=Date.now();
@@ -237,7 +245,7 @@
   function tripsOut(id){const h=H();const out={};if(!h.canEdit(['call']))return out;for(const r of h.all('trv')){const d=r.id.slice(4);const iso=isoOfDay(d);if(iso&&iso<GG().today())continue;const pl=((r.d||{}).ppl||{})[id];if(!pl)continue;out[d]=pl;const q=JSON.parse(JSON.stringify(r.d));q.ppl[id]=pl.call!=null?{call:pl.call}:undefined;if(!q.ppl[id])delete q.ppl[id];h.put(r.id,{t:r.t,ar:r.ar,w:r.w,d:q})}return out}
   // a different actor in a role: the one before them left. now = the new name ('' when the role is only cleared). Returns 'back' when the new one had the role before
   function recast(id,was,now,own){const h=H();if(!h||!canEdit())return null;const p=Object.assign({},get(id)||{});const kind=id.startsWith('pp~d')?'dp':'cast';const key={kind};if(kind==='cast')key.ck=p.ck!=null?p.ck:Object.keys(CAST).find(k=>castId(k)===id);else key.role=p.role||dpRoles().find(r=>dpId(r)===id)||'';
-    let res='new';inOne(()=>{const t=Date.now(),m=GG().map();const as=[kind==='cast'?(CAST[key.ck]||{}).ch||'':key.role].filter(Boolean);
+    let res='new';inOne(()=>{if(was)handOn(id);const t=Date.now(),m=GG().map();const as=[kind==='cast'?(CAST[key.ck]||{}).ch||'':key.role].filter(Boolean);
       if(was){const old=Object.keys(m).find(g=>m[g]&&m[g].of&&GG().roleNow(m[g])===id&&m[g].back&&!m[g].same&&nfix(m[g].n)===nfix(was));const g=old||'pp~x'+GroveData.newId();
         
         // they also have a crew job here: that goes on, as a crew member of their own
@@ -254,6 +262,17 @@
       else{if(!was){const q=Object.assign({},p,key,{name:now||''});delete q.id;delete q._new;delete q.mnS;d=q}h.put(id,{t:'pp',ar:'people',w:['people','call'],d})}
       if(kind==='cast'&&CAST[key.ck]){CAST[key.ck].actor=now||'';saveSoon()}},own);
     return res}
+  /* the actor leaves the character that holds their facts and still plays another: the facts go to that one first */
+  function handOn(id){const L=alsoOf(id);if(!L.length)return;const h=H(),m=(h.get(id)||{}).d||{};const [a,...more]=L;const x=(h.get(a)||{}).d||{};const d=Object.assign({},m);for(const k of [...OWN,'roles'])delete d[k];for(const k of OWN)if(x[k]!==undefined&&k!=='id'&&k!=='of')d[k]=x[k];
+    h.put(a,{t:'pp',ar:'people',w:['people','call'],d});if(ctOn()&&some(h.sens(id)))h.sensPut(a,'contact',Object.assign({},h.sens(id)));
+    for(const i of more)h.put(i,{t:'pp',ar:'people',w:['people','call'],d:Object.assign({},(h.get(i)||{}).d,{of:a})})}
+  // Plays Both: character id is played by the actor whose facts are under main. Someone else in it is recast first
+  function plays(main,id){const h=H(),m=get(main);if(!h||!m||!canEdit()||main===id)return;const now=nameOf(m);let p=get(id)||{};const was=nameOf(p)||(id.startsWith('pp~c')?(CAST[Object.keys(CAST).find(k=>castId(k)===id)]||{}).actor||'':'');
+    // already theirs, with a record of its own: it stays as it is
+    if(was&&sameName(was,now)&&h.get(id)&&!p.of){set(id,'name',now);return}
+    if(was&&!sameName(was,now))recast(id,was,now);
+    const ck=id.startsWith('pp~c')?Object.keys(CAST).find(k=>castId(k)===id):null;const d=ck!=null?{kind:'cast',ck:String(ck)}:{kind:'dp',role:dpRoles().find(r=>dpId(r)===id)||''};
+    h.put(id,{t:'pp',ar:'people',w:['people','call'],d:Object.assign(d,{name:now,of:mainId(main),book:'Confirmed'})});if(ck!=null&&CAST[ck]){CAST[ck].actor=now;saveSoon()}}
   // someone taken off the crew is added again (the same name, or the same People & Vendors entry): they come back under their own id, with
   // everything filed there. nw = what was just typed for them; nid = the new record it was typed in
   function goneCrew(name,pv,pvBy){const m=GG().map();const L=Object.keys(m).filter(g=>{const s=m[g];return s&&!s.of&&!s.mv&&!s.role&&!s.back});if(pv){const g=L.find(g=>{const k=keptOf(g);return k&&k.pv===pv&&k.pvBy===pvBy});if(g)return g}
@@ -286,7 +305,9 @@
   // once someone with the access opens the production: contacts and papers left behind by someone without it; people removed before Dec 24
   function settle(){const h=H();if(!h||!canEdit())return;h.quiet(()=>{const m=GG().map();
       for(const g in m){const s=m[g];if(!s||!s.pend||!s.of)continue;const L=window.GroveLinks;let left=s.pend.slice();
-        if(left.includes('contact')&&ctOn()){mvS(s.of,g);mvS('ifa~'+s.of,'ifa~'+g);left=left.filter(x=>x!=='contact')}
+        if(left.includes('contact')&&ctOn()){/* moved once: what's on the role after that is the new actor's */if(!some(h.sens(g))){mvS(s.of,g);mvS('ifa~'+s.of,'ifa~'+g)}left=left.filter(x=>x!=='contact');
+          // they still play another character, whose record took their facts then: their contact goes there too
+          if(some(h.sens(g)))for(const r of h.all('pp'))if(r.id!==s.of&&/^pp~[cd]/.test(r.id)&&!/^pp~x/.test(r.id)&&!(r.d||{}).of&&nfix((r.d||{}).name)===nfix(s.n)&&!some(h.sens(r.id)))h.sensPut(r.id,'contact',Object.assign({},h.sens(g)))}
         if(left.includes('clear')&&h.canEdit(['clear'])){for(const x of PAPERS){L.mvRec(h,x+s.of,x+g);mvS(x+s.of,x+g)}left=left.filter(x=>x!=='clear')}
         if(left.length!==s.pend.length)GG().put(x=>{if(left.length)x[g].pend=left;else delete x[g].pend})}
       // back in the role, brought back by someone without the access
@@ -304,6 +325,10 @@
 
   // ---------- writing
   function put(p){const h=H();if(!h)return false;
+    if(p.of&&h.get(p.of)){const m=Object.assign({},(h.get(p.of)||{}).d||{}),x={};for(const k in p)if(!OWN.includes(k))m[k]=p[k];if(p.roles===undefined&&m.roles)m.roles=(h.get(p.of).d||{}).roles;for(const k of OWN)if(p[k]!==undefined&&k!=='id'&&k!=='_new')x[k]=p[k];x.name=m.name;
+      put(Object.assign(m,{id:p.of}));return h.put(p.id,{t:'pp',ar:'people',w:['people','call'],d:x})}
+    // the name goes on each character they play
+    for(const i of alsoOf(p.id)){const d=(h.get(i)||{}).d;if(d&&d.name!==p.name&&p.name){h.put(i,{t:'pp',ar:'people',w:['people','call'],d:Object.assign({},d,{name:p.name})});if(d.kind==='cast'&&CAST[d.ck])CAST[d.ck].actor=p.name}}
     if(DRAFT&&p.id===DRAFT.p.id){if(!String(p.name||'').trim()){DRAFT.p=JSON.parse(JSON.stringify(p));return true}const c=DRAFT.c;DRAFT=null;if(c)h.sensPut(p.id,'contact',c)}
     const d=Object.assign({},p);delete d.id;delete d._new;if(d.mnS&&d.minor===true)delete d.minor;delete d.mnS;return h.put(p.id,{t:'pp',ar:'people',w:['people','call'],d})}
   function set(id,path,v,rr){if(!canEdit())return;let p=get(id);
@@ -314,7 +339,7 @@
     else if(path.startsWith('start.')){p.start=Object.assign({m:'hood'},p.start||{});p.start[path.slice(6)]=v}
     else p[path]=v;
     put(p);pvSync(p);if(rr)render()}
-  function setC(id,k,v,rr){if(!canContactEdit())return;const h=H();
+  function setC(id,k,v,rr){if(!canContactEdit())return;const h=H();id=mainId(id);
     if(waitC(id)){if(ctOn())settle();else{h.sensLoad('contact').then(()=>{settle();if(!waitC(id))setC(id,k,v,rr)});return}}
     const c=Object.assign({},contact(id));c[k]=v;if(DRAFT&&DRAFT.p.id===id){DRAFT.c=c;if(rr)render();return}h.sensPut(id,'contact',c);const p=get(id);if(p)pvSync(p,c);if(rr)render()}
   // PL1, PL13: an actor who was passed on, or un-cast in Casting: the role opens again, and what is theirs stays under their name (recast)
@@ -356,12 +381,12 @@
     if(tab==='cast'){
       if(!cast.length)h+=`<div class="gp-empty">No cast yet. Cast members come from the script: tag them in Script Desk or the Schedule’s Scene Data.</div>`;
       else h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr>${ed?'<th style="width:18px"></th>':''}<th>ID</th><th>Character</th><th>Actor</th><th>Hired As</th><th>Union</th><th>Minor</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Working</th><th>Booking</th></tr></thead><tbody>${cast.filter(m).map(p=>{const c=CAST[p.ck]||{};const ct=contact(p.id);
-        return `<tr class="r ${sel===p.id?'on':''}" data-id="${p.id}" onclick="GrovePeople.pick('${p.id}')" ${ed?`${c.lock?'':`draggable="true" ondragstart="GrovePeople.dragC('${esc(p.ck)}')" `}ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="GrovePeople.dropC(event,'${esc(p.ck)}')"`:''}>${ed?`<td>${c.lock?'':'<span class="grip">⋮⋮</span>'}</td>`:''}<td><b>${esc(castNo(p.ck))}</b></td><td><b>${esc(c.ch||'')}</b></td><td>${esc(nameOf(p))||'<i>Not cast yet</i>'}</td><td>${GroveHire.ofCast(p.ck)}</td><td>${esc(p.union||'')}</td><td>${p.minor?`<span class="gp-minor">Minor${p.age?' · '+esc(p.age):''}</span>`:'—'}</td>${cc?`<td>${esc(phoneFor(p.id))}</td>`:''}<td>${esc(startLabel(p))}</td><td>${daysLabel(castDays(E,p.ck))}</td><td>${bookCell(p)}</td></tr>`}).join('')}</tbody></table></div>
+        return `<tr class="r ${sel===p.id?'on':''}" data-id="${p.id}" onclick="GrovePeople.pick('${p.id}')" ${ed?`${c.lock?'':`draggable="true" ondragstart="GrovePeople.dragC('${esc(p.ck)}')" `}ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="GrovePeople.dropC(event,'${esc(p.ck)}')"`:''}>${ed?`<td>${c.lock?'':'<span class="grip">⋮⋮</span>'}</td>`:''}<td><b>${esc(castNo(p.ck))}</b></td><td><b>${esc(c.ch||'')}</b></td><td>${esc(nameOf(p))||'<i>Not cast yet</i>'}</td><td>${GroveHire.open(p.ck)?'<i>To choose</i>':GroveHire.ofCast(p.ck)}</td><td>${esc(p.union||'')}</td><td>${p.minor?`<span class="gp-minor">Minor${p.age?' · '+esc(p.age):''}</span>`:'—'}</td>${cc?`<td>${esc(phoneFor(p.id))}</td>`:''}<td>${esc(startLabel(p))}</td><td>${daysLabel(castDays(E,p.ck))}</td><td>${bookCell(p)}</td></tr>`}).join('')}</tbody></table></div>
         <div class="gp-note">Working days come from the Schedule. ${PROD&&PROD.sd?'Characters stay in step with the script.':''}</div>`}
     else if(tab==='dp'){
       if(!dps.length)h+=`<div class="gp-empty">No featured extras yet. Tag them as Featured Extras in Script Desk or the Schedule’s Scene Data.</div>`;
       else h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th>Role</th><th>Name</th><th>Hired As</th><th>Union</th><th>Minor</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Working</th><th>Booking</th></tr></thead><tbody>${dps.filter(m).map(p=>{const ct=contact(p.id);
-        return `<tr class="r ${sel===p.id?'on':''}" onclick="GrovePeople.pick('${p.id}')"><td><b>${esc(p.role)}</b></td><td>${esc(p.name||'')||'<i>Not cast yet</i>'}</td><td>${GroveHire.ofRole(p.role)||'<i>To choose</i>'}</td><td>${esc(p.union||'')}</td><td>${p.minor?'<span class="gp-minor">Minor</span>':'—'}</td>${cc?`<td>${esc(phoneFor(p.id))}</td>`:''}<td>${esc(startLabel(p))}</td><td>${daysLabel(dpDays(E,p.role))}</td><td>${p.book?`<span class="gp-tag ${p.book==='Confirmed'?'':'o'}">${esc(p.book)}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
+        return `<tr class="r ${sel===p.id?'on':''}" onclick="GrovePeople.pick('${p.id}')"><td><b>${esc(p.role)}</b></td><td>${esc(p.name||'')||'<i>Not cast yet</i>'}</td><td>${GroveHire.ofRole(p.role)||'<i>To choose</i>'}</td><td>${esc(p.union||'')}</td><td>${p.minor?'<span class="gp-minor">Minor</span>':'—'}</td>${cc?`<td>${esc(phoneFor(p.id))}</td>`:''}<td>${esc(startLabel(p))}</td><td>${daysLabel(dpDays(E,p.role))}</td><td>${p.book?`<span class="gp-tag ${p.book==='Confirmed'?'':'o'}">${esc(bookW(p.book))}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
     else if(tab==='bg'){h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th>Role</th><th>Name</th><th>Minor</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Working</th><th>Booking</th></tr></thead><tbody>${bgs.filter(b=>!ql||(b.name+' '+b.role).toLowerCase().includes(ql)).map(b=>
         `<tr class="r" onclick="GroveCast.openRole('${esc(encodeURIComponent(b.rk).replace(/'/g,'%27'))}')"><td><b>${esc(b.role)}</b></td><td>${esc(b.name)}</td><td>${b.minor?'<span class="gp-minor">Minor</span>':'—'}</td>${cc?`<td>${esc(b.cell)}</td>`:''}<td>${esc(b.home)}</td><td>${daysLabel(b.days)}</td><td><span class="gp-tag">Confirmed</span></td></tr>`).join('')}</tbody></table></div>`}
     else{const rows=crew.filter(x=>m(x.p));
@@ -383,7 +408,7 @@
     const nameF=v=>inp('name',v,'Name').replace(/oninput="[^"]*"/,`oninput="GrovePeople.nameIn('${id}',this.value)"`).replace(/onchange="[^"]*"/,`onchange="GrovePeople.nameDone('${id}',this.value)"`);
     const c=CAST[p.ck]||{};const locked=!!(PROD&&PROD.sd);const nm=nameOf(p);
     // Hired As is set in Casting › Roles: shown here, a click opens it there
-    const hireF=()=>`<div class="gp-fact">${GroveGo.fact(esc(GroveHire.of(p)||'To choose'),{t:'people',p:'Casting',f:'select[aria-label="Hired as · '+(p.kind==='cast'?c.ch||'':p.role)+'"]',o:{run:['GroveCast.view','Roles']},title:'People › Casting'})}</div>`;
+    const hireF=()=>`<div class="gp-fact">${GroveGo.fact(esc((p.kind==='cast'&&GroveHire.open(p.ck)?'':GroveHire.of(p))||'To choose'),{t:'people',p:'Casting',f:'select[aria-label="Hired as · '+(p.kind==='cast'?c.ch||'':p.role)+'"]',o:{run:['GroveCast.view','Roles']},title:'People › Casting'})}</div>`;
     let h=`<div class="gp-ph"><label class="gp-av" title="${p.photo?'Change picture':'Add a picture'}">${p.photo?`<img src="${p.photo}" alt="">`:esc((nm||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase())}${ed?`<input type="file" accept="image/*" hidden onchange="GrovePeople.photo('${id}',this.files[0])">`:''}</label><h2>${esc(nm||'New person')}</h2><button class="x" aria-label="Close" onclick="GrovePeople.pick(null)">✕</button></div>`;
     if(p.pv&&p.pvBy===(CFAccount.user()||{}).uid)h+=`<div class="gp-sec" style="font-size:12px;font-weight:700">From your People &amp; Vendors · changes here update it there too</div>`;
     if(p.photo&&ed)h+=`<div class="gp-sec" style="padding-top:6px;padding-bottom:6px"><a onclick="GrovePeople.set('${id}','photo','',1)">Remove picture</a></div>`;
@@ -394,7 +419,7 @@
     h+=f('Preferred name',inp('pref',p.pref,''))+f('Credit Name',inp('credit',p.credit,''))+f('Pronouns',inp('pronouns',p.pronouns,''));
         // 1.8 (People 2): while Casting is still casting the role, the booking is Casting's; once confirmed it's typed here
     const cb=window.GroveCast&&GroveCast.bookOf?GroveCast.bookOf(p):null;
-    h+=f('Union status',sl('union',p.union,p.kind==='crew'?CREW_UNION:CAST_UNION))+f('Booking',cb&&window.GroveGo?`<div class="gp-fact">${GroveGo.fact(esc(cb.txt),cb.dest)}</div>`:sl('book',p.book,BOOK).replace(`GrovePeople.set('${id}','book',this.value,1)`,`GrovePeople.book('${id}',this.value)`))+`</div>`;
+    h+=f('Union status',sl('union',p.union,p.kind==='crew'?CREW_UNION:CAST_UNION))+f('Booking',cb&&window.GroveGo?`<div class="gp-fact">${GroveGo.fact(esc(cb.txt),cb.dest)}</div>`:sl('book',p.book,BOOK.map(b=>b==='Offer out'?[b,'Offer Out']:b)).replace(`GrovePeople.set('${id}','book',this.value,1)`,`GrovePeople.book('${id}',this.value)`))+`</div>`;
     // roles (one person, several jobs)
     if(p.kind==='crew'||(p.roles&&p.roles.length)){h+=`<div style="margin-top:10px"><label style="display:block;font-size:11px;font-weight:900;margin-bottom:4px">DEPARTMENT · TITLE</label>${(p.roles||[]).map((r,i)=>`<div class="gp-role"><input list="gpDepts" ${dis} value="${esc(r.dept||'')}" placeholder="Department" onchange="GrovePeople.role('${id}',${i},'dept',this.value)"><input ${dis} value="${esc(r.title||'')}" placeholder="Title" onchange="GrovePeople.role('${id}',${i},'title',this.value)">${ed&&(p.roles.length>1||p.kind!=='crew')?`<button class="gp-x" aria-label="Remove role" onclick="GrovePeople.roleDel('${id}',${i})">✕</button>`:'<span></span>'}</div>`).join('')}${ed?`<a onclick="GrovePeople.roleAdd('${id}')">+ another role</a>`:''}<datalist id="gpDepts">${DEPTS.map(d=>`<option>${d}</option>`).join('')}</datalist></div>`}
     else if(ed)h+=`<div style="margin-top:8px"><a onclick="GrovePeople.roleAdd('${id}')">+ Also on the crew</a></div>`;
@@ -431,9 +456,9 @@
     if(ed&&p.kind==='crew')h+=`<div class="gp-sec"><button class="gp-btn" onclick="GrovePeople.del('${id}',this)">Remove from this production</button></div>`;
     return h}
 
-  function roleSet(id,i,k,v){const p=get(id)||{id,kind:'crew'};const t0=((p.roles||[])[i]||{}).title;p.roles=(p.roles||[]).slice();p.roles[i]=Object.assign({},p.roles[i]||{},{[k]:k==='dept'?String(v).toUpperCase():v});put(p);if(k==='title'&&v!==t0)jobBack(id,p.roles);pvSync(p);render()}
-  function roleAdd(id){let p=get(id);if(!p){if(id.startsWith('pp~c')){const ck=Object.keys(CAST).find(k=>castId(k)===id);p=castPP(ck)}else p=dpPP(dpRoles().find(x=>dpId(x)===id)||'')}p.roles=(p.roles||[]).concat([{dept:'',title:''}]);put(p);render()}
-  function roleDel(id,i){const p=get(id);if(!p)return;const r=(p.roles||[])[i];p.roles=(p.roles||[]).filter((_,j)=>j!==i);inOne(()=>{put(p);if(!p.roles.some(x=>r&&nfix(x.title)===nfix(r.title)))jobLeft(id,p,r)});render()}
+  function roleSet(id,i,k,v){id=mainId(id);const p=get(id)||{id,kind:'crew'};const t0=((p.roles||[])[i]||{}).title;p.roles=(p.roles||[]).slice();p.roles[i]=Object.assign({},p.roles[i]||{},{[k]:k==='dept'?String(v).toUpperCase():v});put(p);if(k==='title'&&v!==t0)jobBack(id,p.roles);pvSync(p);render()}
+  function roleAdd(id){id=mainId(id);let p=get(id);if(!p){if(id.startsWith('pp~c')){const ck=Object.keys(CAST).find(k=>castId(k)===id);p=castPP(ck)}else p=dpPP(dpRoles().find(x=>dpId(x)===id)||'')}p.roles=(p.roles||[]).concat([{dept:'',title:''}]);put(p);render()}
+  function roleDel(id,i){id=mainId(id);const p=get(id);if(!p)return;const r=(p.roles||[])[i];p.roles=(p.roles||[]).filter((_,j)=>j!==i);inOne(()=>{put(p);if(!p.roles.some(x=>r&&nfix(x.title)===nfix(r.title)))jobLeft(id,p,r)});render()}
   // CR25: someone typed as crew in another tool. Whoever already has that name is the same person (one who left comes back); otherwise they're
   // added with the title given. Returns their id, or '' when People can't be changed by this person
   function crewNamed(name,title,dept){const nm=String(name||'').trim();if(!nm)return '';const hit=window.GrovePeople.all().find(p=>nfix(nameOf(p))===nfix(nm)||nfix(p.name)===nfix(nm));if(hit)return hit.id;if(!canEdit())return '';
@@ -641,7 +666,7 @@
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}}}
 
   if(window.GroveGo&&GroveGo.view)GroveGo.view('people loc','people',()=>({tab,sel,locSel2,opSel}),o=>{({tab=tab,sel=sel,locSel2=locSel2,opSel=opSel}=o)});
-  window.GrovePeople={crewNamed,AD1,is1stAD,takeOld,canContact,milesOf,phoneFor,contacts:()=>contactRows(),ops:()=>ops(),castNoSet:castIdSet,castType,dragC(k){dragCk=k},dropC,tab(k){tab=k;sel=null;DRAFT=null;render()},search(v){q=v;GroveKeep.calm('.gp-top input[type=search]',render)},
+  window.GrovePeople={plays,bookW,mainId,alsoOf,crewNamed,AD1,is1stAD,takeOld,canContact,milesOf,phoneFor,contacts:()=>contactRows(),ops:()=>ops(),castNoSet:castIdSet,castType,dragC(k){dragCk=k},dropC,tab(k){tab=k;sel=null;DRAFT=null;render()},search(v){q=v;GroveKeep.calm('.gp-top input[type=search]',render)},
     pick(id){if(DRAFT&&DRAFT.p.id!==id)DRAFT=null;sel=id;render()},book,avOf,avBox,state:()=>({tab,sel,locSel2,opSel}),restore(o){if(!o)return;if(o.tab)tab=o.tab;if('sel' in o)sel=o.sel;if('locSel2' in o)locSel2=o.locSel2;if('opSel' in o)opSel=o.opSel},
     // open a person on the Roster: their own tab, their panel
     at(id){const p=get(id)||(String(id).startsWith('pp~c')?{kind:'cast'}:String(id).startsWith('pp~d')?{kind:'dp'}:{kind:'crew'});tab=p.kind==='cast'?'cast':p.kind==='dp'?'dp':'crew';sel=id;q='';render()},set,setC,castMeta,role:roleSet,roleAdd,roleDel,newCrew,del,photo,fromDir,dirPick,addDir,paste,pasteGo,

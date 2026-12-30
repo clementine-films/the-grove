@@ -541,7 +541,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .tmhd{display:flex;align-items:center;gap:12px}.tmi{width:26px;height:26px;border-radius:50%;border:1.5px solid #111;background:#fff;color:#111;font:italic 700 15px Georgia,serif;cursor:pointer;padding:0}.tmi.on{background:#111;color:#fff}
 .tminfo{border:1.5px solid #111;background:#fff;padding:10px 14px;margin:0 0 14px;max-width:760px;font:400 13px/1.45 Lato,sans-serif;color:#111}.tminfo p{margin:4px 0}.tminfo b{font-weight:900;margin-right:4px}
 #sqWhy{position:fixed;z-index:9999;display:none;max-width:340px;background:#111;color:#fff;font:600 12.5px/1.45 Lato,sans-serif;padding:8px 10px;white-space:pre-line;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}#sqWhy.on{display:block}
-</style><link rel="stylesheet" href="grove-shared.css"><link rel="stylesheet" href="grove-sched.css"><link rel="stylesheet" href="grove-squeeze.css"></head><body>
+</style><link rel="stylesheet" href="grove-shared.css"><link rel="stylesheet" href="grove-sched.css"><link rel="stylesheet" href="grove-squeeze.css"><link rel="stylesheet" href="grove-cast.css"></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><img src="grove-mark.png" alt="">The Grove</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
 <div class="r"><button class="tb ur" id="undoB" title="Undo (⌘Z)" onclick="undo()">↶</button><button class="tb ur" id="redoB" title="Redo (⇧⌘Z)" onclick="redo()">↷</button><span class="savest" id="saveSt"></span><button class="tb" id="acctBtn" onclick="openAcct()">Sign in</button></div></div>
@@ -780,6 +780,9 @@ const SG=(sc,k)=>false?`<span class="sgm" title="Suggested from the script: ${su
 // ===== the estimate =====
 // a twin scene: one actor plays two or more of the characters in it. [{who, ks: [cast keys]}]
 const twinOf=GroveCache.once(()=>{const by={};for(const k in CAST){const n=String(actorOf(k)||'').trim();if(n)by[k]=n.toLowerCase()}return by});
+// one actor in two or more roles (Plays Both): every role they have, and the one that holds their facts. Their days count once
+function castSame(k){const by=twinOf(),n=by[k];return n?castKs().filter(x=>by[x]===n):[String(k)]}
+function castLead(k){const L=castSame(k);if(L.length<2)return String(k);let m=null;try{m=L.find(x=>{const id=GrovePeople.castPP(x).id;return GrovePeople.mainId(id)===id})}catch(e){}return String(m||L[0])}
 function twins(sc){const s=S[sc];if(!s||(s.cast||[]).length<2)return [];const by=twinOf(),m={};for(const k of s.cast)if(by[k])(m[by[k]]=m[by[k]]||[]).push(k);return Object.values(m).filter(l=>l.length>1).map(ks=>({who:actorOf(ks[0]),ks}))}
 function est(sc,B=BOARD){const s=S[sc],d=dayOf(B,sc),base=crewFor(d),sp=P.pace[s.pace]??1,crew=base*sp;
  const has=s.setups!=null&&s.setups!=='';const n=has?Math.max(0,+s.setups||0):0;
@@ -1048,7 +1051,7 @@ function sdTable(ids){const cs=sdSet;let cols,cell;
   <input class="nin" id="nsN" placeholder="Sc #" onkeydown="nsKey(event)" onpaste="nsPaste(event)"><input class="nin" id="nsSlug" placeholder="INT. KITCHEN - MORNING" onkeydown="nsKey(event)"><input class="nin" id="nsSyn" placeholder="Synopsis" onkeydown="nsKey(event)"><input class="nin" id="nsLoc" placeholder="Shooting Location" onkeydown="nsKey(event)"><input class="nin" id="nsPg" placeholder="Pages" onkeydown="nsKey(event)"><input class="nin" id="nsCast" placeholder="Cast IDs: 1, 2" oninput="nsCastHint()" onkeydown="nsKey(event)"><input class="nin" id="nsBg" placeholder="BG" onkeydown="nsKey(event)"><button class="btn or" onclick="addScene()">Add scene ⏎</button></div><div id="nsHint" style="font-size:11.5px;margin-top:5px"></div></td></tr>`;
  return t+'</tbody></table></div>'}
 // a cast ID typed for someone who isn't here yet makes that cast member, under that number, once per number
-function castFrom(ids){const out=[];for(const n of ids){let k=castByNo(n);if(k==null&&/^\d+$/.test(n)){k=castNext();CAST[k]={ch:'CAST #'+n,actor:''};if(String(castNo(k))!==String(+n)){const M=Object.assign({},castNoMap());M[k]=+n;castNoSave(M)}}if(k!=null&&!out.includes(+k))out.push(+k)}return out.sort(castCmp)}
+function castFrom(ids){const out=[];for(const n of ids){let k=castByNo(n);if(k==null&&/^\d+$/.test(n)){k=castNext();CAST[k]={ch:'CAST #'+n,actor:'',hs:1};if(String(castNo(k))!==String(+n)){const M=Object.assign({},castNoMap());M[k]=+n;castNoSave(M)}}if(k!=null&&!out.includes(+k))out.push(+k)}return out.sort(castCmp)}
 function nsCastHint(){const v=nsCast.value.split(/[,\s]+/).filter(Boolean);nsHint.innerHTML=v.length?'Cast: '+v.map(k=>castByNo(k)!=null?`${k} - ${CAST[castByNo(k)].ch}`:`<b style="color:#b00012">${k} - new cast ID</b>`).join(', '):''}
 let PASTE=[];
 function parseRow(c){const n=(c[0]||'').trim().toUpperCase(),m=(c[1]||'').trim().toUpperCase().match(/^(INT\.?\/EXT\.?|INT\.?|EXT\.?)\s*(.*?)\s*[-–]\s*([A-Z ]+)$/),e8=parsePages(c[4]||'1/8');
@@ -1424,7 +1427,7 @@ function castTable(){const ks=castKs();
  <table class="sdt"><colgroup><col style="width:70px"><col style="width:170px"><col style="width:170px"><col style="width:140px"><col style="width:220px"><col style="width:180px"><col style="width:150px"></colgroup><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Phone</th><th>Email</th><th>Scenes</th><th>Shoot days</th></tr></thead><tbody>
  ${ks.map(k=>{const c=CAST[k],st=statsOf(castScenes(k));return `<tr class="elr ${castSel==k?'sel':''}" onclick="castSel='${k}';render()"><td><b>${castNo(k)}</b>${c.lock?' 🔒':''}</td><td><b>${esc(c.ch)}</b></td><td>${esc(actorOf(k))}</td><td>${esc(castCt(k).cell)}</td><td>${esc(castCt(k).email)}</td><td>${st.scs.join(', ')||'—'}</td><td>${dayList(st)}</td></tr>`}).join('')||'<tr><td colspan="7">No cast yet. They come in from Script Desk, or add them in Scene Data.</td></tr>'}</tbody></table>
  <div class="hnew" style="margin-top:12px"><input id="ncName" placeholder="New character name" onkeydown="if(event.key==='Enter')addCast()"><button class="btn" onclick="addCast()">Add to cast</button></div>`}
-function addCast(){const v=ncName.value.trim().toUpperCase();if(!v)return;const k=castNext(v);CAST[k]={ch:v,actor:''};castSel=String(k);render()}
+function addCast(){const v=ncName.value.trim().toUpperCase();if(!v)return;const k=castNext(v);CAST[k]={ch:v,actor:'',hs:1};castSel=String(k);render()}
 function lockAllCast(){for(const k in CAST)CAST[k].lock=true;toast('All cast IDs locked');render()}
 function renumberCast(){const order=[];Object.keys(S).sort(scCmp).forEach(sc=>S[sc].cast.forEach(k=>{if(!order.includes(+k))order.push(+k)}));Object.keys(CAST).map(Number).forEach(k=>{if(!order.includes(k))order.push(k)});
  const locked=new Set(Object.keys(CAST).filter(k=>CAST[k].lock).map(k=>+castNo(k)));const M=Object.assign({},castNoMap());let n=1;for(const k of order){if(!CAST[k]||CAST[k].lock)continue;while(locked.has(n))n++;M[k]=n++}castNoSave(M);
@@ -2746,6 +2749,7 @@ boot();
 <script>GroveLoad.at('grove-music.js')</script>
 <script>GroveLoad.at('grove-info.js')</script>
 <script>GroveLoad.at('grove-cast.js')</script>
+<script>GroveLoad.at('grove-castwall.js')</script>
 <script>GroveLoad.at('grove-scout.js')</script>
 <script>GroveLoad.at('grove-timeline.js')</script>
 <script>GroveLoad.at('grove-slate.js')</script>

@@ -124,15 +124,15 @@ export default async (page,ok,shot,errs)=>{
 
   // ===== Casting: fit beside each candidate; the director's Choice stays the one ranking
   await ev(()=>GroveShell.tool('people','Casting'));await w(2000);await ev(()=>{go('Casting')});await w(600);
-  await ev(()=>{const b=[...document.querySelectorAll('.cl-seg button,.cs-tabs button,button')].find(x=>x.textContent.trim()==='Candidates');if(b)b.click()});await w(900);
-  await ev(()=>{const b=[...document.querySelectorAll('.cs-rc')].find(x=>/MARISOL/i.test(x.textContent));if(b)b.click()});await w(900);
-  ok('a fit line under each of Marisol’s candidates',await ev(()=>document.querySelectorAll('.cs-right .ef-line').length>=2&&/Meets \d of 3/i.test(document.querySelector('.cs-right .ef-line').textContent)));
-  await ev(()=>{const r=[...document.querySelectorAll('.cs-right tr.r')].find(x=>/Inés Valdez/i.test(x.textContent));r&&r.click()});await w(900);
-  ok('her panel has Requirements with Meets · Close · Misses',await ev(()=>document.querySelectorAll('.clp .ef-row').length===3&&document.querySelectorAll('.clp .ef-seg button').length===9));
-  const sp='.clp .ef-row:has-text("Spanish-speaking") .ef-seg button';
+  await ev(()=>{const b=document.getElementById('cwt-Candidates');if(b)b.click();document.getElementById('cww-List').click()});await w(900);
+  await ev(()=>{const b=[...document.querySelectorAll('.cw-bnd')].find(x=>/MARISOL/i.test(x.textContent));if(b&&!b.classList.contains('op'))b.querySelector('.fo').click()});await w(900);
+  ok('a fit line under each of Marisol’s candidates',await ev(()=>{const L=[...document.querySelectorAll('.cw-lr .s2 b')].filter(x=>/Meets \d of 3/i.test(x.textContent));return L.length>=2}));
+  await ev(()=>{const r=[...document.querySelectorAll('.cw-lr')].find(x=>/Inés Valdez/i.test(x.textContent));r&&r.click()});await w(900);await click('#cwf-req');
+  ok('her panel has Requirements with Meets · Close · Misses',await ev(()=>document.querySelectorAll('#pp .ef-row').length===3&&document.querySelectorAll('#pp .ef-seg button').length===9));
+  const sp='#pp .ef-row:has-text("Spanish-speaking") .ef-seg button';
   await click(sp,1);ok('Spanish-speaking → Close',await ev(()=>{const c=GroveBoard.handle().all().find(r=>/^cand~/i.test(r.id)&&r.d.name==='Inés Valdez');return c.d.fit['e_mari.m1']==='c'}));
   await click(sp,1);ok('again: cleared',await ev(()=>{const c=GroveBoard.handle().all().find(r=>/^cand~/i.test(r.id)&&r.d.name==='Inés Valdez');return !('e_mari.m1' in (c.d.fit||{}))}));
-  await click(sp,2);ok('Misses: the line says so',await ev(()=>/misses Spanish-speaking/i.test([...document.querySelectorAll('.cs-right tr.r')].find(x=>/Inés Valdez/i.test(x.textContent)).querySelector('.ef-line').textContent)));
+  await click(sp,2);ok('Misses: the line says so',await ev(()=>/misses Spanish-speaking/i.test([...document.querySelectorAll('.cw-lr')].find(x=>/Inés Valdez/i.test(x.textContent)).textContent)));
   await shot('e4-casting');
   ok('no sideways scroll in Casting',!(await side()));
 

@@ -43,14 +43,16 @@
     ['⌘Return','Decide',(ev,t)=>{if(!(ev.metaKey||ev.ctrlKey)||ev.key!=='Enter'||ev.shiftKey)return false;const id=decId();if(!id)return false;return click(inDec('go',id)[0])}],
     ['S','Snooze',(ev,t)=>{if(t||!letter(ev,'s'))return false;const id=decId();if(!id)return false;return click(inDec('psz',id)[0])}]]);
 
-  // ---------- K35 Casting (People › Casting): Y M N on the open candidate, F S T set Choice first, second, third
-  const clp=()=>q('.clp')[0];
+  // ---------- K35 Casting (People › Casting): the keys are in grove-castwall.js (key)
+  const cw=k=>(ev,t)=>!!window.GroveCastWall&&GroveCastWall.key(k,ev,t);
   K.add('people',[
-    ['Y · M · N','Yes, Maybe or No on the open candidate',(ev,t)=>{if(t||!plain(ev)||ev.shiftKey)return false;const L={y:'Yes',m:'Maybe',n:'No'}[ev.key.toLowerCase()];const p=clp();if(!L||!p)return false;
-      const g=q('.cs-ymn',p).filter(x=>[...x.querySelectorAll('button')].some(b=>b.textContent.trim()==='Yes'&&!b.disabled)).pop();if(!g)return false;
-      return click([...g.querySelectorAll('button')].find(b=>b.textContent.trim()===L))}],
-    ['F · S · T','Choice first, second or third',(ev,t)=>{if(t||!plain(ev)||ev.shiftKey)return false;const n={f:'1',s:'2',t:'3'}[ev.key.toLowerCase()];const p=clp();if(!n||!p)return false;
-      const g=[...p.querySelectorAll('.chips .cs-ymn')][0];if(!g)return false;return click([...g.querySelectorAll('button')].find(b=>b.textContent.trim()===n))}]]);
+    ['Arrow keys','Move between cards, or between slots',cw('arrow')],
+    ['Y · M · N','Yes, Maybe or No on the open candidate',cw('ymn')],
+    ['F · S · T','Choice first, second or third',cw('fst')],
+    [', · .','Move the open candidate one step back or forward',cw('step')],
+    ['I · O','In or Out now, for the picked slot on the session’s day',cw('io')],
+    ['⌘Return','Put the next person in the picked slot, or use all of a returned form’s answers',cw('enter')],
+    ['⌥↑ · ⌥↓','Move the picked role up or down the Breakdown',cw('role')]]);
 
   // ---------- K36 / K37 Sequencer: N adds a shot in the focused scene; ⇧A adds every shot of the focused scene to this day
   const seqScene=()=>{try{const a=document.activeElement;const tr=a&&a.closest&&a.closest('tr');

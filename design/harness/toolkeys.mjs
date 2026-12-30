@@ -38,9 +38,9 @@ export default async function(page,ok,shot,errs){
   // Casting
   await ev(()=>GroveShell.tool('people','Casting'));await W(2500);
   await ev(()=>{GroveCast.view('Candidates')});await W(1200);
-  const cid=await ev(()=>{const b=[...document.querySelectorAll('[onclick^="GroveCast.pick(\'"]')][0];if(b){b.click();return true}return false});await W(1200);await blur();
-  if(cid){await key('y');ok('Y marks Yes',await ev(()=>!!document.querySelector('.clp .cs-ymn button.on.y')));await key('m');ok('M marks Maybe',await ev(()=>!!document.querySelector('.clp .cs-ymn button.on.m')));
-    await key('f');ok('F sets Choice 1',await ev(()=>!!document.querySelector('.clp .chips button.on.k')&&document.querySelector('.clp .chips button.on.k').textContent.trim()==='1'));await shot('cast')}
+  const cid=await ev(()=>{const b=(()=>{const c=GroveCast._x.cands().find(c=>!c.bg&&[1,2].includes(GroveCast._x.stOf(c,c.roles[0]).round)&&!GroveCast._x.stOf(c,c.roles[0]).out);GroveCast.openRole(encodeURIComponent(c.roles[0]));return [...document.querySelectorAll('.cw-cc')].find(x=>x.dataset.id===c.id)})();if(b){b.click();return true}return false});await W(1200);await blur();
+  if(cid){await key('y');ok('Y marks Yes',await ev(()=>!!document.querySelector('#pp .cw-chr .cw-yn button.on.y')));await key('m');ok('M marks Maybe',await ev(()=>!!document.querySelector('#pp .cw-chr .cw-yn button.on.m')));
+    await key('f');ok('F sets Choice 1',await ev(()=>!!document.querySelector('#pp .cw-chr .cw-sw button.on')&&document.querySelector('#pp .cw-chr .cw-sw button.on').textContent.trim()==='1'));await shot('cast')}
   else ok('candidate opened',false);
   // DPR
   await ev(()=>GroveShell.tool('dpr'));await W(2500);await blur();

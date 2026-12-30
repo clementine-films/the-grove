@@ -25,7 +25,7 @@
   const memo=f=>window.GroveCache&&GroveCache.once?GroveCache.once(f):f;
   const M=()=>{const h=HC();const r=h&&h.get('ppg');return (r&&r.d&&r.d.m)||{}};
   const reg=()=>{const h=HC();const r=h&&h.get('castwas');const d=(r&&r.d)||{};return {c:Object.assign({},d.c||{}),d:Object.assign({},d.d||{}),s:JSON.parse(JSON.stringify(d.s||{}))}};
-  const roles=()=>{const s=new Set();for(const k in (typeof S==='undefined'?{}:S))String((S[k].d||{})['Featured Extras']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>s.add(x));return s};
+  const roles=()=>{const s=new Set();if(typeof EL!=='undefined')for(const e of Object.values(EL))if(e&&e.nis&&e.cat==='Featured Extras')s.add(e.name);for(const k in (typeof S==='undefined'?{}:S))String((S[k].d||{})['Featured Extras']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>s.add(x));return s};
 
   // ---------- who has gone
   const X=memo(()=>{const m=M(),seg={},txt=new Map(),jobs={};const R=reg();const live=new Set();
@@ -69,7 +69,9 @@
   function moved(a,b){if(a===b||!a||!b)return;const h=H();if(!h||!h.canEdit(['people']))return;const now=Date.now();put(m=>{m['mv~'+a+'~'+now.toString(36)]={at:now,mv:b,from:a}})}
 
   // ---------- cast numbers
-  function sync(){const h=H();if(!h||typeof CAST==='undefined'||typeof PROD==='undefined'||!PROD||!h.canEdit(['sched','seq','people']))return;const o=reg(),was=JSON.stringify(o);const rs=roles();
+  function sync(){const h=H();if(!h||typeof CAST==='undefined'||typeof PROD==='undefined'||!PROD||!h.canEdit(['sched','seq','people']))return;// a role added in Casting that a scene has now is the script's own
+    {const inS=new Set(),els=new Set();for(const k in S){for(const c of S[k].cast||[])inS.add(String(c));for(const i of S[k].els||[])els.add(i)}for(const k in CAST)if(CAST[k].nis&&inS.has(String(k)))delete CAST[k].nis;for(const i in EL)if(EL[i].nis&&els.has(i))delete EL[i].nis}
+    const o=reg(),was=JSON.stringify(o);const rs=roles();
     const nm=id=>{const r=h.get(id);return (r&&r.d&&r.d.name)||''};
     for(const k in CAST){const c=CAST[k];const n=nm(cid(k))||c.actor||'';o.c[k]=Object.assign({ch:c.ch||''},n?{n}:{})}
     for(const k in o.c)if(!CAST[k]&&!o.c[k].out)o.c[k]=Object.assign({},o.c[k],{out:Date.now()});

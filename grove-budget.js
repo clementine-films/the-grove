@@ -556,7 +556,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     L=crew.filter(p=>{const r=RN(p.role);return r&&!names.has(r)&&(new RegExp('\\b'+an.replace(/[.*+?^${}()|[\]\\]/g,'')+'\\b').test(r)||new RegExp('\\b'+r.replace(/[.*+?^${}()|[\]\\]/g,'')+'\\b').test(an))});if(L.length)return L;
     const dp=CATDEPT[cat];if(dp){L=crew.filter(p=>String(p.dept).toUpperCase()===dp&&!names.has(RN(p.role)));if(L.length)return L}
     return []}
-  function castDays(ck){try{const E=dayE();let n=0;for(const d in E.L)if(E.L[d].rows.some(r=>r.t==='STRIP'&&S[r.sc]&&(S[r.sc].cast||[]).map(String).includes(String(ck))))n++;return n||null}catch(x){return null}}
+  function castDays(ck){try{const E=dayE(),ks=new Set(castSame(ck));let n=0;for(const d in E.L)if(E.L[d].rows.some(r=>r.t==='STRIP'&&S[r.sc]&&(S[r.sc].cast||[]).some(x=>ks.has(String(x)))))n++;return n||null}catch(x){return null}}
   function phaseDays(ph,p){const g=G();if(ph==='Shoot'){if(p&&p.ck!=null)return castDays(p.ck)||'SD';if(p&&p.kind==='dp')try{return GrovePeople.dpDays(dayE(),p.role).length||'SD'}catch(x){}return 'SD'};if(ph==='Prep')return 'PREP';if(ph==='Wrap')return 'WRAP';if(ph==='Post')return 'POST';if(ph==='Hold')return g.HOLD?'HOLD':'';if(ph==='Fitting')return g.FITD?'FITD':1;if(ph==='Rehearsal')return g.REHD?'REHD':1;if(ph==='Travel Day')return 1;return ''}
   function addPopHTML(ac,rows){const labor=isLabor(ac);const st=addAt;
     if(labor&&!st.person){const P=people();const q=(st.q||'').toLowerCase();const L=q?P.filter(p=>(p.name+' '+p.role).toLowerCase().includes(q)):forAcct(ac,P);
@@ -633,7 +633,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     rows.push({id:nid(),k:'line',pr:pid,ph:'Shoot',d:'Shoot',a:phaseDays('Shoot',p),u:'Days',x:1,r:''});return true}
   // everyone in People not yet in the budget, with the account they'd go on
   function peopleWaiting(){const b=BB();if(!b.setup.done)return [];const L=LN(),A=laborAccts(),inc=b.inc||{};const seen=new Set(),out=[];
-    for(const p of people()){const k='pp.'+pKey(p);if(seen.has(k))continue;seen.add(k);if(inc[k]&&inc[k].deny)continue;if(inBudget(p,L))continue;const ac=acctForPerson(p,A);out.push({key:k,p,acct:ac?ac.code:''})}
+    for(const p of people()){const k='pp.'+pKey(p);if(seen.has(k))continue;seen.add(k);if(inc[k]&&inc[k].deny)continue;
+      // an actor's second role is the same person, already here under the first
+      if(p.kind==='cast'&&p.name&&castLead(p.ck)!==String(p.ck))continue;if(inBudget(p,L))continue;const ac=acctForPerson(p,A);out.push({key:k,p,acct:ac?ac.code:''})}
     return out}
   const depOf=s=>s.dep&&Object.keys(s.dep).length?s.dep:depFromPeople();
   function firstHTML(){const b=BB(),s=b.setup,g=G(),ed=canEdit();const X=calc();const ty=s.type||(school()?'student':'');
@@ -677,7 +679,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   function schedFacts(){const o={SD:0,NIGHT:0,EXT:0,MOVE:0,PRIN:0};try{const E=dayE();const days=Object.keys(E.L);o.SD=days.length;const cast=new Set();
       for(const d of days){const st=E.L[d].rows.filter(r=>r.t==='STRIP').map(r=>S[r.sc]).filter(Boolean);if(st.some(s=>/NIGHT/i.test(s.dn||'')))o.NIGHT++;if(st.some(s=>/EXT/i.test(s.ie||'')))o.EXT++;
         // 4.9 (her Dec 15 answer): company moves are only her Company Move banners, never worked out from places
-        o.MOVE+=E.L[d].rows.filter(r=>r.t==='MOVE').length;st.forEach(s=>(s.cast||[]).forEach(c=>cast.add(String(c))))}const dp=[...cast].filter(k=>GroveHire.ofCast(k)==='Day Player').length,su=[...cast].filter(k=>GroveHire.ofCast(k)==='Supporting').length;o.PRIN=cast.size-su-dp;if(su||+G().SUPP)o.SUPP=su}catch(x){}return o}
+        o.MOVE+=E.L[d].rows.filter(r=>r.t==='MOVE').length;st.forEach(s=>(s.cast||[]).forEach(c=>cast.add(castLead(c))))}const dp=[...cast].filter(k=>GroveHire.ofCast(k)==='Day Player').length,su=[...cast].filter(k=>GroveHire.ofCast(k)==='Supporting').length;o.PRIN=cast.size-su-dp;if(su||+G().SUPP)o.SUPP=su}catch(x){}return o}
   // Hired As changed in Casting: the person's block, with its lines, rates and amounts, moves to that account in every version that
   // isn't locked. A block put on any other account by hand stays there. to = {pid, role, was} when the role itself moved.
   async function hireMove(ids,nms,hire,to){const h=H();if(!h||!canEdit()||!h.sensCan('money','e'))return;try{await h.sensLoad('money')}catch(x){}
