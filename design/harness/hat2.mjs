@@ -305,9 +305,9 @@ export default async (page,ok,shot,errs)=>{
   await click(pan+' button[aria-label="Importance 3"]');await click(pan+' button[aria-label="Importance 5"]');ok('after refresh, controls still work (twice)',await E('June').then(x=>x.imp===5));
 
   // ---------- the Cap Solver
-  if(!phone){await ev(()=>{GroveShell.tool('budget')});await w(3000);await ev(()=>{GroveBB.solve();GroveBBCap.tab('Priorities')});await w(2500);
+  if(!phone){await ev(()=>{GroveShell.tool('budget')});await w(3000);await ev(()=>{GroveBB.solve(1);GroveBBCap.tab('Priorities')});await w(2500);
     ok('Cap Solver Priorities: account cards with a Mark',await has('select[aria-label^="Mark for"]'));
-    ok('a protected element’s line is listed under its account',await ev(()=>/direct cost of/.test(document.body.textContent)));
+    ok('a protected element’s line is listed under its account',await ev(()=>/direct cost of/i.test(document.body.textContent)));
     const ac=await ev(()=>document.querySelector('select[aria-label^="Mark for"]').getAttribute('onchange').match(/'(\d+)'/)[1]);
     await sel(`select[aria-label^="Mark for"] >> nth=0`,'Fixed');await w(1200);ok('Fixed mark is set on the card (Cap Solver’s own record)',await ev(a=>GroveBB.BB().mark[a]==='Fixed'&&GroveBBCap.markOf(a)==='Fixed',ac));
     ok('Cap Solver offers no move on a Fixed account',await ev(a=>!GroveBBCap.moves().some(m=>m.a===a),ac));

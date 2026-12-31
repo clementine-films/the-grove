@@ -1,5 +1,5 @@
 /* The Grove · Budget & Books · Analysis (canvas 39–39d, agreed Dec 6–7).
-   One page with its own side list: Cap Solver · What Moves the Total · Ranges & Risk · Unit Costs · Scenarios.
+   One page, five tabs: Cap Solver · What Moves the Total · Ranges & Risk · Unit Costs · Scenarios. Its look is in grove-bud.css (bu-).
    Everything here reads the budget and never changes it, except Apply (Cap Solver, Scenarios), which writes into the
    working version (or a new version when it's locked).
    Defaults agreed Dec 7 (all editable; typed values bold, clearing a typed value returns the default):
@@ -19,24 +19,6 @@
   const AN=()=>Object.assign({lev:'size',cap:'waterfall',ratio:'2:1',rng:'xday'},B().BB().an||{});
   function setAN(k,v){B().mutBB(b=>{b.an=Object.assign({},b.an||{},{[k]:v})},1)}
   const ver=()=>{const b=B().BB();return av&&b.vers.find(v=>v.id===av)?av:b.cv};
-  const css=`
-.an-wrap{display:flex;gap:0;margin:-18px -22px -18px;min-height:calc(100vh - 160px)}
-.an-nav{width:200px;flex:none;background:#fff;border-right:1px solid #ddd6c9;padding:12px 0}
-.an-nav button{display:block;width:100%;text-align:left;padding:8px 18px;color:#111;font:700 13px Lato,sans-serif;background:#fff;border:0;border-left:4px solid transparent;cursor:pointer}
-.an-nav button.on{font-weight:900;background:#f6ece3;border-left-color:#bd5103}
-.an-main{flex:1;min-width:0;padding:18px 22px 60px;display:flex;flex-direction:column;gap:14px}
-.an-tog{display:inline-flex}.an-tog button{font:700 11.5px Lato,sans-serif;padding:3px 9px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer;margin-left:-1.5px}.an-tog button:first-child{margin-left:0}.an-tog button.on{background:#111;color:#fff}
-.an-chip{display:inline-block;font-size:10.5px;font-weight:900;padding:0 6px;border:1.5px solid #111;white-space:nowrap;background:#fff;color:#111;cursor:default}
-.an-bar{height:22px;background:#fff;border:1.5px solid #111;display:flex}
-.an-tor{display:grid;grid-template-columns:1fr 1fr;gap:0}.an-tor .l{display:flex;justify-content:flex-end}.an-tor .bar{height:18px}
-.an-car{display:inline-block;width:14px;font-weight:900;cursor:pointer}`;
-  function addCss(){if(document.getElementById('anCss'))return;const s=document.createElement('style');s.id='anCss';s.textContent=css;document.head.appendChild(s)}
-  const tog=(opts,cur,fn)=>`<span class="an-tog">${opts.map(([k,l])=>`<button class="${k===cur?'on':''}" onclick="event.stopPropagation();${fn}('${k}')">${l}</button>`).join('')}</span>`;
-  const chipC={FIRM:'#1f6b2a',QUOTE:'#1f4e3d',ESTIMATE:'#6b4f1d',ALLOW:'#6b4f1d',UNPRICED:'#b00012',LOW:'#1f6b2a',MED:'#bd5103',HIGH:'#b00012',BOARD:'#3c4650',TYPED:'#5b2a3c',INTERNAL:'#111'};
-  const chip=(t,fill)=>`<span class="an-chip" style="border-color:${chipC[t]||'#111'};color:${fill?'#fff':chipC[t]||'#111'};background:${fill?chipC[t]||'#111':'#fff'}">${e(t)}</span>`;
-  const verSel=()=>{const b=B().BB();return `<label style="margin-left:auto;display:flex;gap:6px;align-items:center"><span class="bb-lbl">Version</span><select class="bb-fld" style="font-weight:900" onchange="GroveBBAn.ver(this.value)">${b.vers.map(v=>`<option value="${v.id}" ${v.id===ver()?'selected':''}>${e(v.name)}${v.locked?' · Locked':''}</option>`).join('')}</select></label>`};
-  const sw=(cls)=>`<div class="bb-card bb-stats">${cls}</div>`;
-
   // ---------- the budget with one change, re-run whole (fringes, globals, contingency)
   
   function withCont(L,p){const b=clone(B().BB());b.cont=p;return B().calc(L,b)}
@@ -67,7 +49,9 @@
     const m=1+(X.contPct+X.cc.reduce((s,z)=>s+z.pct,0))/100;
     // a flat charge, and what a charge leaves out, stay the same at every end
     const K=X.cc.some(z=>z.flat||z.ex)?X.total-X.ab*m:0;
-    return {acc:out,X,tot:{lo:r2(tot.lo*m+K),li:X.total,hi:r2(tot.hi*m+K)}}}
+    // (what moves in an account that a charge leaves out doesn't carry that charge)
+    let kl=0,kh=0;if(X.cc.some(z=>z.ex)&&window.GroveBBCap){const mu=GroveBBCap.muOf(X);for(const a in out){const o=out[a];if(o.unp)continue;const R=L.A[a].map(r=>X.rows[r.id]).filter(z=>z&&z.t),t=R.reduce((q,z)=>q+z.t,0);if(!t)continue;const x=R.reduce((q,z)=>q+z.t*mu(z),0)/t-m;kl+=(o.lo-o.li)*x;kh+=((o.hi==null?o.li:o.hi)-o.li)*x}}
+    return {acc:out,X,tot:{lo:r2(tot.lo*m+K+kl),li:X.total,hi:r2(tot.hi*m+K+kh)}}}
 
   // ---------- risks
   // a driver stepped in the lines that use it (each line's own driver), the rest of the budget as is
@@ -78,113 +62,132 @@
     for(const r of R){if(r.auto==='rain'&&(r.amt==null||r.amt===''))r.calc=oneMoreDay();else r.calc=r.amt===''||r.amt==null?null:+r.amt}
     return R}
 
-  // ---------- pages
-  function html(){addCss();X_().addCss();const body={'Cap Solver':()=>window.GroveBBCap?GroveBBCap.html():'','What Moves the Total':moves,'Ranges & Risk':rangesHTML,'Unit Costs':units,'Scenarios':scens}[page]||(()=>'');
-    return `<div class="an-wrap"><nav class="an-nav" aria-label="Analysis">${PAGES.map(p=>`<button class="${p===page?'on':''}" onclick="GroveBBAn.page('${p}')">${p}</button>`).join('')}</nav><main class="an-main">${body()}</main></div>`}
+  // ---------- pages: each leads with one picture, its tables folded under it (rec 79)
+  const fig=(...a)=>B().fig(...a);
+  // a table folded under the picture: open or shut is each person's own. val = what it says while it's shut
+  const isOpen=(id,d)=>{const o=(B().BB().secs||{})[id];return o==null?!!d:o};
+  const fold=(id,ic,t,ct,val,body,d)=>{const o=isOpen(id,d);return `<div class="bb-card bu-sht"><button type="button" class="bu-sh bt" data-k="fd.${id}" aria-expanded="${o}" onclick="GroveBBAn.fold('${id}',${!o},${!!d})"><span class="ar">${o?'▾':'▸'}</span>${ic?B().ico(ic,20):''}<h3>${t}</h3>${ct!==''&&ct!=null?`<span class="ct">${ct}</span>`:''}${val?`<span class="r">${val}</span>`:''}</button>${o?body():''}</div>`};
+  const sheet=(ic,t,ct,body,r)=>`<div class="bb-card bu-sht"><div class="bu-sh">${ic?B().ico(ic,20):''}<h3>${t}</h3>${ct!==''&&ct!=null?`<span class="ct">${ct}</span>`:''}${r?`<span class="r">${r}</span>`:''}</div>${body}</div>`;
+  // an account is always read with its department (her rule)
+  const catOf=a=>{const ac=B().acctOf(a);return ac?(B().chart()[ac.cat]||{}).name||'':''};
+  const full=a=>{const ac=B().acctOf(a);if(!ac)return String(a);const c=catOf(a);return !c||c.toLowerCase()===String(ac.name).toLowerCase()?ac.name:c+' · '+ac.name};
+  const goA=a=>`<button type="button" class="bu-lk nw" onclick="GroveBBAn.goAcct('${a}')">${e(full(a))}</button>`;
+  const hasLines=vid=>{const L=B().LN(vid);return Object.values(L.A).some(R=>R.some(r=>r.k==='line'))};
+  const sgn=v=>(v<0?'−':'+')+money(Math.abs(v));
+  const verSel=()=>{const b=B().BB();const v=b.vers.find(x=>x.id===ver())||{};return `<span class="bu-ver">${v.locked?B().ico('lock',18):''}<select class="bb-fld" data-k="anver" aria-label="Version" onchange="GroveBBAn.ver(this.value)">${b.vers.map(v=>`<option value="${v.id}" ${v.id===ver()?'selected':''}>${e(v.name)}${v.locked?' · Locked':''}</option>`).join('')}</select></span>`};
+  function html(){X_().addCss();const own=/^(Cap Solver|Scenarios)$/.test(page);
+    const top=B().pageTop('Analysis',(own?B().verPick():verSel())+(page==='Ranges & Risk'?'<span class="gz-tag nc">Internal</span>':''),'')+`<nav class="gz-tabs" role="tablist">${PAGES.map(p=>`<button type="button" role="tab" data-k="an.${e(p)}" aria-selected="${p===page}" class="${p===page?'on':''}" onclick="GroveBBAn.page(${e(JSON.stringify(p))})">${e(p)}</button>`).join('')}</nav>`;
+    if(!hasLines(own?undefined:ver()))return top+(page==='Cap Solver'&&window.GroveBBCap?GroveBBCap.html():'')+'<p class="bu-big">Analysis Opens Once the Budget Has Lines</p>';
+    return top+({'Cap Solver':()=>window.GroveBBCap?GroveBBCap.html():'','What Moves the Total':moves,'Ranges & Risk':rangesHTML,'Unit Costs':units,'Scenarios':scens}[page]||(()=>''))()}
 
-  function moves(){const b=B().BB(),L=B().LN(ver()),X=B().calc(L),g=B().G(),th=B().theme(),ti=B().tint(th);const cap=num(b.setup.cap);
-    const D=[];const add=(k,name,from,step,fn,fmt)=>{if(from==null)return;const dn=from-step>=(k==='CONT'?9:0)?fn(from-step):null,up=fn(from+step);D.push({k,name,from,step,dn,up,fmt:fmt||(v=>String(v))})};
-    for(const [k,n] of [['SD','Shoot days'],['PREP','Prep days'],['WRAP','Wrap days'],['POST','Post weeks'],['MOVE','Company moves'],['NIGHT','Night days']]){const f=+g[k]||0;if(!f)continue;D.push({k,name:n,from:f,step:1,dn:f>1?tokStep(L,k,-1):null,up:tokStep(L,k,1),fmt:v=>String(v)})}
-    add('CONT','Contingency',X.contPct,1,v=>withCont(L,v),v=>v+'%');
-    for(const d of D){d.dv=d.dn?r2(d.dn.total-X.total):0;d.uv=r2(d.up.total-X.total);d.acc=[];for(const a in d.up.acc){const v=r2((d.up.acc[a]||{}).t-((X.acc[a]||{}).t||0));if(Math.abs(v)>0.004)d.acc.push([a,v])}if(d.k==='CONT')d.acc=[['Contingency',r2(d.up.cont-X.cont)]];d.acc.sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))}
+  // each driver is changed in its own home (BD15): the Schedule's, Setup's charges, or Globals
+  const HOME={SD:['Schedule',1],MOVE:['Schedule',1],NIGHT:['Schedule',1],CONT:['Charges',0]};
+  const homeOf=k=>{const h=HOME[k];if(k==='CONT')return 'Charges';return h&&h[1]&&B().BB().setup.sched==='in'?'Schedule':'Globals'};
+  function moves(){const b=B().BB(),L=B().LN(ver()),X=B().calc(L),g=B().inVer(ver(),()=>B().G());const cap=num(b.setup.cap);
+    const D=[];for(const [k,n] of [['SD','Shoot Days'],['PREP','Prep Days'],['WRAP','Wrap Days'],['POST','Post Weeks'],['MOVE','Company Moves'],['NIGHT','Night Days']]){const f=+g[k]||0;if(!f)continue;D.push({k,name:n,from:f,step:1,dn:f>1?tokStep(L,k,-1):null,up:tokStep(L,k,1),fmt:v=>String(v)})}
+    if(X.contPct!=null)D.push({k:'CONT',name:'Contingency',from:X.contPct,step:1,dn:X.contPct-1>=9?withCont(L,X.contPct-1):null,up:withCont(L,X.contPct+1),fmt:v=>v+'%'});
+    for(const d of D){d.dv=d.dn?r2(d.dn.total-X.total):0;d.uv=r2(d.up.total-X.total);d.acc=[];for(const a in d.up.acc){const v=r2((d.up.acc[a]||{}).t-((X.acc[a]||{}).t||0));if(Math.abs(v)>0.004)d.acc.push([a,v])}if(d.k==='CONT')d.acc=[];d.acc.sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))}
     for(let i=D.length-1;i>=0;i--)if(Math.abs(D[i].uv)<0.005&&Math.abs(D[i].dv)<0.005)D.splice(i,1);
     D.sort((x,y)=>Math.max(Math.abs(y.uv),Math.abs(y.dv))-Math.max(Math.abs(x.uv),Math.abs(x.dv)));const mx=Math.max(1,...D.map(d=>Math.max(Math.abs(d.uv),Math.abs(d.dv))));
     const sd=D.find(d=>d.k==='SD');
-    let h=`<div class="bb-bar"><h1 class="bb-h1">What Moves the Total</h1>${verSel()}</div>`+sw(`${X_().stat('Grand total',money(X.total))}${cap!=null?X_().stat('Cap',money(cap))+X_().stat(X.total>cap?'Over cap':'Under cap',money(Math.abs(r2(X.total-cap))),X.total>cap?'bad':''):''}${sd?X_().stat('One shoot day','+'+money(sd.uv)):''}`);
-    const nm=a=>a==='Contingency'?'Contingency':`${a} ${e((B().acctOf(a)||{}).name||'')}`;
-    const rows=D.map(d=>{const o=openA['d:'+d.k];const wd=v=>Math.round(Math.abs(v)/mx*100);
-      return `<tr><td style="width:230px"><span class="an-car" onclick="GroveBBAn.tgl('d:${d.k}')">${o?'▾':'▸'}</span><b>${e(d.name)}</b> ${chip(d.k)}</td>
-        <td style="width:38%"><div class="an-tor"><div class="l" style="align-items:center;gap:6px"><span class="n" style="font-weight:900;color:#1f6b2a">${d.dn?'−'+money(Math.abs(d.dv)):''}</span><span class="bar" style="width:${wd(d.dv)}%;background:#1f6b2a;display:inline-block;max-width:70%"></span></div><div style="display:flex;align-items:center;gap:6px;border-left:1.5px solid #111;padding-left:0"><span class="bar" style="width:${wd(d.uv)}%;background:#b00012;display:inline-block;max-width:70%"></span><span class="n" style="font-weight:900;color:#b00012">+${money(Math.abs(d.uv))}</span></div></div></td>
-        <td class="n" style="width:110px">${d.dn?e(d.fmt(d.from))+' → '+e(d.fmt(d.from-d.step)):''}</td><td class="n" style="width:110px">${e(d.fmt(d.from))} → ${e(d.fmt(d.from+d.step))}</td></tr>`+
-        (o?d.acc.map(([a,v])=>`<tr><td style="padding-left:34px" colspan="3">${nm(a)}</td><td class="n" style="font-weight:700">${v>0?'+':'−'}${money(Math.abs(v))}</td></tr>`).join(''):'')}).join('');
-    h+=X_().sec('anmv','Drivers',D.length,`<table class="bb-t"><thead><tr>${['Global','One step down · one step up','Down','Up'].map((c,i)=>`<th style="background:${th};${i>=2?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`);
+    let h=`<div class="bb-stats bu-figs">${fig('Grand Total',money(X.total),'big')}${cap!=null?fig('Cap',money(cap))+fig(X.total>cap?'Over Cap':'Under Cap',money(Math.abs(r2(X.total-cap))),X.total>cap?'bad':'ok'):''}${sd?fig('One Shoot Day',sgn(sd.uv)):''}</div>`;
+    const side=(v,step,dir)=>`<span class="${dir}">${v==null?'':`<span class="v"><b>${sgn(v)}</b><small>${e(step)}</small></span><i style="width:${(Math.abs(v)/mx*100).toFixed(1)}%"></i>`}</span>`;
+    const rows=D.map(d=>{const o=openA['d:'+d.k],hm=homeOf(d.k);
+      return `<div class="b ${o?'op':''}"><button type="button" class="nm" data-k="drv.${d.k}" aria-expanded="${!!o}" onclick="GroveBBAn.tgl('d:${d.k}')"><span class="ar">${o?'▾':'▸'}</span><b>${e(d.name)}</b><span class="bb-src">${d.k}</span></button>${side(d.dn?d.dv:null,`${d.fmt(d.from)} → ${d.fmt(d.from-d.step)}`,'dn')}${side(d.uv,`${d.fmt(d.from)} → ${d.fmt(d.from+d.step)}`,'up')}</div>`+
+        (o?`<div class="ex">${d.acc.map(([a,v])=>`<div>${goA(a)}<b>${sgn(v)}</b></div>`).join('')}<div class="ft"><button type="button" class="bb-btn s" data-k="dh.${d.k}" onclick="GroveBBAn.goDrv('${d.k}')">Open ${hm} ›</button></div></div>`:'')}).join('');
+    h+=sheet('scale','Drivers',D.length,D.length?`<div class="bu-drv"><div class="b hd"><span></span><span class="dn">One Step Down</span><span class="up">One Step Up</span></div>${rows}</div>`:'<p class="none">No Global Moves This Version</p>');
     // where the money is
     const accs=Object.keys(X.acc).filter(a=>X.acc[a].t>0.004).sort((x,y)=>X.acc[y].t-X.acc[x].t);const tot=X.ab||1;const top=accs.slice(0,8);
     const detail=a=>{const per={};(L.A[a]||[]).forEach(r=>{if(r.k==='person')per[r.id]=r});let fr=0;const rows=(L.A[a]||[]).filter(r=>r.k==='line').map(r=>{const z=X.rows[r.id]||{};fr+=z.fr||0;
         const nm=r.pr&&per[r.pr]?per[r.pr].d:r.d;const how=[r.r!==''&&r.r!=null?(typeof r.r==='number'?money(r.r):e(r.r)):'',r.a!==''&&r.a!=null&&String(r.a)!=='1'?'× '+e(r.a):'',r.x!==''&&r.x!=null&&String(r.x)!=='1'?'× '+e(r.x):''].filter(Boolean).join(' ');
-        return `<tr><td></td><td style="padding-left:26px">${e(nm||'')}${how?' · '+how:''}</td><td></td><td class="n">${z.def?'Deferred':z.no?'Nothing Owed':money(z.s||0)}</td></tr>`}).join('');
-      return rows+(fr?`<tr><td></td><td style="padding-left:26px">Fringes</td><td></td><td class="n">${money(fr)}</td></tr>`:'')};
-    const wr=top.map(a=>{const o=openA['w:'+a];return `<tr><td style="width:70px;font-weight:900"><span class="an-car" onclick="GroveBBAn.tgl('w:${a}')">${o?'▾':'▸'}</span>${a}</td><td style="font-weight:700">${e((B().acctOf(a)||{}).name||'')}</td><td class="n" style="width:90px">${(X.acc[a].t/tot*100).toFixed(1)}%</td><td class="n" style="width:130px;font-weight:900">${money(X.acc[a].t)}</td></tr>`+(o?detail(a):'')}).join('');
-    const ts=top.reduce((s,a)=>s+X.acc[a].t,0);
-    h+=X_().sec('anwm','Where the money is','',`<table class="bb-t"><thead><tr>${['Acct','Account','Share','Total'].map((c,i)=>`<th style="background:${th};${i>=2?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${wr}<tr class="bb-tot"><td colspan="2" style="background:${ti}">Top ${top.length} of ${accs.length} accounts</td><td class="n" style="background:${ti}">${(ts/tot*100).toFixed(1)}%</td><td class="n" style="background:${ti}">${money(r2(ts))}</td></tr></tbody></table>`);
+        return `<tr class="sub"><td class="cd"></td><td class="t">${e(nm||'')}${how?' · '+how:''}</td><td class="n"></td><td class="n">${z.def?'Deferred':z.no?'Nothing Owed':money(z.s||0)}</td></tr>`}).join('');
+      return rows+(fr?`<tr class="sub"><td class="cd"></td><td class="t">Fringes</td><td class="n"></td><td class="n">${money(fr)}</td></tr>`:'')};
+    const ts=top.reduce((s,a)=>s+X.acc[a].t,0),pc=(ts/tot*100).toFixed(1)+'%';
+    h+=fold('a2wm','coin','Where the Money Is','',`Top ${top.length} of ${accs.length} Accounts <b>${pc}</b>`,()=>`<table class="bb-t bu-ta"><thead><tr><th class="w2">Acct</th><th>Account</th><th class="n w2">Share</th><th class="n w4">Total</th></tr></thead><tbody>${top.map(a=>{const o=openA['w:'+a];return `<tr class="bu-go" onclick="if(!event.target.closest('.nw'))GroveBBAn.tgl('w:${a}')"><td class="cd"><button type="button" class="bb-more bu-fold" data-k="wm.${a}" aria-expanded="${!!o}" aria-label="${o?'Close':'Open'} ${e(full(a))}">${o?'▾':'▸'}</button>${a}</td><td class="t">${goA(a)}</td><td class="n">${(X.acc[a].t/tot*100).toFixed(1)}%</td><td class="n"><b>${money(X.acc[a].t)}</b></td></tr>`+(o?detail(a):'')}).join('')}<tr class="bb-tot"><td class="cd"></td><td class="t">Top ${top.length} of ${accs.length} Accounts</td><td class="n">${pc}</td><td class="n">${money(r2(ts))}</td></tr></tbody></table>`);
     return h}
 
-  function rangesHTML(){const b=B().BB(),an=AN(),th=B().theme(),ti=B().tint(th),ed=B().canEdit();const R=ranges();const X=R.X;const cap=num(b.setup.cap);const C=B().chart();
-    let h=`<div class="bb-bar"><h1 class="bb-h1">Ranges &amp; Risk</h1>${chip('INTERNAL',true)}${verSel()}</div>`;
-    h+=sw(`${X_().stat('Low',`<span style="color:#1f6b2a">${money(R.tot.lo)}</span>`)}${X_().stat('Likely',money(R.tot.li))}${X_().stat('High',money(R.tot.hi),'bad')}${cap!=null?X_().stat('High vs cap',(R.tot.hi>cap?'+':'−')+money(Math.abs(r2(R.tot.hi-cap))),R.tot.hi>cap?'bad':''):''}`);
+  function rangesHTML(){const b=B().BB(),an=AN(),ed=B().canEdit();const R=ranges();const X=R.X,T=R.tot;const cap=num(b.setup.cap);
+    let h=`<div class="bb-stats bu-figs">${fig('Low',money(T.lo))}${fig('Likely',money(T.li),'big')}${fig('High',money(T.hi))}${cap!=null?fig('High vs Cap',sgn(r2(T.hi-cap)),T.hi>cap?'bad':'ok'):''}</div>`;
+    // the band: low to high, where it's likely to land, and the cap
+    const V=[T.lo,T.hi,T.li].concat(cap!=null?[cap]:[]),mn=Math.min(...V),mxx=Math.max(...V),pad=(mxx-mn||mxx||1)*0.12,p=v=>((v-mn+pad)/(mxx-mn+pad*2)*100).toFixed(2);
+    const marks=[['Low',T.lo,''],['Likely',T.li,''],['High',T.hi,'']].concat(cap!=null?[['Cap',cap,'bu-cl']]:[]).sort((x,y)=>x[1]-y[1]);
+    h+=sheet('scale','The Range','',`<div class="bu-band"><div class="bar" role="img" aria-label="Low ${money(T.lo)}, likely ${money(T.li)}, high ${money(T.hi)}"><i style="left:${p(T.lo)}%;width:${(p(T.hi)-p(T.lo)).toFixed(2)}%"></i><span class="lk" style="left:${p(T.li)}%"></span>${cap!=null?`<span class="cp" style="left:${p(cap)}%"></span>`:''}</div><div class="lb">${marks.map(([l,v,c])=>`<span class="${c}">${l} ${money(v)}</span>`).join('')}</div></div>`);
     // contingency cover
-    const K=risks();const priced=r2(K.filter(r=>r.calc!=null).reduce((s,r)=>s+r.calc,0));const unpr=K.filter(r=>r.calc==null).length+Object.values(R.acc).filter(o=>o.unp).length;const cont=X.cont;
-    const pct=cont?Math.min(100,priced/cont*100):100;const ok=priced<=cont;
-    h+=X_().sec('ancov','Contingency cover','',`<div style="padding:14px 16px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:10px;align-items:center"><b>Contingency</b>${chip(ok?'COVERED':'SHORT',true).replace(/border-color:[^;]*;color:#fff;background:[^"]*/,`border-color:${ok?'#1f6b2a':'#b00012'};color:#fff;background:${ok?'#1f6b2a':'#b00012'}`)}<span class="n" style="margin-left:auto;font-weight:900">${money(priced)} of ${money(cont)}</span></div>
-      <div class="an-bar"><span style="width:${pct}%;background:${ok?'#bd5103':'#b00012'}"></span><span style="flex:1;background:${ti}"></span></div><div style="display:flex;gap:18px"><span><b>Left</b> ${X_().sm(r2(cont-priced))}</span><span><b>Unpriced</b> ${unpr}</span></div></div>`);
-    // risks
+    const K=risks();const priced=r2(K.filter(r=>r.calc!=null).reduce((s,r)=>s+r.calc,0));const unpr=K.filter(r=>r.calc==null).length+Object.values(R.acc).filter(o=>o.unp).length;const cont=X.cont,ok=priced<=cont;
+    h+=sheet('','Contingency Cover','',`<div class="bu-cov"><div class="bar"><i class="${ok?'':'r'}" style="width:${cont?Math.min(100,priced/cont*100).toFixed(1):100}%"></i></div><div class="bu-cf"><span>Priced Risks <b>${money(priced)}</b> of <b>${money(cont)}</b></span><span>Left <b class="${ok?'':'up'}">${X_().sm(r2(cont-priced))}</b></span><span>Unpriced <b>${unpr}</b></span></div></div>`,`<span class="gz-tag ${ok?'ok':'r'}">${ok?'Covered':'Short'}</span>`);
     // HB65: the chance is set in The Squeeze; here it's shown, and a click goes there
-    const hd=GroveBoard.handle(),sq=!!(hd&&hd.canSee('hat'));const rk=K.map(r=>{const id=r.id;const auto=!!r.auto;return `<tr><td style="font-weight:700"><input class="bb-ci" style="font-weight:700" value="${e(r.name)}" ${ed?'':'disabled'} onchange="GroveBBAn.risk('${id}','name',this.value)"></td>
-      <td style="width:90px"><input class="bb-ci" style="font-weight:900" value="${e(r.acct||'')}" placeholder="Acct" ${ed?'':'disabled'} onchange="GroveBBAn.risk('${id}','acct',this.value)"></td>
-      <td style="width:90px"><button class="an-chip" style="cursor:pointer;border-color:${chipC[r.ch||'MED']};color:${chipC[r.ch||'MED']}" ${sq?'':'disabled'} onclick="GroveBBAn.sqRisk()">${e(r.ch||'MED')}</button></td>
-      <td class="n" style="width:140px"><input class="bb-ci n" style="${r.amt!=null&&r.amt!==''?'font-weight:900':''}" value="${r.amt!=null&&r.amt!==''?money(+r.amt):''}" placeholder="${r.calc!=null?money(r.calc):'Unpriced'}" ${ed?'':'disabled'} onchange="GroveBBAn.risk('${id}','amt',this.value)"></td>
-      <td style="width:26px">${ed?`<button class="bb-more" style="visibility:visible" aria-label="Remove" onclick="GroveBBAn.riskDel('${id}')">×</button>`:''}</td></tr>`}).join('');
-    h+=X_().sec('anrisk','Risks',K.length,`<table class="bb-t"><thead><tr>${['Risk','Acct','Chance','If it happens',''].map((c,i)=>`<th style="background:${th};${i===3?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rk}<tr class="bb-tot"><td colspan="3" style="background:${ti}">Priced risks</td><td class="n" style="background:${ti}">${money(priced)}</td><td style="background:${ti}"></td></tr></tbody></table>${ed?`<div style="padding:10px 16px"><button class="bb-btn s" onclick="GroveBBAn.riskAdd()">+ Risk</button></div>`:''}`);
+    const hd=GroveBoard.handle(),sq=!!(hd&&hd.canSee('hat'));const CH={LOW:'Low',MED:'Med',HIGH:'High'};const aName=c=>{c=String(c||'').trim();if(!c)return '';if(B().acctOf(c))return full(c);const d=B().gDefs().flatMap(x=>x.rows).find(r=>r[0]===c.toUpperCase());return d?GroveBBCap.tc(d[1]):(B().chart()[c]||{}).name||''};
+    const rk=()=>K.map(r=>{const id=r.id;return `<tr><td class="t" data-l="Risk"><input class="bb-ci" data-k="rk.${id}.n" aria-label="Risk" placeholder="Risk" value="${e(r.name)}" ${ed?'':'disabled'} onchange="GroveBBAn.risk('${id}','name',this.value)"></td>
+      <td class="a2" data-l="Acct"><span class="ra"><input class="bb-ci" data-k="rk.${id}.a" aria-label="Account" value="${e(r.acct||'')}" ${ed?'':'disabled'} onchange="GroveBBAn.risk('${id}','acct',this.value)"><small>${e(aName(r.acct))}</small></span></td>
+      <td data-l="Chance">${sq?`<button type="button" class="bu-chn ${r.ch||'MED'}" data-k="rk.${id}.c" onclick="GroveBBAn.sqRisk()">${CH[r.ch||'MED']||e(r.ch)} ›</button>`:`<span class="bu-chn ${r.ch||'MED'}">${CH[r.ch||'MED']||e(r.ch)}</span>`}</td>
+      <td class="n" data-l="If It Happens"><input class="bb-ci n ${r.amt!=null&&r.amt!==''?'b':''}" data-k="rk.${id}.v" data-money aria-label="If it happens" value="${r.amt!=null&&r.amt!==''?money(+r.amt):''}" placeholder="${r.calc!=null?money(r.calc):'Unpriced'}" ${ed?'':'disabled'} onchange="GroveBBAn.risk('${id}','amt',this.value)"></td>
+      <td class="x">${ed?`<button class="bb-more" data-k="rk.${id}.x" aria-label="Remove ${e(r.name||'risk')}" onclick="GroveBBAn.riskDel('${id}')">✕</button>`:''}</td></tr>`}).join('');
+    h+=fold('a2rk','','Risks',K.length,`Priced <b>${money(priced)}</b>`,()=>`<table class="bb-t bu-ta bu-rk"><thead><tr><th>Risk</th><th class="a2">Acct</th><th class="w3">Chance</th><th class="n w4">If It Happens</th><th class="w0"></th></tr></thead><tbody>${rk()}<tr class="bb-tot"><td class="t">Priced Risks</td><td></td><td></td><td class="n">${money(priced)}</td><td></td></tr></tbody></table>${ed?`<div class="bu-ftr"><button class="bb-btn s" data-k="radd" onclick="GroveBBAn.riskAdd()">+ Risk</button></div>`:''}`);
     // ranges by account
-    const G=[['ABOVE THE LINE',1100,1999],['PRODUCTION',2000,4999],['POST PRODUCTION',5000,5999],['OTHER COSTS',6000,9999]];
-    let rows='';for(const [l,lo,hi] of G){const ks=Object.keys(R.acc).filter(a=>+a>=lo&&+a<=hi).sort((x,y)=>+x-+y);if(!ks.length)continue;
-      // accounts roll up to their category's header code
-      rows+=`<tr><td colspan="6" style="background:#faf3e6;font-weight:900;letter-spacing:.04em">${l}</td></tr>`;
-      for(const a of ks){const o=R.acc[a];const cell=(f,v,dflt,typed)=>`<input class="bb-ci n" style="width:110px;${typed?'font-weight:900':''}" value="${typed?money(v):''}" placeholder="${dflt==null?'':money(dflt)}" ${ed?'':'disabled'} aria-label="${f==='lo'?'Low':'High'} ${e(o.name)}" onchange="GroveBBAn.rng('${a}','${f}',this.value)">`;
-        rows+=`<tr><td style="font-weight:900;width:60px">${a}</td><td style="font-weight:700">${e(o.name)}</td><td>${o.bases.map(x=>chip(x)).join(' ')}</td><td class="n">${o.unp?'':cell('lo',o.lo,o.loD,o.loT)}</td><td class="n" style="font-weight:900">${o.unp?'':money(o.li)}</td><td class="n">${o.unp?'':cell('hi',o.hi,o.hiD,o.hiT)}</td></tr>`}}
-    rows+=`<tr class="bb-tot"><td colspan="3" style="background:${ti}">Grand total · contingency in</td><td class="n" style="background:${ti}">${money(R.tot.lo)}</td><td class="n" style="background:${ti}">${money(R.tot.li)}</td><td class="n" style="background:${ti}">${money(R.tot.hi)}</td></tr>`;
-    h+=X_().sec('anrng','Ranges by account','',`<table class="bb-t"><thead><tr>${['Acct','Account','Basis','Low','Likely','High'].map((c,i)=>`<th style="background:${th};${i>=3?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`,tog([['xday','Extra day'],['ot','Overtime']],an.rng,'GroveBBAn.rngMode'));
-    return h}
+    const G=[['Above the Line',1100,1999],['Production',2000,4999],['Post Production',5000,5999],['Other Costs',6000,9999]];const nA=Object.keys(R.acc).length;const BS={FIRM:'Firm',QUOTE:'Quote',ESTIMATE:'Estimate',ALLOW:'Allow',UNPRICED:'Unpriced'};
+    const body=()=>{let rows='';for(const [l,lo,hi] of G){const ks=Object.keys(R.acc).filter(a=>+a>=lo&&+a<=hi).sort((x,y)=>+x-+y);if(!ks.length)continue;rows+=`<tr class="bb-gh"><td colspan="6">${l}</td></tr>`;
+      for(const a of ks){const o=R.acc[a];const cell=(f,v,dflt,typed)=>`<input class="bb-ci n ${typed?'b':''}" data-k="rg.${a}.${f}" data-money value="${typed?money(v):''}" placeholder="${dflt==null?'':money(dflt)}" ${ed?'':'disabled'} aria-label="${f==='lo'?'Low':'High'} ${e(full(a))}" onchange="GroveBBAn.rng('${a}','${f}',this.value)">`;
+        rows+=`<tr><td class="cd">${a}</td><td class="t">${goA(a)}</td><td class="bs">${o.bases.map(x=>`<span class="gz-tag ${x==='UNPRICED'?'r':'l'}">${BS[x]||e(x)}</span>`).join(' ')}</td><td class="n" data-l="Low">${o.unp?'':cell('lo',o.lo,o.loD,o.loT)}</td><td class="n" data-l="Likely">${o.unp?'':money(o.li)}</td><td class="n" data-l="High">${o.unp?'':cell('hi',o.hi,o.hiD,o.hiT)}</td></tr>`}}
+      return `<div class="bu-ftr tp"><span class="gz-sw" role="group" aria-label="High Counts">${[['xday','Extra Day'],['ot','Overtime']].map(([k,l])=>`<button type="button" data-k="rm.${k}" aria-pressed="${an.rng===k}" class="${an.rng===k?'on':''}" onclick="GroveBBAn.rngMode('${k}')">${l}</button>`).join('')}</span></div><table class="bb-t bu-ta bu-rg"><thead><tr><th class="w1">Acct</th><th>Account</th><th class="bs">Basis</th><th class="n w3">Low</th><th class="n w3">Likely</th><th class="n w3">High</th></tr></thead><tbody>${rows}<tr class="bb-tot"><td class="cd"></td><td class="t">Grand Total · Contingency In</td><td></td><td class="n" data-l="Low">${money(T.lo)}</td><td class="n" data-l="Likely">${money(T.li)}</td><td class="n" data-l="High">${money(T.hi)}</td></tr></tbody></table>`};
+    return h+fold('a2rg','','Ranges by Account',nA,'',body)}
 
   // ---------- unit costs
   function boardCounts(){const o={days:0,e8:0,scenes:0};try{const on=new Set();for(const d in dayBoard())for(const r of dayBoard()[d]||[])if(r.t==='STRIP')on.add(String(r.sc));o.days=Object.keys(DAYS).length;o.scenes=on.size;for(const k of on)o.e8+=(+((S[k]||{}).e8)||0)}catch(z){}return o}
   const pages8=e8=>{const w=Math.floor(e8/8),f=e8%8;return (w?w+' ':'')+(f?f+'/8':'')||'0'};
-  function units(){const b=B().BB(),L=B().LN(ver()),X=B().calc(L),g=B().G(),th=B().theme(),ti=B().tint(th),ed=B().canEdit();const bc=boardCounts();
-    const sd=bc.days||+g.SD||0,pg=bc.e8/8,sc=bc.scenes,rt=num(b.runtime);
+  function units(){const b=B().BB(),L=B().LN(ver()),X=B().calc(L),g=B().inVer(ver(),()=>B().G()),ed=B().canEdit();const bc=boardCounts();
+    const sd=bc.days||+g.SD||0,pg=bc.e8/8,sc=bc.scenes,rt=num(b.runtime);const LB=['Per Shoot Day','Per Page','Per Scene','Per Finished Minute'];
     const per=v=>[sd?money(v/sd):'',pg?money(v/pg):'',sc?money(v/sc):'',rt?money(v/rt):''];
-    let h=`<div class="bb-bar"><h1 class="bb-h1">Unit Costs</h1>${verSel()}</div>`;
-    const st=(l,src,v,n)=>`<div><span class="bb-lbl" style="display:flex;gap:6px;align-items:center">${l} ${chip(src)}</span><b>${v}</b><span class="bb-f">${n}</span></div>`;
-    h+=`<div class="bb-card bb-stats">${st('Per shoot day','BOARD',sd?money(X.total/sd):'—',sd+' days')}${st('Per page','BOARD',pg?money(X.total/pg):'—',pages8(bc.e8)+' pages')}${st('Per scene','BOARD',sc?money(X.total/sc):'—',sc+' scenes')}
-      <div><span class="bb-lbl" style="display:flex;gap:6px;align-items:center">Per finished minute ${chip('TYPED')}</span><b>${rt?money(X.total/rt):'—'}</b><span class="bb-f">Runtime <input class="bb-ci n" style="width:60px;display:inline-block;font-weight:900" value="${rt!=null?rt:''}" placeholder="min" ${ed?'':'disabled'} onchange="GroveBBAn.runtime(this.value)"> min</span></div></div>`;
-    const C=B().chart();const G=[['ABOVE THE LINE','atl',1100,1999],['PRODUCTION','prod',2000,4999],['POST PRODUCTION','post',5000,5999],['OTHER COSTS','other',6000,9999]];
-    const td=v=>per(v).map(x=>`<td class="n">${x}</td>`).join('');let rows='';
-    for(const [l,k,lo,hi] of G){const cats=Object.keys(X.cat).filter(c=>+c>=lo&&+c<=hi&&X.cat[c].t>0.004).sort((x,y)=>X.cat[y].t-X.cat[x].t);if(!cats.length)continue;const t=X.grp[k];const o=openG[k]!==false&&(openG[k]||k==='atl'||k==='prod');
-      rows+=`<tr style="background:#faf3e6;font-weight:900"><td colspan="2"><span class="an-car" onclick="GroveBBAn.tglG('${k}',${!o})">${o?'▾':'▸'}</span>${l}</td><td class="n">${money(t)}</td>${td(t)}</tr>`;
-      if(o)for(const c of cats)rows+=`<tr><td style="font-weight:900;width:60px">${c}</td><td style="font-weight:700">${e(C[c]?C[c].name:c)}</td><td class="n">${money(X.cat[c].t)}</td>${td(X.cat[c].t)}</tr>`}
-    rows+=`<tr><td colspan="2" style="font-weight:700">Contingency ${B().pctS(X.contPct)}</td><td class="n">${money(X.cont)}</td>${td(X.cont)}</tr><tr class="bb-tot"><td colspan="2" style="background:${ti}">Grand total</td><td class="n" style="background:${ti}">${money(X.total)}</td>${per(X.total).map(x=>`<td class="n" style="background:${ti}">${x}</td>`).join('')}</tr>`;
-    h+=X_().sec('anuc','By category','',`<table class="bb-t"><thead><tr>${['Acct','Account','Total','Per shoot day','Per page','Per scene','Per finished minute'].map((c,i)=>`<th style="background:${th};${i>=2?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`);
+    // ranked, the costliest unit first; one that can't be worked out yet goes last
+    const src=(t,typed)=>typed?`<span class="gz-tag nc">${t}</span>`:`<span class="bb-src">${t}</span>`;
+    const U0=[[LB[0],src(bc.days?'Schedule':'Globals'),sd?X.total/sd:null,`${sd} Day${sd===1?'':'s'}`],[LB[1],src('Schedule'),pg?X.total/pg:null,`${pages8(bc.e8)} Pages`],[LB[2],src('Schedule'),sc?X.total/sc:null,`${sc} Scene${sc===1?'':'s'}`],
+      [LB[3],src('Typed',1),rt?X.total/rt:null,`<label>Runtime <input class="bb-fld" data-k="runtime" inputmode="decimal" aria-label="Runtime in minutes" value="${rt!=null?rt:''}" ${ed?'':'disabled'} onchange="GroveBBAn.runtime(this.value)" onkeydown="if(event.key==='Enter')this.blur()"> Min</label>`]].sort((x,y)=>(y[2]??-1)-(x[2]??-1));const mx=Math.max(1,...U0.map(u=>u[2]||0));
+    let h=sheet('scale','Ranked','',`<div class="bu-rnk">${U0.map(u=>`<div class="b"><span class="nm"><b>${u[0]}</b>${u[1]}</span><span class="br"><i style="width:${((u[2]||0)/mx*100).toFixed(1)}%"></i></span><span class="v"><b>${u[2]==null?'—':money(u[2])}</b><span>${u[3]}</span></span></div>`).join('')}</div>`);
+    const C=B().chart();const G=[['Above the Line','atl',1100,1999],['Production','prod',2000,4999],['Post Production','post',5000,5999],['Other Costs','other',6000,9999]];
+    const td=v=>per(v).map((x,i)=>`<td class="n" data-l="${LB[i]}">${x}</td>`).join('');const tt=v=>`<td class="n" data-l="Total"><b>${money(v)}</b></td>`;
+    const body=()=>{let rows='';for(const [l,k,lo,hi] of G){const cats=Object.keys(X.cat).filter(c=>+c>=lo&&+c<=hi&&X.cat[c].t>0.004).sort((x,y)=>X.cat[y].t-X.cat[x].t);if(!cats.length)continue;const t=X.grp[k];const o=openG[k]!==false&&(openG[k]||k==='atl'||k==='prod');
+        rows+=`<tr class="gr bu-go" onclick="GroveBBAn.tglG('${k}',${!o})"><td class="cd"><button type="button" class="bb-more bu-fold" data-k="uc.${k}" aria-expanded="${!!o}" aria-label="${o?'Close':'Open'} ${l}">${o?'▾':'▸'}</button></td><td class="t"><span class="g">${l}</span></td>${tt(t)}${td(t)}</tr>`;
+        if(o)for(const c of cats)rows+=`<tr><td class="cd">${c}</td><td class="t">${e(C[c]?C[c].name:c)}</td>${tt(X.cat[c].t)}${td(X.cat[c].t)}</tr>`}
+      if(X.cont)rows+=`<tr><td class="cd"></td><td class="t">Contingency ${B().pctS(X.contPct)}</td>${tt(X.cont)}${td(X.cont)}</tr>`;for(const c of X.cc)rows+=`<tr><td class="cd"></td><td class="t">${e(B().ccLab(c))}</td>${tt(c.amt)}${td(c.amt)}</tr>`;
+      return `<table class="bb-t bu-ta bu-uc"><thead><tr><th class="w0">Acct</th><th>Account</th><th class="n">Total</th>${LB.map(l=>`<th class="n">${l}</th>`).join('')}</tr></thead><tbody>${rows}<tr class="bb-tot bb-grand"><td class="cd"></td><td class="t">Grand Total</td>${tt(X.total)}${td(X.total)}</tr></tbody></table>`};
+    h+=fold('a2uc','','By Category','',`Grand Total <b>${money(X.total)}</b>`,body);
     // operating units: what one meal, one billing day, one location day costs
-    const U=[];const fed=+g.FED||0;const craft=['3207','3506'].filter(a=>X.acc[a]&&X.acc[a].t);if(fed&&sd&&craft.length){const t=craft.reduce((s,a)=>s+X.acc[a].t,0);U.push(['Meal (fed × shoot days)',craft.join(' · '),t,`${fed*sd} meals`,t/(fed*sd)])}
-    const rbdA=Object.keys(L.A).filter(a=>(L.A[a]||[]).some(r=>r.k==='line'&&/\bRBD\b/i.test(String(r.a||'')+String(r.x||''))));const rbd=(+g.RBD||0)*(+g.RW||1);if(rbdA.length&&rbd){let t=0;for(const a of rbdA)for(const r of L.A[a])if(r.k==='line'&&/\bRBD\b/i.test(String(r.a||'')+String(r.x||'')))t+=(X.rows[r.id]||{}).t||0;U.push(['Rental billing day',rbdA.join(' · '),t,`${rbd} RBD`,t/rbd])}
-    const loc=Object.keys(X.acc).filter(a=>+a>=3500&&+a<3600&&X.acc[a].t);if(loc.length&&sd){const t=loc.reduce((s,a)=>s+X.acc[a].t,0);U.push(['Location day','3500',t,`${sd} SD`,t/sd])}
-    if(U.length)h+=X_().sec('anop','Operating units',U.length,`<table class="bb-t"><thead><tr>${['Unit','Acct','Total','Count','Each'].map((c,i)=>`<th style="background:${th};${i===2||i===4?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${U.map(u=>`<tr><td style="font-weight:700">${e(u[0])}</td><td>${e(u[1])}</td><td class="n">${money(u[2])}</td><td>${e(u[3])}</td><td class="n" style="font-weight:900">${money(u[4])}</td></tr>`).join('')}</tbody></table>`,'',false);
+    const U=[];const fed=+g.FED||0;const craft=['3207','3506'].filter(a=>X.acc[a]&&X.acc[a].t);if(fed&&sd&&craft.length){const t=craft.reduce((s,a)=>s+X.acc[a].t,0);U.push(['Meal (Fed × Shoot Days)',craft,t,`${fed*sd} Meals`,t/(fed*sd)])}
+    const rbdA=Object.keys(L.A).filter(a=>(L.A[a]||[]).some(r=>r.k==='line'&&/\bRBD\b/i.test(String(r.a||'')+String(r.x||''))));const rbd=(+g.RBD||0)*(+g.RW||1);if(rbdA.length&&rbd){let t=0;for(const a of rbdA)for(const r of L.A[a])if(r.k==='line'&&/\bRBD\b/i.test(String(r.a||'')+String(r.x||'')))t+=(X.rows[r.id]||{}).t||0;U.push(['Rental Billing Day',rbdA,t,`${rbd} Day${rbd===1?'':'s'}`,t/rbd])}
+    const loc=Object.keys(X.acc).filter(a=>+a>=3500&&+a<3600&&X.acc[a].t);if(loc.length&&sd){const t=loc.reduce((s,a)=>s+X.acc[a].t,0);U.push(['Location Day',null,t,`${sd} Shoot Day${sd===1?'':'s'}`,t/sd])}
+    if(U.length)h+=fold('a2op','','Operating Units',U.length,'',()=>`<table class="bb-t bu-ta bu-op"><thead><tr><th>Unit</th><th>Accounts</th><th class="n w3">Total</th><th class="w4">Count</th><th class="n w3">Each</th></tr></thead><tbody>${U.map(u=>`<tr><td class="t"><b>${e(u[0])}</b></td><td class="t2">${u[1]?u[1].map(a=>`<span>${goA(a)} ${a}</span>`).join(''):`<span>${e((C[3500]||{}).name||'Location Department')} 3500</span>`}</td><td class="n" data-l="Total">${money(u[2])}</td><td data-l="Count">${e(u[3])}</td><td class="n" data-l="Each"><b>${money(u[4])}</b></td></tr>`).join('')}</tbody></table>`);
     return h}
 
   // ---------- scenarios (saved from the Cap Solver, or by hand); compare up to three
   function scenTotal(s){const Cp=window.GroveBBCap;if(!Cp)return null;const L=Cp.levers();const pick=(s.levers||[]).map(x=>{const l=L.find(z=>z.id===x.id);return l?Object.assign({},l,{to:x.to??l.to}):(x.kind==='g'||x.line?x:null)}).filter(Boolean);const A=Cp.applied(pick);return {X:B().calc(A.L,A.b),pick}}
-  function scens(){const b=B().BB(),th=B().theme(),ti=B().tint(th),ed=B().canEdit();const X=B().calc(B().LN(b.cv));const cap=num(b.setup.cap);const S=(b.scen||[]);
+  function scens(){const b=B().BB(),ed=B().canEdit();const X=B().calc(B().LN(b.cv));const cap=num(b.setup.cap);const S=(b.scen||[]);
     const T=S.map(s=>Object.assign({s},scenTotal(s)||{}));const low=T.filter(t=>t.X).sort((x,y)=>x.X.total-y.X.total)[0];const cv=b.vers.find(v=>v.id===b.cv)||{};
-    let h=`<div class="bb-bar"><h1 class="bb-h1">Scenarios</h1><div class="r"><button class="bb-btn s" onclick="GroveBBAn.page('Cap Solver')">Cap Solver</button></div></div>`;
-    h+=sw(`${X_().stat(e(cv.name||'Working'),money(X.total))}${cap!=null?X_().stat('Cap',money(cap)):''}${X_().stat('Saved',S.length)}${low?X_().stat('Lowest',money(low.X.total)):''}`);
-    const vs=t=>cap==null?'':t<=cap?`<span class="bb-tag" style="background:#1f6b2a">UNDER CAP</span>`:`<span class="bb-tag" style="background:#b00012">OVER CAP</span>`;
-    const rows=T.map(t=>{const s=t.s,o=openSc[s.id];const ch=t.X?r2(t.X.total-X.total):null;const at=new Date(s.at||0).toLocaleDateString('en-US',{month:'short',day:'numeric'});const vn=(b.vers.find(v=>v.id===s.v)||{}).name||'';
-      return `<tr><td style="width:26px"><input type="checkbox" ${(cmpSel||S.slice(0,3).map(z=>z.id)).includes(s.id)?'checked':''} aria-label="Compare" onchange="GroveBBAn.cmp('${s.id}',this.checked)"></td><td style="font-weight:700"><span class="an-car" onclick="GroveBBAn.tglS('${s.id}')">${o?'▾':'▸'}</span><input class="bb-ci" style="display:inline-block;width:80%;font-weight:700" value="${e(s.name)}" ${ed?'':'disabled'} onchange="GroveBBAn.scRen('${s.id}',this.value)"></td><td>${e(at)}</td><td>${e(vn)}</td>
-        <td class="n" style="font-weight:900;color:${ch<0?'#1f6b2a':'#b00012'}">${ch==null?'':(ch<0?'−':'+')+money(Math.abs(ch))}</td><td class="n" style="font-weight:900">${t.X?money(t.X.total):''}</td><td>${t.X?vs(t.X.total):''}</td>
-        <td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s" onclick="GroveBBAn.scApply('${s.id}')">Apply</button><button class="bb-more" style="visibility:visible" aria-label="Delete scenario" onclick="GroveBBAn.scDel('${s.id}')">×</button>`:''}</td></tr>`+
-        (o&&t.pick?t.pick.map(l=>{const one=window.GroveBBCap.applied([l]);const sv=r2(B().calc(one.L,one.b).total-X.total);const tr=l.kind==='g'?'Schedule':l.tier||'';
-          return `<tr><td></td><td style="padding-left:34px" colspan="2">${e(l.label)}${l.kind==='drop'?'':` · ${l.money?money(l.from):l.from} → ${l.money?money(l.to):l.to}`}</td><td style="font-weight:900">${e(l.a||l.g||'')}</td><td>${tr?`<span class="bb-tier ${String(tr).replace(/\s+/g,'')}">${tr.toUpperCase()}</span>`:''}</td><td class="n" style="font-weight:700">${sv<0?'−':'+'}${money(Math.abs(sv))}</td><td colspan="2"></td></tr>`}).join(''):'')}).join('');
-    h+=X_().sec('anscs','Saved',S.length,`<table class="bb-t"><thead><tr>${['','Scenario','Saved','From','Change','New total','Cap',''].map((c,i)=>`<th style="background:${th};${i===4||i===5?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="8" style="padding:16px 10px;font-weight:700">No scenarios yet. Save one from the Cap Solver.</td></tr>`}</tbody></table>`);
+    let h=`<div class="bb-stats bu-figs">${fig(e(cv.name||'Working'),money(X.total),'big')}${cap!=null?fig('Cap',money(cap)):''}${fig('Saved',S.length)}${low?fig('Lowest',money(low.X.total)):''}<div class="go"><button class="bb-btn" data-k="toCap" onclick="GroveBBAn.page('Cap Solver')">Cap Solver</button></div></div>`;
+    if(!S.length)return h+'<p class="bu-big">No Saved Scenarios</p>';
+    // the picture: where this version and each scenario land against the cap
+    const P=[{n:cv.name||'Working',t:X.total,me:1}].concat(T.filter(t=>t.X).map(t=>({n:t.s.name,t:t.X.total})));const mx=Math.max(...P.map(p=>p.t),cap||0)*1.04||1;
+    h+=sheet('scale',cap!=null?'Against the Cap':'Side by Side','',`<div class="bu-rnk sc">${P.map(p=>`<div class="b"><span class="nm"><b>${e(p.n)}</b></span><span class="br"><i class="${p.me?'me':''}" style="width:${(Math.min(p.t,cap??p.t)/mx*100).toFixed(2)}%"></i>${cap!=null&&p.t>cap+0.004?`<i class="ov" style="width:${((p.t-cap)/mx*100).toFixed(2)}%"></i>`:''}${cap!=null?`<span class="cp" style="left:${(cap/mx*100).toFixed(2)}%"></span>`:''}</span><span class="v"><b>${money(p.t)}</b>${cap!=null?`<span class="${p.t>cap+0.004?'up':''}">${p.t>cap+0.004?'Over by ':'Under by '}${money(Math.abs(r2(p.t-cap)))}</span>`:''}</span></div>`).join('')}</div>`);
+    const picked=cmpSel||S.slice(0,3).map(z=>z.id);
+    const rows=()=>T.map(t=>{const s=t.s,o=openSc[s.id];const ch=t.X?r2(t.X.total-X.total):null;const at=new Date(s.at||0).toLocaleDateString('en-US',{month:'short',day:'numeric'});const vn=(b.vers.find(v=>v.id===s.v)||{}).name||'';
+      return `<tr><td class="ck" data-l="Compare"><input type="checkbox" data-k="cm.${s.id}" ${picked.includes(s.id)?'checked':''} aria-label="Compare ${e(s.name)}" onchange="GroveBBAn.cmp('${s.id}',this.checked)"></td><td class="t"><span class="sn"><button type="button" class="bb-more bu-fold" data-k="sf.${s.id}" aria-expanded="${!!o}" aria-label="${o?'Close':'Open'} ${e(s.name)}" onclick="GroveBBAn.tglS('${s.id}')">${o?'▾':'▸'}</button><input class="bb-ci" data-k="sn.${s.id}" aria-label="Scenario Name" value="${e(s.name)}" ${ed?'':'disabled'} onchange="GroveBBAn.scRen('${s.id}',this.value)"></span></td><td data-l="Saved">${e(at)}</td><td data-l="From">${e(vn)}</td>
+        <td class="n" data-l="Change">${ch==null?'':`<b class="${ch<0?'dn':'up'}">${sgn(ch)}</b>`}</td><td class="n" data-l="New Total"><b>${t.X?money(t.X.total):''}</b></td>
+        <td class="ap">${ed?`<button class="bb-btn s k" data-k="sa.${s.id}" onclick="GroveBBAn.scApply('${s.id}')">Apply</button><button class="bb-more" data-k="sx.${s.id}" aria-label="Delete ${e(s.name)}" onclick="GroveBBAn.scDel('${s.id}')">✕</button>`:''}</td></tr>`+
+        (o&&t.pick?t.pick.map(l=>{const one=GroveBBCap.applied([l]);const sv=r2(B().calc(one.L,one.b).total-X.total);const mo=v=>v==null?'':/^(allow|rate|rent|back|cap)$/.test(l.kind)?money(v):v;
+          return `<tr class="sub"><td class="ck"></td><td class="t" colspan="3">${e(l.kind==='g'?GroveBBCap.tc(l.label):l.label)}${l.to==null?'':` · ${mo(l.from)} → ${mo(l.to)}`}</td><td class="n" data-l="Change">${sgn(sv)}</td><td class="n"></td><td class="ap">${l.tier?`<span class="gz-tag l">${e(l.tier==='Gives first'?'Gives First':l.tier)}</span>`:''}</td></tr>`}).join(''):'')}).join('');
+    h+=fold('a2sc','','Saved',S.length,'',()=>`<table class="bb-t bu-ta bu-sv"><thead><tr><th class="ck">Compare</th><th>Scenario</th><th class="w2">Saved</th><th class="w3">From</th><th class="n w3">Change</th><th class="n w3">New Total</th><th class="ap"></th></tr></thead><tbody>${rows()}</tbody></table>`,true);
     // compare: the working version and up to three scenarios, by group
-    const pick=(cmpSel||S.slice(0,3).map(s=>s.id)).map(id=>T.find(t=>t.s.id===id)).filter(t=>t&&t.X).slice(0,3);
-    if(pick.length){const G=[['Above the Line','atl'],['Production','prod'],['Post Production','post'],['Other Costs','other']];const cols=[{n:cv.name||'Working',X}].concat(pick.map(t=>({n:t.s.name,X:t.X})));
-      const d=(a,b0)=>{const v=r2(b0-a);return Math.abs(v)>0.004?` <span style="font-weight:900;color:${v<0?'#1f6b2a':'#b00012'}">${v<0?'−':'+'}${money(Math.abs(v))}</span>`:''};
-      const row=(l,f,cls)=>`<tr class="${cls||''}"><td style="font-weight:700">${l}</td>${cols.map((c,i)=>`<td class="n">${money(f(c.X))}${i?d(f(X),f(c.X)):''}</td>`).join('')}</tr>`;
-      let body=G.map(([l,k])=>row(l,x=>x.grp[k])).join('')+row(`Contingency ${B().pctS(X.contPct)}`,x=>x.cont)+row('Grand total',x=>x.total,'bb-tot');
-      if(cap!=null)body+=`<tr><td style="font-weight:700">Vs cap</td>${cols.map(c=>`<td class="n" style="font-weight:900">${X_().par(r2(cap-c.X.total))}</td>`).join('')}</tr>`;
-      h+=X_().sec('anscc','Compare','',`<table class="bb-t"><thead><tr>${['Category'].concat(cols.map(c=>c.n)).map((c,i)=>`<th style="background:${th};${i?'text-align:right':''}">${e(c)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`)}
+    const pick=picked.map(id=>T.find(t=>t.s.id===id)).filter(t=>t&&t.X).slice(0,3);
+    if(pick.length)h+=fold('a2cp','','Compare',pick.length+1,'',()=>{const G=[['Above the Line','atl'],['Production','prod'],['Post Production','post'],['Other Costs','other']];const cols=[{n:cv.name||'Working',X}].concat(pick.map(t=>({n:t.s.name,X:t.X})));
+      const d=(a,b0)=>{const v=r2(b0-a);return Math.abs(v)>0.004?` <b class="${v<0?'dn':'up'}">${sgn(v)}</b>`:''};
+      const row=(l,f,cls)=>`<tr class="${cls||''}"><td class="t">${l}</td>${cols.map((c,i)=>`<td class="n" data-l="${e(c.n)}">${money(f(c.X))}${i&&!cls?d(f(X),f(c.X)):i?` <b>${Math.abs(r2(f(c.X)-f(X)))>0.004?sgn(r2(f(c.X)-f(X))):''}</b>`:''}</td>`).join('')}</tr>`;
+      let body=G.map(([l,k])=>row(l,x=>x.grp[k])).join('')+row(`Contingency ${B().pctS(X.contPct)}`,x=>x.cont)+X.cc.map((c,i)=>row(e(B().ccLab(c)),x=>(x.cc[i]||{}).amt||0)).join('')+row('Grand Total',x=>x.total,'bb-tot bb-grand');
+      if(cap!=null)body+=`<tr class="bb-tot"><td class="t">vs Cap</td>${cols.map(c=>`<td class="n" data-l="${e(c.n)}">${X_().par(r2(cap-c.X.total))}</td>`).join('')}</tr>`;
+      return `<table class="bb-t bu-ta bu-cp"><thead><tr>${['Category'].concat(cols.map(c=>c.n)).map((c,i)=>`<th class="${i?'n':''}">${e(c)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`});
     return h}
 
-  const api={html,ranges:GroveCache.task(ranges),risks,AN,setAN,tog,chip,
+  const api={html,get PAGE_(){return page},ranges:GroveCache.task(ranges),risks,AN,setAN,
+    fold(id,o,d){X_().secOpen(id,o,d);B().render2()},goAcct(a){B().go('Budget','acct',String(a))},
+    goDrv(k){const h=homeOf(k);if(h==='Schedule'){GroveShell.tool('sched','Schedule');return}if(h==='Charges'){B().tab('Setup');GroveBBSetup.sec('Charges');return}
+      B().tab('Budget');if(!B().panel_)B().panel();setTimeout(()=>{B().pq('');const x=document.querySelector(`#pp [data-k="g.${k}"]`);if(!x)return;const d=x.closest('details');if(d&&!d.open)d.open=true;x.focus();x.scrollIntoView({block:'center'})},260)},
     page(p){page=p;B().render2();const m=document.getElementById('main');if(m)m.scrollTop=0},ver(v){av=v;B().render2()},
     tgl(k){openA[k]=!openA[k];B().render2()},tglG(k,o){openG[k]=o;B().render2()},tglS(id){openSc[id]=!openSc[id];B().render2()},
     rngMode(m){setAN('rng',m)},

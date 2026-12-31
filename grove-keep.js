@@ -95,7 +95,7 @@
   // GS61: on the Schedule, in the Producer Hat and in Casting, a field that saves because something else was pressed redraws only after that click has landed, by mouse
   // or by finger. The button pressed is never replaced under the press.
   let press=false,owed=null;const pay=()=>{press=false;const f=owed;owed=null;if(f)f()};
-  const holds=()=>{const t=press&&window.event&&window.event.type;try{return (t==='change'||t==='blur'||t==='focusout')&&window.GroveBoard&&(/^(sched|hat)$/.test(GroveBoard.tool())||GroveBoard.tool()==='people'&&typeof page!=='undefined'&&page==='Casting')}catch(x){return false}};
+  const holds=()=>{if(window.GroveKeep&&GroveKeep.dragging)return true;/* a card held in the hand (the Cap Solver's lanes) is never replaced under it */const t=press&&window.event&&window.event.type;try{return (t==='change'||t==='blur'||t==='focusout')&&window.GroveBoard&&(/^(sched|hat)$/.test(GroveBoard.tool())||GroveBoard.tool()==='people'&&typeof page!=='undefined'&&page==='Casting')}catch(x){return false}};
   window.addEventListener('mousedown',e=>{if(!e.button)press=true},true);window.addEventListener('mouseup',()=>{if(press)setTimeout(pay,0)},true);
   window.addEventListener('click',()=>{press=false},true);window.addEventListener('blur',e=>{if(e.target===window)pay()},true);window.addEventListener('dragend',pay,true);
   function install(){wrapGlobal('render')}

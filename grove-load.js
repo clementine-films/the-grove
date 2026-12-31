@@ -35,7 +35,7 @@
     'grove-bbexp.js':["GroveBBX","","d:click"],
     'grove-bbcost.js':["GroveBBCost","",""],
     'grove-bbcash.js':["GroveBBCash","",""],
-    'grove-bbcap.js':["GroveBBCap","",""],
+    'grove-bbcap.js':["GroveBBCap","","w!:keydown w:mouseup w:mousemove w:dragend"],
     'grove-bbanalysis.js':["GroveBBAn","",""],
     'grove-bbprint.js':["GroveBBPrint","",""],
     'grove-bbnav.js':["GroveBBNav","","d!:focusin d!:mousedown d!:focusout d!:focusin w!:keydown d!:pointerdown d!:click d!:click"],

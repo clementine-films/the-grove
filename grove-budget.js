@@ -429,7 +429,7 @@
           d.grp=R0.map(([l,lo,hi,t])=>{const ks=Object.keys(C).filter(k=>+k>=lo&&+k<=hi);const s={bud:0,act:0,op:0,com:0,tc:0,efc:0,v:0};for(const k of ks)for(const q in s)s[q]=Math.round((s[q]+(+C[k][q]||0))*100)/100;return {l,t,ks,s}}).filter(g=>g.ks.length)}}});
     fix('bbcf',c=>{c.t=km(c.t,K)});fix('bbf',f=>{for(const s of f.src||[])if(s.acct)s.acct=K(String(s.acct))});
     b.kv=2;h.sensPut('bb','money',b)}
-  function render2(){if(window.GroveScn&&GroveScn.embeds()==='budget'&&window.GroveBoard&&GroveBoard.tool()==='hat'){if(typeof render==='function')render();return}if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{const hq=H();hq&&hq.quiet?hq.quiet(migrate):migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m||drawing)return;
+  function render2(){if(window.GroveScn&&GroveScn.embeds()==='budget'&&window.GroveBoard&&GroveBoard.tool()==='hat'){if(typeof render==='function')render();return}if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;if(window.GroveKeep&&GroveKeep.dragging){GroveKeep.dragging=2;return}try{const hq=H();hq&&hq.quiet?hq.quiet(migrate):migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m||drawing)return;
     const a=document.activeElement,k0=a&&a.dataset&&a.dataset.k,want=wantK&&Date.now()-wantAt<700?wantK:null,k=want||k0,same=!!k0&&k===k0,pos=same?a.selectionStart:null,pe=same?a.selectionEnd:null,typed=same&&a.tagName==='INPUT'?a.value:null;
     const txt=a&&a.closest&&a.closest('.bb-pop.bb-drawer')&&!popWant&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&a.type!=='checkbox'),typed0=txt?a.value:null,pos0=txt?a.selectionStart:null;
     const inPop=popWant||(a&&a.closest&&a.closest('.bb-pop')?(a.getAttribute('aria-label')||a.getAttribute('data-sec')||''):(!a||a===document.body?popLast:null));
@@ -453,8 +453,9 @@
     return wrap(tab==='Setup'&&window.GroveBBSetup?GroveBBSetup.html():tab==='Incoming'&&window.GroveBBSetup?GroveBBSetup.incHTML():window.GroveBBMore&&GroveBBMore.page(tab)!=null?GroveBBMore.page(tab):budgetHTML())}
   // the docked panel at the right: a line's details, Globals, or what waits in Incoming. Beside Scenarios it opens over the page, as before
   const rowPan=()=>menu&&String(menu.at).startsWith('row:')&&lvl==='acct'&&tab==='Budget';
-  const panKey=()=>rowPan()?'row':panel&&(tab==='Budget'||tab==='Setup')&&BB().setup.done?'glob':tab==='Incoming'&&window.GroveBBSetup&&GroveBBSetup.panOn()?'inc':'';
-  function panHTML(){const k=panKey();return k==='row'?menu.html:k==='glob'?sideHTML():k==='inc'?GroveBBSetup.panHTML():''}
+  let solv=false;// Solve for Cap: the Cap Solver docked beside the Budget (rec 78). A line opened over it gives the place back when it closes
+  const panKey=()=>rowPan()?'row':solv&&tab==='Budget'&&BB().setup.done&&window.GroveBBCap?'cap':panel&&(tab==='Budget'||tab==='Setup')&&BB().setup.done?'glob':tab==='Incoming'&&window.GroveBBSetup&&GroveBBSetup.panOn()?'inc':'';
+  function panHTML(){const k=panKey();return k==='row'?menu.html:k==='cap'?GroveBBCap.dock():k==='glob'?sideHTML():k==='inc'?GroveBBSetup.panHTML():''}
   let panWas='',panTop=0;
   function drawPanel(){const p=document.getElementById('panel'),pp=document.getElementById('pp');if(!p||!pp)return;const h=H();const k=h&&h.sensCan('money','v')&&h._sensOn.money&&ITEMS?panKey():'';
     const y=p.classList.contains('open')&&panWas===k?p.scrollTop:panWas===k?panTop:0;const html=k?panHTML():'';if(html)pp.innerHTML=`<div class="bu bu-pp" style="--th:${theme()};--ti:${tint(theme())}">${html}</div>`;else if(pp.innerHTML)pp.innerHTML='';
@@ -481,7 +482,7 @@
   function keysHTML(){return `<button type="button" class="bb-keys" aria-label="Keyboard Shortcuts" onclick="window.GroveKeys&&GroveKeys.help()">⌘ Keys</button>`}
 
   const fig=(l,v,cls,x)=>`<div class="${cls||''}"><span class="bb-lbl">${l}</span><b>${v}</b>${x||''}</div>`;
-  function statsHTML(X){const b=BB();const cap=num(b.setup.cap);const over=cap!=null?Math.round((X.total-cap)*100)/100:null;const sv=window.GroveBBMore&&GroveBBMore.solver?`<button class="bb-btn s o" data-k="solve" onclick="GroveBB.solve()">Solve For Cap</button>`:'';
+  function statsHTML(X){const b=BB();const cap=num(b.setup.cap);const over=cap!=null?Math.round((X.total-cap)*100)/100:null;const sv=window.GroveBBMore&&GroveBBMore.solver?`<button class="bb-btn s o" data-k="solve" aria-pressed="${solv&&!inPane}" onclick="GroveBB.solve()">Solve for Cap</button>`:'';
     return `<div class="bb-stats bu-figs">${fig('Estimate',money(X.total),'big')}${cap!=null?fig('Cap',money(cap))+fig(over>0?'Over Cap':'Under Cap',money(Math.abs(over)),over>0?'bad':'ok',sv):''}${fig('Unpriced',X.unpriced)}${X.deferred?fig('Deferred',money(X.deferred)):''}${sagWarn(X)}${cap==null&&sv?`<div class="go">${sv}</div>`:''}</div>`}
   function sagWarn(X){const a=agreement();const r=SAG&&a&&SAG.rules[a];if(!r||!r.budget_max)return '';if(X.total<r.budget_max*0.9)return '';
     return fig('SAG-AFTRA Cap',money(r.budget_max),X.total>r.budget_max?'bad':'')}
@@ -509,7 +510,7 @@
     const i=w.querySelector('input');const done=ok=>{const v=i.value.trim();w.remove();if(ok&&v)cb(v)};
     const draw=()=>{const box=w.querySelector('.bb-askl');if(!box)return;const q=i.value.trim().toLowerCase();const L=opts.map((o,n)=>[o,n]).filter(([o])=>!q||(o.l+' '+(o.s||'')).toLowerCase().includes(q));box.innerHTML=L.map(([o,n])=>`<button type="button" data-o="${n}"><b>${e(o.l)}</b>${o.s?`<span>${e(o.s)}</span>`:''}</button>`).join('');box.hidden=!L.length};
     w.addEventListener('click',ev=>{if(ev.target===w){done(false);return}const ob=ev.target.closest('[data-o]');if(ob){const o=opts[+ob.dataset.o];w.remove();o.fn();return}const x=ev.target.dataset&&ev.target.dataset.x;if(x!=null)done(x==='1')});
-    i.addEventListener('input',draw);i.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')done(true);if(ev.key==='Escape')done(false)});document.body.appendChild(w);draw();i.focus();i.select()}
+    i.addEventListener('input',draw);i.addEventListener('keydown',ev=>{ev.stopPropagation();/* Return is spent here: the button that opened this gets the cursor back and must not be pressed by it */if(ev.key==='Enter'){ev.preventDefault();done(true)}if(ev.key==='Escape')done(false)});document.body.appendChild(w);draw();i.focus();i.select()}
   function plus(where,arg){return canEdit()&&!locked()?`<button class="bb-plus" aria-label="Add here" onclick="event.stopPropagation();GroveBB.add('${where}','${arg}',event)">+</button>`:''}
   const totRow=(l,v,f,cls)=>`<tr class="bb-tot ${cls||''}"><td></td><td>${l}</td><td class="n">${f||''}</td><td class="n">${v}</td></tr>`;
   // a category or an account opens from anywhere on its row
@@ -794,7 +795,7 @@
   // ---------- open: the tool takes over the page
   // another production opens Budget & Books on its Budget tab at the Topsheet (the tab, account and pops belonged to the last one)
   let lastProd=null;
-  {const _r=render;render=function(){{const p=document.getElementById('panel');if(p&&p.classList.contains('open'))panTop=p.scrollTop}_r();if(typeof PROD==='undefined'||!PROD)return;if(PROD.id!==lastProd){if(lastProd!=null){tab='Budget';lvl='top';cur=null;curA=null;curS=null;menu=null;addAt=null;cmp=null;panel=false;itOpen.clear();if(window.GroveBudX)GroveBudX.reset()}lastProd=PROD.id}const on=window.GroveBoard&&GroveBoard.tool()==='budget';document.body.classList.toggle('bbmode',!!on);if(!on){document.body.classList.remove('bupan');return}addCss();
+  {const _r=render;render=function(){{const p=document.getElementById('panel');if(p&&p.classList.contains('open'))panTop=p.scrollTop}_r();if(typeof PROD==='undefined'||!PROD)return;if(PROD.id!==lastProd){if(lastProd!=null){tab='Budget';lvl='top';cur=null;curA=null;curS=null;menu=null;addAt=null;cmp=null;panel=solv=false;itOpen.clear();if(window.GroveBudX)GroveBudX.reset()}lastProd=PROD.id}const on=window.GroveBoard&&GroveBoard.tool()==='budget';document.body.classList.toggle('bbmode',!!on);if(!on){document.body.classList.remove('bupan');return}addCss();
     const h=H();if(h&&h.sensCan('money','v')&&!h._sensOn.money)h.sensLoad('money').then(()=>render2());if(!ITEMS)load();
     render2()}}
   document.addEventListener('click',ev=>{const t=ev.target;if(menu&&!rowPan()&&!t.closest('.bb-pop')){menu=null;render2()}
@@ -839,7 +840,7 @@
       if(k==='pre'){P=PPRE[i][1].map(([p,at])=>({p,at}))}else if(k==='add'){const left=Math.max(0,100-P.reduce((a,x)=>a+(+x.p||0),0));P.push({p:left||0,at:'delivery'})}else if(k==='del')P.splice(i,1);else if(k==='p'){const n=parseFloat(String(v).replace(/[%\s]/g,''));P[i].p=isNaN(n)?0:Math.max(0,Math.round(n*100)/100)}else if(k==='at')P[i].at=v;
       r.pp=P;r.py='parts'},1);menu=null;pop('row:'+id)},basis,BASES,vendorNames,
     evn(v){return typeof v==='number'?v:ev(v,G())},
-    tab(t){const was=tab;tab=t;menu=null;addAt=null;if(t!==was&&window.innerWidth<=700)panel=false;if(window.GroveBBSetup&&GroveBBSetup.onTab)GroveBBSetup.onTab(t,was);const P=PARTS[t];if(P&&P.onTab)P.onTab();render2();const m=document.getElementById('main');if(m)m.scrollTop=0},
+    tab(t){const was=tab;tab=t;menu=null;addAt=null;if(t!==was&&window.innerWidth<=700)panel=solv=false;if(window.GroveBBSetup&&GroveBBSetup.onTab)GroveBBSetup.onTab(t,was);const P=PARTS[t];if(P&&P.onTab)P.onTab();render2();const m=document.getElementById('main');if(m)m.scrollTop=0},
     // a line's items open under it (the fourth layer): made from the line itself the first time
     items(id){const r=(LN().A[curA]||[]).find(x=>x.id===id);if(!r)return;if(r.sub&&r.sub.length&&itOpen.has(id)){itOpen.delete(id);render2();return}api.sheet(id)},
     foldItems(id){if(!itOpen.has(id))return false;itOpen.delete(id);wantF({dataset:{k:id+'.d'}});render2();focusCell(id,'d');return true},
@@ -852,9 +853,10 @@
     fold(id,to){if(!to)return;menu=null;if(to==='+'){ask('Name the Line','',n=>api.fold(id,'+'+n));return}mutL(L=>{const R=L.A[curA]||[];const i=R.findIndex(z=>z.id===id);if(i<0)return false;const x=R[i];const part=(x.sub&&x.sub.length)?x.sub:[Object.assign({id:nid(),d:x.d||'',a:x.a,u:x.u,x:x.x,r:x.r},x.nd?{nd:x.nd}:{})];
         if(to[0]==='+'){R.splice(i,1,Object.assign({id:nid(),k:'line',d:to.slice(1),a:'',u:'',x:1,r:'',sub:part},x.pr?{pr:x.pr}:{}));return}const y=R.find(z=>z.id===to);if(!y)return false;y.sub=(y.sub||[]).concat(part);R.splice(i,1)},1)},
     lvl(l,c){lvl=l;if(l==='cat')cur=c;if(l==='acct'){curA=c;const a=acctOf(c);if(a)cur=a.cat}addAt=null;menu=null;render2();const m=document.getElementById('main');if(m)m.scrollTop=0},
-    solve(){try{if(window.GroveBBAn)GroveBBAn.page('Cap Solver')}catch(x){}api.tab('Analysis')},
+    solve(full){if(!full&&tab==='Budget'&&GroveBoard.tool()==='budget'){solv=!solv;if(solv){menu=null;addAt=null;panel=false}render2();if(!solv)setTimeout(()=>{const b=document.querySelector('#main [data-k="solve"]');if(b)b.focus({preventScroll:true})},30);return}
+      solv=false;try{if(window.GroveBBAn)GroveBBAn.page('Cap Solver')}catch(x){}api.tab('Analysis')},get solv_(){return solv},
     tagc(t){mutBB(b=>{b.tagc=Object.assign({},b.tagc||{});const i=TAGPAL.indexOf(tagColor(t));b.tagc[t]=TAGPAL[(i+1)%TAGPAL.length]},1);const k=menu&&menu.k;menu=null;if(k)api.pop(k)},
-    panel(){panel=!panel;if(panel&&menu)menu=null;render2()},ptab(t){if(t==='Fringes'&&window.GroveBBSetup){ptab='Globals';api.tab('Setup');GroveBBSetup.sec('Fringes');return}ptab='Globals';render2()},pq(v){pq=v;GroveKeep.calm('',render2)},hl(c){hl=hl===c?null:c;render2()},
+    panel(){panel=!panel;if(panel){solv=false;if(menu)menu=null}render2()},ptab(t){if(t==='Fringes'&&window.GroveBBSetup){ptab='Globals';api.tab('Setup');GroveBBSetup.sec('Fringes');return}ptab='Globals';render2()},pq(v){pq=v;GroveKeep.calm('',render2)},hl(c){hl=hl===c?null:c;render2()},
     gopen(g,o){try{const sm=document.querySelector(`.bb-side summary[data-k="gs.${CSS.escape(g)}"] .car`);if(sm)sm.textContent=o?'▾':'▸'}catch(x){}const s=new Set(mv().gopen||['Schedule']);if(o)s.add(g);else s.delete(g);mvSet('gopen',[...s])},
     gset(c,v){clearTimeout(gT);if(locked()){toast('This version is locked. Pick another or unlock it.');render2();return}const b=BB();if(derived.has(c)&&c!=='PWG'){b.gm=Object.assign({},b.gm||{});const n=num(v);if(String(v).trim()==='')delete b.gm[c];else if(n==null)return;else b.gm[c]=n}else if(String(v).trim()==='')delete b.g[c];else if(c==='OTB')b.g[c]=/^w/i.test(v)?'Weekly':'Daily';else{const n=num(v);if(n==null)return;b.g[c]=n}if(!canEdit())return;saveBB(b);gT=setTimeout(render2,250)},
     fset(id,k,v){if(locked()){toast('This version is locked. Pick another or unlock it.');render2();return}const b=BB();const y=payYear();b.fr[id]=b.fr[id]||{};b.fr[id][y]=Object.assign({},b.fr[id][y]||{});const n=num(v);if(n==null)delete b.fr[id][y][k];else b.fr[id][y][k]=n;if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,250)},
@@ -938,7 +940,7 @@
       if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
     // for other parts of Budget & Books
     pane:()=>{addCss();try{const hq=H();hq&&hq.quiet?hq.quiet(migrate):migrate()}catch(z){}inPane=true;try{return pageHTML()}finally{inPane=false}},addCss,K,oldOf,BB,LN,calc,subAmt,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,load,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
-    get tab_(){return tab},get pq_(){return pq},get hl_(){return hl},gSum,ico,pageTop,verPick,fig,ccLab,BBr,usesAll,known2:known,isFx,tagColor,setPanel(on){panel=!!on},openRow(id,sec){if(sec)rowSec=sec;menu=null;pop('row:'+id)},hireMove,presetFill,PRESETS,peopleWaiting,placePerson,laborAccts,whoIs,goneOf,goneIn,oweSt,get popBtn_(){return popBtn},get menuK_(){return menu&&menu.k||null},set popWant_(v){popWant=v||null},get addAt_(){return addAt},get ptab_(){return ptab},get lvl_(){return lvl},get cur_(){return cur},get curA_(){return curA},get panel_(){return panel},get showF_(){return SHOWF},locked,copyRows,grpRows,inUse,
+    get tab_(){return tab},get pq_(){return pq},get hl_(){return hl},gSum,ico,pageTop,verPick,fig,ccLab,BBr,usesAll,known2:known,isFx,tagColor,setPanel(on){panel=!!on;if(on)solv=false},openRow(id,sec){if(sec)rowSec=sec;menu=null;pop('row:'+id)},hireMove,presetFill,PRESETS,peopleWaiting,placePerson,laborAccts,whoIs,goneOf,goneIn,oweSt,get popBtn_(){return popBtn},get menuK_(){return menu&&menu.k||null},set popWant_(v){popWant=v||null},get addAt_(){return addAt},get ptab_(){return ptab},get lvl_(){return lvl},get cur_(){return cur},get curA_(){return curA},get panel_(){return panel},get showF_(){return SHOWF},locked,copyRows,grpRows,inUse,
     showF(){SHOWF=!SHOWF;render2()},navTo(code){const R=navRows();selI=R.findIndex(r=>r.innerText.trim().replace(/^\+\s*/,'').startsWith(String(code)));markSel()},
     // open a line where it lives (a sub-line on its Detail)
     openLine(code,id,sub){tab='Budget';api.lvl('acct',String(code));if(sub)api.sheet(id);setTimeout(()=>{const x=document.querySelector(`.bb-t [data-k="${CSS.escape((sub?id+"~"+sub:id)+".d")}"]`);if(x)x.scrollIntoView({block:'center'})},60)},

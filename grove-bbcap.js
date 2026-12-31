@@ -9,7 +9,10 @@
    contingency) by the size of its Allow lines; inside it, Gives first lines go first down to their Low, then Flex, by size, rounded
    to $10 and never below a line's Ranges Low. What a department can't give up is never moved to another; under the cap
    there's no suggestion. Step levers keep n → n−1.
-   Start from a cap: Waterfall (default: Gives first down to its Low first, then Flex, Protect never) · Even · Ratio (Gives first : Flex).
+   Start From a Cap (bb.an.cap; BD19, Dec 31): Waterfall (the default: Gives first down to its Low first, then Flex) · Even (every
+   Allow line by size, whichever its tier) · Ratio (bb.an.ratio, Gives first : Flex: at 3:1 a Gives first dollar gives three times what
+   a Flex dollar does). Protect never gives. In all three a department keeps to its own share (BD18).
+   What a dollar off a line takes off the total is worked out line by line (muOf): its fringes, contingency, and every charge that counts it.
    Apply writes the selected levers into the working version (or a new one if it's locked); scenarios are kept in bb.scen. */
 (function(){
   'use strict';
@@ -33,28 +36,36 @@
   const fullName=(cat,acc)=>{const c=String(cat||'').trim(),n=String(acc||'').trim();return !c||n.toLowerCase()===c.toLowerCase()?n:`${c} · ${n}`};
   const tcls=t=>String(t||'').replace(/\s+/g,'');
   const CONT_MIN=9;
-  let tab='Gap',sel={},opt={},tgt={},kindF='All',undo=[],dragA=null;
+  let tab='Gap',sel={},opt={},tgt={},kindF='All',undo=[],dragA=null,pressA=null;
   const KIND={g:'Structure',days:'Source',borrow:'Source',inkind:'Source',rent:'Source',rate:'Negotiate',allow:'Trim',qty:'Trim',drop:'Drop',cap:'Fund',back:'Restore'};
 
   // ---------- what could change. One row per line, with the ways it could change (options); a saving is always a full recalculation.
   function floorOf(L){let rng={};try{rng=GroveBBAn.ranges(B().BB().cv).acc}catch(z){}return (a,R)=>{const o=rng[a];if(!o)return 0;return Math.max(0,o.lo-Math.max(0,o.li-R))}}
-  // BD18: {line id: the share it would come down by}, worked out inside each department
-  function allowCuts(L,over,keep,done,HD,fl){const D={};let all=0;for(const a in L.A){const LK=lockA(a),t0=tierOf(a);const c=String(Math.floor(+a/100)*100);
-      for(const r of L.A[a]){const R=num(r.r);if(r.k!=='line'||r.u!=='Allow'||!(R>0)||(r.sub&&r.sub.length)||keep[r.id]||done[r.id])continue;const hd=HD[r.id],lock=hd&&(hd.tier==='Protect'||hd.tier==='Fixed');if(lock&&!hd.shared)continue;if(LK&&!own1(hd))continue;const t=own1(hd)?hd.tier:t0;
-        const f=Math.min(R,Math.max(fl(a,R),lock&&hd.known!=null?hd.known:0));(D[c]=D[c]||[]).push({id:r.id,R,room:R-f,first:t==='Gives first'});all+=R}}
+  // a dollar off a line comes off the total with its contingency and every charge that counts that line (one that leaves out the line's tags doesn't)
+  const muOf=X=>{const m=1+(X.contPct+X.cc.reduce((t,z)=>t+(z.flat?0:z.pct),0))/100,ex=X.cc.filter(z=>z.ex&&z.ex.length);
+    return R=>ex.length&&R&&R.tags?m-ex.reduce((t,z)=>t+(R.tags.some(q=>z.ex.includes(q))?z.pct:0),0)/100:m};
+  // the ratio as typed: 3:1, 3 to 1, 3/1 or 3 (= 3:1). null when it isn't one
+  const ratioOf=v=>{const m=String(v??'').trim().match(/^(\d+(?:\.\d+)?)(?:\s*(?::|\/|to)\s*(\d+(?:\.\d+)?))?$/i);if(!m)return null;const g=+m[1],f=m[2]==null?1:+m[2];return g+f>0?[g,f]:null};
+  const an=()=>{const o=(B().BB().an)||{};return {rule:['waterfall','even','ratio'].includes(o.cap)?o.cap:'waterfall',ratio:ratioOf(o.ratio)?o.ratio:'2:1'}};
+  // BD18: {line id: what it would come down to}. over is what the total is over by. Each department's share is worked out by size (and by
+  // the ratio), and stays in the department
+  function allowCuts(L,X,over,keep,done,HD,fl){const D={};let all=0;const mu=muOf(X),A=an(),rt=ratioOf(A.ratio);for(const a in L.A){const LK=lockA(a),t0=tierOf(a);const c=String(Math.floor(+a/100)*100);
+      for(const r of L.A[a]){const R=num(r.r);if(r.k!=='line'||r.u!=='Allow'||!(R>0)||(r.sub&&r.sub.length)||keep[r.id]||done[r.id])continue;const z=X.rows[r.id];if(!z||z.def||!(z.t>0))continue;const hd=HD[r.id],lock=hd&&(hd.tier==='Protect'||hd.tier==='Fixed');if(lock&&!hd.shared)continue;if(LK&&!own1(hd))continue;const t=own1(hd)?hd.tier:t0;
+        const f=Math.min(R,Math.max(fl(a,R),lock&&hd.known!=null?hd.known:0)),first=t==='Gives first',m=z.t/R*mu(z),w=A.rule==='ratio'?rt[first?0:1]:1;(D[c]=D[c]||[]).push({id:r.id,R,m,w,room:w>0?R-f:0,first,cut:0});all+=w*R*m}}
     const out={};if(!(over>0)||!all)return out;
-    for(const c in D){let need=over*D[c].reduce((s,x)=>s+x.R,0)/all;for(const first of [true,false]){let P=D[c].filter(x=>x.first===first);for(const x of P)x.cut=0;
-        while(need>0.005&&P.length){const sz=P.reduce((s,x)=>s+x.R,0);let took=0;for(const x of P){const v=Math.min(x.room-x.cut,need*x.R/sz);x.cut+=v;took+=v}need-=took;P=P.filter(x=>x.room-x.cut>0.005);if(took<0.005)break}}
+    for(const c in D){let need=over*D[c].reduce((s,x)=>s+x.w*x.R*x.m,0)/all;for(const step of A.rule==='waterfall'?[true,false]:[null]){let P=D[c].filter(x=>(step===null||x.first===step)&&x.room>0.005);
+        while(need>0.005&&P.length){const sz=P.reduce((s,x)=>s+x.w*x.R*x.m,0);let took=0;for(const x of P){const v=Math.min(x.room-x.cut,need*x.w*x.R/sz);x.cut+=v;took+=v*x.m}need-=took;P=P.filter(x=>x.room-x.cut>0.005);if(took<0.005)break}}
       for(const x of D[c])out[x.id]=x.cut||0}
     return out}
   // BD3: a Structure move is the Schedule's to make. What was asked waits in this record (capcut) until the Board has done it
   const cutRec=()=>{const h=H();const r=h&&h.get('capcut');return (r&&r.d&&r.d.q)||{}};
   const waits=()=>{const q=cutRec(),o={};let f={};try{f=B().schedFacts()}catch(z){}for(const k in q)if(q[k]&&f[k]!=null&&+f[k]>+q[k].to)o[k]=q[k];return o};
   function askSched(k,o){const h=H();if(!h)return;const q=clone(cutRec());if(o)q[k]=o;else delete q[k];h.put('capcut',{t:'capcut',ar:'sched',w:['sched','seq','budget'],d:{q}})}
-  const moves=GroveCache.task(moves0);
+  // worked out once for what is picked and typed now
+  const movesK=GroveCache.task(()=>moves0()),moves=()=>movesK(JSON.stringify([opt,tgt]));
   function moves0(){const b=B().BB(),L=B().LN(),X=B().calc(L),g=B().G();const out=[];const keep=b.capkeep||{},done=b.capdone||{};const fl=floorOf(L);const cap=num(b.setup.cap);
-    const mult=1+(X.contPct+X.cc.reduce((s,z)=>s+(z.ex?0:z.pct),0))/100;const over=cap!=null?Math.max(0,(X.total-cap)/mult):0;
-    const CH=B().chart();const HD=heldOf();const allowTo=allowCuts(L,over,keep,done,HD,fl);const WT=waits();
+    const over=cap!=null?Math.max(0,X.total-cap):0;
+    const CH=B().chart();const HD=heldOf();const allowTo=allowCuts(L,X,over,keep,done,HD,fl);const WT=waits();
     for(const a in L.A){const ac=B().acctOf(a);if(!ac)continue;const LK=lockA(a),tierA=tierOf(a);const ask0=markOf(a)==='Ask first';
       for(const p0 of L.A[a]){if(p0.k!=='line')continue;const z=X.rows[p0.id];if(!z||z.def||!z.t)continue;const cands=p0.sub&&p0.sub.length?p0.sub.map(q=>Object.assign({},q,{id:p0.id+'~'+q.id,_p:p0.id,_s:q.id,pr:p0.pr,d:q.d||p0.d})):[p0];
       for(const r of cands){if(keep[r.id]||done[r.id])continue;const R=num(r.r);if(r._s&&!(R>0))continue;const labor=!!r.pr;const O=[];
@@ -90,8 +101,8 @@
 
   // ---------- the money that can move
   function gap(){const b=B().BB(),L=B().LN(),X=B().calc(L);const cap=num(b.setup.cap);let U={};try{U=X_().used()}catch(z){}
-    let prot=0,spent=0,mov=0;for(const a in L.A){const t=(X.acc[a]||{}).t||0;if(!t)continue;const used=Math.min(t,U[a]||0);spent+=used;if(tierOf(a)==='Protect')prot+=t-used;else mov+=t-used}
-    return {cap,total:X.total,over:cap!=null?r2(X.total-cap):null,prot:r2(prot),spent:r2(spent),mov:r2(mov),cont:X.cont,contPct:X.contPct,X}}
+    let prot=0,spent=0,mov=0,movT=0;const mu=muOf(X);for(const a in L.A){const t=(X.acc[a]||{}).t||0;if(!t)continue;const used=Math.min(t,U[a]||0);spent+=used;if(tierOf(a)==='Protect')prot+=t-used;else{mov+=t-used;const rs=L.A[a].map(r=>X.rows[r.id]).filter(z=>z&&z.t);movT+=(t-used)*(rs.length?rs.reduce((q,z)=>q+z.t*mu(z),0)/t:1)}}
+    return {cap,total:X.total,over:cap!=null?r2(X.total-cap):null,prot:r2(prot),spent:r2(spent),mov:r2(mov),movT:r2(movT),cont:X.cont,contPct:X.contPct,X}}
 
   // ---------- routes: whole paths to the cap, each built by adding the biggest savings first, then taking back what turned out not to be needed
   function build(pool,first,cap){const ch=first.slice();let tot=totalOf(ch);for(const m of pool.filter(m=>!ch.includes(m)).sort((x,y)=>((x.m&&x.m.late)?1:0)-((y.m&&y.m.late)?1:0)||y.save-x.save)){if(tot<=cap+0.004)break;ch.push(m);tot=totalOf(ch)}
@@ -104,73 +115,92 @@
     return out.filter((r,i,a)=>r.ch.length&&a.findIndex(z=>z.ch.map(c=>c.id+c.kind).sort().join()===r.ch.map(c=>c.id+c.kind).sort().join())===i)}
 
   // ---------- page
-  function html(){X_().addCss();const b=B().BB(),ed=B().canEdit()&&!((b.vers.find(v=>v.id===b.cv)||{}).locked&&false),th=B().theme(),ti=B().tint(th);const G=gap();const cap=G.cap;
-    let h=`<div class="bb-bar"><h1 class="bb-h1">Cap Solver</h1>${X_().seg(['Gap','Priorities','Moves','Routes'],tab,'GroveBBCap.tab')}
-      <label style="display:inline-flex;gap:6px;align-items:center;margin-left:8px"><span class="bb-lbl">Cap</span><input class="bb-fld" style="width:130px;font-weight:900" data-k="cap.cap" data-money value="${cap!=null?money(cap):''}" placeholder="$0.00" ${ed?'':'disabled'} onchange="GroveBBCap.cap(this.value)"></label></div>`;
-    if(cap==null)return h+`<div class="bb-empty">Type a cap to solve for.</div>`;
-    if(!(G.over>0)){sel={};if(tab==='Routes')tab='Gap'}
-    const base=G.total;const M=moves();M.forEach(m=>{m.save=r2(base-totalOf([lever(m)]))});const chosen=M.filter(m=>sel[m.id]).map(lever);const fund=sel['fund']?num(tgt['fund'])??Math.max(0,r2(totalOf(chosen)-cap)):0;
-    const nt=r2(totalOf(chosen));const capN=r2(cap+fund);const left=r2(capN-nt);const cv=b.vers.find(v=>v.id===b.cv)||{};
-    h+=`<div class="bb-card bb-stats">${X_().stat('Estimate',money(base))}${X_().stat(G.over>0?'Over cap':'Under cap',money(Math.abs(G.over)),G.over>0?'bad':'')}${chosen.length||fund?X_().stat('Selected',`${chosen.length+(fund?1:0)} · −${money(r2(base-nt+fund))}`)+X_().stat(left>=0?'Lands under':'Still over',money(Math.abs(left)),left<0?'bad':''):''}
-      ${G.contPct<CONT_MIN?X_().stat('Contingency',B().pctS(G.contPct),'bad'):''}
-      <div class="go" style="display:flex;gap:8px;padding-right:16px">${undo.length&&ed?`<button class="bb-btn" onclick="GroveBBCap.undo()">Undo</button>`:''}<button class="bb-btn" ${chosen.length&&ed?'':'disabled'} onclick="GroveBBCap.scen()">Save as scenario</button><button class="bb-btn o" ${(chosen.length||fund)&&ed?'':'disabled'} onclick="GroveBBCap.apply()">${cv.locked?'Apply as a new version':'Apply'}</button></div></div>`;
-    if(tab==='Gap')return h+waitHTML(ed)+gapHTML(G,M,th,ti);if(tab==='Priorities')return h+tierHTML(ed);if(tab==='Routes')return h+routesHTML(M,base,cap,th,ti,ed);
-    return h+waitHTML(ed)+(G.over>0?movesHTML(M,G,th,ed):roomHTML(G,th))}
+  const SMALL=/^(a|an|the|of|by|to|and|or|in|on|for|from|at|with)$/i;
+  const tc=t=>String(t||'').split(' ').map((w,i)=>i&&SMALL.test(w)?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+  // a priority as a small mark, named on hover (rec 78)
+  const tmk=t=>t?`<span class="bb-ico bu-tm ${String(t).split(' ')[0]}" tabindex="-1" aria-label="${tc(t)}"><i>${t[0]}</i><span class="tip">${tc(t)}</span></span>`:'';
+  const nmOf=m=>m.a?m.label:tc(m.label);const val=(o,v)=>o.money?money(v):String(v);
+  const wideNow=()=>window.innerWidth>700;
+  // where the picks stand: the moves with what each saves, the total they'd leave and the cap it's held against
+  let SV={k:null,o:{}};// what each move saves, kept until anything changes: ticking one needn't work the rest out again
+  function state(){const G=gap(),base=G.total,cap=G.cap;if(!(G.over>0)){sel={};if(tab==='Routes')tab='Gap'}
+    const M=cap==null?[]:moves();const sk=GroveCache.gen+JSON.stringify([B().BB().cv,opt,tgt]);if(SV.k!==sk)SV={k:sk,o:{}};M.forEach(m=>{m.save=SV.o[m.id]??(SV.o[m.id]=r2(base-totalOf([lever(m)])))});for(const k in sel)if(k!=='fund'&&!M.some(m=>m.id===k))delete sel[k];
+    const chosen=M.filter(m=>sel[m.id]).map(lever),nt=r2(totalOf(chosen));const fund=sel.fund?num(tgt.fund)??Math.max(0,r2(nt-cap)):0;const capN=cap==null?null:r2(cap+fund);
+    return {G,M,chosen,nt,fund,capN,left:cap==null?null:r2(capN-nt),n:chosen.length+(fund?1:0)}}
+  // rec 78: one meter. The estimate against the cap; what is picked comes off its end
+  function meterHTML(Z){const {G,nt,capN,left,n}=Z;const mx=Math.max(G.total,capN)*1.04||1,w=v=>(Math.max(0,v)/mx*100).toFixed(2)+'%';const ov=-left;
+    return `<div class="bu-meter"><div class="hd"><b>${ov>0.004?'Over by '+money(ov):'Room to Put Back '+money(left)}</b>${n?`<span class="gz-tag nc">${n} Picked · ${money(r2(G.total-nt+Z.fund))}</span>`:''}</div>
+      <div class="bar" role="img" aria-label="Estimate ${money(nt)}, cap ${money(capN)}"><i style="left:0;width:${w(Math.min(nt,capN))}"></i>${ov>0.004?`<i class="ov" style="left:${w(capN)};width:${w(ov)}"></i>`:''}${G.total-nt>0.004?`<i class="pk" style="left:${w(nt)};width:${w(G.total-nt)}"></i>`:''}<span class="cp" style="left:${w(capN)}"></span></div>
+      <div class="lb"><span>Estimate ${money(G.total)}</span>${G.total-nt>0.004?`<span>With Picks ${money(nt)}</span>`:''}<span class="bu-cl">Cap ${money(capN)}</span></div></div>`}
+  const capField=(ed,cap)=>`<div><span class="bb-lbl">Cap</span><input class="bb-fld bu-capf" data-k="cap.cap" data-money inputmode="decimal" aria-label="Cap" value="${cap!=null?money(cap):''}" placeholder="$0.00" ${ed?'':'disabled'} onchange="GroveBBCap.cap(this.value)" onkeydown="if(event.key==='Enter')this.blur()"></div>`;
+  const swH=(L,cur,fn,k,lab)=>`<span class="gz-sw" role="group" aria-label="${lab}">${L.map(([v,l])=>`<button type="button" data-k="${k}.${v}" aria-pressed="${v===cur}" class="${v===cur?'on':''}" onclick="${fn}('${v}')">${l}</button>`).join('')}</span>`;
+  function html(){const b=B().BB(),ed=B().canEdit();const Z=state(),{G,M,chosen,fund}=Z,cap=G.cap,fig=B().fig;const cv=b.vers.find(v=>v.id===b.cv)||{};
+    if(cap==null)return `<div class="bb-stats bu-figs">${capField(ed,cap)}${fig('Estimate',money(G.total))}</div>`;
+    const A=an(),over=G.over>0;
+    let h=`<div class="bb-stats bu-figs bu-capr">${capField(ed,cap)}${over?`<div class="sf"><span class="bb-lbl">Start From a Cap</span><span class="bu-ro">${ed?swH([['waterfall','Waterfall'],['even','Even'],['ratio','Ratio']],A.rule,'GroveBBCap.capRule','cr','Start From a Cap'):`<b>${tc(A.rule)}</b>`}${A.rule==='ratio'?`<label>Gives First : Flex<input class="bb-fld" data-k="cap.ratio" aria-label="Gives First to Flex" value="${e(ratioOf(A.ratio).join(' : '))}" ${ed?'':'disabled'} onchange="GroveBBCap.ratio(this.value)" onkeydown="if(event.key==='Enter')this.blur()"></label>`:''}</span></div>`:''}
+      ${fig('Estimate',money(G.total))}${fig(over?'Over Cap':'Room to Put Back',money(Math.abs(G.over)),over?'bad':'ok')}${G.contPct<CONT_MIN?fig('Contingency',B().pctS(G.contPct),'bad'):''}
+      ${over||undo.length?`<div class="go"><span class="bu-ro">${undo.length&&ed?`<button class="bb-btn" data-k="cap.undo" onclick="GroveBBCap.undo()">Undo</button>`:''}${over?`<button class="bb-btn" data-k="cap.scen" ${chosen.length&&ed?'':'disabled'} onclick="GroveBBCap.scen()">Save as Scenario</button><button class="bb-btn ${(chosen.length||fund)&&ed?'o':''}" data-k="cap.apply" ${(chosen.length||fund)&&ed?'':'disabled'} onclick="GroveBBCap.apply()">${cv.locked?'Apply as a New Version':'Apply'}</button>`:''}</span></div>`:''}</div>${meterHTML(Z)}`;
+    const T=[['Gap','Gap'],['Priorities','Priorities'],['Moves','Moves']].concat(over?[['Routes','Routes']]:[]);if(!T.some(t=>t[0]===tab))tab='Gap';
+    h+=`<div class="bu-cst">${swH(T,tab,'GroveBBCap.tab','cs','Cap Solver')}</div>`;
+    if(tab==='Priorities')return h+tierHTML(ed);if(tab==='Routes')return h+routesHTML(M,G.total,cap,ed);
+    return h+waitHTML(ed)+(tab==='Gap'?gapHTML(G,M,Z):over?movesHTML(M,G,ed):roomHTML(G))}
   // what the Schedule has been asked for and hasn't done yet
   function waitHTML(ed){const W=waits(),k=Object.keys(W);if(!k.length)return '';const g=B().G();
-    return `<div class="bb-card"><table class="bb-t"><tbody>${k.map(c=>`<tr><td><b>${c==='SD'?'Shoot Days':'Company Moves'}</b> ${+g[c]||0} → ${W[c].to}</td><td style="font-weight:900">Waiting on the Schedule</td><td style="text-align:right">${ed?`<button class="bb-btn s" onclick="GroveBBCap.unask('${c}')">Take Back</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('sched','Schedule')">Open Schedule</button></td></tr>`).join('')}</tbody></table></div>`}
+    return `<div class="bb-card bu-sht bu-wait">${k.map(c=>`<div><b>${c==='SD'?'Shoot Days':'Company Moves'}</b><span>${+g[c]||0} → ${W[c].to}</span><span class="gz-tag a">Waiting on the Schedule</span><span class="r">${ed?`<button class="bb-btn s" data-k="un.${c}" onclick="GroveBBCap.unask('${c}')">Take Back</button>`:''}<button class="bb-btn s" onclick="GroveShell.tool('sched','Schedule')">Open Schedule</button></span></div>`).join('')}</div>`}
 
-  function gapHTML(G,M,th,ti){const need=Math.max(0,G.over||0);const mult=G.total&&G.X.ab?G.total/G.X.ab:1;const movT=r2(G.mov*mult);const short=r2(need-movT);const tot=G.spent+G.prot+G.mov||1;
-    const seg=(v,c,l)=>v>0?`<div style="flex:${v/tot};background:${c};height:26px" title="${l} ${money(v)}"></div>`:'';
-    let h=`<div class="bb-card" style="padding:14px 16px"><div style="display:flex;border:1.5px solid #111">${seg(G.spent,'#111','Spent and Committed')}${seg(G.prot,th,'Protected')}${seg(G.mov,'#bd5103','Can move')}</div>
-      <div class="bb-stats" style="border:0;padding:12px 0 0">${X_().stat('Spent and Committed',money(G.spent))}${X_().stat('Protected',money(G.prot))}${X_().stat('Can move',money(G.mov))}${need>0?X_().stat('To find',money(need),'bad'):''}${need>0&&short>0?X_().stat('Cuts alone fall short by',money(short),'bad'):''}</div></div>`;
-    const by={};for(const m of M){if(m.save<=0.004)continue;const k=KIND[m.o.k];by[k]=by[k]||{n:0,s:0};by[k].n++;by[k].s=r2(by[k].s+m.save)}
-    const rows=['Structure','Source','Negotiate','Trim','Drop'].filter(k=>by[k]).map(k=>`<tr><td style="font-weight:900"><a onclick="GroveBBCap.kind('${k}')">${k}</a></td><td class="n">${by[k].n}</td><td class="n" style="font-weight:900">${money(by[k].s)}</td></tr>`).join('');
-    if(need>0)h+=`<div class="bb-card"><table class="bb-t"><thead><tr><th style="background:${th}">Ways to close it</th><th style="background:${th};text-align:right">Moves</th><th style="background:${th};text-align:right">Up to</th></tr></thead><tbody>${rows}<tr><td style="font-weight:900"><a onclick="GroveBBCap.kind('Fund')">Fund</a></td><td class="n">1</td><td class="n" style="font-weight:900">${money(need)}</td></tr></tbody></table></div>`;
-    else h+=roomHTML(G,th);
-    return h}
+  function gapHTML(G,M,Z){const need=Math.max(0,G.over||0),find=Math.max(0,-Z.left),short=r2(need-G.movT),fig=B().fig;
+    let h=`<div class="bb-stats bu-figs">${fig('Spent and Committed',money(G.spent))}${fig('Protected',money(G.prot))}${fig('Can Move',money(G.mov))}${need>0?fig('To Find',money(find),find>0?'bad':'ok'):''}${need>0&&short>0?fig('Cuts Alone Fall Short By',money(short),'bad'):''}</div>`;
+    if(!(need>0))return h+roomHTML(G);
+    const by={};for(const m of M){if(m.save<=0.004)continue;const k=KIND[m.o.k];by[k]=by[k]||{n:0,s:0};by[k].n++;by[k].s=r2(by[k].s+m.save)}by.Fund={n:1,s:need};
+    return h+`<div class="bb-card bu-sht"><div class="bu-sh"><h3>Ways to Close It</h3></div><table class="bb-t"><thead><tr><th>Way</th><th class="n w2">Moves</th><th class="n w4">Up To</th></tr></thead><tbody>${['Structure','Source','Negotiate','Trim','Drop','Fund'].filter(k=>by[k]).map(k=>`<tr class="bu-go" tabindex="0" data-k="way.${k}" onclick="GroveBBCap.kind('${k}')" onkeydown="if(event.key==='Enter'){event.stopPropagation();GroveBBCap.kind('${k}')}"><td><a class="nm"><b>${k}</b></a></td><td class="n">${by[k].n}</td><td class="n"><b>${money(by[k].s)}</b></td></tr>`).join('')}</tbody></table></div>`}
   // under the cap: how much can go back, and what was taken out
-  function roomHTML(G,th){let h='';{const R=restores();h+=`<div class="bb-card"><table class="bb-t"><thead><tr><th style="background:${th}">Room to Put Back</th><th style="background:${th};text-align:right">${money(-G.over)}</th><th style="background:${th}"></th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${e(r.label)}</b> ${money(r.now)} → ${money(r.was)}</td><td class="n" style="font-weight:900">+${money(r.cost)}</td><td style="text-align:right;width:110px"><button class="bb-btn s" ${r.cost<=-G.over+0.004?'':'disabled'} onclick="GroveBBCap.restore('${r.id}')">Put back</button></td></tr>`).join('')||`<tr><td colspan="3" style="padding:14px 10px;font-weight:700">${G.X.unpriced?`${G.X.unpriced} unpriced`:''}</td></tr>`}</tbody></table></div>`}
-    return h}
+  function roomHTML(G,bare){const R=restores(),ed=B().canEdit();const row=r=>`<div class="rw"><span class="t"><b>${e(r.label)}</b><span>${r.f==='a'?r.now:money(r.now)} → ${r.f==='a'?r.was:money(r.was)}</span></span><b>+${money(r.cost)}</b><button class="bb-btn s" data-k="pb.${r.id}" ${ed&&r.cost<=-G.over+0.004?'':'disabled'} onclick="GroveBBCap.restore('${r.id}')">Put Back</button></div>`;
+    if(bare)return R.map(row).join('');if(!R.length)return '';
+    return `<div class="bb-card bu-sht bu-room"><div class="bu-sh"><h3>What Was Taken Out</h3><span class="ct">${R.length}</span></div>${R.map(row).join('')}</div>`}
+  const lbl=(a,r)=>{const ac=B().acctOf(a);if(!ac)return String(a);const n=fullName((B().chart()[ac.cat]||{}).name,ac.name),d=String(r.d||'').trim();return d&&d.toLowerCase()!==String(ac.name).toLowerCase()&&!/^allowance$/i.test(d)?`${n} · ${d}`:n};
   function restores(){const b=B().BB(),L=B().LN(),X=B().calc(L);const out=[];for(const id in (b.capdone||{})){const d=b.capdone[id];if(!d||d.was==null)continue;let r=null,a=null;for(const k in L.A){const f=(L.A[k]||[]).find(x=>x.id===id);if(f){r=f;a=k;break}}if(!r)continue;
-      const l={id,kind:d.f==='a'?'qty':'back',a,line:id,to:d.was};const cost=r2(totalOf([l])-X.total);if(cost>0.004)out.push({id,label:(B().acctOf(a)||{}).name||a,now:d.f==='a'?r.a:num(r.r),was:d.was,cost,l})}return out}
+      const l={id,kind:d.f==='a'?'qty':'back',a,line:id,to:d.was};const cost=r2(totalOf([l])-X.total);if(cost>0.004)out.push({id,f:d.f,label:lbl(a,r),now:d.f==='a'?r.a:num(r.r),was:d.was,cost,l})}return out}
 
   function lateLast(L){const out=L.filter(m=>!m.late);for(const m of L.filter(m=>m.late)){let i=-1;out.forEach((z,j)=>{if(z.a===m.a)i=j});if(i<0)out.push(m);else out.splice(i+1,0,m)}return out}
-  function movesHTML(M,G,th,ed){const need=Math.max(0,G.over||0);const L=lateLast(M.filter(m=>m.save>0.004&&(kindF==='All'||KIND[m.o.k]===kindF)).sort((a,b)=>b.save-a.save));
-    const kinds=['All','Structure','Source','Negotiate','Trim','Fund'];
-    const row=m=>{const o=m.o;const u=o.unit?' '+e(o.unit):'';const to=o.to==null?'':`<span style="white-space:nowrap">${o.money?money(o.from):o.from}${u} → <input class="bb-fld" style="width:${o.money?104:56}px;font-weight:900" data-k="mv.${m.id}" value="${o.money?money(o.to):o.to}" ${ed?'':'disabled'} onchange="GroveBBCap.to('${m.id}',this.value)"></span>`;
-      return `<tr class="${sel[m.id]?'bb-hl':''}"><td style="width:30px"><input type="checkbox" ${sel[m.id]?'checked':''} ${ed?'':'disabled'} onchange="GroveBBCap.pick('${m.id}',this.checked)" aria-label="Use this move"></td><td><b>${e(m.label)}</b></td>
-        <td style="width:230px">${m.opts.length>1?`<select class="bb-sel" style="width:100%" ${ed?'':'disabled'} onchange="GroveBBCap.opt('${m.id}',this.value)">${m.opts.map(x=>`<option value="${x.k}" ${x.k===o.k?'selected':''}>${e(x.label)}</option>`).join('')}</select>`:e(o.label)}</td><td style="width:210px">${to}</td>
-        <td style="width:70px;font-weight:900">${m.a}</td><td style="width:90px">${m.tier?`<span class="bb-tier ${tcls(m.tier)}" style="cursor:default">${m.tier.toUpperCase()}</span>`:''}${m.ask?` <span class="bb-mk ask">Ask first</span>`:''}${m.chk?` <span class="bb-mk">${e(m.chk)}</span>`:''}${m.late?` <span class="bb-mk" title="Direct cost of ${e(m.el)}">After the account’s other lines</span>`:''}${m.guard!=null?` <span class="bb-mk">Never below ${money(m.guard)} · ${e(m.el)}</span>`:''}</td><td class="n" style="width:110px;font-weight:900">${money(m.save)}</td>
-        <td style="width:74px;text-align:right">${m.line&&ed?`<button class="bb-btn s" title="Leave this one alone" onclick="GroveBBCap.keep('${m.id}')">Keep</button>`:''}</td></tr>`};
-    const fundRow=kindF==='All'||kindF==='Fund'?`<tr class="${sel.fund?'bb-hl':''}"><td><input type="checkbox" ${sel.fund?'checked':''} ${ed&&need>0?'':'disabled'} onchange="GroveBBCap.pick('fund',this.checked)" aria-label="Raise the cap"></td><td><b>Cap</b></td><td>Raise the cap</td><td><span style="white-space:nowrap">${money(G.cap)} → <input class="bb-fld" style="width:104px;font-weight:900" data-k="mv.fund" value="${money(r2(G.cap+(num(tgt.fund)??need)))}" ${ed?'':'disabled'} onchange="GroveBBCap.fund(this.value)"></span></td><td></td><td></td><td class="n" style="font-weight:900">${money(num(tgt.fund)??need)}</td><td></td></tr>`:'';
-    const kept=Object.keys(B().BB().capkeep||{}).length;
-    return `<div style="display:flex;gap:10px;align-items:center;margin:0 0 10px">${X_().seg(kinds,kindF,'GroveBBCap.kind')}${kept&&ed?`<button class="bb-btn s" onclick="GroveBBCap.unkeep()">${kept} kept · show again</button>`:''}</div>
-      <div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['','Move','How','','Acct','Tier','Saves',''].map((c,i)=>`<th style="background:${th};${i===6?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${L.map(row).join('')}${fundRow}${!L.length&&!fundRow?`<tr><td colspan="8" style="padding:16px 10px;font-weight:700">Nothing left here.</td></tr>`:''}</tbody></table></div>`}
+  const sorted=(M,k)=>lateLast(M.filter(m=>m.save>0.004&&(k==='All'||KIND[m.o.k]===k)).sort((a,b)=>b.save-a.save));
+  const notes=m=>`${m.ask?'<span class="gz-tag a">Ask First</span>':''}${m.chk?`<span class="gz-tag a">${e(tc(m.chk))}</span>`:''}${m.late?`<span class="gz-tag l" title="Direct cost of ${e(m.el)}">After the Account’s Other Lines</span>`:''}${m.guard!=null?`<span class="gz-tag l">Never Below ${money(m.guard)} · ${e(m.el)}</span>`:''}`;
+  function movesHTML(M,G,ed){const need=Math.max(0,G.over||0);const L=sorted(M,kindF),kinds=['All','Structure','Source','Negotiate','Trim'].concat(M.some(m=>m.save>0.004&&m.o.k==='drop')||kindF==='Drop'?['Drop']:[],['Fund']);
+    const row=m=>{const o=m.o,on=!!sel[m.id];
+      return `<tr class="${on?'pk':''}" tabindex="0" data-mv="${e(m.id)}" data-k="mr.${e(m.id)}"><td class="k"><input type="checkbox" data-k="pk.${e(m.id)}" ${on?'checked':''} ${ed?'':'disabled'} onchange="GroveBBCap.pick('${m.id}',this.checked)" aria-label="Pick ${e(nmOf(m))}"></td><td class="t"><b>${e(nmOf(m))}</b>${(x=>x?`<span class="nt">${x}</span>`:'')(notes(m))}</td>
+        <td data-l="How">${m.opts.length>1?`<select class="bb-fld" data-k="hw.${e(m.id)}" aria-label="How" ${ed?'':'disabled'} onchange="GroveBBCap.opt('${m.id}',this.value)">${m.opts.map(x=>`<option value="${x.k}" ${x.k===o.k?'selected':''}>${e(tc(x.label))}</option>`).join('')}</select>`:e(tc(o.label))}</td>
+        <td data-l="Change">${o.to==null?'':`<span class="chg"><span>${val(o,o.from)}${o.unit?' '+e(tc(o.unit)):''} →</span><input class="bb-fld" data-k="mv.${e(m.id)}" aria-label="New amount" ${o.money?'data-money':''} value="${val(o,o.to)}" ${ed?'':'disabled'} onchange="GroveBBCap.to('${m.id}',this.value)"></span>`}</td>
+        <td class="ac" data-l="Acct">${m.a}</td><td class="pr">${tmk(m.tier)}</td><td class="n" data-l="Saves"><b>${money(m.save)}</b></td>
+        <td class="kp">${m.line&&ed?`<button class="bu-lk" data-k="kp.${e(m.id)}" onclick="GroveBBCap.keep('${m.id}')">Keep</button>`:''}</td></tr>`};
+    const fv=num(tgt.fund)??need;const fundRow=kindF==='All'||kindF==='Fund'?`<tr class="${sel.fund?'pk':''}" tabindex="0" data-mv="fund" data-k="mr.fund"><td class="k"><input type="checkbox" data-k="pk.fund" ${sel.fund?'checked':''} ${ed&&need>0?'':'disabled'} onchange="GroveBBCap.pick('fund',this.checked)" aria-label="Pick Raise the Cap"></td><td class="t"><b>Cap</b></td><td data-l="How">Raise the Cap</td><td data-l="Change"><span class="chg"><span>${money(G.cap)} →</span><input class="bb-fld" data-k="mv.fund" data-money aria-label="New cap" value="${money(r2(G.cap+fv))}" ${ed?'':'disabled'} onchange="GroveBBCap.fund(this.value)"></span></td><td class="ac"></td><td class="pr"></td><td class="n" data-l="Adds"><b>${money(fv)}</b></td><td class="kp"></td></tr>`:'';
+    return `<div class="bu-cst">${swH(kinds.map(k=>[k,k]),kindF,'GroveBBCap.kind','mk','Kind of Move')}${keptBtn(ed)}</div>
+      <div class="bb-card bu-sht"><table class="bb-t bu-mvs"><thead><tr><th class="k"></th><th>Move</th><th class="hw">How</th><th class="cg">Change</th><th class="ac">Acct</th><th class="pr"></th><th class="n sv">Saves</th><th class="kp"></th></tr></thead><tbody>${L.map(row).join('')}${fundRow}${!L.length&&!fundRow?`<tr><td colspan="8" class="none"><b>Nothing Left Here</b></td></tr>`:''}</tbody></table></div>`}
+  const keptBtn=ed=>{const n=Object.keys(B().BB().capkeep||{}).length;return n&&ed?`<button class="bb-btn s" data-k="unkeep" onclick="GroveBBCap.unkeep()">${n} Kept Out · Bring Back</button>`:''};
 
-  function routesHTML(M,base,cap,th,ti,ed){if(base<=cap+0.004)return `<div class="bb-empty">Under the cap.</div>`;const R=routes(M.filter(m=>m.save>0.004),base,cap);
-    return `<div style="display:grid;grid-template-columns:repeat(${Math.max(1,R.length)},minmax(0,1fr));gap:14px;align-items:start">${R.map((r,i)=>{const ok=r.tot<=cap+0.004;return `<div class="bb-card"><div style="padding:12px 14px 8px;display:flex;flex-direction:column;gap:4px"><b style="font:600 20px 'EB Garamond',serif">${e(r.name)}</b><span style="font-weight:900">${money(r.tot)} · <span class="${ok?'':'bb-neg'}" style="${ok?'':'color:#b00012'}">${ok?'under by '+money(r2(cap-r.tot)):'short by '+money(r2(r.tot-cap))}</span></span></div>
-      <table class="bb-t"><tbody>${r.ch.map(l=>`<tr><td><b>${e(l.m.label)}</b><br>${e((l.m.opts.find(o=>o.k===l.kind)||l.m.o).label)}</td><td class="n" style="font-weight:900;width:96px">${money(l.save)}</td></tr>`).join('')}<tr class="bb-tot"><td style="background:${ti}">${r.ch.length} move${r.ch.length===1?'':'s'}</td><td class="n" style="background:${ti}">${money(r2(base-r.tot))}</td></tr></tbody></table>
-      <div style="padding:10px 14px;display:flex;gap:8px"><button class="bb-btn s o" ${ed?'':'disabled'} onclick="GroveBBCap.useRoute(${i})">Use</button><button class="bb-btn s" ${ed?'':'disabled'} onclick="GroveBBCap.useRoute(${i},1)">Save as scenario</button></div></div>`}).join('')||`<div class="bb-empty">Nothing can move yet. Open Priorities.</div>`}</div>`}
+  // the Cap Solver docked beside the Budget (Solve For Cap): the same meter, picks and Apply
+  function dock(){const Z=state(),{G,M,chosen,fund}=Z,ed=B().canEdit(),cv=B().BB().vers.find(v=>v.id===B().BB().cv)||{};const over=G.over>0,go=(chosen.length||fund)&&ed;
+    const row=(id,t,s,mk,nt,sv)=>`<div class="mv ${sel[id]?'pk':''}" tabindex="0" data-mv="${e(id)}" data-k="mr.${e(id)}"><input type="checkbox" data-k="pk.${e(id)}" aria-label="Pick ${e(t)}" ${sel[id]?'checked':''} ${ed?'':'disabled'} onchange="GroveBBCap.pick('${id}',this.checked)"><span class="t"><b>${e(t)}</b><span>${s}</span>${nt?`<span class="nt">${nt}</span>`:''}</span>${mk}<b class="n">${money(sv)}</b></div>`;
+    const body=G.cap==null?`<div class="bu-pb"><label class="bu-f"><span>Cap</span><input class="bb-fld" data-k="cap.cap" data-money inputmode="decimal" placeholder="$0.00" ${ed?'':'disabled'} onchange="GroveBBCap.cap(this.value)" onkeydown="if(event.key==='Enter')this.blur()"></label></div>`
+      :`${meterHTML(Z)}<div class="mvl">${over?sorted(M,'All').map(m=>row(m.id,nmOf(m),`${e(tc(m.o.label))}${m.o.to==null?'':` · <i>${val(m.o,m.o.from)} → ${val(m.o,m.o.to)}</i>`}`,tmk(m.tier),notes(m),m.save)).join('')+row('fund','Cap',`Raise the Cap · <i>${money(G.cap)} → ${money(r2(G.cap+(num(tgt.fund)??G.over)))}</i>`,'','',num(tgt.fund)??G.over):`<div class="bu-room">${roomHTML(G,1)}</div>`}</div>`;
+    return `<div class="bu-dk"><div class="bu-ph"><div><h2>Solve for Cap</h2><span>${e(cv.name||'')}${cv.locked?' · Locked':''}</span></div><button type="button" class="x" aria-label="Close" data-k="dk.x" onclick="GroveBB.solve()">✕</button></div>${body}
+      <div class="bu-pf"><button class="bb-btn s" data-k="dk.open" onclick="GroveBB.solve(1)">Open Cap Solver</button>${G.cap!=null&&over?`${keptBtn(ed)}<span style="flex:1"></span><button class="bb-btn s ${go?'o':''}" data-k="dk.apply" ${go?'':'disabled'} onclick="GroveBBCap.apply()">${cv.locked?'Apply as a New Version':'Apply'}</button>`:''}</div></div>`}
+
+  function routesHTML(M,base,cap,ed){const R=routes(M.filter(m=>m.save>0.004),base,cap);const NM={'Keep the schedule':'Keep the Schedule','One fewer shoot day':'One Fewer Shoot Day','Borrow and negotiate only':'Borrow and Negotiate Only'};
+    return `<div class="bu-routes">${R.map((r,i)=>{const ok=r.tot<=cap+0.004;return `<div class="bb-card bu-sht"><div class="bu-sh"><h3>${NM[r.name]||e(r.name)}</h3><span class="r"><b>${money(r.tot)}</b><span class="gz-tag ${ok?'ok':'r'}">${ok?'Under by '+money(r2(cap-r.tot)):'Short by '+money(r2(r.tot-cap))}</span></span></div>
+      ${r.ch.map(l=>`<div class="rm"><span><b>${e(nmOf(l.m))}</b><span>${e(tc((l.m.opts.find(o=>o.k===l.kind)||l.m.o).label))}</span></span><b>${money(l.save)}</b></div>`).join('')}
+      <div class="rf"><span>${r.ch.length} Move${r.ch.length===1?'':'s'} · <b>${money(r2(base-r.tot))}</b></span><button class="bb-btn s k" data-k="ru.${i}" ${ed?'':'disabled'} onclick="GroveBBCap.useRoute(${i})">Use</button><button class="bb-btn s" data-k="rs.${i}" ${ed?'':'disabled'} onclick="GroveBBCap.useRoute(${i},1)">Save as Scenario</button></div></div>`}).join('')||`<div class="bu-big">Nothing Can Move Yet</div>`}</div>`}
 
   function heldLines(a,L,X,HD){const out=[];for(const r of L.A[a]||[]){if(r.k!=='line')continue;const per=r.pr?(L.A[a]||[]).find(z=>z.id===r.pr):null;const nm=z=>String(z.d||'').trim()&&!/^(shoot|prep|wrap)$/i.test(String(z.d).trim())?String(z.d).trim():(per?per.d+' · '+(z.d||''):(z.d||'Line'));
       const amt=z=>{const q=X.rows[z.id];return q?(q.def?q.s:q.t):0};
       if(HD[r.id])out.push({d:nm(r),t:amt(r),h:HD[r.id]});
       for(const q of r.sub||[]){const h=HD[r.id+'~'+q.id];if(h){let t=null;try{t=(X.rows[r.id]||{}).no?0:B().subAmt(q)}catch(z){}out.push({d:`${r.d} › ${q.d}`,t,h})}}}return out}
-  function tierHTML(ed){const L=B().LN(),C=B().chart(),X=B().calc(L);const T={Protect:[],Flex:[],'Gives first':[]};const HD=heldOf();const mk=B().BB().mark||{};
+  function tierHTML(ed){const L=B().LN(),C=B().chart(),X=B().calc(L);const TT=['Protect','Flex','Gives first'],T={Protect:[],Flex:[],'Gives first':[]};const HD=heldOf();
     for(const c in C)for(const a in C[c].acc){if(!(L.A[a]||[]).length)continue;T[tierOf(a)].push([a,fullName(C[c].name,C[c].acc[a].name),(X.acc[a]||{}).t||0])}
     const kd=t=>`<i class="bb-kd ${tcls(t)}"></i>`;
     const card=(a,nm,t,k)=>{const hl=heldLines(a,L,X,HD);const lines=(L.A[a]||[]).filter(r=>r.k==='line');const allHeld=lines.length&&lines.every(r=>{const h=HD[r.id];if(h&&(h.tier==='Protect'||h.tier==='Fixed')&&!h.shared)return true;return r.sub&&r.sub.length&&r.sub.every(q=>{const h2=HD[r.id+'~'+q.id];return h2&&(h2.tier==='Protect'||h2.tier==='Fixed')})});const m=markOf(a);
-      return `<div class="bb-acc ${k==='Gives first'?'gf':''}" draggable="${ed}" ondragstart="GroveBBCap.dragT('${a}')"><div class="bb-ah"><b>${e(nm)} <small>${a}</small></b><span>${money(t)}</span></div>
-      <div class="bb-am"><span>Mark</span><select aria-label="Mark for ${e(nm)}" ${ed?'':'disabled'} onchange="GroveBBCap.mark('${a}',this.value)"><option value="">None</option><option ${m==='Fixed'?'selected':''}>Fixed</option><option ${m==='Ask first'?'selected':''}>Ask first</option></select>${m?`<span class="bb-mk ${m==='Fixed'?'fx':''}">${e(m)}</span>`:''}${allHeld?'<span>No moves · every line is held</span>':''}</div>
-      ${hl.length?`<div class="bb-hl">${hl.map(l=>`<div>${kd(l.h.tier)}<b>${e(l.d)}</b> ${l.t==null?'Unpriced':money(l.t)} · direct cost of <a onclick="GroveBBCap.goEl('${e(l.h.id)}')">${e(l.h.n)}</a> · ${e(l.h.shared&&(l.h.tier==='Protect'||l.h.tier==='Fixed')?(l.h.known!=null?'Never below '+money(l.h.known):'Asks before cutting'):fate(l.h.tier))}${chkTag(l.h)&&l.h.tier!=='Protect'&&l.h.tier!=='Fixed'?` <span class="bb-mk">${e(chkTag(l.h))}</span>`:''}</div>`).join('')}</div>`:''}</div>`};
-    const col=k=>`<div class="bb-card" style="flex:1;min-width:240px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:220px" ondragover="event.preventDefault()" ondrop="GroveBBCap.dropT('${k}')"><div style="display:flex;justify-content:space-between;align-items:center"><span class="bb-tier ${tcls(k)}" style="cursor:default;font-size:11px;padding:1px 8px;margin:0">${k.toUpperCase()}</span>${B().info('col',k)}<b style="margin-left:auto">${money(T[k].reduce((s,x)=>s+x[2],0))}</b></div>
-      ${T[k].map(([a,nm,t])=>card(a,nm,t,k)).join('')}</div>`;
-    return `<style>.bb-acc{border:1px solid #111;padding:7px 9px;background:#fff;cursor:grab;text-align:left}.bb-acc.gf{border-style:dashed}.bb-ah{display:flex;gap:8px;align-items:baseline}.bb-ah b{flex:1}.bb-ah small{font-size:10.5px}.bb-ah>span{font-weight:900}
-      .bb-am{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:5px;font-size:11.5px;font-weight:700}.bb-am select{border:1.5px solid #111;padding:1px 4px;font-weight:900;font-size:11.5px;background:#fff;color:#111}
-      .bb-mk.fx{background:#111;color:#fff}.bb-hl{margin-top:6px;border-top:1px solid #d9cfc2;padding-top:5px;display:grid;gap:4px}.bb-hl div{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}.bb-hl a{font-weight:900;text-decoration:underline;cursor:pointer}
-      .bb-kd{display:inline-block;width:12px;height:12px;flex:none;box-sizing:border-box}.bb-kd.Protect{background:#bd5103}.bb-kd.Fixed{background:#111}.bb-kd.Flex{border:3px solid #bd5103}.bb-kd.Givesfirst{border:2px dotted #bd5103}.bb-kd{border:1.5px solid #111}.bb-kd.Protect,.bb-kd.Fixed{border:0}</style>
-      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:stretch">${col('Protect')}${col('Flex')}${col('Gives first')}</div>`}
+      return `<div class="bb-acc ${k==='Gives first'?'gf':''}" draggable="${ed}" data-acct="${a}" ${ed?`onmousedown="if(!event.button&&!event.target.closest('select,button'))GroveBBCap.dragT('${a}',1)" `:''}ondragstart="GroveBBCap.dragT('${a}')" ondragend="GroveBBCap.dragEnd()"><b class="g">${e(nm)}</b><b>${money(t)}</b><span class="cd">${a}</span><span class="tt">${ed?TT.filter(x=>x!==k).map(x=>`<button class="bu-lk" data-k="tt.${a}.${x[0]}" aria-label="Move ${e(nm)} to ${tc(x)}" onclick="GroveBBCap.tierTo('${a}','${x}')">${tc(x)} ›</button>`).join(''):''}</span>
+      <select class="bb-fld" data-k="mk.${a}" aria-label="Mark for ${e(nm)}" ${ed?'':'disabled'} onchange="GroveBBCap.mark('${a}',this.value)"><option value="">No Mark</option><option value="Fixed" ${m==='Fixed'?'selected':''}>Fixed</option><option value="Ask first" ${m==='Ask first'?'selected':''}>Ask First</option></select>${allHeld?'<span class="gz-tag l">No Moves · Every Line Is Held</span>':''}
+      ${hl.length?`<div class="bb-hl">${hl.map(l=>`<div>${kd(l.h.tier)}<b>${e(l.d)}</b> ${l.t==null?'Unpriced':money(l.t)} · Direct Cost of <button class="bu-lk" onclick="GroveBBCap.goEl('${e(l.h.id)}')">${e(l.h.n)}</button> · ${e(l.h.shared&&(l.h.tier==='Protect'||l.h.tier==='Fixed')?(l.h.known!=null?'Never Below '+money(l.h.known):'Asks Before Cutting'):tc(fate(l.h.tier)))}${chkTag(l.h)&&l.h.tier!=='Protect'&&l.h.tier!=='Fixed'?` <span class="gz-tag a">${e(tc(chkTag(l.h)))}</span>`:''}</div>`).join('')}</div>`:''}</div>`};
+    return `<div class="bu-lanes">${TT.map(k=>`<section class="bu-lane" data-lane="${k}" aria-label="${tc(k)}" ondragover="GroveBBCap.over_(event,true)" ondragleave="GroveBBCap.over_(event,false)" ondrop="GroveBBCap.dropT('${k}')"><div class="bh"><h3>${tc(k)}</h3>${B().info('col',k)}<b>${money(T[k].reduce((s,x)=>s+x[2],0))}</b></div>${T[k].map(([a,nm,t])=>card(a,nm,t,k)).join('')}</section>`).join('')}</div>`}
 
   const cur=()=>{const M=moves();return M.filter(m=>sel[m.id]).map(lever)};
   function write(L){const have=(()=>{try{return B().schedFacts()}catch(z){return {}}})();
@@ -197,7 +227,8 @@
       out+=GroveChange.card(o)}
     return out}
   const api={schedCard,waits,cutDay(){const s=document.getElementById('capCut');if(!s||!s.value){if(s)s.focus();return}const d=s.value,w=cutRec().SD;let n=0;try{n=+B().schedFacts().SD}catch(z){}if(w&&n-1<=+w.to)askSched('SD',null);delDay(d)},unask(k){askSched(k,null);if(typeof render==='function')render();B().render2()},levers,moves,tierOf,markOf,html,applied,
-    lev(v){GroveBBAn.setAN('lev',v)},capRule(v){GroveBBAn.setAN('cap',v)},ratio(){},
+    capRule(v){GroveBBAn.setAN('cap',v)},ratio(v){const r=ratioOf(v);if(!r){B().render2();return}GroveBBAn.setAN('ratio',r.join(':'))},ratioOf,muOf,tc,cuts:()=>{const L=B().LN(),X=B().calc(L),b=B().BB(),c=num(b.setup.cap);return allowCuts(L,X,c==null?0:Math.max(0,X.total-c),b.capkeep||{},b.capdone||{},heldOf(),floorOf(L))},dock,state,get sel_(){return sel},
+    tierTo(a,k){dragA=a;api.dropT(k)},over_(ev,on){const l=ev.currentTarget;if(on)ev.preventDefault();l.classList.toggle('ov',on)},
     tab(t){tab=t;B().render2()},kind(k){kindF=k;tab='Moves';B().render2()},
     applyList(L){if(!L.length)return;write(L)},
     cap(v){B().mutBB(b=>{const n=num(v);if(String(v).trim()===''){delete b.setup.cap;return}if(n==null)return false;b.setup.cap=n},1)},
@@ -206,17 +237,27 @@
     to(id,v){const n=num(v);if(n==null)return;const m=moves().find(x=>x.id===id);if(!m)return;tgt[id+':'+m.o.k]=n;sel[id]=1;B().render2()},
     fund(v){const n=num(v);const c=num(B().BB().setup.cap);if(n==null||c==null)return;tgt.fund=Math.max(0,r2(n-c));sel.fund=1;B().render2()},
     keep(id){delete sel[id];B().mutBB(b=>{b.capkeep=Object.assign({},b.capkeep||{},{[id]:1})},1)},unkeep(){B().mutBB(b=>{b.capkeep={}},1)},
-    dragT(a){dragA=a},dropT(k){if(!dragA)return;const a=dragA;dragA=null;sel={};B().mutBB(b=>{b.tier=Object.assign({},b.tier||{},{[a]:k})},1)},
+    dragT(a,press){/* the card that was pressed is the one that moves, even if the page settled under the hand in between */if(press)pressA=a;else dragA=pressA||a;if(!GroveKeep.dragging)GroveKeep.dragging=1},dragEnd(){dragA=pressA=null;const w=GroveKeep.dragging===2;GroveKeep.dragging=0;if(w)B().render2()},dropT(k){if(!dragA)return;const a=dragA;dragA=pressA=null;GroveKeep.dragging=0;sel={};B().mutBB(b=>{b.tier=Object.assign({},b.tier||{},{[a]:k})},1)},
     mark(a,v){B().mutBB(b=>{b.mark=Object.assign({},b.mark||{});b.mark[a]=v||''},1)},
     goEl(id){GroveShell.tool('hat');setTimeout(()=>{if(window.GroveHat)GroveHat.goEl(id)},400)},
     tier(a){B().mutBB(b=>{const o=['Protect','Flex','Gives first'];b.tier=b.tier||{};b.tier[a]=o[(o.indexOf(tierOf(a))+1)%3]},1);sel={}},
-    scen(L0,nm){const L=L0||cur();if(!L.length)return;if(!nm){B().ask('Name this scenario','Under cap '+((B().BB().scen||[]).length+1),n=>GroveBBCap.scen(L,n));return}
-      B().mutBB(b=>{b.scen=(b.scen||[]).concat([{id:B().nid(),name:nm.slice(0,60),at:Date.now(),v:b.cv,levers:L.map(l=>({id:l.id,kind:l.kind,a:l.a,line:l.line||null,sub:l.sub||null,g:l.g||null,from:l.from??null,to:l.to??null,label:l.label}))}])},1);toast('Scenario saved')},
-    apply(){const L=cur();if(!L.length&&!sel.fund)return;write(L);sel={};tgt={};opt={};toast('Applied')},
+    scen(L0,nm){const L=L0||cur();if(!L.length)return;if(!nm){B().ask('Name This Scenario','Under Cap '+((B().BB().scen||[]).length+1),n=>GroveBBCap.scen(L,n));return}
+      B().mutBB(b=>{b.scen=(b.scen||[]).concat([{id:B().nid(),name:nm.slice(0,60),at:Date.now(),v:b.cv,levers:L.map(l=>({id:l.id,kind:l.kind,a:l.a,line:l.line||null,sub:l.sub||null,g:l.g||null,from:l.from??null,to:l.to??null,label:l.label}))}])},1);toast('Scenario Saved')},
+    apply(){const L=cur();if(!L.length&&!sel.fund)return;write(L);sel={};tgt={};opt={};toast('Applied');B().render2()},
     undo(){const u=undo.pop();if(!u)return;if(u.q)H().put('capcut',{t:'capcut',ar:'sched',w:['sched','seq','budget'],d:{q:u.q}});if(!u.v){B().render2();return}B().mutBB(b=>{b.g=u.g;if(u.cap==null)delete b.setup.cap;else b.setup.cap=u.cap;b.capdone=u.done;if(b.vers.find(v=>v.id===u.v))b.cv=u.v;H().sensPut('bbl~'+u.v,'money',u.L)},1)},
     restore(id){const r=restores().find(x=>x.id===id);if(!r)return;write([r.l]);B().mutBB(b=>{if(b.capdone)delete b.capdone[id]},1)},
     useRoute(i,save){const G=gap();const M=moves();M.forEach(m=>{m.save=r2(G.total-totalOf([lever(m)]))});const R=routes(M.filter(m=>m.save>0.004),G.total,G.cap)[i];if(!R)return;
       if(save){api.scen(R.ch.map(l=>{const o=Object.assign({},l);delete o.m;return o}));return}sel={};opt={};for(const l of R.ch){sel[l.id]=1;if(l.m.opts.length>1)opt[l.id]=l.kind}tab='Moves';kindF='All';B().render2()}};
+  // the picks by keyboard, on the Moves page and in the docked solver: ↑ ↓ the rows, Space ticks one, K keeps its line out (never while typing)
+  const focusMv=id=>setTimeout(()=>{const x=document.querySelector(`[data-mv="${CSS.escape(id)}"]`);if(x&&document.activeElement!==x){x.focus({preventScroll:true});x.scrollIntoView({block:'nearest'})}},30);
+  window.addEventListener('keydown',ev=>{const t=ev.target,k=ev.key;if(ev.metaKey||ev.ctrlKey||ev.altKey||ev.shiftKey||!t||!t.closest||!/^(ArrowDown|ArrowUp| |k|K)$/.test(k))return;const row=t.closest('[data-mv]');if(!row||/^(SELECT|TEXTAREA|BUTTON)$/.test(t.tagName)||t.tagName==='INPUT'&&t.type!=='checkbox'||document.querySelector('.bb-ask,.bb-kp,#gkHelp,#gkAsk'))return;
+    const id=row.dataset.mv,R=[...row.parentElement.querySelectorAll('[data-mv]')],i=R.indexOf(row);ev.preventDefault();ev.stopImmediatePropagation();
+    if(k===' '){if(ev.repeat||!B().canEdit())return;api.pick(id,!sel[id]);focusMv(id);return}
+    if(/k/i.test(k)){if(ev.repeat||id==='fund'||!B().canEdit()||!moves().some(m=>m.id===id&&m.line))return;const nx=R[i+1]||R[i-1];api.keep(id);if(nx)focusMv(nx.dataset.mv);return}
+    const n=R[i+(k==='ArrowDown'?1:-1)];if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'nearest'})}},true);
+  // let go anywhere, by any way: the page may be drawn again (a drag sends no mouse moves, so one with no button down means it's over)
+  for(const t of ['mouseup','mousemove','dragend'])window.addEventListener(t,ev=>{if(window.GroveKeep&&GroveKeep.dragging&&(t!=='mousemove'||!ev.buttons))setTimeout(()=>{if(GroveKeep.dragging)api.dragEnd()},0)});
+  const reg=()=>{if(!window.GroveKeys||!GroveKeys.add){setTimeout(reg,300);return}GroveKeys.esc(()=>{try{if(GroveBoard.tool()==='budget'&&B().solv_&&document.querySelector('#pp .bu-dk')){B().solve();return true}}catch(x){}return false});GroveKeys.add('budget',[['↑ ↓ (Cap Solver)','The move above or below',null],['Space · K (Cap Solver)','Tick a move · keep its line out',null]])};reg();
   if(window.GroveGo&&GroveGo.view)GroveGo.view('budget','bbcap',()=>({tab,kindF}),o=>{({tab=tab,kindF=kindF}=o)});
   window.GroveBBCap=api;
 })();
