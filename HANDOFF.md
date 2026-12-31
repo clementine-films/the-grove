@@ -75,7 +75,7 @@ Her yes: "Yes" (Dec 29, 7:12 AM). Her prompt: `design/squeeze-build/PROMPT.md`. 
 **Tested (cloud harness):** hat2 215, hat3 225, hat5 79, hat7 92, keys 47, shared 389 at 1440; hat3 219, hat7 87, shared 311 at 390; hides 97, hat5 79, shared 389 at 1280. Earlier in the build, before small later changes: hat4, hat6 177, the hh12 set, prep, wrapped, view only, two people, a blank production, the private film. New tests: `sqhide.mjs` (what each panel hides, and that nothing moves), `sqkeys.mjs`, `sqstates.mjs`, `sqtour.mjs`. hat3 to hat6 and hh12c find the new elements; checks for what was moved or removed were reworded.
 **Not tested:** Safari, a real iPhone, a press by finger right after typing, her live account.
 
-## STAGE C (5) PART 1, BUDGET, INCOMING AND SETUP: BUILT AND LIVE (Dec 31, board-v1798746858). NEXT: PART 2, ANALYSIS, `design/budget-build/PART2.md`
+## STAGE C (5) PART 1, BUDGET, INCOMING AND SETUP: BUILT AND LIVE (Dec 31, board-v1798747749). NEXT: PART 2, ANALYSIS, `design/budget-build/PART2.md`
 Her yes: "Yes" (Dec 31, 11:54 AM). Her prompt: `design/budget-build/PROMPT.md`. No database rules changed. Split in three, told to her first: Part 1 this, Part 2 Analysis, Part 3 Expenses, Cost Report, Cash Flow & Financing, Print & Reports.
 
 **New files:** `grove-budx.js` (`GroveBudX`: the Globals panel, Compare, Your Library, People by Package) and `grove-bud.css` (prefix `bu-`), both in SHELL. Inside its `@scope (html)`, never start a selector with `html`: it matches nothing. The `bb-` class names are kept: the pages of Parts 2 and 3, the keys and the tests still use them.
@@ -90,7 +90,7 @@ Her yes: "Yes" (Dec 31, 11:54 AM). Her prompt: `design/budget-build/PROMPT.md`. 
 - **Your Library:** `users/{uid}/grove/bblib`, hers alone. `no` in it is what she took out.
 - Several saves as one Undo: `h.undoStep()` first, then `h.joinStep(fn)`. Without the first, they join the step before.
 
-**Fixed here:** the list under a cell closed when a long word scrolled inside its own field, or when the list itself scrolled · a letter typed right after a click could be overwritten · Expenses ran past the edge at 1280.
+**Fixed here:** the list under a cell closed when a long word scrolled inside its own field, or when the list itself scrolled · a number typed the instant after a click could lose its first letters · Expenses ran past the edge at 1280.
 
 **Differs from the mock:** People by Package is cards that wrap, not a wide grid, so nothing slides sideways · Setup › Globals opens the panel; its page holds Production Specifics and Your Library.
 **Removed:** the panel's Fringes tab (Setup › Fringes is its home) and Setup's second globals table. **Renamed:** Globals | Fringes is Globals; the line panel's sections are tabs. **Moved:** the tab row to the side menu; a line's items under the line; History to a tab.
