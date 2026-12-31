@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## MOCK 4, HUB, STAGE PAGES, SINCE YOU WERE HERE AND PRODUCTION TIMELINE: APPROVED by Arsh Dhillon (Dec 27, 2:07 PM, "Approved"). Entry 4 under POLISH STAGE PLAN. NOT BUILT (Stage C).
-**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → Stage C (3) The Squeeze, all three parts, done and live → Stage C (4) Casting, done and live → Stage C (5) Budget: Part 1, Budget, Incoming and Setup, done and live → **Part 2, Analysis, next, `design/budget-build/PART2.md`** → Part 3, the books and Print & Reports. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
+**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → Stage C (3) The Squeeze, all three parts, done and live → Stage C (4) Casting, done and live → Stage C (5) Budget: Part 1, Budget, Incoming and Setup, done and live → Part 2, Analysis, done and live → **Part 3, the books, next, `design/budget-build/PART3.md`** → Part 3, the books and Print & Reports. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
 **STORYBOARD: NO MOCK (Arsh Dhillon, Dec 27, 2026).** What it does was settled on Dec 11 (mock and answers) and is live, so don't reopen it. Stage C restyles it from the live tool and the approved screens, with Sequencer With Frames, and adds rec 55 (the Shot List's folding scene header) and rec 61 (Move Up and Move Down in a panel's menu). She sees laptop and phone screenshots before it merges.
 **WRAP, CREDITS, RIGHTS & CHAIN OF TITLE, DELIVERY CHECKLIST AND FESTIVAL PLAN: NO MOCK (Arsh Dhillon, Dec 27, 2026: skip 7A and 7B).** All five are agreed and live, Festival Path and Festival Sheets included, so don't reopen them. Stage C restyles them from the live tools and the approved screens. **MOCK 6, POST SCHEDULE, IS THE LAST ONE.** For the Stage C build of these tools:
 - Draw two new layouts and get her yes before building them: Submissions as a status board with bands and a side panel (rec 129), and the Wrap Book reading as its contents page (rec 110).
@@ -75,7 +75,31 @@ Her yes: "Yes" (Dec 29, 7:12 AM). Her prompt: `design/squeeze-build/PROMPT.md`. 
 **Tested (cloud harness):** hat2 215, hat3 225, hat5 79, hat7 92, keys 47, shared 389 at 1440; hat3 219, hat7 87, shared 311 at 390; hides 97, hat5 79, shared 389 at 1280. Earlier in the build, before small later changes: hat4, hat6 177, the hh12 set, prep, wrapped, view only, two people, a blank production, the private film. New tests: `sqhide.mjs` (what each panel hides, and that nothing moves), `sqkeys.mjs`, `sqstates.mjs`, `sqtour.mjs`. hat3 to hat6 and hh12c find the new elements; checks for what was moved or removed were reworded.
 **Not tested:** Safari, a real iPhone, a press by finger right after typing, her live account.
 
-## STAGE C (5) PART 1, BUDGET, INCOMING AND SETUP: BUILT AND LIVE (Dec 31, board-v1798747749). NEXT: PART 2, ANALYSIS, `design/budget-build/PART2.md`
+## STAGE C (5) PART 2, ANALYSIS: BUILT AND LIVE (Dec 31, board-v1798760525). NEXT: PART 3, THE BOOKS AND PRINT, `design/budget-build/PART3.md`
+Her yes: "Yes" (Dec 31, 3:41 PM). Her prompt: `design/budget-build/PART2.md`. No database rules changed, no new files.
+
+**Closed:** BD15, BD16, BD19, BD20, BD32, BD37, BD40, recs 78 and 79, GS49, and the screen halves of BD17 and HB65.
+
+**USE THESE:**
+- `GroveBB.solve()` docks the Cap Solver beside the Budget (`panKey()` = cap, drawn by `GroveBBCap.dock()`); `solve(1)` opens its page. A line opened over it gives the place back.
+- `GroveBBCap.state()`: the picks, what each move saves, where the total lands. `meterHTML` draws the one meter for the page and the dock.
+- `GroveBBCap.muOf(X)(row)`: what a dollar off that line takes off the total (fringes aside): contingency and every charge that counts it. A flat charge doesn't move; one that leaves out the line's tags doesn't count it. Use it for any "how much must come off", never `1 + percents`.
+- Start From a Cap: `bb.an.cap` (waterfall, even, ratio) and `bb.an.ratio` ("2:1", Gives First : Flex). In all three a department keeps to its own share (BD18). Ratio also weighs each department's share. Told to her Dec 31.
+- In grove-bbanalysis.js: `sheet()` is a picture, `fold(id, …)` a table folded under it (open or shut is each person's own), `full(acct)` an account with its department, `goA(acct)` the same as a link.
+- `GroveKeep.dragging = 1` while something is held: no redraw replaces it. Let go sets it to 0 and draws what waited.
+- Phone tables: class `bu-ta` turns rows into cards, `data-l` names each number.
+- Don't name a class `c`, `ro`, `up`, `l`, `pk` or `hd` alone: older styles catch them.
+
+**Differs from the mock:** the Drivers table is merged into its bars (it repeated their numbers) · no line explaining Space and K, they're in ⌘ Keys · Scenarios has a picture, each total against the cap · tables start folded, except Saved.
+**Moved:** Analysis's left list to tabs. **Renamed:** Solve for Cap; "Board" tags say Schedule. **Removed:** the Spent / Protected / Can Move bar (its numbers stay), the Under Cap and Over Cap tags on scenarios (the picture shows it).
+
+**Fixed here:** Return in a small naming window pressed the button that opened it again · an amount typed in Moves could show the old one until the next redraw · a card dragged between lanes could be lost when the page redrew, or the one beside it moved · put-back rows showed an account without its department.
+
+**LEFT, EACH WITH A HOME:** nothing new. Part 3's list is in PART3.md. GS95 is still in Final Fixes.
+
+**Tested (cloud harness, never her account):** every total in every version the same as before on both films; on Orchard Hours the prints and Waterfall's cuts too (`budtotals`, `budprsame`, `capsame`) · anlook 210 at 1440 and 1280, 172 at 390 · drg 21 · budtwo 52, budblank 43, both at 1440 and 390 · budlook 142, 142, 105 · budfit 120, 120, 53 · bud 41, bud2 188, bbk 105, blogic 61, blogic2 43, gone 52, pp 64, money 42, costs 22, expfit 37, needs 53, gear 57, cover 37 · hat2 219, hat3 225, hat4 110, hat5 79, hat6 177 (run it by itself: under load it stops early) · casw 225 · shared 397, 320 · fest 130, place 61, rights 81, post 110, wrtest 74, wbtest 75, deliv 90. Corrected, only how they find things: `blogic`, `hat2`, `budlook`. **Not tested:** a real Mac, iPhone or Safari.
+
+## STAGE C (5) PART 1, BUDGET, INCOMING AND SETUP: BUILT AND LIVE (Dec 31, board-v1798747749). PART 2 IS LIVE TOO, ABOVE
 Her yes: "Yes" (Dec 31, 11:54 AM). Her prompt: `design/budget-build/PROMPT.md`. No database rules changed. Split in three, told to her first: Part 1 this, Part 2 Analysis, Part 3 Expenses, Cost Report, Cash Flow & Financing, Print & Reports.
 
 **New files:** `grove-budx.js` (`GroveBudX`: the Globals panel, Compare, Your Library, People by Package) and `grove-bud.css` (prefix `bu-`), both in SHELL. Inside its `@scope (html)`, never start a selector with `html`: it matches nothing. The `bb-` class names are kept: the pages of Parts 2 and 3, the keys and the tests still use them.
