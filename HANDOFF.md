@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## MOCK 4, HUB, STAGE PAGES, SINCE YOU WERE HERE AND PRODUCTION TIMELINE: APPROVED by Arsh Dhillon (Dec 27, 2:07 PM, "Approved"). Entry 4 under POLISH STAGE PLAN. NOT BUILT (Stage C).
-**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → Stage C (3) The Squeeze, all three parts, done and live → **Stage C (4) Casting, next, `design/casting-build/PROMPT.md`**. All three prompts are written (Dec 27): hand them on, don't write new ones. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
+**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → Stage C (3) The Squeeze, all three parts, done and live → Stage C (4) Casting, done and live → **Stage C (5) Budget, next, `design/budget-build/PROMPT.md`** (written Dec 30: hand it on, don't write a new one). Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
 **STORYBOARD: NO MOCK (Arsh Dhillon, Dec 27, 2026).** What it does was settled on Dec 11 (mock and answers) and is live, so don't reopen it. Stage C restyles it from the live tool and the approved screens, with Sequencer With Frames, and adds rec 55 (the Shot List's folding scene header) and rec 61 (Move Up and Move Down in a panel's menu). She sees laptop and phone screenshots before it merges.
 **WRAP, CREDITS, RIGHTS & CHAIN OF TITLE, DELIVERY CHECKLIST AND FESTIVAL PLAN: NO MOCK (Arsh Dhillon, Dec 27, 2026: skip 7A and 7B).** All five are agreed and live, Festival Path and Festival Sheets included, so don't reopen them. Stage C restyles them from the live tools and the approved screens. **MOCK 6, POST SCHEDULE, IS THE LAST ONE.** For the Stage C build of these tools:
 - Draw two new layouts and get her yes before building them: Submissions as a status board with bands and a side panel (rec 129), and the Wrap Book reading as its contents page (rec 110).
@@ -75,7 +75,30 @@ Her yes: "Yes" (Dec 29, 7:12 AM). Her prompt: `design/squeeze-build/PROMPT.md`. 
 **Tested (cloud harness):** hat2 215, hat3 225, hat5 79, hat7 92, keys 47, shared 389 at 1440; hat3 219, hat7 87, shared 311 at 390; hides 97, hat5 79, shared 389 at 1280. Earlier in the build, before small later changes: hat4, hat6 177, the hh12 set, prep, wrapped, view only, two people, a blank production, the private film. New tests: `sqhide.mjs` (what each panel hides, and that nothing moves), `sqkeys.mjs`, `sqstates.mjs`, `sqtour.mjs`. hat3 to hat6 and hh12c find the new elements; checks for what was moved or removed were reworded.
 **Not tested:** Safari, a real iPhone, a press by finger right after typing, her live account.
 
-## STAGE C (3) PART 3, DECIDED, NOT APPLIED: BUILT AND LIVE (Dec 30, board-v1798617850). THE SQUEEZE IS FINISHED. NEXT: STAGE C (4), CASTING, `design/casting-build/PROMPT.md`
+## STAGE C (4), CASTING: BUILT AND LIVE (Dec 30, board-v1798701539). NEXT: STAGE C (5), BUDGET, `design/budget-build/PROMPT.md`
+Her yes: "Yes" (Dec 30, 10:42 PM). Her prompt: `design/casting-build/PROMPT.md`. No database rules changed.
+
+**New files:** `grove-castwall.js` (`GroveCastWall`: every Casting screen) and `grove-cast.css` (prefix `cw-`), both in SHELL. `grove-cast.js` keeps the records, prints and actions, and hands them over in `_x`. A control says what it does with `data-cw` (press) or `data-cc` (change); one listener does the rest.
+
+**USE THESE:**
+- **One actor, two roles:** `GrovePeople.plays(id)`, `mainId(id)`, `alsoOf(id)`; `castLead(k)` and `castSame(k)` in index.html. One Cast row, one call sheet, one count of days, one budget block. Ask these, never compare names.
+- `GroveHire.add(kind,name,hire)` adds a role before the script has it: `nis` (Not in Script) clears itself when a scene gets the role. `hs` on a cast member is Hired As · To Choose; `GroveHire.open(k)` asks. It counts as Principal until chosen.
+- `candp~<id>` is a candidate's headshot, shrunk first; the Roster's photo wins once someone is confirmed. `castcfg.ord` is the Breakdown's order. `pids` on a candidate: the person for each role.
+- Someone confirmed by a person without contact access: the contact waits (`wc`), and `contactAfter` moves it once, when someone with access opens the production.
+- `GroveInfo.ans(id)`, `take(id)`: what came back on an Info Form.
+
+**Differs from the mock:** Candidates keeps its Print button. Anyone who can edit People can still set Offer Out and Confirmed.
+**Moved or renamed:** old Self-Tapes sessions are Auditions · Self-Tape · Hired As in the panel is a link to Roles. **Removed:** the separate Breakdown preview; the page is the sheet.
+
+**LEFT, EACH WITH A HOME:**
+- **GS94, Final Fixes After All Builds:** ← Back from a linked fact returns to the page, not to the open panel, in Shooting Locations (Location release → Clearances → Back) and Schedule › Elements › Cast (Actor → Roster → Back). Older than this build. The open panel (`GrovePeople.state().locSel2`, `castSel`) isn't in what `snap()` keeps in grove-go.js. `home2` step 3 and `p3`'s "book back on the Schedule panel" fail on it until it's fixed.
+- `q18`'s "Undo puts it back in place" is still GS81 and GS89.
+- The Roster's Also Plays and doubles (HT260 to HT269 too): Stage C, People.
+
+**Tested (cloud harness, never her account):** casw 225 at 1440 and 1280, 205 at 390 · caww 35, 34 (saved before, view only, no contact access, two people, blank, a dual role) · nis 8 · hire 33 at 1440 and 390 (a production saved before Dec 22) · shared 389, 311 · casprints 111 · toolkeys 29 · b9loc 27 · sid 24 · People's, Clearances' and Call Sheets' tests. **Corrected, out of date:** `small`, `links2`, `casprints`, `p3` (Passed opens the role again, PL13), `hire` (its stand-in Script Desk link belonged to nobody on the production, so The Grove unlinked it, as it should: use `CFAccount.user().uid`).
+**Not tested:** a real iPhone, Safari, a real returned PDF, HEIC photos, a live Script Desk link, her live account.
+
+## STAGE C (3) PART 3, DECIDED, NOT APPLIED: BUILT AND LIVE (Dec 30, board-v1798617850). THE SQUEEZE IS FINISHED. CASTING IS LIVE TOO, ABOVE
 Her yes: "Yes" (Dec 29, 11:23 PM). Her prompt: `design/squeeze-build/PROMPT-3.md`. No database rules changed. Closes GS63 and GS64.
 
 **How it works (grove-hat.js, its own block at "STAGE C (3), PART 3"; grove-scn.js):**

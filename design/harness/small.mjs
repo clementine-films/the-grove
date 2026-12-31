@@ -31,7 +31,7 @@ export default async function(page,ok,shot,errs){
   await page.evaluate(()=>GroveShell.tool('clear','Releases'));await W(2000);
   const lid=await page.evaluate(()=>{const n=Object.keys(LOCS).find(k=>(LOCS[k]||{}).stage!=='Dropped');return 'clr~loc~'+encodeURIComponent(n).replace(/\./g,'%2E')});
   await page.evaluate(id=>GroveClear.rpick(id),lid);await W(900);
-  OK(await page.isVisible('summary:text-is("Agreement terms")'),'agreement terms in the panel');
+  OK(await page.isVisible('summary:text-is("Agreement Terms")'),'agreement terms in the panel');
   for(let k=0;k<2;k++){await page.click('label:has-text("Reshoot rights") input');await W(500)}
   await page.click('label:has-text("Reshoot rights") input');await W(500);
   await page.fill('label:has-text("Reshoot window") input','30');await page.press('label:has-text("Reshoot window") input','Tab');await W(500);

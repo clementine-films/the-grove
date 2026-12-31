@@ -38,10 +38,11 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
    const sel=page.locator('.gp-f',{hasText:'Booking'}).locator('select');ok('book confirmed: Booking is typed on the Roster',await sel.count()===1);
    await sel.selectOption('Passed');await w(900);
    await tool('people','Casting');await ev(()=>GroveCast.view('Roles'));await w(800);await shot('book-roles');
-   const cell=page.locator('.cw-rr',{hasText:conf.name+' · Passed'});ok('book Casting shows the Roster\'s Passed',await cell.count()>=1);
-   ok('book the role is open again',await ev(k=>![...document.querySelectorAll('.cw-rr')].some(t=>t.textContent.toLowerCase().includes(CAST[k].ch.toLowerCase())&&t.querySelector('.cw-stt.s4')),conf.k));
-   for(let r=1;r<3;r++){await tap(cell.locator('.who .cw-lk').first());await w(1500);ok('book Passed → the Roster Booking '+r,await focusIs('.gp-f select')&&(await focusLabel())==='Booking');await back();ok('book back on Casting '+r,await ev(()=>page==='Casting'))}
-   await tool('people','Roster');await ev(id=>GrovePeople.at(id),conf.id);await w(800);await page.locator('.gp-f',{hasText:'Booking'}).locator('select').selectOption('Confirmed');await w(800);
+   // PL13 (Dec 27): Passed on the Roster opens the role again; the actor keeps what is theirs, and comes back with it
+   ok('book Casting has them as Passed',await ev(([c,k])=>GroveCast._x.stOf(GroveCast._x.get(c),'c:'+k).out==='Passed',[conf.cid,conf.k]));
+   ok('book the role is open again',await ev(k=>GroveCast._x.roleStat(GroveCast._x.roleOf('c:'+k)).n!==4&&!GrovePeople.nameOf(GrovePeople.castPP(k)),conf.k));
+   await ev(([c,k])=>{GroveCast.openRole(encodeURIComponent('c:'+k));GroveCast.pick(c)},[conf.cid,conf.k]);await w(500);await tap(page.locator('#cwpass'));await w(1500);
+   ok('book confirmed again, back on the Roster',await ev(([k,n])=>GrovePeople.nameOf(GrovePeople.castPP(k))===n,[conf.k,conf.name]));
    // the confirmed actor's card in Casting: the Roster's facts
    await tool('people','Casting');await ev(([c,k])=>{GroveCast.openRole(encodeURIComponent('c:'+k));GroveCast.pick(c)},[conf.cid,conf.k]);await w(1200);await shot('book-card');
    ok('book card: no name box',await page.locator('#pp input.cw-nmi').count()===0);ok('book card: name is the Roster\'s',(await page.locator('#pp .cw-nmb').textContent()).includes(await ev(id=>GrovePeople.nameOf(GrovePeople.get(id)),conf.id)));

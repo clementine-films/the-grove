@@ -45,7 +45,7 @@ export default async function(page,ok,shot,errs){
   await tool('sched','Schedule');const nd=await ev(()=>Object.keys(DAYS).length);
   await page.locator('.dh[data-day="3"]').first().click();await wait(600);
   await page.locator('#pp select').last().click();await page.keyboard.press('Escape');await wait(200);
-  for(let i=0;i<14;i++){const t=await ev(()=>document.activeElement.textContent.trim());if(/Delete this day/.test(t))break;await page.keyboard.press('Tab');await wait(120)}
+  for(let i=0;i<14;i++){const t=await ev(()=>document.activeElement.textContent.trim());if(/Delete this day/i.test(t))break;await page.keyboard.press('Tab');await wait(120)}
   await page.keyboard.press('Enter');await wait(400);
   const lab1=await page.locator('button.btn.danger').first().innerText();
   await ev(()=>{render()});await wait(300);const lab2=await page.locator('button.btn.danger').first().innerText();
