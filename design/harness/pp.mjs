@@ -12,11 +12,11 @@ export default async function(page,ok,shot,errs){
   await goAcct();
   for(let i=0;i<2;i++){
     await open();OK(await page.isVisible('.bb-pop'),'panel opens '+i);
-    const secs=await page.$$eval('.bb-pop .bb-sec>button',b=>b.map(x=>x.innerText.replace(/\s+/g,' ').trim()));
+    const secs=await page.$$eval('.bb-pop .bu-pt button',b=>b.map(x=>x.innerText.replace(/\s+/g,' ').trim()));
     OK(secs.length===3&&/^Money/i.test(secs[0])&&/^Tags/i.test(secs[1])&&/^More/i.test(secs[2]),'three sections '+secs.join('|'));
     OK(await page.isVisible('.bb-pop select[aria-label=Vendor]')&&!(await page.isVisible('.bb-pop select[aria-label="Copy to"]')),'Money open, More closed '+i);
-    const bx=await page.$eval('.bb-pop',el=>{const r=el.getBoundingClientRect();return {t:r.top,b:r.bottom,r:r.right,l:r.left,vh:innerHeight,vw:innerWidth,pos:getComputedStyle(el).position}});
-    OK(bx.pos==='fixed'&&bx.t>=0&&bx.b<=bx.vh+1&&bx.r<=bx.vw+1&&bx.l>=0,'drawer fully on screen '+JSON.stringify(bx));
+    const bx=await page.$eval('#panel',el=>{const r=el.getBoundingClientRect();return {t:r.top,b:r.bottom,r:r.right,l:r.left,vh:innerHeight,vw:innerWidth,pos:getComputedStyle(el).position}});
+    OK(bx.t>=0&&bx.b<=bx.vh+1&&bx.r<=bx.vw+1&&bx.l>=0,'drawer fully on screen '+JSON.stringify(bx));
     OK(await page.evaluate(()=>!!document.activeElement.closest('.bb-pop')),'mouse open puts focus in the drawer '+i);
     for(let t=0;t<8;t++)await page.keyboard.press('Tab');OK(await page.evaluate(()=>!!document.activeElement.closest('.bb-pop')),'Tab stays inside '+i);
     await page.keyboard.press('Shift+Tab');OK(await page.evaluate(()=>!!document.activeElement.closest('.bb-pop')),'Shift+Tab stays inside '+i);
@@ -24,18 +24,18 @@ export default async function(page,ok,shot,errs){
     OK(await page.isVisible('.bb-pop')&&await page.evaluate(()=>!!document.activeElement.closest('.bb-pop')),'arrow keys stay in the drawer '+i);
     await page.selectOption('.bb-pop select[aria-label=Pays]','');await W(600);
     await page.focus('.bb-pop select[aria-label=Pays]');const bc=await page.$eval('.bb-pop select[aria-label=Basis]',el=>getComputedStyle(el).borderTopColor);OK(bc==='rgb(17, 17, 17)','black field border '+bc);
-    const ta=await page.$eval('.bb-pop .bb-lbl',el=>getComputedStyle(el).textAlign);OK(ta==='left'||ta==='start','labels left '+ta);
-    const bopts=await page.$$eval('.bb-pop select[aria-label=Basis] option',o=>o.map(x=>x.textContent));OK(bopts.every(t=>t===t.charAt(0)+t.slice(1).toLowerCase()),'basis sentence case '+bopts.join(','));
+    const ta=await page.$eval('.bb-pop .bu-f',el=>getComputedStyle(el).textAlign);OK(ta==='left'||ta==='start','labels left '+ta);
+    const bopts=await page.$$eval('.bb-pop select[aria-label=Basis] option',o=>o.map(x=>x.textContent));OK(bopts.every(t=>/^[A-Z]/.test(t)&&t!==t.toUpperCase()),'basis in title case '+bopts.join(','));
     // sections toggle (each twice)
     await page.focus('.bb-pop [data-sec="tags"]');await page.keyboard.press('Enter');await W(400);OK(await page.isVisible('.bb-pop input[aria-label="New tag"]')&&await page.evaluate(()=>document.activeElement.getAttribute('data-sec')==='tags'),'Return on Tags opens it, focus kept '+i);
-    await page.keyboard.press('Enter');await W(400);
-    await page.click('.bb-pop .bb-sec>button:has-text("Tags")');await W(400);OK(await page.isVisible('.bb-pop input[aria-label="New tag"]')&&!(await page.isVisible('.bb-pop select[aria-label=Vendor]')),'Tags opens, Money closes '+i);
-    await page.click('.bb-pop .bb-sec>button:has-text("Tags")');await W(400);OK(!(await page.isVisible('.bb-pop input[aria-label="New tag"]')),'Tags closes '+i);
-    await page.click('.bb-pop .bb-sec>button:has-text("More")');await W(400);OK(await page.isVisible('.bb-pop select[aria-label="Copy to"]'),'More opens '+i);
-    await page.click('.bb-pop .bb-sec>button:has-text("Money")');await W(400);OK(await page.isVisible('.bb-pop select[aria-label=Vendor]'),'Money reopens '+i);
+    await page.click('.bb-pop .bu-pt button:has-text("Money")');await W(400);
+    await page.click('.bb-pop .bu-pt button:has-text("Tags")');await W(400);OK(await page.isVisible('.bb-pop input[aria-label="New tag"]')&&!(await page.isVisible('.bb-pop select[aria-label=Vendor]')),'Tags opens, Money closes '+i);
+    await page.click('.bb-pop .bu-pt button:has-text("Tags")');await W(400);OK(await page.isVisible('.bb-pop input[aria-label="New tag"]'),'Tags again stays on Tags '+i);
+    await page.click('.bb-pop .bu-pt button:has-text("More")');await W(400);OK(await page.isVisible('.bb-pop select[aria-label="Copy to"]'),'More opens '+i);
+    await page.click('.bb-pop .bu-pt button:has-text("Money")');await W(400);OK(await page.isVisible('.bb-pop select[aria-label=Vendor]'),'Money reopens '+i);
     // vendor dropdown
     const vopts=await page.$$eval('.bb-pop select[aria-label=Vendor] option',o=>o.map(x=>x.textContent));
-    OK(vopts.includes('Lensworks Rentals')&&vopts[0]==='None'&&vopts[vopts.length-1]==='New vendor…','vendor list '+vopts.length);
+    OK(vopts.includes('Lensworks Rentals')&&vopts[0]==='None'&&vopts[vopts.length-1]==='New Vendor…','vendor list '+vopts.length);
     await page.selectOption('.bb-pop select[aria-label=Vendor]','Lensworks Rentals');await W(800);
     OK((await row()).vn==='Lensworks Rentals'&&await page.isVisible('.bb-pop'),'vendor picked, panel stays '+i);
     OK(await page.$eval('.bb-pop select[aria-label=Vendor]',s=>s.value)==='Lensworks Rentals','vendor shows selected '+i);
@@ -64,5 +64,5 @@ export default async function(page,ok,shot,errs){
   // refresh
   await page.reload();await page.waitForFunction(()=>window.GroveShell&&GroveShell.handle(),null,{timeout:60000});await W(4000);
   await page.evaluate(()=>{GroveShell.tool('budget');GroveBB.tab('Budget')});await W(2500);await goAcct();await open();OK(await page.isVisible('.bb-pop select[aria-label=Vendor]'),'works after refresh');
-  await page.click('.bb-pop .bb-sec>button:has-text("Tags")');await W(400);await shot('pp-tags');
+  await page.click('.bb-pop .bu-pt button:has-text("Tags")');await W(400);await shot('pp-tags');
 }

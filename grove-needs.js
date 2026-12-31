@@ -623,9 +623,9 @@
   // ---------- budget: what's waiting in Incoming
   const sig=(n,m)=>[m.acct||acctFor(n),n.n,n.q??1,budAmt(n,m),n.cut?1:0].join('|');
   function incFacts(){if(!seeMoney())return [];const out=[];for(const n of needs()){const m=mny(n.id);const s=sig(n,m);if(s===m.bud||s===m.den)continue;if(!m.bud&&n.cut)continue;out.push({n,m,s,from:m.bud?m.bud.split('|')[0]:''})}return out}
-  function incHTML(ed){const F=incFacts();if(!F.length)return '';
-    return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','Need','Account','Was → Now',''].map(c=>`<th style="background:${GroveBB.theme()}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(({n,m,from})=>{const a=m.acct||acctFor(n);const now=n.cut?'Cut':budAmt(n,m)===''?'Unpriced':money(budAmt(n,m));const mv=from&&from!==a?e(GroveBB.acctText(from)||from)+' → ':'';const was=m.bud?(x=>{const c=x[x.length-1],v=x[x.length-2];return c==='1'?'Cut':v===''?'Unpriced':money(+v)})(m.bud.split('|')):'—';
-      return `<tr><td style="font-weight:900">Set Needs</td><td>${e(n.n)}${(+n.q||1)>1?' × '+e(n.q):''} · ${e(n.dept)}</td><td>${mv}${mv?'<b>':''}${e(GroveBB.acctText(a)||a)}${mv?'</b>':''}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s o" onclick="GroveNeeds.incAcc('${n.id}')">Accept</button> <button class="bb-btn s" onclick="GroveNeeds.incDeny('${n.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('needs');GroveNeeds.pick('${n.id}')">Review</button></td></tr>`}).join('')}</tbody></table></div>`}
+  // the rows for Budget › Incoming (grove-bbsetup.js draws them): n0 and n1 the amounts, fnd the budget row it already has
+  function incRows(){return incFacts().map(({n,m,from})=>{const a=m.acct||acctFor(n),v=budAmt(n,m);const o=m.bud?m.bud.split('|'):null;const was=o?(o[o.length-1]==='1'?0:o[o.length-2]):'';
+    return {id:n.id,t:'Set Needs',what:n.n+((+n.q||1)>1?' × '+n.q:''),sub:n.dept,acct:a,from:from||'',was:o?o[o.length-1]==='1'?'Cut':was===''?'Unpriced':money(+was):'—',now:n.cut?'Cut':v===''?'Unpriced':money(v),n0:was,n1:n.cut?0:v,fnd:z=>z.nd===n.id,acc:()=>incAcc(n.id),deny:()=>incDeny(n.id),go:`GroveShell.tool('needs');GroveNeeds.pick('${n.id}')`}})}
   // accept: the need becomes (or updates) an item behind one "Set Needs" line in its account; she breaks out / folds back by hand
   function incAcc(id){const f=incFacts().find(x=>x.n.id===id);if(!f)return;const {n,m,s}=f;const a=m.acct||acctFor(n);const r=budAmt(n,m);const d=label(n);let ok=false;
     // the account changed (or Buy and Rent switched): the item leaves the old account's Set Needs line for the new one's, in one step
@@ -712,7 +712,7 @@
     kitSet(id,i,v){if(!canEdit())return;const c=cfg();const x=c.school&&(c.school.items||[]).find(z=>z.id===id);if(!x)return;x.kit=x.kit||[];v=String(v).trim();if(v){x.kit[i]=v}else{if(i>=x.kit.length)return;x.kit.splice(i,1);const L=c.glink||{};for(const g in L){const [iid,ix]=String(L[g]).split('#');if(iid===id&&ix!=null){if(+ix===i)delete L[g];else if(+ix>i)L[g]=iid+'#'+(+ix-1)}}}x.ke=true;kitOpen.add(id);putCfg(c);render()},
     drop(id,f,v){const c=cfg();const x=(c.drop||[]).find(z=>z.id===id);if(!x)return;if(f==='x')c.drop=c.drop.filter(z=>z.id!==id);else if(f==='ren'){if(x.ren)return;x.ren=true;x.back=biz2(x.back||today())}else{x[f]=v;if(f==='done'){if(v)x.doneAt=today();else delete x.doneAt}if(f==='out'){x.back=biz2(v);x.ren=false}}putCfg(c);render()},
     dropAdd(){const c=cfg();c.drop=(c.drop||[]).concat([{id:nid(),for:'',item:'',out:today(),back:biz2(today()),done:false}]);open.set('g:drop',true);putCfg(c);render()},
-    incN(){try{return incFacts().length}catch(x){return 0}},incFacts,incHTML,incAcc,incDeny,renPairs,
+    incN(){try{return incFacts().length}catch(x){return 0}},incFacts,incRows,incAcc,incDeny,renPairs,
     coverText,extraGear,importSheet,importGo,_parse:parseSheet,_review:review,
     // for the hub, the Sequencer and call sheets
     // P18 (Dec 21): the one test for a need that reached Ordered (or later) and isn't in Expenses yet: a buy or buy-and-return with no

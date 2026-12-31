@@ -53,7 +53,7 @@
   function askSched(k,o){const h=H();if(!h)return;const q=clone(cutRec());if(o)q[k]=o;else delete q[k];h.put('capcut',{t:'capcut',ar:'sched',w:['sched','seq','budget'],d:{q}})}
   const moves=GroveCache.task(moves0);
   function moves0(){const b=B().BB(),L=B().LN(),X=B().calc(L),g=B().G();const out=[];const keep=b.capkeep||{},done=b.capdone||{};const fl=floorOf(L);const cap=num(b.setup.cap);
-    const mult=1+(X.contPct+X.cc.reduce((s,z)=>s+z.pct,0))/100;const over=cap!=null?Math.max(0,(X.total-cap)/mult):0;
+    const mult=1+(X.contPct+X.cc.reduce((s,z)=>s+(z.ex?0:z.pct),0))/100;const over=cap!=null?Math.max(0,(X.total-cap)/mult):0;
     const CH=B().chart();const HD=heldOf();const allowTo=allowCuts(L,over,keep,done,HD,fl);const WT=waits();
     for(const a in L.A){const ac=B().acctOf(a);if(!ac)continue;const LK=lockA(a),tierA=tierOf(a);const ask0=markOf(a)==='Ask first';
       for(const p0 of L.A[a]){if(p0.k!=='line')continue;const z=X.rows[p0.id];if(!z||z.def||!z.t)continue;const cands=p0.sub&&p0.sub.length?p0.sub.map(q=>Object.assign({},q,{id:p0.id+'~'+q.id,_p:p0.id,_s:q.id,pr:p0.pr,d:q.d||p0.d})):[p0];

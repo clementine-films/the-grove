@@ -195,9 +195,8 @@
       const add=(key,kind,name,amt)=>{const s=`${kind}|${name}|${amt}`;if(!amt&&!li[key])return;if(li[key]===s||ln[key]===s)return;out.push({c,key,kind,name,amt,s,was:li[key]?+(li[key].split('|')[2]||0):null})};
       const fee=p.pass||!(p.deal==='Paid'||p.deal==='Mix')?0:(num(mm.pf)||0);const kind=p.pass||p.deal==='Paid'?0:(num(mm.pk)||0);
       add(c.id+':fee','SPONSOR',`${c.n} · placement fee`,fee);add(c.id+':kind','IN-KIND',`${c.n} · ${p.prod||'product'} (in-kind)`,kind)}return out}
-  function incHTML(E){const F=incFacts();if(!F.length)return '';const th=GroveBB.theme();
-    return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','What','Goes to','Was → Now',''].map(x=>`<th style="background:${th}">${x}</th>`).join('')}</tr></thead><tbody>${F.map(f=>`<tr><td style="font-weight:900">Placements</td><td>${e(f.name)}</td><td>Financing Plan · ${f.kind==='IN-KIND'?'In-kind (cost avoided)':'Income'}</td><td>${f.was==null?'—':money(f.was)} → <b>${money(f.amt)}</b></td>
-      <td style="text-align:right;white-space:nowrap">${E?`<button class="bb-btn s o" onclick="GrovePlace.incAcc(${a(f.key)})">Accept</button> <button class="bb-btn s" onclick="GrovePlace.incDeny(${a(f.key)})">Deny</button> `:''}<button class="bb-btn s" onclick="GrovePlace.open('${f.c.id}')">Review</button></td></tr>`).join('')}</tbody></table></div>`}
+  // the rows for Budget › Incoming (grove-bbsetup.js draws them): n0 and n1 the amounts, fnd the budget row it already has
+  function incRows(){return incFacts().map(f=>({id:f.key,t:'Placements',what:f.name,sub:'',fin:1,finT:f.kind==='IN-KIND'?'In-Kind (Cost Avoided)':'Income',was:f.was==null?'—':money(f.was),now:money(f.amt),acc:()=>incAcc(f.key),deny:()=>incDeny(f.key),go:`GrovePlace.open('${f.c.id}')`}))}
   function incAcc(key){const f=incFacts().find(x=>x.key===key);if(!f)return;const h=K().H();if(!h.sensCan('money','e'))return;const fin=JSON.parse(JSON.stringify(h.sens('bbf')||{}));fin.src=fin.src||[];
     const i=fin.src.findIndex(s=>s.pl===key);if(!f.amt){if(i>=0)fin.src.splice(i,1)}else if(i>=0){fin.src[i].name=f.name;fin.src[i].pledged=f.amt;fin.src[i].kind=f.kind}else fin.src.push({id:K().nid(),name:f.name,kind:f.kind,pledged:f.amt,rc:[],pl:key});
     h.sensPut('bbf','money',fin);const o=JSON.parse(JSON.stringify(m(f.c.id)||{}));o.pli=Object.assign({},o.pli||{},{[key]:f.s});if(o.pln)delete o.pln[key];h.sensPut(f.c.id,'money',o);try{GroveBB.render2()}catch(x){}}
@@ -227,7 +226,7 @@
 
   // ---------- actions
   function newPl(){return {prod:'',deal:'Gift',st:1,terms:{dig:1,pub:1,scr:0,rc:0,fc:0},prom:[],cp:{}}}
-  const api={html,panel,flags,checkpoints,credits,elements,incFacts,incHTML,incAcc,incDeny,printSrc,toNeeds,toDeliv,
+  const api={html,panel,flags,checkpoints,credits,elements,incFacts,incRows,incAcc,incDeny,printSrc,toNeeds,toDeliv,
     incN(){return incFacts().length},
     pick(id){sel=id;dirPick=null;render()},
     open(id){GroveShell.tool('clear','Placements');setTimeout(()=>{sel=id;render()},60)},

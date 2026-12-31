@@ -114,16 +114,13 @@
     setTimeout(()=>{const s=document.querySelector('.bb-side [data-k="bbps"]');if(s){s.focus();s.select()}},60)}
 
   // ---------- K81 / K82 where a global is used: Return on it lists every line; [ ] steps through them
-  function uses(code){const C=B.chart(),L=B.LN(),out=[];const re=new RegExp('(^|[^A-Z0-9_])'+code.replace(/[^A-Z0-9_]/gi,'')+'($|[^A-Z0-9_])','i');
-    for(const c of Object.keys(C).sort((a,b)=>+a-+b))for(const a of Object.keys(C[c].acc).sort((x,y)=>+x-+y)){const R=L.A[a]||[];const per={};R.forEach(r=>{if(r.k==='person')per[r.id]=r.d});
-      for(const r of R){if(r.k!=='line')continue;for(const [f,nm] of [['a','Amount'],['x','X'],['r','Rate']]){const v=r[f];if(typeof v==='string'&&re.test(v))out.push({a,id:r.id,f,l:`${r.d||'Line'}${r.pr&&per[r.pr]?' · '+per[r.pr]:''}`,s:`${B.acctText(a)} · ${nm}: ${v}`,k:a})}}}
-    return out}
+  function uses(code){return window.GroveBudX?GroveBudX.uses(code).map(u=>({a:u.a,id:u.id,sid:u.sid,f:u.f,l:u.d,s:`${B.acctText(u.a)} · ${u.n}: ${u.v}`,k:u.a})):[]}
   let useList=null,useAt=0;
-  function openUse(u,keep){B.lvl('acct',u.a);focusCell(u.id,u.f);if(keep&&useList)setTimeout(()=>{if(useList)useList.redraw()},80)}
+  function openUse(u,keep){B.openLine(u.a,u.id,u.sid||undefined);focusCell(u.sid?u.id+'~'+u.sid:u.id,u.f);if(keep&&useList)setTimeout(()=>{if(useList)useList.redraw()},80)}
   function showUses(code){const U=uses(code);if(!U.length){toast2(`No line uses ${code} yet`);return}useAt=0;
     useList=listBox(`Lines Using ${code} · ${U.length}`,U,(x)=>{openUse(x);useList=null;return 'stay'},{stack:true,foot:'Return opens · [ ] previous or next use',onClose:()=>{useList=null},
       keys:(ev,x)=>{if(ev.key!=='['&&ev.key!==']')return false;useAt=Math.max(0,Math.min(U.length-1,useAt+(ev.key===']'?1:-1)));const u=U[useAt];
-        B.lvl('acct',u.a);setTimeout(()=>{const el=document.querySelector(`.bb-t [data-k="${u.id}.${u.f}"]`);const tr=el&&el.closest('tr');if(tr){tr.scrollIntoView({block:'center'});tr.classList.add('bb-useat');setTimeout(()=>tr.classList.remove('bb-useat'),1400)}
+        B.openLine(u.a,u.id,u.sid||undefined);setTimeout(()=>{const el=document.querySelector(`.bb-t [data-k="${CSS.escape((u.sid?u.id+'~'+u.sid:u.id)+'.'+u.f)}"]`);const tr=el&&el.closest('tr');if(tr){tr.scrollIntoView({block:'center'});tr.classList.add('bb-useat');setTimeout(()=>tr.classList.remove('bb-useat'),1400)}
           const i=document.querySelector('.bb-kp input');if(i)i.focus();const lb=document.querySelectorAll('.bb-kp [data-n]');lb.forEach((b,n)=>b.classList.toggle('on',n===useAt))},90);return true}})}
 
   // ---------- the keys

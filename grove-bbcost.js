@@ -28,7 +28,7 @@
     const used=r2(c.draws.filter(d=>!d.hold).reduce((s,d)=>s+(num(d.amt)||0),0)),held=r2(c.draws.filter(d=>d.hold).reduce((s,d)=>s+(num(d.amt)||0),0));
     // a draw with no account yet is still Contingency's money, and already spoken for
     const cont={bud:r2(X.cont-drawn),act:0,op:0,com:0,tc:r2(X.cont-drawn),efc:r2(X.cont-drawn),v:0,all:X.cont,used,held,free:r2(X.cont-used-held)};
-    const cc=X.cc.map(z=>({name:`${z.name} ${B().pctS(z.pct)}`,bud:z.amt,act:0,op:0,com:0,tc:z.amt,efc:z.amt,v:0}));
+    const cc=X.cc.map(z=>({name:B().ccLab(z),bud:z.amt,act:0,op:0,com:0,tc:z.amt,efc:z.amt,v:0}));
     const tot={bud:X.total,act:0,op:0,com:0,tc:0,efc:0,v:0};for(const g of grp)for(const f of ['act','op','com','tc','efc','v'])tot[f]=r2(tot[f]+g.s[f]);
     for(const f of ['act','op','com','tc','efc'])tot[f]=r2(tot[f]+cont[f]+cc.reduce((s,z)=>s+z[f],0));tot.v=r2(tot.bud-tot.efc);
     return {bv,X,acc,cat,grp,cont,cc,tot,def:X.deferred,c,x}}

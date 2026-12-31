@@ -7,7 +7,7 @@ export default async function(page,ok,shot,errs){
   // ---------- A. setup prefilled from People
   await toBud();
   const orig=await ev(()=>JSON.stringify(GroveBB.BB().setup));await ev(()=>GroveBB.mutBB(b=>{b.setup={}},1));await W(1500);
-  const dl=await ev(()=>{const m=document.getElementById('main').innerText.match(/Departments\s+(\d+) paid · (\d+) unpaid/);return m?[+m[1],+m[2]]:null});
+  const dl=await ev(()=>{const m=document.getElementById('main').innerText.match(/Departments\s+(\d+) paid · (\d+) unpaid/i);return m?[+m[1],+m[2]]:null});
   ok(`A. setup prefills departments from People (${JSON.stringify(dl)})`,dl&&dl[0]>0);await shot('A-setup');
   const n0=await ev(()=>Object.values(GroveBB.LN().A).reduce((n,r)=>n+r.length,0));
   await page.locator('#main button',{hasText:'Start budgeting'}).first().click();await W(2000);
@@ -35,12 +35,12 @@ export default async function(page,ok,shot,errs){
     await ev(()=>{const el=[...document.querySelectorAll('.bb-t [data-k$=".d"]')][0];el.focus()});const k0=await ev(()=>document.activeElement.dataset.k);
     await key('Meta+i',700);ok(`C${r}. ⌘I opens the panel with the cursor inside it`,await ev(()=>!!document.activeElement.closest('.bb-drawer')));
     const seq=[];for(let i=0;i<6;i++){await key('Tab',150);seq.push(await ev(()=>!!document.activeElement.closest('.bb-drawer')))}ok(`C${r}. Tab stays in the panel (${seq})`,seq.every(Boolean));
-    const t1=await ev(()=>document.querySelector('.bb-drawer h4').textContent);await key(']',900);const t2=await ev(()=>document.querySelector('.bb-drawer h4')&&document.querySelector('.bb-drawer h4').textContent);
-    ok(`C${r}. ] moves the panel to the next line (${t1} → ${t2})`,!!t2&&t2!==t1);await key('[',900);ok(`C${r}. [ comes back (${await ev(()=>document.querySelector('.bb-drawer h4').textContent)})`,(await ev(()=>document.querySelector('.bb-drawer h4').textContent))===t1);
+    const t1=await ev(()=>document.querySelector('.bb-drawer h2').textContent);await key(']',900);const t2=await ev(()=>document.querySelector('.bb-drawer h2')&&document.querySelector('.bb-drawer h2').textContent);
+    ok(`C${r}. ] moves the panel to the next line (${t1} → ${t2})`,!!t2&&t2!==t1);await key('[',900);ok(`C${r}. [ comes back (${await ev(()=>document.querySelector('.bb-drawer h2').textContent)})`,(await ev(()=>document.querySelector('.bb-drawer h2').textContent))===t1);
     await key('Escape',600);ok(`C${r}. Esc closes it and returns to the same cell`,await ev(k=>!document.querySelector('.bb-drawer')&&document.activeElement.dataset.k===k,k0));
     // the panel follows a line you move to
     await key('Meta+i',700);const tgt=await ev(()=>{const L=new Set((GroveBB.LN().A[GroveBB.curA_]||[]).filter(r=>r.k==='line').map(r=>r.id));const C=[...document.querySelectorAll('.bb-t [data-k$=".d"]')].filter(x=>L.has(x.dataset.k.split('.')[0]));const el=C[C.length-1];el.focus();return el.dataset.k});await W(700);
-    const fol=await ev(t=>{const d=document.querySelector('.bb-drawer h4');const v=document.querySelector(`.bb-t [data-k="${t}"]`).value;return [d&&d.textContent,v,document.activeElement.dataset.k===t]},tgt);ok(`C${r}. the panel follows the line you move to (${fol})`,fol[0]&&fol[0].includes(fol[1].split(' · ')[0])&&fol[2]);
+    const fol=await ev(t=>{const d=document.querySelector('.bb-drawer h2');const v=document.querySelector(`.bb-t [data-k="${t}"]`).value;return [d&&d.textContent,v,document.activeElement.dataset.k===t]},tgt);ok(`C${r}. the panel follows the line you move to (${fol})`,fol[0]&&fol[0].includes(fol[1].split(' · ')[0])&&fol[2]);
     await key('Escape',600)}
   // ---------- D. ? opens the key list
   for(let r=1;r<=2;r++){await toBud();await ev(()=>GroveBB.lvl('acct','1601'));await W(1000);
@@ -50,14 +50,14 @@ export default async function(page,ok,shot,errs){
     await page.locator('#main button',{hasText:'⌘ Keys'}).first().click();await W(500);ok(`D${r}. ⌘ Keys opens it`,await ev(()=>!!document.getElementById('gkHelp')));await shot('D-help');await key('Escape',400)}
   // ---------- E. the panel scrolls
   await toBud();await ev(()=>GroveBB.lvl('acct','1601'));await W(1000);await ev(()=>{const el=document.querySelector('.bb-t [data-k$=".d"]');el.focus()});await key('Meta+i',800);
-  await ev(()=>{const d=document.querySelector('.bb-drawer');const x=document.createElement('div');x.style.height='1400px';d.appendChild(x)});
+  await ev(()=>{const d=document.querySelector('.bb-drawer');const x=document.createElement('div');x.style.cssText='height:1400px;flex:none';d.appendChild(x)});
   const bx=await ev(()=>{const r=document.querySelector('.bb-drawer').getBoundingClientRect();return [r.left+r.width/2,r.top+250]});await page.mouse.move(bx[0],bx[1]);await page.mouse.wheel(0,600);await W(500);
-  ok(`E. the panel scrolls (${await ev(()=>document.querySelector('.bb-drawer').scrollTop)})`,(await ev(()=>document.querySelector('.bb-drawer').scrollTop))>0);
+  ok(`E. the panel scrolls (${await ev(()=>document.getElementById('panel').scrollTop)})`,(await ev(()=>document.getElementById('panel').scrollTop))>0);
 
   // ---------- refresh, then the panel and the + again
   await page.reload();await page.waitForFunction(()=>window.GroveShell&&GroveShell.handle&&GroveShell.handle(),null,{timeout:60000});await W(4000);
   await toBud();await ev(()=>GroveBB.lvl('acct','3512'));await W(1200);await ev(()=>{[...document.querySelectorAll('.bb-t [data-k$=".d"]')][0].focus()});
   await key('Tab',300);ok('after refresh: Tab in the table moves to the next cell',await ev(()=>!!document.activeElement.closest('.bb-t')));
-  await key('Meta+i',800);ok('after refresh: ⌘I goes into the panel',await ev(()=>!!document.activeElement.closest('.bb-drawer')));await key(']',800);ok('after refresh: ] steps the panel',await ev(()=>/Farm/.test(document.querySelector('.bb-drawer h4').textContent)));
+  await key('Meta+i',800);ok('after refresh: ⌘I goes into the panel',await ev(()=>!!document.activeElement.closest('.bb-drawer')));await key(']',800);ok('after refresh: ] steps the panel',await ev(()=>/Farm/.test(document.querySelector('.bb-drawer h2').textContent)));
   await key('Escape',600);ok('after refresh: Esc back to the cell',await ev(()=>!!document.activeElement.closest('.bb-t')));
 }

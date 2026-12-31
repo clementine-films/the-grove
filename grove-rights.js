@@ -423,9 +423,8 @@
       const P=priceOf(s);if(P.set){const id=s.id+'_p',m=Object.assign({acct:'1200'},mny(id),{fee:P.price});const lab=`${T(s.what)||'Source'} · purchase price`;const sg=fsig(null,m,lab);if(sg!==m.bud&&sg!==m.den)out.push({id,lab,m,s:sg})}});
     o.reg.forEach(r=>add(r.id,`${r.k==='rec'?'Recording':'Registration'}${r.org?' · '+r.org:''}${r.what?' · '+T(r.what):''}`));return out}
   
-  function incHTML(ed){const F=incFacts();if(!F.length)return '';
-    return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','Paper','Account','Was → Now',''].map(c=>`<th style="background:${GroveBB.theme()}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(({id,lab,m})=>{const was=m.bud?(x=>money(+x[2]||0))(m.bud.split('|')):'—';
-      return `<tr><td style="font-weight:900">Rights</td><td>${e(lab)}</td><td>${m.acct?e(safe(()=>GroveBB.acctText(m.acct),'')||m.acct):'<b>No account yet</b>'}</td><td>${was} → <b>${money(num(m.fee)||0)}</b></td><td style="text-align:right;white-space:nowrap">${ed&&m.acct?`<button class="bb-btn s o" onclick="GroveRights.incAcc('${id}')">Accept</button> `:''}${ed?`<button class="bb-btn s" onclick="GroveRights.incDeny('${id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('rights','${o2page(id)}')">Review</button></td></tr>`}).join('')}</tbody></table></div>`}
+  // the rows for Budget › Incoming (grove-bbsetup.js draws them): n0 and n1 the amounts, fnd the budget row it already has
+  function incRows(){return incFacts().map(({id,lab,m})=>{const o=m.bud?+m.bud.split('|')[2]||0:'',v=num(m.fee)||0;return {id,t:'Rights',what:lab,sub:'',acct:m.acct||'',from:m.bud?m.bud.split('|')[0]:'',was:m.bud?money(o):'—',now:money(v),n0:o,n1:v,fnd:z=>z.cl===id,acc:()=>incAcc(id),deny:()=>incDeny(id),go:`GroveShell.tool('rights','${o2page(id)}')`}})}
   const o2page=id=>rec().reg.some(r=>r.id===id)?'Registrations':'Owner & Sources';
   function incAcc(id){const f=incFacts().find(x=>x.id===id);if(!f||!f.m.acct)return;const r=num(f.m.fee)||0;let ok=false;
     GroveBB.mutL(L=>{const a=f.m.acct;GroveBB.putRow(L,z=>z.cl===id,a,{d:f.lab,a:1,x:1,r},(M,z)=>(M.A[a]=M.A[a]||[]).push(Object.assign({k:'line',u:'Allow',cl:id},z)));ok=true},1);
@@ -594,7 +593,7 @@
     basedOn(){const o=rec();if(o.st!=='Based on')return [];return o.src.filter(s=>T(s.cr)).map(s=>({id:s.id,who:T(s.what)||'Source',w:T(s.cr)}))},
     summaryHTML,indexHTML,papers,
     sub(h){try{const M=model(rec(h));return clearedLine(M)}catch(x){return 'Owner · chain · registrations'}},
-    incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,incList:()=>incFacts().filter(f=>f.m.acct).map(f=>[f.id,f.lab,money(num(f.m.fee)||0)]),
+    incN(){try{return incFacts().length}catch(x){return 0}},incRows,incAcc,incDeny,incList:()=>incFacts().filter(f=>f.m.acct).map(f=>[f.id,f.lab,money(num(f.m.fee)||0)]),
     proleHTML,prolePdf,PR,
     pr(kind,k,v){if(!window.GroveClear)return;GroveClear.prSet(kind,k,v)}};
 })();

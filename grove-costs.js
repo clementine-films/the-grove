@@ -54,17 +54,12 @@
   const n=()=>{try{return waiting().length}catch(x){return 0}};
   const txt=v=>{if(!v)return '—';const P=[];if(v.a!=null)P.push(v.u==='Flat'?'Flat':`${v.a} ${v.u==='Days'?(+v.a===1?'day':'days'):v.u==='Each'?(+v.a===1?'trip':'trips'):String(v.u||'').toLowerCase()}`);if(v.r!=null)P.push($$(v.r)+(v.per?' '+(v.per==='Flat'?'flat':'a '+v.per.toLowerCase()):''));return P.join(' × ')};
   const pick={};
-  function html(ed){const W=waiting();if(!W.length)return '';const th=B().theme();const J=k=>e(JSON.stringify(k));
-    return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','Cost','Goes On','Was → Now',''].map(c=>`<th style="background:${th}">${c}</th>`).join('')}</tr></thead><tbody>`+
-      W.map(w=>{const to=pick[w.key]??w.acct;const fix=!!(w.was||w.pid);
-        return `<tr data-k="${e(w.key)}"><td style="font-weight:900">${e(w.from)}</td><td>${e(w.what)}</td><td>${fix||!ed?e(B().acctText(to)):`<select class="bb-fld" style="width:100%;max-width:340px" aria-label="Account for ${e(w.what)}" onchange="GroveCosts.pick(${J(w.key)},this.value)">${opts(to)}</select>`}</td>
-          <td>${e(txt(w.was))} → <b>${e(txt(w.now))}</b></td><td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s o" onclick="GroveCosts.acc(${J(w.key)})">Accept</button> <button class="bb-btn s" onclick="GroveCosts.deny(${J(w.key)})">Deny</button> `:''}<button class="bb-btn s" onclick="${w.go}">Review</button></td></tr>`}).join('')+`</tbody></table></div>`}
-  function opts(cur){const C=B().chart();let h='';for(const c in C)h+=`<optgroup label="${e(c+' '+C[c].name)}">${Object.values(C[c].acc).map(a=>`<option value="${a.code}" ${String(a.code)===String(cur)?'selected':''}>${e(B().acctText(a.code))}</option>`).join('')}</optgroup>`;return h}
-
   // ---------- deciding
+  // what accepting one does to the lines (Incoming tries it on a copy to show the change in Grand Total)
+  function put(L,w){if(w.lid){const r=(L.A[w.acct]||[]).find(z=>z.id===w.lid);if(!r)return false;if(w.f==='a')r.a=w.now.a;else{r.r=w.now.r;if(w.now.per==='Flat'){r.a=1;r.u='Flat'}else if(w.now.per==='Week'){r.u='Weeks';if(+r.a>5||num(r.a)==null)r.a='SW'}}return true}
+          const hit=lineSrc(L,w.key);if(hit){hit[1].a=w.now.a;hit[1].u=w.now.u;if(w.now.r!=null)hit[1].r=w.now.r}else{const to=pick[w.key]??w.acct;(L.A[to]=L.A[to]||[]).push({id:nid(),k:'line',d:w.what,a:w.now.a,u:w.now.u,x:1,r:w.now.r??'',src:w.key})}return true}
   function decide(keys,st){const W=waiting().filter(w=>keys.includes(w.key));if(!W.length)return;if(st==='a'&&B().locked()){toast('This version is locked. Pick another or unlock it.');return}
-    if(st==='a'){let k=0;B().mutL(L=>{for(const w of W){if(w.lid){const r=(L.A[w.acct]||[]).find(z=>z.id===w.lid);if(!r)continue;if(w.f==='a')r.a=w.now.a;else{r.r=w.now.r;if(w.now.per==='Flat'){r.a=1;r.u='Flat'}else if(w.now.per==='Week'){r.u='Weeks';if(+r.a>5||num(r.a)==null)r.a='SW'}}k++;continue}
-          const hit=lineSrc(L,w.key);if(hit){hit[1].a=w.now.a;hit[1].u=w.now.u;if(w.now.r!=null)hit[1].r=w.now.r}else{const to=pick[w.key]??w.acct;(L.A[to]=L.A[to]||[]).push({id:nid(),k:'line',d:w.what,a:w.now.a,u:w.now.u,x:1,r:w.now.r??'',src:w.key})}k++}if(!k)return false},1)}
+    if(st==='a'){let k=0;B().mutL(L=>{for(const w of W)if(put(L,w))k++;if(!k)return false},1)}
     B().mutBB(b=>{b.inc=b.inc||{};b.hist=b.hist||[];for(const w of W){if(st==='d')b.inc['cost.'+w.key]={deny:w.s};else delete b.inc['cost.'+w.key];b.hist.push({at:Date.now(),from:w.from,what:w.what,was:w.was?txt(w.was):null,now:txt(w.now),st});delete pick[w.key]}if(b.hist.length>300)b.hist=b.hist.slice(-300)},1)}
 
   // ---------- the two places a price is typed: a location's site fee, and an offer's rate
@@ -76,9 +71,7 @@
   function offHTML(id){if(!see('pay'))return '';load('pay');const f=off(id),d=can('pay')?'':'disabled';
     return `<label><span>Rate</span><input ${d} inputmode="decimal" value="${num(f.r)!=null?e($$(num(f.r))):''}" onchange="GroveCosts.offer('${id}','r',this.value)"></label><label><span>Per</span><select ${d} onchange="GroveCosts.offer('${id}','per',this.value)">${PER.off.map(p=>`<option value="${p}" ${(f.per||'Day')===p?'selected':''}>${lab(p)}</option>`).join('')}</select></label>`}
   function set(id,kind,cur,k,v){if(!can(kind))return;const o=Object.assign({},cur);if(k==='r'){const x=num(v);if(x==null)delete o.r;else o.r=x}else o[k]=v;H().sensPut(id,kind,o);if(typeof render==='function')render()}
-  // on a phone each waiting change is a card: what it is, where it goes, then its buttons
-  const css=document.createElement('style');css.textContent='.bb-incw{display:contents}@media(max-width:700px){.bb-incw table{display:block;width:100%}.bb-incw tbody{display:block}.bb-incw thead{display:none}.bb-incw tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px;border-bottom:1.5px solid #111}.bb-incw tbody td{border:0!important;padding:0!important;width:auto!important;max-width:100%;text-align:left!important}.bb-incw tbody td:empty{display:none}.bb-incw tbody td:has(select){flex:1 0 100%}.bb-incw tbody td select{max-width:none!important;width:100%}.bb-incw tbody td:last-child:has(button){flex:1 0 100%;white-space:normal!important}}';document.head.appendChild(css);
-  window.GroveCosts={setFee,feeOf,siteFee,ready,n,html,waiting,found,pick(k,v){pick[k]=v},acc(k){decide([k],'a')},deny(k){decide([k],'d')},all(){decide(waiting().map(w=>w.key),'a')},
+  window.GroveCosts={setFee,feeOf,siteFee,ready,n,waiting,found,put,txt,picked:k=>pick[k],pick(k,v){pick[k]=v},acc(k){decide([k],'a')},deny(k){decide([k],'d')},all(){decide(waiting().map(w=>w.key),'a')},
     feeHTML,offHTML,fee(name,k,v){set('locf~'+enc(name),'money',fee(name),k,v)},offer(id,k,v){set('coff~'+id,'pay',off(id),k,v)},
     renamed(a,b){const h=H();if(!h||!h._sens.has('locf~'+enc(a)))return;const d=h.sens('locf~'+enc(a));if(d&&h.sens('locf~'+enc(b))==null){h.sensPut('locf~'+enc(b),'money',Object.assign({},d));h.sensPut('locf~'+enc(a),'money',{})}
       try{const bb=B().BB();for(const v of bb.vers||[]){if(v.locked)continue;const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;const o=JSON.parse(JSON.stringify(L));const hit=lineSrc(o,'loc:'+a);if(hit){hit[1].src='loc:'+b;if(hit[1].d===a+' · Site Fee')hit[1].d=b+' · Site Fee';h.sensPut('bbl~'+v.id,'money',o)}}}catch(x){}}};

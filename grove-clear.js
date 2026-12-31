@@ -480,9 +480,10 @@
   // license fees wait in the budget's Incoming, like needs
   const csig=(c,m)=>[m.acct||'',c.n,c.nn||cst(c)===4||cutSD(c)?0:(num(m.fee)??''),c.nn?1:0].join('|');
   function incFacts(){if(!seeMoney())return [];const out=[];for(const c of all('clc')){const m=mny(c.id);if(num(m.fee)==null&&!m.bud)continue;const s=csig(c,m);if(s===m.bud||s===m.den)continue;out.push({c,m,s})}return out}
-  function incHTML(ed){const F=incFacts();const PR=pincFacts();if(!F.length&&!PR.length)return '';
-    return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','Clearance','Account','Was → Now',''].map(c=>`<th style="background:${GroveBB.theme()}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(({c,m})=>{const now=c.nn||cst(c)===4||cutSD(c)?money(0):money(num(m.fee)||0);const was=m.bud?(x=>money(+x[2]||0))(m.bud.split('|')):'—';
-      return `<tr><td style="font-weight:900">Clearances</td><td>${e(c.n)} · ${e(c.plan||c.kind)}</td><td>${m.acct?e(GroveBB.acctText(m.acct)||m.acct):'<b>No account yet</b>'}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed&&m.acct?`<button class="bb-btn s o" onclick="GroveClear.incAcc('${c.id}')">Accept</button> `:''}${ed?`<button class="bb-btn s" onclick="GroveClear.incDeny('${c.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('clear','Clearances');GroveClear.cpick('${c.id}')">Review</button></td></tr>`}).join('')}${pincRows(ed)}</tbody></table></div>`}
+  // the rows for Budget › Incoming (grove-bbsetup.js draws them): n0 and n1 the amounts, fnd the budget row it already has
+  function incRows(){const o0=(m,k)=>m.bud?+m.bud.split('|')[k]||0:'';const one=(id,t,what,sub,m,a,n1,go,set)=>({id,t,what,sub,acct:a,from:m.bud?m.bud.split('|')[0]:'',opts:a?'':'all',set,was:m.bud?money(o0(m,2)):'—',now:money(n1),n0:o0(m,2),n1,fnd:z=>z.cl===id,acc:()=>incAcc(id),deny:()=>incDeny(id),go});
+    return incFacts().map(({c,m})=>one(c.id,'Clearances',c.n,c.plan||c.kind||'',m,m.acct||'',c.nn||cst(c)===4||cutSD(c)?0:num(m.fee)||0,`GroveShell.tool('clear','Clearances');GroveClear.cpick('${c.id}')`,v=>GroveClear.cm(c.id,'acct',v)))
+      .concat(pincFacts().map(({p,m})=>one(p.id,'Permits',p.n,p.by||'',m,m.acct||'3505',pst(p)===4?0:num(m.fee)||0,`GroveShell.tool('clear','Permits');GroveClear.ppick('${p.id}')`)))}
   function incAcc(id){if(id.startsWith('clp~')){const g=pincFacts().find(x=>x.p.id===id);if(!g)return;const {p,m,s}=g;const a=m.acct||'3505';const r=pst(p)===4?0:(num(m.fee)||0);const d=p.n+' · permit';
       let ok=false;GroveBB.mutL(L=>{GroveBB.putRow(L,z=>z.cl===id,a,{d,a:1,x:1,r},(M,z)=>(M.A[a]=M.A[a]||[]).push(Object.assign({k:'line',u:'Allow',cl:id},z)));ok=true},1);if(!ok)return;
       const m2=Object.assign({},m,{bud:s,acct:a});delete m2.den;H().sensPut(id,'money',m2);GroveBB.render2();return}
@@ -789,8 +790,6 @@
   // permit fees wait in the budget's Incoming like license fees (3505 Permits unless she picks another account)
   const psig=(p,m)=>[m.acct||'3505',p.n,pst(p)===4?0:(num(m.fee)??'')].join('|');
   function pincFacts(){if(!seeMoney())return [];const out=[];for(const p of permits()){const m=mny(p.id);if(num(m.fee)==null&&!m.bud)continue;const s=psig(p,m);if(s===m.bud||s===m.den)continue;out.push({p,m,s})}return out}
-  function pincRows(ed){return pincFacts().map(({p,m})=>{const a=m.acct||'3505';const now=pst(p)===4?money(0):money(num(m.fee)||0);const was=m.bud?(x=>money(+x[2]||0))(m.bud.split('|')):'—';
-    return `<tr><td style="font-weight:900">Permits</td><td>${e(p.n)}${p.by?' · '+e(p.by):''}</td><td>${e(GroveBB.acctText(a)||a)}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s o" onclick="GroveClear.incAcc('${p.id}')">Accept</button> <button class="bb-btn s" onclick="GroveClear.incDeny('${p.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('clear','Permits');GroveClear.ppick('${p.id}')">Review</button></td></tr>`}).join('')}
 
   // ---------- pages
   // ---------- Insurance: the production's own policies and certificate requests for vendors. Tracks who needs what by
@@ -970,7 +969,7 @@
       for(const s of all('cls')){const x=h.get('clx~'+s.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:'sag',n:s.n||'SAG-AFTRA form',file:x.d.n||'',u:x.d.u})}
       for(const p of permits()){const x=h.get('clx~'+p.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:'perm',n:p.n,file:x.d.n||'',u:x.d.u})}
       return out},
-    logSrc(){return logSrc()},incHTML,incAcc,incDeny,incList:()=>incFacts().filter(f=>f.m.acct).map(f=>[f.c.id,f.c.n+' · '+(f.c.plan||f.c.kind||'clearance'),money(num(f.m.fee)||0)]).concat(pincFacts().map(f=>[f.p.id,f.p.n+' · permit',money(num(f.m.fee)||0)])),
+    logSrc(){return logSrc()},incRows,incAcc,incDeny,incList:()=>incFacts().filter(f=>f.m.acct).map(f=>[f.c.id,f.c.n+' · '+(f.c.plan||f.c.kind||'clearance'),money(num(f.m.fee)||0)]).concat(pincFacts().map(f=>[f.p.id,f.p.n+' · permit',money(num(f.m.fee)||0)])),
     fnew(){fnew()},freplace(id){fnew(id)},fsave,fpick(id){fsel=id;fas='';render()},fview(v){fview=v;render()},fas(v){fas=v;render()},fday(d){fday=d;render()},fadd,
     fset(id,k,v){const f=get(id);if(!f||!canEdit())return;f[k]=v;put('clf',f);saveMine(id);render()},
     fdel(id,i){const f=get(id);if(!f||!canEdit())return;f.flds=(f.flds||[]).filter((_,j)=>j!==i);put('clf',f);saveMine(id);render()},

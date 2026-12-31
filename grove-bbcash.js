@@ -239,9 +239,8 @@
   function rwFacts(){if(!(H()&&H().sensCan('money','v')))return [];const f=FN();const out=[];for(const t of f.rw||[]){const amt=rwCost(t);if(!amt)continue;const lab=`Crowdfund rewards · ${String(t.tier||'Tier').trim()}`;
       if(!t.acct){if(rwOld(t))out.push({key:t.id,lab,acct:'',amt,s:''});continue}
       const sig=rwSig(t,amt,lab);if((f.rwb||{})[t.id]===sig||(f.rwd||{})[t.id]===sig)continue;out.push({key:t.id,lab,acct:t.acct,amt,s:sig})}return out}
-  function rwIncHTML(ed){const F=rwFacts();if(!F.length)return '';const th=B().theme();
-    return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','What','Goes to','Amount',''].map(c=>`<th style="background:${th}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(f=>`<tr><td style="font-weight:900">Financing Plan</td><td>${e(f.lab)}</td><td>${f.acct?e(B().acctText(f.acct)||f.acct):`<select class="bb-fld" aria-label="Account for ${e(f.lab)}" ${ed?'':'disabled'} onchange="GroveBBCash.rw('${f.key}','acct',this.value)">${X_().acctOpts('')}</select>`}</td><td>${money(f.amt)}</td>
-      <td style="text-align:right;white-space:nowrap">${ed&&f.acct?`<button class="bb-btn s o" onclick="GroveBBCash.rwAcc('${f.key}')">Accept</button> <button class="bb-btn s" onclick="GroveBBCash.rwDeny('${f.key}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveBBCash.goFin('Sources')">Review</button></td></tr>`).join('')}</tbody></table></div>`}
+  // the rows for Budget › Incoming (grove-bbsetup.js draws them): n0 and n1 the amounts, fnd the budget row it already has
+  function incRows(){return rwFacts().map(f=>{const o=String((FN().rwb||{})[f.key]||'');const n0=o?+o.split('|').pop()||0:'';return {id:f.key,t:'Financing Plan',what:f.lab,sub:'',acct:f.acct,opts:f.acct?'':'all',set:v=>GroveBBCash.rw(f.key,'acct',v),was:o?money(n0):'—',now:money(f.amt),n0,n1:f.amt,fnd:z=>z.rw===f.key,acc:()=>GroveBBCash.rwAcc(f.key),deny:()=>GroveBBCash.rwDeny(f.key),go:"GroveBBCash.goFin('Sources')"}})}
   // backers named in Credits: "Name" or "Name, 25" per line (an amount lets a minimum tier leave small pledges out)
   function backers(){const f=FN();const k=f.bk||{};const min=num(k.min);const L=String(k.names||'').split(/\n|;/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)[,\t]\s*\$?([\d.,]+)\s*$/);return m?{n:m[1].trim(),amt:num(m[2])}:{n:x,amt:null}}).filter(b=>b.n);
     return {all:L,on:min?L.filter(b=>b.amt==null||b.amt>=min):L,thanks:String(k.thanks||'').trim(),min}}
@@ -406,7 +405,7 @@
     rwDel(id){mut('bbf',FN,o=>{o.rw=(o.rw||[]).filter(z=>z.id!==id)})},
     rwAcc(id){const f=rwFacts().find(x=>x.key===id);if(!f||!f.acct||!B().canEdit())return;let ok=false;GroveBB.mutL(Lx=>{GroveBB.putRow(Lx,z=>z.rw===id,f.acct,{d:f.lab,r:f.amt},(M,z)=>(M.A[f.acct]=M.A[f.acct]||[]).push(Object.assign({k:'line',a:1,u:'Allow',x:1,rw:id},z)));ok=true},1);if(!ok)return;mut('bbf',FN,o=>{o.rwb=Object.assign({},o.rwb||{},{[id]:f.s});if(o.rwd)delete o.rwd[id]})},
     rwDeny(id){const f=rwFacts().find(x=>x.key===id);if(!f)return;mut('bbf',FN,o=>{o.rwd=Object.assign({},o.rwd||{},{[id]:f.s})})},
-    rwInc(){return rwFacts().length},rwList:()=>rwFacts().filter(f=>f.acct).map(f=>[f.key,f.lab,money(f.amt)]),cfv,rwIncHTML,backers,
+    rwInc(){return rwFacts().length},rwList:()=>rwFacts().filter(f=>f.acct).map(f=>[f.key,f.lab,money(f.amt)]),cfv,incRows,backers,
     bk(k,v){mut('bbf',FN,o=>{o.bk=Object.assign({},o.bk||{});if(k==='minOn'){if(v)o.bk.min=o.bk.min!=null&&o.bk.min!==''?o.bk.min:25;else delete o.bk.min}else if(k==='min')o.bk.min=num(v);else o.bk[k]=String(v||'')})},
     pp(k,a,v){mut('bbf',FN,o=>{const p=Object.assign({on:PP.map(x=>x[0]),order:PP.map(x=>x[0]),tx:{},per:{},who:'',v:1},o.pp||{});p.order=p.order.filter(x=>PPN[x]).concat(PP.map(x=>x[0]).filter(x=>!p.order.includes(x)));
       if(k==='on'){const S=new Set(p.on);if(v)S.add(a);else S.delete(a);p.on=p.order.filter(x=>S.has(x))}

@@ -1,10 +1,10 @@
-/* The Grove · Budget & Books: keys inside the + list, the line panel and the Globals | Fringes panel (Arsh, Dec 16).
+/* The Grove · Budget & Books: keys inside the + list, the line panel and the Globals panel (Arsh, Dec 16).
    Loaded before grove-keys.js so it hears a key first: whatever it handles here, no other handler sees.
    Mac keys only, no number keys. The cursor comes back to the same control after every redraw. */
 (function(){
   'use strict';
   const B=()=>window.GroveBB;
-  const onBud=()=>{try{return window.GroveBoard&&GroveBoard.tool()==='budget'&&B()&&B().tab_==='Budget'}catch(x){return false}};
+  const onBud=()=>{try{return window.GroveBoard&&GroveBoard.tool()==='budget'&&B()&&(B().tab_==='Budget'||B().tab_==='Setup')}catch(x){return false}};
   // (rows inside a closed group still report a size in Chrome, so ask the browser whether it's really shown)
   const vis=el=>{if(!el||el.disabled)return false;if(el.checkVisibility)return el.checkVisibility();if(!el.getClientRects().length)return false;const dt=el.closest('details');return !dt||dt.open||el.closest('summary')&&el.closest('summary').parentElement===dt};
   const FOC='button,select,input,textarea,summary,[tabindex]';
@@ -62,8 +62,7 @@
     return false}
 
   // ---------- 2. the line panel
-  const secOf=el=>el&&el.closest&&el.closest('.bb-sec');
-  const headOf=el=>{const s=secOf(el);return s&&s.querySelector(':scope>button[data-sec]')};
+  const inTab=d=>{const b=d.querySelector('.bb-sec');return b?navList(b):[]};
   const navList=d=>focusables(d).filter(x=>!/^(Close|Color )/.test(x.getAttribute('aria-label')||''));
   function rowIds(){return [...document.querySelectorAll('.bb-t button.bb-more[aria-label="More"]')].filter(vis).map(b=>{const m=/row:([^'"]+)/.exec(b.getAttribute('onclick')||'');return m&&m[1]}).filter(Boolean)}
   function onDrawer(ev,d,a,stop){const k=ev.key;const cmd=ev.metaKey||ev.ctrlKey;if(cmd)return false;
@@ -77,30 +76,35 @@
     if(k==='Escape'){stop();const mk=B().menuK_;want=null;B().pclose();// came from a cell of this line: back to that cell; came straight to its ⋯: pclose puts focus back on ⋯ (GS48)
       if(!B().popBtn_||came||mk!==openK)setTimeout(()=>cellBack(mk&&mk.slice(4)),60);return true}
     if(ev.altKey||ev.shiftKey)return false;
-    if(k==='ArrowDown'||k==='ArrowUp'){if(a.tagName==='TEXTAREA')return false;const N=navList(d);if(!N.length)return false;stop();let i=N.indexOf(a);if(i<0)i=0;else i=Math.max(0,Math.min(N.length-1,i+(k==='ArrowDown'?1:-1)));put(N[i]);return true}
-    if(k==='ArrowRight'&&head){stop();if(!open){note(head);head.click()}else{const s=secOf(head);const f=s&&focusables(s).filter(x=>x!==head)[0];if(f)put(f)}return true}
-    if(k==='ArrowLeft'&&head){stop();if(open){note(head);head.click()}return true}
-    if(k==='ArrowLeft'&&!isText(a)&&!head){const h=headOf(a);if(h){stop();note(h);h.focus();h.click();return true}}
+    // the tabs, Money · Tags · More: ← → between them, ↓ or Return into the open one, ↓ past its last field on to the next tab
+    const T=[...d.querySelectorAll('.bu-pt button[data-sec]')],at=T.findIndex(x=>x.classList.contains('on'));
+    const toTab=(n,last)=>{const b=T[n];if(!b)return false;const sec=b.dataset.sec;note(b);b.click();setTimeout(()=>{const dd=drawer();if(!dd)return;const N=inTab(dd);put(last==null?dd.querySelector(`.bu-pt [data-sec="${sec}"]`):N[last?N.length-1:0]||dd.querySelector(`.bu-pt [data-sec="${sec}"]`))},50);return true};
+    if(head){if(k==='ArrowRight'||k==='ArrowLeft'){stop();toTab(T.indexOf(head)+(!open?0:k==='ArrowRight'?1:-1));return true}
+      if(k==='ArrowDown'||k==='Enter'||k===' '){stop();if(!open){toTab(T.indexOf(head),k==='ArrowDown'?false:null);return true}const f=inTab(d)[0];if(f)put(f);return true}
+      if(k==='ArrowUp'){stop();return true}}
+    if(k==='ArrowDown'||k==='ArrowUp'){if(a.tagName==='TEXTAREA'&&!(k==='ArrowDown'?a.value.indexOf('\n',a.selectionEnd)<0:a.value.lastIndexOf('\n',a.selectionStart-1)<0||!a.selectionStart))return false;const N=inTab(d);if(!N.length)return false;stop();const i=N.indexOf(a);const n=i<0?0:i+(k==='ArrowDown'?1:-1);
+      if(n>=N.length){if(!toTab(at+1))put(N[N.length-1])}else if(n<0){note(T[at]);put(T[at])}else put(N[n]);return true}
+    if(k==='ArrowLeft'&&!isText(a)&&a.tagName!=='SELECT'&&!head){stop();put(T[at]);return true}
     if(k===' '&&a.type==='checkbox'){stop();a.click();return true}
     if(k==='Enter'&&a.type==='checkbox'){stop();a.click();return true}
     if((k===' '||k==='Enter')&&a.tagName==='SELECT'){stop();try{a.showPicker()}catch(x){}return true}
     return false}
 
-  // ---------- 3. Globals | Fringes
+  // ---------- 3. Globals
   const sumOf=el=>{const dt=el&&el.closest&&el.closest('details');return dt&&dt.querySelector(':scope>summary')};
   // one stop per row for ↑ ↓: its field, or its code when the row has no field
   function rowStops(s){const out=[];const srch=s.querySelector('[data-k="bbps"]');if(srch&&vis(srch))out.push(srch);
-    for(const el of s.querySelectorAll('summary,tr,.sl input'))if(el.tagName==='SUMMARY'){if(vis(el))out.push(el)}else if(el.tagName==='INPUT'){if(vis(el))out.push(el)}else{if(!vis(el))continue;const f=el.querySelector('input:not([disabled])')||el.querySelector('td.cd');if(f&&vis(f))out.push(f)}
+    for(const el of s.querySelectorAll('summary,tr:not(.gd),.sl input'))if(el.tagName==='SUMMARY'){if(vis(el))out.push(el)}else if(el.tagName==='INPUT'){if(vis(el))out.push(el)}else{if(!vis(el))continue;const f=el.querySelector('input:not([disabled])')||el.querySelector('td.cd');if(f&&vis(f))out.push(f)}
     return out}
   function onSide(ev,s,a,stop){const k=ev.key;const cmd=ev.metaKey||ev.ctrlKey;if(cmd)return false;
-    const tab=a.getAttribute('role')==='tab';
     if(k==='Tab'&&!ev.altKey){const F=focusables(s);if(!F.length)return false;stop();const i=F.indexOf(a);put(F[i<0?0:(i+(ev.shiftKey?-1:1)+F.length)%F.length]);return true}
-    if(k==='Escape'){stop();want=null;if(!cellBack(null)){const b=[...document.querySelectorAll('.bb-bar button')].find(x=>/Globals \| Fringes/.test(x.textContent));if(b)b.focus()}return true}
+    if(k==='Escape'){stop();want=null;if(!cellBack(null)){const b=document.querySelector('#main [data-k="glB"],#main [data-k="opGl"]');if(b)b.focus()}return true}
     if(ev.altKey||ev.shiftKey)return false;
-    if(tab&&(k==='ArrowLeft'||k==='ArrowRight')){stop();const to=B().ptab_==='Globals'?'Fringes':'Globals';want={box:'side',sel:`[data-k="pt.${to}"]`};B().ptab(to);setTimeout(()=>{const b=s.ownerDocument.querySelector(`.bb-side [data-k="pt.${to}"]`);if(b)b.focus()},30);return true}
     if(k==='ArrowDown'||k==='ArrowUp'){const N=rowStops(s);if(!N.length)return false;stop();let i=N.indexOf(a);
       if(i<0){const tr=a.closest('tr');const f=tr&&N.find(x=>tr.contains(x));i=f?N.indexOf(f):(k==='ArrowDown'?-1:0)}
       put(N[Math.max(0,Math.min(N.length-1,i+(k==='ArrowDown'?1:-1)))]);return true}
+    // a global's name: → or Return opens its details, ← closes them
+    {const tr=a.closest('tr');const nm=tr&&!tr.classList.contains('gd')&&tr.querySelector('.gn');if(nm&&(a===nm&&(k==='ArrowRight'||k==='Enter'||k===' ')||a===nm&&k==='ArrowLeft')){const op=nm.getAttribute('aria-expanded')==='true';stop();if((k==='ArrowLeft')===op||k==='Enter'||k===' '){note(nm);nm.click()}else if(op){const f=tr.nextElementSibling&&focusables(tr.nextElementSibling)[0];if(f)put(f)}return true}}
     if(a.tagName==='SUMMARY'){const dt=a.parentElement;
       if(k==='ArrowRight'||(k==='Enter'&&!dt.open)){stop();if(!dt.open){note(a);dt.open=true}else{const f=rowStops(dt)[0];if(f&&f!==a)put(f)}return true}
       if(k==='ArrowLeft'||(k==='Enter'&&dt.open)){stop();if(dt.open){note(a);dt.open=false}return true}
@@ -120,21 +124,21 @@
   document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.bb-t button.bb-more[aria-label="More"]');if(!b||!onBud())return;
     came=ev.detail>0&&!!down;down=null;{const m=/'(row:[^']+)'/.exec(b.getAttribute('onclick')||'');openK=m&&m[1]}
     const tr=b.closest('tr');const c=tr&&tr.querySelector('[data-k$=".d"]');if(c)lastCell=c.dataset.k;
-    setTimeout(()=>{const d=drawer();if(!d||d.contains(document.activeElement))return;const f=navList(d)[0];if(f){note(f);f.focus()}},90)},true);
-  // the Globals | Fringes button opens the panel with the cursor on its search
-  document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.bb-bar button');if(!b||!/Globals \| Fringes/.test(b.textContent)||!onBud())return;
+    setTimeout(()=>{const d=drawer();if(!d||d.contains(document.activeElement))return;const f=inTab(d)[0]||navList(d)[0];if(f){note(f);f.focus()}},90)},true);
+  // the Globals button opens the panel with the cursor on its search
+  document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#main [data-k="glB"],#main [data-k="opGl"]');if(!b||!onBud())return;
     setTimeout(()=>{const s=side();if(!s)return;const i=s.querySelector('[data-k="bbps"]');if(i){note(i);i.focus()}},90)},true);
 
   // the cursor always shows in these panels, also after a mouse click (the browser hides it then by default)
   (function(){if(document.getElementById('bbNavCss'))return;const st=document.createElement('style');st.id='bbNavCss';st.textContent=
-    '.bb-pop input[type=checkbox]:focus,.bb-side summary:focus,.bb-side td.cd:focus,.bb-side .hd button:focus,.bb-pop .ft button:focus,.bb-pop .bb-row button:focus{outline:2px solid #bd5103!important;outline-offset:2px}'+
+    '.bb-pop input[type=checkbox]:focus,.bb-side summary:focus,.bb-side td.cd:focus,.bb-pop .ft button:focus,.bb-pop .bb-row button:focus{outline:2px solid #bd5103!important;outline-offset:2px}'+
     '.bb-side summary:focus{outline-offset:-2px}';document.head.appendChild(st)})();
   // the key list
   const reg=()=>{if(!window.GroveKeys||!GroveKeys.add){setTimeout(reg,300);return}GroveKeys.add('budget',[
     ['↑ ↓ · Space · Return (+ list)','Move through All, the items and New item · tick · add what’s ticked',null],
-    ['↑ ↓ (line panel)','Field to field, box to box, on to the next section',null],['→ · ← (line panel)','Open a section · close it',null],
+    ['← → (line panel tabs)','Money, Tags, More',null],['↑ ↓ (line panel)','Field to field, on to the next tab',null],
     ['Space (line panel)','Tick a tag',null],['[ · ] (line panel)','The line above or below, from any field',null],
-    ['↑ ↓ (Globals panel)','Row to row and onto the group headers',null],['→ · ← (Globals panel)','Open a group · close it; on Globals | Fringes, switch',null],
+    ['↑ ↓ (Globals)','Row to row and onto the group headers',null],['→ · ← (Globals)','Open a group or a global’s details · close it',null],
     ['Tab (any panel)','Every control in order: tabs, headers, fields',null],['Esc (any panel)','Back to the cell you came from',null]])};reg();
   window.GroveBBNav={want:()=>want};
 })();

@@ -72,31 +72,31 @@ export default async function(page,ok,shot,errs){
     await page.locator('.bb-t [data-k$=".d"]').nth(1).click();await W(300);const cell0=await ev(()=>document.activeElement.dataset.k);
     await page.locator('.bb-t tbody tr').filter({has:page.locator(`[data-k="${cell0}"]`)}).locator('button.bb-more[aria-label="More"]').click();await W(700);
     let a=await A();ok(`2.${round} ⋯ opens the panel with the cursor in it (${a.sec||a.aria})`,a.inDr);
-    const title=()=>ev(()=>document.querySelector('.bb-drawer h4').textContent);const t0=await title();
+    const title=()=>ev(()=>document.querySelector('.bb-drawer h2').textContent);const t0=await title();
     // walk ↓ from the top through Money to the next headers
     await ev(()=>document.querySelector('.bb-drawer [data-sec]').focus());a=await A();
     const isOpen=s=>ev(s=>document.querySelector(`.bb-drawer [data-sec="${s}"]`).getAttribute('aria-expanded')==='true',s);
     if(!await isOpen('money')){a=await key('ArrowRight',600)}ok(`2.${round} → opens Money`,await isOpen('money'));
     const path=[];for(let i=0;i<8;i++){a=await key('ArrowDown',250);path.push(a.sec||a.aria||a.k);if(a.sec==='tags')break}
     ok(`2.${round} ↓ goes field to field through Money and on to the Tags header (${path.join(' › ')})`,path[path.length-1]==='tags'&&path.includes('Fringes')&&path.every(Boolean));
-    a=await key('ArrowRight',600);ok(`2.${round} → on Tags opens it, cursor stays on the header`,await isOpen('tags')&&a.sec==='tags');
+    ok(`2.${round} the Tags tab is open, cursor on the tab`,await isOpen('tags')&&a.sec==='tags');
     a=await key('ArrowDown');ok(`2.${round} ↓ into the first tag (${a.aria})`,a.type==='checkbox'&&a.inDr);const tg0=a.aria;const was=a.chk;
     a=await key('Space',700);ok(`2.${round} Space ticks the tag; panel stays open, cursor stays on it`,a.inDr&&a.aria===tg0&&a.chk!==was);
     a=await key('Space',700);ok(`2.${round} Space again unticks`,a.inDr&&a.aria===tg0&&a.chk===was);
     const tags=[];for(let i=0;i<12;i++){a=await key('ArrowDown',200);tags.push(a.aria||a.sec);if(a.sec)break}
     ok(`2.${round} ↓ goes tag to tag, New tag, the location tags, on to More (${tags.join(' › ')})`,tags.includes('New tag')&&tags[tags.length-1]==='more'&&!tags.some(x=>/^Color/.test(x||'')));
-    a=await key('ArrowUp');a=await key('ArrowLeft',600);ok(`2.${round} ← on a tag closes Tags, cursor on its header`,a.sec==='tags'&&!await isOpen('tags'));
-    a=await key('Enter',600);ok(`2.${round} Return on the header opens it`,await isOpen('tags')&&a.sec==='tags');
-    a=await key('ArrowLeft',600);ok(`2.${round} ← on the header closes it`,!await isOpen('tags')&&a.sec==='tags');
-    a=await key('ArrowDown');a=await key('ArrowRight',600);ok(`2.${round} ↓ More, → opens it`,a.sec==='more'&&await isOpen('more'));
+    a=await key('ArrowLeft',600);ok(`2.${round} ← on More goes back to Tags`,a.sec==='tags'&&await isOpen('tags')&&!await isOpen('more'));a=await key('ArrowDown');a=await key('ArrowLeft',600);ok(`2.${round} ← on a tag goes back to its tab`,a.sec==='tags');
+    a=await key('Enter',600);ok(`2.${round} Return on the open tab goes into it`,await isOpen('tags')&&a.type==='checkbox');a=await key('ArrowLeft',600);
+    a=await key('ArrowLeft',600);ok(`2.${round} ← on the tab goes to Money`,!await isOpen('tags')&&a.sec==='money'&&await isOpen('money'));
+    a=await key('ArrowRight',600);a=await key('ArrowRight',600);ok(`2.${round} → → opens More`,a.sec==='more'&&await isOpen('more'));
     // Tab through every control in order, no skipping, no early loop
     await ev(()=>document.querySelector('.bb-drawer [data-sec="tags"]').click());await W(600);await ev(()=>document.querySelector('.bb-drawer button[aria-label="Close"]').focus());
     const want=await ev(()=>[...document.querySelectorAll('.bb-drawer button,.bb-drawer select,.bb-drawer input,.bb-drawer textarea,.bb-drawer [tabindex]')].filter(x=>x.tabIndex>=0&&!x.disabled&&x.checkVisibility()).map(x=>x.dataset.sec||x.getAttribute('aria-label')||x.textContent.trim()));
     const got=[];for(let i=0;i<want.length;i++){a=await key('Tab',150);got.push(a.sec||a.aria||a.txt)}
     ok(`2.${round} Tab visits all ${want.length} controls in order, then wraps (${got.slice(0,6).join(' › ')}…)`,JSON.stringify(got)===JSON.stringify(want.slice(1).concat(want[0])));
     // click a tag with the mouse: the panel stays, the cursor stays, ↓ works from there
-    await page.locator('.bb-drawer label',{hasText:'In-kind'}).locator('input').click();await W(700);a=await A();ok(`2.${round} clicking a tag keeps the panel open and the cursor on it`,a.inDr&&a.aria==='In-kind');
-    await page.locator('.bb-drawer label',{hasText:'In-kind'}).locator('input').click();await W(700);
+    await page.locator('.bb-drawer label',{hasText:'In-Kind'}).locator('input').click();await W(700);a=await A();ok(`2.${round} clicking a tag keeps the panel open and the cursor on it`,a.inDr&&a.aria==='In-Kind');
+    await page.locator('.bb-drawer label',{hasText:'In-Kind'}).locator('input').click();await W(700);
     a=await key('ArrowDown');ok(`2.${round} ↓ after a click`,a.aria==='New tag');
     // [ ] from a checkbox and from a text box
     await ev(()=>{const x=document.querySelector('.bb-drawer input[aria-label="Deferred"]');x.focus()});a=await key(']',900);const t1=await title();
@@ -108,8 +108,8 @@ export default async function(page,ok,shot,errs){
     ok(`2.${round} ] from a select: next line, cursor on its Fringes`,(await title())!==t0&&a.aria==='Fringes');await key('[',900);
     // scrolling with Tags open at her size
     await ev(()=>document.querySelector('.bb-drawer [data-sec="tags"]').click());await W(600);
-    const sc=await ev(()=>{const d=document.querySelector('.bb-drawer');return [d.scrollHeight,d.clientHeight]});
-    if(sc[0]>sc[1]){const bx=await page.locator('.bb-drawer').boundingBox();await page.mouse.move(bx.x+bx.width/2,bx.y+300);await page.mouse.wheel(0,400);await W(400);ok(`2.${round} the panel scrolls when Tags is taller than the window (${sc})`,await ev(()=>document.querySelector('.bb-drawer').scrollTop>0))}
+    const sc=await ev(()=>{const d=document.getElementById('panel');return [d.scrollHeight,d.clientHeight]});
+    if(sc[0]>sc[1]){const bx=await page.locator('.bb-drawer').boundingBox();await page.mouse.move(bx.x+bx.width/2,bx.y+300);await page.mouse.wheel(0,400);await W(400);ok(`2.${round} the panel scrolls when Tags is taller than the window (${sc})`,await ev(()=>document.getElementById('panel').scrollTop>0))}
     else console.log('  panel fits, no scroll needed',sc);
     if(round===1)await shot(`2-panel-${sz}`);
     a=await key('Escape',700);ok(`2.${round} Esc closes the panel and goes back to the line's cell`,!await ev(()=>!!document.querySelector('.bb-drawer'))&&a.inT&&a.k.split('.')[0]===cell0.split('.')[0]);
@@ -119,8 +119,8 @@ export default async function(page,ok,shot,errs){
   for(const round of [1,2,3]){
     if(round===3){await page.reload();await page.waitForFunction(()=>window.GroveShell&&GroveShell.handle&&GroveShell.handle(),null,{timeout:60000});await W(4000);await openBudget()}
     await toAcct('2506');await page.locator('.bb-t [data-k$=".r"]').first().click();await W(300);const cell=await ev(()=>document.activeElement.dataset.k);
-    if(await ev(()=>!!document.querySelector('.bb-side')))await page.locator('.bb-bar button',{hasText:'Globals | Fringes'}).click(),await W(600);
-    await page.locator('.bb-bar button',{hasText:'Globals | Fringes'}).click();await W(900);let a=await A();ok(`3.${round} the button opens the panel, cursor in Search`,a.k==='bbps');
+    if(await ev(()=>!!document.querySelector('.bb-side')))await page.locator('#main [data-k="glB"]').click(),await W(600);
+    await page.locator('#main [data-k="glB"]').click();await W(900);let a=await A();ok(`3.${round} the button opens the panel, cursor in Search`,a.k==='bbps');
     const shut=async g=>{await ev(g=>{const d=document.querySelector(`.bb-side summary[data-k="gs.${g}"]`).parentElement;if(d.open)d.open=false},g);await W(500)};await shut('Cast');await shut('Crew');
     await page.locator('.bb-side input[data-k="g.DEVW"]').click();await W(300);a=await A();ok(`3.${round} click into DEVW`,a.k==='g.DEVW');
     await page.keyboard.type('4');await W(900);a=await A();ok(`3.${round} typing in a global keeps the cursor there after the redraw`,a.k==='g.DEVW'&&await ev(()=>document.activeElement.value==='4'));
@@ -136,13 +136,11 @@ export default async function(page,ok,shot,errs){
     // ← on a code (read-only) closes its group
     await ev(()=>document.querySelector('.bb-side summary[data-k="gs.Crew"]').parentElement.querySelector('td.cd').focus());a=await key('ArrowLeft',800);ok(`3.${round} ← on a code closes its group and goes to the header`,a.k==='gs.Crew'&&!await ev(()=>document.querySelector('.bb-side summary[data-k="gs.Crew"]').parentElement.open));
     // Tab reaches headers and the tabs; ⇧Tab goes back up
-    const tabs=[];for(let i=0;i<12;i++){a=await key('Tab',150);tabs.push(a.k);if(/^pt\./.test(a.k))break}ok(`3.${round} Tab moves on through the headers and wraps to the tabs (${tabs.join(' › ')})`,tabs.some(x=>/^gs\./.test(x))&&/^pt\./.test(tabs[tabs.length-1]));
-    await ev(()=>document.querySelector('.bb-side [data-k="pt.Globals"]').focus());a=await key('Shift+Tab',200);ok(`3.${round} ⇧Tab from the first tab wraps to the bottom`,a.inSide&&!/^pt\./.test(a.k));
-    await ev(()=>document.querySelector('.bb-side [data-k="pt.Globals"]').focus());a=await key('ArrowRight',800);ok(`3.${round} → on the tabs switches to Fringes`,a.k==='pt.Fringes'&&await ev(()=>GroveBB.ptab_==='Fringes'));
-    a=await key('ArrowDown');ok(`3.${round} ↓ from the tabs on Fringes into the panel (${a.k})`,a.inSide&&!/^pt\./.test(a.k));
-    const fr=[];for(let i=0;i<4;i++){a=await key('ArrowDown',200);fr.push(a.k)}ok(`3.${round} ↓ moves through Fringes (${fr.join(' › ')})`,fr.every(Boolean)&&new Set(fr).size>=3);
-    if(round===1)await shot(`3-fringes-${sz}`);
-    await ev(()=>document.querySelector('.bb-side [data-k="pt.Fringes"]').focus());a=await key('ArrowLeft',800);ok(`3.${round} ← switches back to Globals`,a.k==='pt.Globals'&&await ev(()=>GroveBB.ptab_==='Globals'));
+    const tabs=[];for(let i=0;i<12;i++){a=await key('Tab',150);tabs.push(a.k);if(/^pt\./.test(a.k))break}ok(`3.${round} Tab moves on through the headers and wraps to Close (${tabs.join(' › ')})`,tabs.some(x=>/^gs\./.test(x))&&/^pt\./.test(tabs[tabs.length-1]));
+    await ev(()=>document.querySelector('.bb-side [data-k="pt.x"]').focus());a=await key('Shift+Tab',200);ok(`3.${round} ⇧Tab from Close wraps to the bottom`,a.inSide&&!/^pt\./.test(a.k));
+    // a global's own details: → on its name opens them, ↓ → goes in, ← closes
+    await ev(()=>document.querySelector('.bb-side [data-k="gd.PREP"]').focus());a=await key('ArrowRight',800);ok(`3.${round} → on a global's name opens its details`,a.k==='gd.PREP'&&await ev(()=>GroveBudX.openG==='PREP'));
+    a=await key('ArrowRight');ok(`3.${round} → again goes into them (${a.k})`,a.k==='gn.PREP');await ev(()=>document.querySelector('.bb-side [data-k="gd.PREP"]').focus());a=await key('ArrowLeft',800);ok(`3.${round} ← closes them`,a.k==='gd.PREP'&&await ev(()=>!GroveBudX.openG));
     await page.locator('.bb-side input[data-k="g.PREP"]').click();await W(300);a=await key('Escape',600);ok(`3.${round} Esc goes back to the cell she came from (${cell})`,a.k===cell);
     if(round===1){await shot(`3-globals-${sz}`);await leave();await openBudget()}}
 }

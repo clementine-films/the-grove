@@ -65,7 +65,9 @@
         bases:[...bases].sort((x,y)=>B().BASES.indexOf(x)-B().BASES.indexOf(y)),unp:unp&&!li}}
     const tot={lo:0,li:0,hi:0};for(const a in out){const o=out[a];tot.lo+=o.unp?0:o.lo;tot.li+=o.li;tot.hi+=o.hi==null?o.li:o.hi}
     const m=1+(X.contPct+X.cc.reduce((s,z)=>s+z.pct,0))/100;
-    return {acc:out,X,tot:{lo:r2(tot.lo*m),li:X.total,hi:r2(tot.hi*m)}}}
+    // a flat charge, and what a charge leaves out, stay the same at every end
+    const K=X.cc.some(z=>z.flat||z.ex)?X.total-X.ab*m:0;
+    return {acc:out,X,tot:{lo:r2(tot.lo*m+K),li:X.total,hi:r2(tot.hi*m+K)}}}
 
   // ---------- risks
   // a driver stepped in the lines that use it (each line's own driver), the rest of the budget as is

@@ -99,7 +99,7 @@ export default async function(page,ok,shot,errs){
   OK(r.py==='parts'&&r.pp.length===4&&r.pp[1].p===60&&r.pp[2].at==='lock','20/60/10/10 preset');
   await page.fill('.bb-pop input[aria-label=Percent] >> nth=0','30');await page.press('.bb-pop input[aria-label=Percent] >> nth=0','Tab');await W(800);
   OK(await page.isVisible('text=not 100%'),'amber when parts add to 110%');
-  OK(await page.isVisible('.bb-tag:has-text("PARTS 110%")'),'amber tag on the line');
+  OK(await page.isVisible('.gz-tag:has-text("Parts 110%")'),'amber tag on the line');
   await page.click('.bb-pop button[title="signing · delivery"]');await W(800);
   r=await page.evaluate(id=>{const L=GroveBB.LN();for(const a in L.A)for(const x of L.A[a])if(x.id===id)return x},line.id);OK(r.pp.length===2&&r.pp[0].at==='sign'&&r.pp[1].at==='delivery','50/50 preset');
   await page.click('.bb-pop button:text-is("+ Part")');await W(600);await page.click('.bb-pop button[aria-label="Remove part"] >> nth=-1');await W(600);

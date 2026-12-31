@@ -130,7 +130,7 @@
 
   function ledgerHTML(x,E,ed){const th=B().theme(),ti=B().tint(th);
     const F={All:()=>true,'Production cards':r=>{const c=cardOf(x,r.card);return !c||c.kind==='PRODUCTION'},'Personal cards':r=>{const c=cardOf(x,r.card);return c&&c.kind==='PERSONAL'},'Petty cash':r=>{const c=cardOf(x,r.card);return c&&c.kind==='PETTY'},Returns:r=>r.ret||r.amt<0||(r.retBy&&!r.retDone)}[filt]||(()=>true);
-    const FF=forF?(r=>forDept(r.for)===forF||r.for===forF):(()=>true);
+    const FF=only?(r=>only.ids.has(r.id)):forF?(r=>forDept(r.for)===forF||r.for===forF):(()=>true);
     const L=every(x).filter(F).filter(FF).reverse();const dts=E.map(r=>r.dt).filter(Boolean).sort();
     const cardSel=r=>`<select class="bb-sel" ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','card',this.value)"><option value="">Card…</option>${x.cards.map(c=>`<option value="${c.id}" ${c.id===r.card?'selected':''}>${e(cardName(c))}</option>`).join('')}</select>`;
     const inp=(r,f,v,cls,ph,type)=>`<input class="bb-ci ${cls||''}" ${type?`type="${type}"`:''} ${f==='ven'?'list="bbVen"':''} data-k="x.${r.id}.${f}" value="${e(v??'')}" ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','${f}',this.value)">`;
@@ -153,13 +153,13 @@
         <td style="width:30px;text-align:right"><button class="bb-more" aria-label="More" onclick="GroveBBX.menu('${r.id}',event)">⋯</button>${mOpen===r.id?menuHTML(r,x):''}</td></tr>`}).join('');
     if(!L.length)rows=`<tr><td colspan="9" style="padding:16px 10px;font-weight:700">${every(x).length?'Nothing here.':'No expenses yet.'}</td></tr>`;
     const tot=Math.round(L.reduce((s,r)=>s+(r.est?0:r.amt),0)*100)/100;
-    let side='';if(forF){const acct=DEPT_ACCT[forF];const cat=acct?String(Math.floor(+acct/100)*100):'';const X=B().calc();const bud=cat&&X.cat[cat]?X.cat[cat].t:0;const C=B().chart();
+    let side='';if(forF&&!only){const acct=DEPT_ACCT[forF];const cat=acct?String(Math.floor(+acct/100)*100):'';const X=B().calc();const bud=cat&&X.cat[cat]?X.cat[cat].t:0;const C=B().chart();
       side=`<div class="bb-card bb-stats" style="margin:0 14px 10px">${stat(e(title(forF))+' · bought',sm(tot))}${stat('Budget · '+e(cat+' '+((C[cat]||{}).name||'')),money(bud))}${stat('Left',sm(Math.round((bud-tot)*100)/100),bud-tot<0?'bad':'')}</div>`}
     const fsel=`<select class="bb-fld" style="margin-left:8px" onchange="GroveBBX.forF(this.value)"><option value="">For · everyone</option>${DEPTS.map(d=>`<option value="${e(d)}" ${forF===d?'selected':''}>For · ${e(title(d))}</option>`).join('')}</select>`;
-    const body=`<div style="padding:0 14px 10px;display:flex;align-items:center;flex-wrap:wrap;gap:6px">${seg(['All','Production cards','Personal cards','Petty cash','Returns'],filt,'GroveBBX.filt')}${fsel}</div>${side}<div style="overflow:visible"><table class="bb-t"><thead><tr>${['Date','Vendor','Description','For','Account','Card','Receipt','Amount',''].map((c,i)=>`<th style="background:${th};${i===7?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}
-      <tr class="bb-tot"><td colspan="7" style="background:${ti}">${filt==='All'&&!forF?'Total to Actual':'Total · '+e([filt!=='All'?filt:'',forF?title(forF):''].filter(Boolean).join(' · '))}</td><td class="n" style="background:${ti}">${sm(tot)}</td><td style="background:${ti}"></td></tr></tbody></table></div>`;
+    const body=`<div style="padding:0 14px 10px;display:flex;align-items:center;flex-wrap:wrap;gap:6px">${seg(['All','Production cards','Personal cards','Petty cash','Returns'],filt,'GroveBBX.filt')}${only?`<span class="bb-chip" style="margin:0;font-size:12.5px;padding:3px 8px">${e(only.label)} <button type="button" class="bb-more" style="font-size:12px" aria-label="Show Every Expense" onclick="GroveBBX.only(null)">✕</button></span>`:fsel}</div>${side}<div style="overflow:visible"><table class="bb-t"><thead><tr>${['Date','Vendor','Description','For','Account','Card','Receipt','Amount',''].map((c,i)=>`<th style="background:${th};${i===7?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}
+      <tr class="bb-tot"><td colspan="7" style="background:${ti}">${only?'Total · '+e(only.label):filt==='All'&&!forF?'Total to Actual':'Total · '+e([filt!=='All'?filt:'',forF?title(forF):''].filter(Boolean).join(' · '))}</td><td class="n" style="background:${ti}">${sm(tot)}</td><td style="background:${ti}"></td></tr></tbody></table></div>`;
     return sec('ledger','Ledger',`${every(x).length}${dts.length?` · ${md(dts[0])} – ${md(dts[dts.length-1])}`:''}`,body)}
-  let mOpen=null,forF='',editId=null;
+  let mOpen=null,forF='',editId=null,only=null;
   function menuHTML(r,x){const c=cardOf(x,r.card);const ck=(k,l,v)=>`<label><input type="checkbox" ${v?'checked':''} onchange="GroveBBX.set('${r.id}','${k}',this.checked)"><span>${l}</span></label>`;
     return `<div class="bb-pop" style="right:0;top:24px" onclick="event.stopPropagation()"><h4>${e(r.ven||'Expense')}</h4>${r.dpr?`<div class="bb-f" style="padding:0 0 6px">Shoot day ${e(r.dpr)} · also on that day's DPR</div>`:''}
       ${ck('dep','Deposit',r.dep)}${ck('ret','Return · money back',r.ret)}${c&&c.kind==='PERSONAL'?ck('reimb','Reimbursed',r.reimb):''}
@@ -302,13 +302,15 @@
   const api={
     vendorList(){return vendors(X())},
     // a page in a given state, without touching what's on screen (for Print & Reports)
-    pageFor(o){const k=[sub,filt,forF];sub=o.sub||'Ledger';filt=o.filt||'All';forF=o.forF||'';try{return html()}finally{[sub,filt,forF]=k}},
+    pageFor(o){const k=[sub,filt,forF,only];only=null;sub=o.sub||'Ledger';filt=o.filt||'All';forF=o.forF||'';try{return html()}finally{[sub,filt,forF,only]=k}},
     // shared with the other parts
     X,mutX,entries,estimates,every,actual,open,used,real,forOf,bare,owed,total,checks,cardOf,cardName,acctName,acctOpts,dprRows,forOpts,forName,forAcct,forDept,DEPTS,DEPT_ACCT,title,
     addPurchase,setField,shootDay,pettyState,sugFloat,mileRate,rcCell,descOf,look,migrate,pickPhoto,dayPay,
     sec,seg,stat,tag,TC,md,wmd,iso,D,today,sm,par,addCss,
     secOpen(id,o,dflt){const cur=B().mv().secs||{};const w=cur[id];if((w==null?dflt:w)===o)return;B().mvSet('secs',Object.assign({},cur,{[id]:o}));const el=event&&event.target;if(el){const c=el.querySelector(':scope>summary .car');if(c)c.textContent=o?'▾':'▸'}},
-    sub(t){sub=t;mOpen=null;B().render2()},filt(t){filt=t;B().render2()},forF(v){forF=v;B().render2()},
+    sub(t){sub=t;mOpen=null;B().render2()},filt(t){filt=t;B().render2()},
+    // the expenses behind one actual (rec 80)
+    only(ids,label){only=ids&&ids.length?{ids:new Set(ids),label:String(label||'')}:null;if(only){sub='Ledger';filt='All';forF='';mOpen=null;editId=null;try{const b=B().BB();if(b.secs&&b.secs.ledger===false)b.secs.ledger=true}catch(z){}}else B().render2()},forF(v){forF=v;B().render2()},
     // K62: ⌘Return adds the next expense with the date and account of the one being edited
     cur(){return editId&&editId!=='?'?editId:null},
     addNext(){const r=editId&&editId!=='?'&&entries(X()).find(z=>z.id===editId);this.add(r?{dt:r.dt,acct:r.acct}:null)},
@@ -316,10 +318,10 @@
     dup(id){if(!moneyOK())return;const x=X();const r=every(x).find(z=>z.id===(id||editId));if(!r)return;
       const nw=addPurchase({dt:r.dt,ven:r.ven||'',desc:r.desc||'',acct:r.acct||'',card:r.card||'',amt:r.amt??'',rc:false},x);editId=nw;H().sensPut('bbx','money',x);B().render2();
       setTimeout(()=>{const i=document.querySelector('tr.bb-xe [data-k$=".ven"]');if(i)i.focus()},60)},
-    add(c){sub='Ledger';filt='All';forF='';if(!moneyOK()){toast('You can view purchases, not add them');return}const x=X();try{const b=B().BB();if(b.secs&&b.secs.ledger===false){b.secs.ledger=true}}catch(z){}const cd=x.cards.find(z=>z.kind==='PRODUCTION')||x.cards[0];const nw=addPurchase({dt:(c&&c.dt)||today(),ven:'',desc:'',acct:(c&&c.acct)||'',card:cd?cd.id:'',amt:'',rc:false},x);editId=nw||'?';H().sensPut('bbx','money',x);B().render2();
+    add(c){only=null;sub='Ledger';filt='All';forF='';if(!moneyOK()){toast('You can view purchases, not add them');return}const x=X();try{const b=B().BB();if(b.secs&&b.secs.ledger===false){b.secs.ledger=true}}catch(z){}const cd=x.cards.find(z=>z.kind==='PRODUCTION')||x.cards[0];const nw=addPurchase({dt:(c&&c.dt)||today(),ven:'',desc:'',acct:(c&&c.acct)||'',card:cd?cd.id:'',amt:'',rc:false},x);editId=nw||'?';H().sensPut('bbx','money',x);B().render2();
       setTimeout(()=>{const d=document.querySelector('details.bb-sec:has([data-k$=".ven"])');if(d&&!d.open)d.open=true;if(editId==='?'){const E=entries(X()).filter(r=>!r.ven&&!r.desc);if(E.length){editId=E[E.length-1].id;B().render2()}}const L=[...document.querySelectorAll('[data-k^="x."][data-k$=".ven"]')].filter(i=>!i.value);const i=L[0];if(i){i.scrollIntoView({block:'center'});i.focus()}},60)},
     // 1.8 (Shoot 65, 74): the ledger is the one place a purchase or a DPR payment is edited; other pages open its line here
-    at(id){sub='Ledger';filt='All';forF='';mOpen=null;editId=id;try{const b=B().BB();if(b.secs&&b.secs.ledger===false)b.secs.ledger=true}catch(z){}if(window.GroveBB)GroveBB.go('Expenses');else B().render2()},
+    at(id){only=null;sub='Ledger';filt='All';forF='';mOpen=null;editId=id;try{const b=B().BB();if(b.secs&&b.secs.ledger===false)b.secs.ledger=true}catch(z){}if(window.GroveBB)GroveBB.go('Expenses');else B().render2()},
     cardsAt(){sub='Cards';mOpen=null;if(window.GroveBB)GroveBB.go('Expenses');else B().render2()},
     addOn(dt,ret){if(window.GroveBB)GroveBB.go("Expenses");api.add({dt});if(ret&&editId&&editId!=='?')setField(editId,'ret',true)},
     stmRows,edit(id,ev){editId=id;B().render2();const f=ev&&ev.target.closest('td');const i=f?[...f.parentNode.children].indexOf(f):1;setTimeout(()=>{const tr=document.querySelector('tr.bb-xe');const c=tr&&tr.children[i];const el=c&&c.querySelector('input,select');if(el)el.focus()},30)},

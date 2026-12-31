@@ -170,7 +170,7 @@
   // the line panel
   let cellK=null;
   const drawer=()=>q('.bb-drawer')[0];
-  const firstIn=d=>[...d.querySelectorAll('button,select,input,textarea,[tabindex="0"],summary')].filter(x=>vis(x)&&!x.disabled&&!/close/i.test(x.getAttribute('aria-label')||x.textContent.trim()))[0];
+  const firstIn=d=>[...(d.querySelector('.bb-sec')||d).querySelectorAll('button,select,input,textarea,[tabindex="0"],summary')].filter(x=>vis(x)&&!x.disabled&&!/close/i.test(x.getAttribute('aria-label')||x.textContent.trim()))[0];
   const lineSet=()=>{try{return new Set((GroveBB.LN().A[GroveBB.curA_]||[]).filter(r=>r.k==='line').map(r=>r.id))}catch(x){return new Set()}};
   const cellOfKey=k=>document.querySelector(`.bb-t [data-k="${k}"]`);
   window.addEventListener('keydown',ev=>{if(!onBud()||GroveBB.lvl_!=='acct')return;const a=document.activeElement;

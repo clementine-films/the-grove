@@ -509,9 +509,8 @@
     o.aw.forEach(x=>{const v=num(x.cash);if(v)out.push({key:'prz:'+x.id,lab:`Festival prize · ${L().short(L().nameOf(x.fid))}${x.n?' · '+x.n:''}`,fin:true,amt:v})});
     return out.map(f=>Object.assign(f,{s:`${f.acct||'fin'}|${f.lab}|${f.amt}`})).filter(f=>o.bud[f.key]!==f.s&&o.den[f.key]!==f.s)}
   const feeRow=()=>safe(()=>{const L4=GroveBB.LN().A;for(const k in L4)for(const r of L4[k])if(/^fee(:|$)/.test(String(r.cl||'')))return r;return null},null);
-  function incHTML(ed){const F=incFacts();if(!F.length)return '';const th=safe(()=>GroveBB.theme(),'#bd5103');
-    return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','What','Goes to','Amount',''].map(c=>`<th style="background:${th}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(f=>`<tr><td style="font-weight:900">Festival Plan</td><td>${e(f.lab)}${f.nt?`<div>${e(f.nt)}</div>`:''}</td><td>${f.fin?'Financing · prize':e(safe(()=>GroveBB.acctText(f.acct),'')||f.acct)}</td><td>${money(f.amt)}</td>
-      <td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s o" onclick="GroveFest.incAcc(${a(f.key)})">Accept</button> <button class="bb-btn s" onclick="GroveFest.incDeny(${a(f.key)})">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('fest','${f.fin?'Screenings':'Plan'}')">Review</button></td></tr>`).join('')}</tbody></table></div>`}
+  // the rows for Budget › Incoming (grove-bbsetup.js draws them): n0 and n1 the amounts, fnd the budget row it already has
+  function incRows(){return incFacts().map(f=>{const o0=rec().bud[f.key];const row=f.key==='fee'?feeRow():null;const o=row?num(row.r):o0?+String(o0).split('|').pop()||0:'';return {id:f.key,t:'Festival Plan',what:f.lab,sub:'',nt:f.nt||'',fin:f.fin?1:0,finT:f.fin?'Prize':'',acct:f.acct||'',was:o===''||o==null?'—':money(o),now:money(f.amt),n0:o,n1:f.amt,fnd:z=>z.cl===f.key||f.key==='fee'&&/^fee:/.test(String(z.cl||'')),acc:()=>incAcc(f.key),deny:()=>incDeny(f.key),go:`GroveShell.tool('fest','${f.fin?'Screenings':'Plan'}')`}})}
   function incAcc(key){const f=incFacts().find(x=>x.key===key);if(!f)return;const h=H();
     if(f.fin){const o=Object.assign({src:[]},clone((h.sens&&h.sens('bbf'))||{}));const ex=o.src.find(s=>s.fp===key);if(ex){ex.pledged=f.amt;ex.name=f.lab}else o.src.push({id:nid(),name:f.lab,kind:'PRIZE',pledged:f.amt,rc:[],fp:key});h.sensPut('bbf','money',o)}
     else if(GroveBB.locked()){toast('This version is locked. Pick another or unlock it.');return}
@@ -687,7 +686,7 @@
     prF(f){prF=f;render()},
     print(k,f){const s=src(k,f);if(!s().sel.length){toast('Nothing to print yet');return}if(k==='sp'&&Object.keys(overlaps(rec(),f)).length){fold.at=true;attF=f;go('Screenings');toast('Two commitments overlap. Settle them first');return}GrovePrint.print(s);if(ON())render()},
     // other tools
-    incHTML,incAcc,incDeny,
+    incRows,incAcc,incDeny,
     screenings(){try{const o=rec();if(!o.scr.length&&!o.aw.length)return null;return o.scr.filter(s=>s.d).map(s=>({id:s.id,d:s.d,n:(s.fid?L().nameOf(s.fid):s.where||'')+(s.label?' · '+s.label:''),k:s.kind==='Online'?'Online':'Screening',pub:s.pub||'Public'})).concat(o.aw.filter(x=>x.n).map(x=>({id:x.id,d:x.d||'',n:`${x.fid?L().short(L().nameOf(x.fid))+' · ':''}${x.n}`,k:'Award',pub:'Public',laurel:laurelOn(x)})))}catch(x){return null}},
     sub(h){try{const o=rec(h);const p=plan(o);if(!p.t.length)return 'Path · festivals · submissions';const ac=o.subs.filter(s=>s.st==='Accepted').length;return `${p.t.length} festival${p.t.length===1?'':'s'}${ac?` · ${ac} screening`:''}`}catch(x){return 'Path · festivals · submissions'}},
     _plan:()=>planData(),_sp:f=>spData(f),_ov:f=>overlaps(rec(),f),_rec:()=>rec(),_worked:()=>worked(rec()),_whatIf:()=>{const o=rec();return whatIf(o,plan(o))},_view:()=>view,_inc:()=>incFacts(),_src:(k,f)=>src(k,f)(),_film:()=>film(rec())};
