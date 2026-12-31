@@ -673,7 +673,7 @@
     const C=chart();const deps=Object.values(C).filter(c=>Object.values(c.acc).some(isLabor)||['3500'].includes(c.code));const D=depOf(s);
     const TY=[['short','Short','Standard Chart'],['student','Student Short',school()?e(school())+' · From Settings':'School Production'],['feature','Indie Feature','Full Chart'],['custom','Custom','Blank, Full Chart'],['copy','From Another Budget','Copies Structure']];
     const nP=Object.values(D).reduce((a,d)=>a+Object.values(d.r||{}).reduce((x,r)=>x+(+r.p||0),0),0),nU=Object.values(D).reduce((a,d)=>a+Object.values(d.r||{}).reduce((x,r)=>x+(+r.u||0),0),0);
-    const sec=(n,t,v,body,x)=>`<details class="bu-sec" ${x||'open'}><summary>${n?`<i>${n}</i>`:''}<b>${t}</b><span class="v">${v}</span></summary><div class="in">${body}</div></details>`;
+    const sec=(n,t,v,body,x)=>`<details class="bu-sec" ${x||'open'}><summary>${n?`<i>${n}</i>`:''}<b>${t}</b><span class="v">${v}</span></summary>${body?`<div class="in">${body}</div>`:''}</details>`;
     const LR=window.GroveBudX?GroveBudX.libRows().filter(r=>!r.in):[];
     return `${pageTop('Set Up the Budget','',`<button class="bb-btn" onclick="GroveBB.fo('skip')" ${dis}>Skip · Blank Budget</button>`)}<div class="bb-fo"><div>
       ${sec(1,'Production Type',e((TY.find(t=>t[0]===ty)||[,''])[1]),`<div class="bb-types">${TY.map(([k,t,z])=>`<button class="${ty===k?'on':''}" aria-pressed="${ty===k}" onclick="GroveBB.fo('type','${k}')" ${dis}><b>${t}</b>${z}</button>`).join('')}</div>

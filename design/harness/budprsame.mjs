@@ -1,0 +1,8 @@
+// Every page the Budget can print, laid out and read item by item (words, place, type, color), to pp/bud-<PORT>.json. Run on the version before
+// (8003) and on this one (8000), then compare the files.   PORT=8003 CLOCK=12 STEPS=./budprsame.mjs node jb.mjs out
+import fs from 'fs';
+export default async(p,ok)=>{fs.mkdirSync('pp',{recursive:true});const ev=(f,a)=>p.evaluate(f,a);await ev(()=>GroveShell.tool('budget','Budget'));await p.waitForTimeout(2500);await ev(()=>GroveBB.mutBB(b=>{b.cc=[{name:'Insurance',pct:3}]},1));
+ await ev(()=>GroveBB.tab('Print & Reports'));await p.waitForTimeout(3000);const o={};const K=['top','acc','det','nyu','catsum','cover','info','coa','tags','notes','cmp','setup','cost','cash','fin','hot','exp','petty'];
+ for(const k of K)o[k]=await ev(async k=>{const s=GroveBBPrint.srcFor([k]);const w=document.createElement('div');w.className='prpages';w.style.cssText='position:absolute;left:0;top:0;width:900px;background:#fff';w.innerHTML=s.h;document.getElementById('main').appendChild(w);await new Promise(r=>setTimeout(r,200));const B=w.getBoundingClientRect();
+   const out=[...w.querySelectorAll('*')].filter(x=>x.children.length===0&&(x.textContent.trim()||x.value)).map(x=>{const c=getComputedStyle(x),r=x.getBoundingClientRect();return [x.textContent.trim()||x.value,Math.round(r.left-B.left),Math.round(r.top-B.top),Math.round(r.width),c.fontSize,c.fontWeight,c.color,c.backgroundColor,c.textAlign].join('|')});w.remove();return out},k);
+ fs.writeFileSync('pp/bud-'+process.env.PORT+'.json',JSON.stringify(o,null,1));console.log(JSON.stringify(Object.fromEntries(K.map(k=>[k,o[k].length]))));ok('read '+K.length,true)}

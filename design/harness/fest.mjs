@@ -114,7 +114,7 @@ export default async (page,ok,shot,errs)=>{
   ok('press kit reads screenings',await ev(()=>GroveDeliv.pressKit().scr.some(x=>/Urbanworld/.test(x.n))));
   // Budget Incoming: fees, marketing, prize
   const inc=await ev(()=>GroveFest._inc().map(x=>x.key.split(':')[0]));console.log('inc',inc);ok('three incoming kinds',['fee','mkt','prz'].every(k=>inc.includes(k)));
-  ok('Budget Incoming shows Festival Plan',await ev(()=>/Festival Plan/.test(GroveFest.incHTML(true))));
+  ok('Budget Incoming shows Festival Plan',await ev(()=>/Festival Plan/.test(JSON.stringify(GroveFest.incRows()))));
   await ev(()=>{const f=GroveFest._inc().find(x=>x.key.startsWith('mkt'));GroveFest.incAcc(f.key)});await w(600);ok('marketing Allow accepted',!(await ev(()=>GroveFest._inc().some(x=>x.key.startsWith('mkt')))));
   await ev(()=>{const f=GroveFest._inc().find(x=>x.key.startsWith('prz'));GroveFest.incAcc(f.key)});await w(600);ok('prize to Financing',await ev(()=>{const b=GroveShell.handle().sens('bbf');return !!(b&&b.src.some(s=>s.kind==='PRIZE'&&s.pledged===500))}));
   await ev(()=>{const f=GroveFest._inc().find(x=>x.key.startsWith('fee'));GroveFest.incDeny(f.key)});await w(400);ok('fees denied',!(await ev(()=>GroveFest._inc().some(x=>x.key.startsWith('fee')))));
