@@ -44,23 +44,30 @@
     if(ev.key.toLowerCase()!=='t'||ev.metaKey||ev.ctrlKey||ev.altKey)return;ev.preventDefault();ev.stopPropagation();a.value=iso();G.commit(a)},true);
 
   // ---------- K63 + K46 / K47 · Needs and Gear: rows take the keyboard
-  const ndRows=()=>q('tr.r[onclick^="GroveNeeds.pick"]');
-  const ndId=tr=>{const m=tr&&/GroveNeeds\.pick\('([^']+)'\)/.exec(tr.getAttribute('onclick')||'');return m?m[1]:null};
+  // Needs, By Day, To Do and Returns draw .nx-rw rows; Gear's are still table rows
+  const ROW='tr.r[onclick^="GroveNeeds.pick"],.nx .nx-rw[tabindex]';
+  const ndRows=()=>q(ROW);
+  const ndId=tr=>{if(tr&&tr.dataset.nd)return tr.dataset.nd;const m=tr&&/GroveNeeds\.pick\('([^']+)'\)/.exec(tr.getAttribute('onclick')||'');return m?m[1]:null};
   const ndRow=id=>ndRows().find(tr=>ndId(tr)===id);
-  const focusNd=id=>{for(const ms of [90,350,800])later(()=>{const a=document.activeElement;if(a&&a!==document.body&&!(a.matches&&a.matches('tr.r'))&&ms>90)return;const r=ndRow(id);if(r&&document.activeElement!==r){r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'})}},ms)};
+  const focusNd=id=>{for(const ms of [90,350,800])later(()=>{const a=document.activeElement;if(a&&a!==document.body&&!(a.matches&&a.matches(ROW))&&ms>90)return;const r=ndRow(id);if(r&&document.activeElement!==r){r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'})}},ms)};
   const tabify=()=>{for(const tr of document.querySelectorAll('tr.r[onclick^="GroveNeeds.pick"]:not([tabindex])')){tr.tabIndex=0;tr.setAttribute('role','button')}};
   new MutationObserver(tabify).observe(document.documentElement,{childList:true,subtree:true});
-  const focusedNd=()=>{const a=document.activeElement;const tr=a&&a.closest&&a.closest('tr.r[onclick^="GroveNeeds.pick"]');if(tr)return ndId(tr);
-    const on=q('tr.r.on[onclick^="GroveNeeds.pick"]')[0];const inPanel=a&&a.closest&&a.closest('#pp');return on&&(inPanel||a===document.body)?ndId(on):null};
-  const addBoxFor=tr=>{const t=tr&&tr.closest('table');return t&&t.querySelector('input.nd-add')};
+  const focusedNd=()=>{const a=document.activeElement;const tr=a&&a.closest&&a.closest(ROW);if(tr)return ndId(tr);
+    const on=ndRows().find(r=>r.classList.contains('on'));const inPanel=a&&a.closest&&a.closest('#pp');return on&&(inPanel||a===document.body)?ndId(on):null};
+  const addBoxFor=tr=>{const t=tr&&tr.closest('table,.nx-g');return t&&t.querySelector('input.nd-add')};
   K.add('needs',[
     ['↑ ↓ · Return on a need','Move between needs · open it',(ev,t)=>{if(t||ev.metaKey||ev.ctrlKey||ev.altKey||ev.shiftKey)return false;const a=document.activeElement;
-      const tr=a&&a.matches&&a.matches('tr.r[onclick^="GroveNeeds.pick"]')?a:null;if(!tr)return false;
-      if(ev.key==='Enter'){const id=ndId(tr);tr.click();focusNd(id);return true}
-      if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){const R=ndRows();const i=R.indexOf(tr);const n=R[i+(ev.key==='ArrowDown'?1:-1)];if(n){n.focus();n.scrollIntoView({block:'nearest'})}return true}return false}],
+      let tr=a&&a.matches&&a.matches(ROW)?a:null;const on=ndRows().find(r=>r.classList.contains('on'));
+      if(!tr&&/^Arrow(Up|Down)$/.test(ev.key)&&(!a||a===document.body||a.closest&&a.closest('.nx-rw')&&a.type==='checkbox')){tr=a&&a!==document.body?a.closest('.nx-rw'):on;if(!tr){const f=q('.nx .nx-rw[tabindex]')[0];if(!f)return false;f.focus();f.scrollIntoView({block:'nearest'});return true}}
+      if(!tr)return false;
+      if(ev.key==='Enter'){const id=ndId(tr);tr.click();if(id)focusNd(id);return true}
+      if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){const R=ndRows();const i=R.indexOf(tr);const n=R[i+(ev.key==='ArrowDown'?1:-1)];
+        // with a need open, the next one opens as you move (a gear row opens on Gear, so it is only reached)
+        if(n){const id=ndId(n);if(on&&n.matches('.nx-rw')&&id&&/^GroveNeeds\.pick/.test(n.getAttribute('onclick')||'')){GroveNeeds.pick(id);focusNd(id)}else n.focus();n.scrollIntoView({block:'nearest'})}return true}return false}],
+    ['Space on a need','Tick Ready (By Day) or Back (Returns)',(ev,t)=>{if(t||ev.key!==' '||ev.metaKey||ev.ctrlKey||ev.altKey)return false;const a=document.activeElement;if(!a||!a.matches||!a.matches('.nx .nx-rw[tabindex]'))return false;const b=a.querySelector('.nx-ckc input');if(!b||b.disabled)return false;const id=ndId(a);b.click();if(id)focusNd(id);return true}],
     ['⌘Return','Add the need (and keep the box open), or go to the add box',(ev)=>{if(!cmdOnly(ev)||ev.key!=='Enter')return false;const a=document.activeElement;
       if(a&&a.matches&&a.matches('input.nd-add')){const v=a.value.trim();const m=/^Add a need to (.+)$/.exec(a.getAttribute('aria-label')||'');if(!v||!m){a.focus();return true}a.value='';GroveNeeds.add(m[1],v);return true}
-      const tr=a&&a.closest&&a.closest('tr.r[onclick^="GroveNeeds.pick"]');const box=(tr&&addBoxFor(tr))||q('input.nd-add')[0];if(!box)return false;box.focus();box.scrollIntoView({block:'nearest'});return true}],
+      const tr=a&&a.closest&&a.closest(ROW);const box=(tr&&addBoxFor(tr))||q('input.nd-add')[0];if(!box){if(pg()!=='Needs')return false;GroveNeeds.newNeed();return true}box.focus();box.scrollIntoView({block:'nearest'});return true}],
     ['⌥⌘Return','Send the need to the Budget',(ev)=>{if(!(ev.metaKey||ev.ctrlKey)||!ev.altKey||ev.shiftKey||ev.key!=='Enter')return false;const id=focusedNd();if(!id)return false;GroveNeeds.send(id);focusNd(id);return true}],
     ['⇧⌘D','Duplicate the need',(ev)=>{if(!(ev.metaKey||ev.ctrlKey)||!ev.shiftKey||ev.altKey||ev.key.toLowerCase()!=='d')return false;const id=focusedNd();if(!id)return false;
       const before=new Set(ndRows().map(ndId));GroveNeeds.dup(id);later(()=>{const n=ndRows().find(tr=>!before.has(ndId(tr)));if(n)n.focus()},120);return true}],
@@ -68,7 +75,7 @@
       const id=focusedNd();if(!id)return false;GroveNeeds.mv(id,ev.key==='ArrowUp'?-1:1);focusNd(id);return true}],
     ['⌘Delete','Remove the need (Undo bar)',(ev)=>{if(!cmdOnly(ev)||!(ev.key==='Backspace'||ev.key==='Delete'))return false;const a=document.activeElement;if(a&&G.isTyping(a))return false;
       const id=focusedNd();if(!id)return false;const R=ndRows();const i=R.findIndex(tr=>ndId(tr)===id);const nx=R[i+1]||R[i-1];const nid=nx&&ndId(nx);
-      if(GroveNeeds.rm(id)){later(()=>G.undoBar('Need removed'),120);if(nid)focusNd(nid)}return true}]],true);
+      if(GroveNeeds.rm(id)){later(()=>G.undoBar('Need Deleted'),120);if(nid)focusNd(nid)}return true}]],true);
 
   // ---------- K46 / K47 · Credits lines and DPR Overtime rows (no buttons for these; the keys only)
   const fieldIx=(row,a)=>G.fields(row).indexOf(a);

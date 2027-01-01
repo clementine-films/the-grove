@@ -103,7 +103,9 @@
   const isoL=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const onDayN=(n,d)=>{const t=String(n.days||'').toLowerCase().trim();if(!t)return false;if(t==='all')return true;return t.split(/[,\s]+/).some(p=>{const m=/^(\d+)\s*[–-]\s*(\d+)$/.exec(p);return m?(+d>=+m[1]&&+d<=+m[2]):p===String(d)})};
   const mealNd=d=>X().needs().find(n=>!n.cut&&n.dept==='Craft Service & Catering'&&onDayN(n,d)&&+n.q>0)||null;
-  const ndEst=id=>safe(()=>{const v=GroveBB.num((H().sens(id)||{}).est);return v==null?null:+v},null);
+  // a need's estimate is for the quantity it has now (GS68 in grove-needs.js): written with that quantity, after it
+  const GS68=(m,est,id)=>{const o=Object.assign({},m,{est,eq:Math.max(1,+((H().get(id)||{}).d||{}).q||1)});delete o.ea;return o};
+  const ndEst=id=>safe(()=>{const v=GroveBB.num(((window.GroveNeeds&&GroveNeeds.mny?GroveNeeds.mny(id):H().sens(id))||{}).est);return v==null?null:+v},null);
   // a rideshare is only brought up where the person already rides one in a Travel plan (a Rideshare vehicle, or rideshare / car service as their way)
   function ridesOf(c){const pp=safe(()=>GrovePeople.castPP(c),null);if(!pp||!pp.id)return false;
     return X().dayKeys().some(d=>{const r=safe(()=>H().get('trv~'+d),null);const p=r&&r.d;if(!p)return false;const me=(p.ppl||{})[pp.id]||{};const v=(p.veh||[]).find(z=>z.id===me.veh);return (v&&v.kind==='Rideshare')||/rideshare|car service/i.test(String(me.mode||(me.home||{}).mode||''))})}
@@ -472,7 +474,7 @@
         if((m.g||[]).length)GroveBB.mutBB(b=>{b.g=b.g||{};m.g.forEach(z=>{if(!eqJ(b.g[z.k],z.b))left.push(`Budget & Books · ${z.k}`);else if(z.a==null)delete b.g[z.k];else b.g[z.k]=z.a})},1)}}
     const nds=h.canEdit(['needs']);const ndLeft=n=>left.push(`Needs · ${n}`);
     (u.nd||[]).forEach(z=>{const r=h.get(z.id);if(!r||!r.d)return;if(!nds||!eqJ(r.d.q,z.b)){ndLeft(z.n+', how many');return}h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.a})})});
-    ((m&&m.nd)||[]).forEach(z=>{const s=h.sens(z.id)||{};if(!eqJ(s.est,z.b)){ndLeft(z.n+', its estimate');return}h.sensPut(z.id,'money',Object.assign({},s,{est:z.a}))});
+    ((m&&m.nd)||[]).forEach(z=>{const s=h.sens(z.id)||{};if(!eqJ(s.est,z.b)){ndLeft(z.n+', its estimate');return}h.sensPut(z.id,'money',GS68(s,z.a,z.id))});
     (u.rd||[]).forEach(z=>{const r=h.get(z.id);if(!r||r.x||!r.d)return;if(!nds||z.j!==JSON.stringify(r.d)){ndLeft(z.n);return}h.remove(z.id)});
     if((u.lg||[]).length){const r=h.get('legs');const d=clone((r&&r.d)||{m:{}});d.m=d.m||{};let n=0;u.lg.forEach(z=>{if(!eqJ(d.m[z.k],z.b)){left.push('Travel · '+String(z.k).split('·')[0]);return}if(z.a==null)delete d.m[z.k];else d.m[z.k]=z.a;n++});if(n&&h.canEdit(['call']))h.put('legs',{t:'legs',ar:'call',w:['call'],d})}
     if((u.ch||[]).length)left.push(...x.notesBack(u.ch,''));
@@ -499,7 +501,7 @@
       M.cv=safe(()=>GroveBB.BB().cv,'')||'';M.rows=budDiff(A0,GroveBB.LN().A);const g2=GroveBB.BB().g||{};M.g=[...new Set([...Object.keys(g0),...Object.keys(g2)])].filter(k=>!eqJ(g0[k],g2[k])).map(k=>({k,a:g0[k]??null,b:g2[k]??null}))}
     // Dec 15 (call 9): the dashed numbers that have a home are written there (the day's catering Need, a rideshare as a Need, a leg home)
     u.nd=[];u.rd=[];u.lg=[];M.nd=[];const lg0=clone((safe(()=>h.get('legs').d.m,{}))||{});let ndW=false;(R.homes||[]).forEach(z=>{try{
-      if(z.k==='nd'){const r=h.get(z.id);if(!r||!r.d||!h.canEdit(['needs']))return;const m0=h.sens(z.id)||{};ndW=true;u.nd.push({id:z.id,a:r.d.q??null,b:z.q,n:r.d.n||'A Need'});h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.q})});if(z.est!=null&&x.canMoney()){M.nd.push({id:z.id,a:m0.est??null,b:z.est,n:r.d.n||'A Need'});h.sensPut(z.id,'money',Object.assign({},m0,{est:z.est}))}}
+      if(z.k==='nd'){const r=h.get(z.id);if(!r||!r.d||!h.canEdit(['needs']))return;const m0=h.sens(z.id)||{};ndW=true;u.nd.push({id:z.id,a:r.d.q??null,b:z.q,n:r.d.n||'A Need'});h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.q})});if(z.est!=null&&x.canMoney()){M.nd.push({id:z.id,a:m0.est??null,b:z.est,n:r.d.n||'A Need'});h.sensPut(z.id,'money',GS68(m0,z.est,z.id))}}
       else if(z.k==='rd'){if(!h.canEdit(['needs']))return;ndW=true;const id='nd~'+x.nid();h.put(id,{t:'nd',ar:'needs',w:['needs'],d:{n:`Rideshare · ${z.n} · ${dn(z.d)}`,q:1,dept:'Vehicles',src:'buy',st:1,days:String(z.d)}});if(z.v!=null&&x.canMoney())h.sensPut(id,'money',{est:z.v});u.rd.push({id,j:JSON.stringify(h.get(id).d),n:`Rideshare · ${z.n}`})}
       else if(z.k==='lg'&&window.GroveTravel&&h.canEdit(['call']))GroveTravel.leg([z.a,z.b,'Car',z.t],z.m)}catch(err){}});
     {const l2=safe(()=>h.get('legs').d.m,{})||{};for(const k of new Set([...Object.keys(lg0),...Object.keys(l2)]))if(!eqJ(lg0[k],l2[k]))u.lg.push({k,a:lg0[k]??null,b:l2[k]??null})}
@@ -515,7 +517,7 @@
   function undoOld(U){if(U.stamp)for(const d2 in BOARD)BOARD[d2]=BOARD[d2].filter(r=>!(r&&r.t==='MOVE'&&r.sv===U.stamp));
     (U.mv||[]).slice().reverse().forEach(z=>place(z.sc,z.d,z.ref));(U.sf||[]).forEach(z=>{if(S[z.sc])Object.assign(S[z.sc],z.v)});
     if(U.ln&&safe(()=>GroveBB.canEdit(),false)){GroveBB.mutL(L=>{L.A=U.ln},1);if(U.g&&JSON.stringify(U.g)!==JSON.stringify(GroveBB.BB().g||{}))GroveBB.mutBB(b=>{b.g=U.g},1)}
-    (U.homes||[]).forEach(z=>{try{const h=H();if(z.k==='nd'){const r=h.get(z.id);if(r&&r.d)h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.q})});if(X().canMoney())h.sensPut(z.id,'money',Object.assign({},h.sens(z.id)||{},{est:z.est}))}else if(z.k==='rd')h.remove(z.id);else if(z.k==='lg')h.put('legs',{t:'legs',ar:'call',w:['call'],d:z.d||{m:{}}})}catch(err){}})}
+    (U.homes||[]).forEach(z=>{try{const h=H();if(z.k==='nd'){const r=h.get(z.id);if(r&&r.d)h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.q})});if(X().canMoney())h.sensPut(z.id,'money',GS68(h.sens(z.id)||{},z.est,z.id))}else if(z.k==='rd')h.remove(z.id);else if(z.k==='lg')h.put('legs',{t:'legs',ar:'call',w:['call'],d:z.d||{m:{}}})}catch(err){}})}
   function undo(){const v=st(),d=v.done;if(!d||d.undone||Object.keys(d.sent||{}).length||!canHat())return;const x=X(),U=d.U||{};let left=[];
     if(d.did){const z=x.decOf(d.did);if(!z||!z.ap||z.ap.at!==d.at)return}
     if(U.v){const no=cantBack(d.ap||{});if(no){say(no.replace('Reopening','Undoing'));return}left=takeBack(U,d.M);if(d.did)x.clearAp(d.did)}else undoOld(U);

@@ -136,6 +136,10 @@
     const go=()=>{if(window.GroveKeep&&GroveKeep.pressed()||Date.now()-lastKey<900&&Date.now()-remAt<6000){remoteT=setTimeout(go,300);return}remAt=0;const all=remAll;remAll=false;if(all)applyRemote();else if(H&&PROD)render()};remoteT=setTimeout(go,300)}
   function applyRemote(own){clearTimeout(remoteT);if(!H||!PROD)return;if(window.GroveKeep&&GroveKeep.pressed()){remoteT=setTimeout(()=>applyRemote(own),60);return}if(SCN){remoteT=setTimeout(applyRemote,2000);return}
     push();const {prod,st}=fromRecs();PROD.sd=prod.sd;PROD.sdApplied=prod.sdApplied;PROD.fdc=prod.fdc;PROD.versions=prod.versions;PROD.qver=prod.qver;PROD.title=prod.title;
+    // elements opening worked out from the scenes' text and not saved yet (owed) aren't in the records: they come along, or an Undo, or a
+    // teammate's change, would empty the breakdown (found Jan 1, 2027: a need undone took every element with it)
+    {const C=v=>JSON.parse(JSON.stringify(v));for(const k in EL){const id='el~'+enc(k);if(owed.has(id)&&!st.EL[k]&&!H.records.get(id))st.EL[k]=C(EL[k])}
+      for(const sc in S)if(owed.has('scene~'+enc(sc))&&st.S[sc]&&st.S[sc].els===undefined&&S[sc].els){st.S[sc].els=C(S[sc].els);if(S[sc].d)st.S[sc].d=C(S[sc].d)}}
     undoBusy=true;try{setData(st)}finally{undoBusy=false}
     last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
     if(sdTake()){undoBusy=false;H.quiet(push)}

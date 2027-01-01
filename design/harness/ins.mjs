@@ -23,7 +23,7 @@ export default async function(page,ok,shot,errs){const OK=(c,l)=>ok(l,c);const W
   await page.click('tr:has(input[value="'+v+'"]) button:text-is("Requested")');await W(500);await page.click('tr:has(input[value="'+v+'"]) button:text-is("Received")');await W(500);
   L=await R();OK(L.find(x=>x.ven===v).st===3,'status stepped twice');
   OK(await page.evaluate(v=>GroveClear.coiPending(v),v),'pending until sent');
-  if(ven){await page.evaluate(()=>GroveShell.tool('needs'));await W(2000);OK(await page.isVisible('.nd-tg:text-is("COI")'),'COI chip on the rental in Needs');await shot('i2-needs');await page.evaluate(()=>GroveShell.tool('clear','Insurance'));await W(1500)}
+  if(ven){await page.evaluate(()=>GroveShell.tool('needs'));await W(2000);OK(await page.isVisible('.nx-lk:has-text("Certificate Not Sent")'),'COI link on the rental in Needs');await shot('i2-needs');await page.evaluate(()=>GroveShell.tool('clear','Insurance'));await W(1500)}
   await page.click('tr:has(input[value="'+v+'"]) button:text-is("Sent to vendor")');await W(600);
   OK(!(await page.evaluate(v=>GroveClear.coiPending(v),v)),'sent: no longer pending');
   await page.click('button[aria-label=Remove] >> nth=-1');await W(300);await page.click('button:text-is("Remove?")');await W(600);

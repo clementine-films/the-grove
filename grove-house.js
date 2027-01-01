@@ -269,7 +269,7 @@
 
   // ---------- Set Needs {title, sub, dates:[big, small], run, days:[{t, info, groups:[{g, info, r:[{q,n,sc,who}]}], back:{t, r:[{q,n,w}]}}]}
   function needs(d){const b=[{h:head(d.title,d.sub,`<b>${e(d.dates[0])}</b>${e(d.dates[1])}`)}];
-    const row=r=>({k:'row',h:`<div class="row ng"><i class="bx"></i><span class="q">${e(r.q)}</span><span class="n">${e(r.n)}</span><span>${r.sc?'Sc '+e(r.sc):''}</span><span>${e(r.who)}</span></div>`});
+    const row=r=>({k:'row',h:`<div class="row ng"><i class="bx"></i><span class="q">${e(r.q)}</span><span class="n">${e(r.n)}${r.ph?`<img src="${r.ph}" alt="" style="height:54px;width:54px;object-fit:cover;border:1px solid #111;vertical-align:middle;margin-left:10px">`:''}</span><span>${r.sc?'Sc '+e(r.sc):''}</span><span>${e(r.who)}</span></div>`});
     for(const y of d.days){if(!y.groups.length&&!(y.back&&y.back.r.length))continue;b.push({k:'bar',h:`<div class="bar">${e(y.t)}<span>${e(y.info||'')}</span></div>`});
       for(const g of y.groups){b.push({k:'sub',h:`<div class="sub"><b>${e(g.g)}</b><span>${e(g.info||'')}</span></div>`});g.r.forEach(r=>b.push(row(r)))}
       if(y.back&&y.back.r.length){const R=y.back.r;for(let i=0;i<R.length;i+=12)b.push({k:'end',h:`<div class="back"><b>${e(y.back.t)}${i?' · Continued':''}</b>${R.slice(i,i+12).map(r=>`<div class="row bg2"><i class="bx"></i><span class="G" style="font-size:20px;line-height:1;text-align:right">${e(r.q)}</span><span style="font-weight:700;font-size:14px">${e(r.n)}</span><span>${e(r.w)}</span></div>`).join('')}</div>`})}}

@@ -205,16 +205,16 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
     await tool('needs','Gear');const sb=page.locator('tr',{hasText:'Test Dolly'}).locator('button',{hasText:'Source'});if(await sb.count()){await sb.click();await w(800)}}}
   await tool('needs','Gear');const id=await ev(()=>{const h=GroveBoard.handle();const r=h.all('nd').find(x=>x.d&&x.d.gear&&x.d.gk&&!x.d.cut&&GroveNeeds.gearDays(x.id).length>0);return r&&r.id});
   if(!id)ok('10 (no sourced gear in this production)',true);else{
-  if(!await page.locator('.ndp .hd input.nm').count()||await page.locator('.ndp .hd input.nm').inputValue()!==await ev(id=>GroveBoard.handle().get(id).d.n,id)){await page.locator(`[onclick*="GroveNeeds.pick"]`,{hasText:await ev(id=>GroveBoard.handle().get(id).d.n,id)}).first().click();await w(700)}
-  const dy=page.locator('.ndp input[aria-label="Days"]');if(await dy.count()&&await dy.inputValue()){await dy.click();await page.keyboard.press('ControlOrMeta+a');await page.keyboard.press('Backspace');await page.keyboard.press('Tab');await w(700)}
-  ok('10 days worked out, dashed',await dy.count()===1&&await dy.evaluate(i=>i.classList.contains('nd-wo')&&!!i.placeholder),await dy.evaluate(i=>[i.className,i.placeholder]).catch(()=>null));
-  const pu=page.locator('.ndp input[aria-label="Pick up"]');const auto=await pu.inputValue();ok('10 pickup worked out (dashed)',!!auto&&await pu.evaluate(i=>i.classList.contains('nd-wo')),auto);
+  if(!await page.locator('.nx-pn input.nx-nm').count()||await page.locator('.nx-pn input.nx-nm').inputValue()!==await ev(id=>GroveBoard.handle().get(id).d.n,id)){await page.locator(`[onclick*="GroveNeeds.pick"]`,{hasText:await ev(id=>GroveBoard.handle().get(id).d.n,id)}).first().click();await w(700)}
+  const dy=page.locator('.nx-pn input[aria-label="Days"]');if(await dy.count()&&await dy.inputValue()){await dy.click();await page.keyboard.press('ControlOrMeta+a');await page.keyboard.press('Backspace');await page.keyboard.press('Tab');await w(700)}
+  ok('10 days worked out, dashed',await dy.count()===1&&await dy.evaluate(i=>i.classList.contains('da')&&!!i.value),await dy.evaluate(i=>[i.className,i.placeholder]).catch(()=>null));
+  const pu=page.locator('.nx-pn input[aria-label="Pick Up On"]');const auto=await pu.inputValue();ok('10 pickup worked out (dashed)',!!auto&&await pu.evaluate(i=>i.classList.contains('da')),auto);
   const eq0=await ev(()=>JSON.stringify(SEQ.gear.items));
-  await pu.fill('2026-12-15');await pu.dispatchEvent('change');await w(700);ok('10 pickup typed: solid',await ev(id=>GroveBoard.handle().get(id).d.pu,id)==='2026-12-15'&&!await page.locator('.ndp input[aria-label="Pick up"]').evaluate(i=>i.classList.contains('nd-wo')));
+  await pu.fill('2026-12-15');await pu.dispatchEvent('change');await w(700);ok('10 pickup typed: solid',await ev(id=>GroveBoard.handle().get(id).d.pu,id)==='2026-12-15'&&!await page.locator('.nx-pn input[aria-label="Pick Up On"]').evaluate(i=>i.classList.contains('da')));
   ok('10 Equipment unchanged (on-set days only)',await ev(()=>JSON.stringify(SEQ.gear.items))===eq0);
-  await page.locator('.ndp input[aria-label="Pick up"]').fill('');await page.locator('.ndp input[aria-label="Pick up"]').dispatchEvent('change');await w(700);
-  ok('10 cleared: worked out again',await page.locator('.ndp input[aria-label="Pick up"]').inputValue()===auto);
-  const rt=page.locator('.ndp input[aria-label="Return by"]');if(await rt.count())ok('10 return worked out',!!await rt.inputValue());await shot('10-gear')}}
+  await page.locator('.nx-pn input[aria-label="Pick Up On"]').fill('');await page.locator('.nx-pn input[aria-label="Pick Up On"]').dispatchEvent('change');await w(700);
+  ok('10 cleared: worked out again',await page.locator('.nx-pn input[aria-label="Pick Up On"]').inputValue()===auto);
+  const rt=page.locator('.nx-pn input[aria-label="Return By"]');if(await rt.count())ok('10 return worked out',!!await rt.inputValue());await shot('10-gear')}}
  if(want('11')){
   // ---- 11. invite: pick from People, or type any email
   // someone in People with an email first (her way: Roster › the person › Email)

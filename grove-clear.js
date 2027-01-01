@@ -878,6 +878,8 @@
     coiSet(id,k,v){let x=get(id);if(!x||!canEdit())return;if(id.startsWith('clp~')){const o=certs().find(c=>c.id===id);if(!o)return;x=Object.assign({},o);delete x.old;H().remove(id);id='cli~'+id.slice(4);x.id=id}delete x.bk;cerT=0;x[k]=k==='st'?+v:String(v||'').trim();if(x.sd){x.sdOf=x.sd;delete x.sd}x.ged=Date.now();put('cli',Object.assign({},x,{id}));render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
     coiDel(id,btn){if(!canEdit())return;if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}H().remove(id);render()},
     // a rental from this vendor whose certificate isn't sent yet (Production & Set Needs shows a small amber COI)
+    // a vendor's certificate: the one still open, else the last one (Set Needs' Paperwork)
+    coiOf(ven){const v=String(ven||'').trim().toLowerCase();if(!v)return null;const L=certs().filter(x=>String(x.ven||'').trim().toLowerCase()===v);const x=L.find(x=>(+x.st||1)<4)||L[L.length-1];return x?{id:x.id,st:+x.st||1}:null},
     coiPending(ven){const v=String(ven||'').trim().toLowerCase();if(!v)return false;return coiOpen().some(x=>String(x.ven||'').trim().toLowerCase()===v)},
     lterm(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};cur.kind='loc';const T=Object.assign({},cur.terms||{});if(k==='rw'){const n=parseInt(v,10);if(isNaN(n))delete T.rw;else T.rw=Math.max(0,n)}else if(k==='sn'||k==='sr')T[k]=String(v||'').trim();else T[k]=!!v;cur.terms=T;put('clr',cur);render()},
     rf(v){rf=v;render()},rsearch(v){rq=v;GroveKeep.calm('.cl-top input[type=search]',render)},

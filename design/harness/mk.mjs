@@ -54,22 +54,22 @@ export default async function(page,ok,shot,errs){
     await blur();await key('Meta+ArrowUp',1200);const upv=await ev(()=>({tab:GroveBB.tab_,id:GroveBBX.cur()}));ok(`K51 ⌘↑ comes back to the same expense ${JSON.stringify(upv)}`,upv.tab==='Expenses'&&GroveBBX_bare(upv.id)===GroveBBX_bare(id))}
   // ---------- K63 Needs
   await ev(()=>GroveShell.tool('needs'));await W(1500);
-  const nrows=()=>ev(()=>document.querySelectorAll('tr.r[onclick^="GroveNeeds.pick"]').length);
+  const nrows=()=>ev(()=>document.querySelectorAll('.nx-rw[onclick^="GroveNeeds.pick"]').length);
   for(let r=0;r<2;r++){
-    await ev(()=>{const t=document.querySelector('tr.r[onclick^="GroveNeeds.pick"]');t.focus()});
+    await ev(()=>{const t=document.querySelector('.nx-rw[onclick^="GroveNeeds.pick"]');t.focus()});
     const n0=await nrows();await key('Meta+Shift+D',900);ok(`Needs ⇧⌘D duplicates (round ${r+1}) ${n0}→${await nrows()}`,(await nrows())===n0+1);
-    ok('Needs ⇧⌘D lands on the copy',await ev(()=>document.activeElement&&document.activeElement.matches('tr.r')));
-    await ev(()=>{const t=document.querySelector('tr.r[onclick^="GroveNeeds.pick"]');t.focus()});
+    ok('Needs ⇧⌘D lands on the copy',await ev(()=>document.activeElement&&document.activeElement.matches('.nx-rw')));
+    await ev(()=>{const t=document.querySelector('.nx-rw[onclick^="GroveNeeds.pick"]');t.focus()});
     const fid=await ev(()=>{const a=document.activeElement;return a&&a.getAttribute('onclick')});
-    const ix=()=>ev(f=>[...document.querySelectorAll('tr.r[onclick^="GroveNeeds.pick"]')].findIndex(t=>t.getAttribute('onclick')===f),fid);
+    const ix=()=>ev(f=>[...document.querySelectorAll('.nx-rw[onclick^="GroveNeeds.pick"]')].findIndex(t=>t.getAttribute('onclick')===f),fid);
     const i0=await ix();await key('Alt+ArrowDown',900);const i1=await ix();ok(`Needs ⌥↓ moves the need down (${i0}→${i1})`,i1===i0+1);await key('Alt+ArrowUp',900);ok(`Needs ⌥↑ moves it back (${await ix()})`,(await ix())===i0);
     const n1=await nrows();await key('Meta+Backspace',900);ok(`Needs ⌘Delete removes (${n1}→${await nrows()})`,(await nrows())===n1-1);
     const bar=await ev(()=>!!document.querySelector('.gk-undo,#gkUndo,[class*=undo]'));ok('Needs: Undo bar shows',bar);
     await key('Meta+z',900);ok(`⌘Z brings it back (${await nrows()})`,(await nrows())===n1);
-    await ev(()=>{const t=document.querySelector('tr.r[onclick^="GroveNeeds.pick"]');t.focus()});await key('Meta+Enter',500);
+    await ev(()=>{const t=document.querySelector('.nx-rw[onclick^="GroveNeeds.pick"]');t.focus()});await key('Meta+Enter',500);
     const inBox=await ev(()=>document.activeElement&&document.activeElement.matches('input.nd-add'));ok('Needs ⌘Return goes to the add box',inBox);
     const n2=await nrows();await page.keyboard.type('Gaff tape '+r);await key('Meta+Enter',1000);ok(`Needs ⌘Return in the box adds the need (${n2}→${await nrows()}) and keeps the box`,(await nrows())===n2+1&&await ev(()=>document.activeElement&&document.activeElement.matches('input.nd-add')));
-    await key('ArrowUp',200);await ev(()=>{const t=[...document.querySelectorAll('tr.r[onclick^="GroveNeeds.pick"]')].find(x=>/Gaff tape/.test(x.textContent));if(t)t.focus()});
+    await key('ArrowUp',200);await ev(()=>{const t=[...document.querySelectorAll('.nx-rw[onclick^="GroveNeeds.pick"]')].find(x=>/Gaff tape/i.test(x.textContent));if(t)t.focus()});
     await key('Alt+Meta+Enter',1000);const t=await ev(()=>{const x=[...document.querySelectorAll('.toast,#toast,[class*=toast]')].map(e=>e.textContent).join(' ');return x.slice(0,120)});ok(`Needs ⌥⌘Return sends to the Budget (${t})`,/Sent to the Budget|Already in the Budget|Only people/.test(t));
     await key('ArrowDown',200);await key('Enter',700);const pn=await ev(()=>{const p=document.getElementById('panel');return (p?p.className:'none')+' | '+(document.activeElement.outerHTML||'').slice(0,90)});ok('Return on a need opens it '+pn,/open/.test(pn));
     await ev(()=>GroveShell.tool('budget'));await W(700);await ev(()=>GroveShell.tool('needs'));await W(1200)}

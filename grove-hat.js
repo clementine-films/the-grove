@@ -136,7 +136,7 @@
       out.push({k:'a',t:L.join(' ')})});return out}
   const needs=()=>recs(/^nd~/).map(r=>Object.assign({id:r.id},r.d||{})).filter(x=>x.n);
   const needOf=id=>{const r=safe(()=>H().get(id),null);return r&&r.d?Object.assign({id},r.d):null};
-  const nMoney=id=>safe(()=>H().sens(id)||{},{});
+  const nMoney=id=>safe(()=>(window.GroveNeeds&&GroveNeeds.mny?GroveNeeds.mny(id):H().sens(id))||{},{});
   const NDEPT={'Props':'PROPS','Set Dressing':'SET DRESSING','Wardrobe':'WARDROBE','Hair & Makeup':'HAIR & MAKEUP','Expendables':'ELECTRIC','Set Operations':'PRODUCTION','Craft Service & Catering':'CATERING & CRAFTY','Vehicles':'TRANSPORTATION','Camera':'CAMERA','Lighting':'ELECTRIC','Grip & Electric':'GRIP','Sound':'SOUND'};
   const NLAD={buy:['Needed','Sourced','Ordered','In hand','Kept'],rent:['Needed','Sourced','Booked','Picked up','Returned'],bar:['Needed','Sourced','Ordered','In hand','Returned'],borrow:['Needed','Asked','Confirmed','In hand','Given back'],owned:['Needed','Sourced','Ordered','In hand','Kept']};
   const ndScs=n=>scNums(n.sc).filter(s=>SCN()[s]);

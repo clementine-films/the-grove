@@ -1,0 +1,2 @@
+# rn.sh "tests" [env] : one after another, only what isn't ok
+T=$1; shift; for t in $T; do env CLOCK=${CLOCK:-12} STEPS=./$t.mjs "$@" timeout 590 node jb.mjs out-$t > log/$t$LB.txt 2>&1; echo "== $t $(grep -E '[0-9]+ passed' log/$t$LB.txt | tail -1)"; grep -vE "^ok|agent-proxy|connect_rej|^Allowed dom|^If a host|^Use the Read|passed" log/$t$LB.txt | grep -E "FAIL|STEP|ERR|Error|at " | cut -c1-330 | head -14; done

@@ -26,6 +26,7 @@
   const TABS={sched:{S:['Schedule','Board'],C:['Schedule','Calendar'],D:['Schedule','Day Schedule'],O:['Schedule','DOOD'],M:['Schedule','Schedule Summary'],U:['Schedule','Suggestions'],N:['Scene Data'],Y:null},
     seq:{S:['Shot List'],O:['Day Shooting Order'],L:['Lighting Plan'],Q:['Equipment'],T:['Timing'],K:['Checks'],R:['Revisions']},
     dpr:{F:['tab','Front'],K:['tab','Back']},
+    needs:{N:['Needs'],D:['By Day'],T:['To Do'],R:['Returns'],G:['Gear']},
     hat:{D:['The Squeeze','Decide'],S:['The Squeeze','Status'],L:['Decision Log']},
     budget:{U:['tab','Budget'],E:['tab','Expenses'],I:['tab','Incoming'],C:['tab','Cash'],N:['tab','Needs']}};
   function tabKeys(t){const out={};const fixed=TABS[t]||{};const used=new Set(['H','P','B']);

@@ -16,14 +16,14 @@ export default async function(page,ok,shot,errs){const w=ms=>page.waitForTimeout
   ok('a theme color takes over '+c.col[0],c.col[0]==='rgb(31, 58, 95)'&&c.col[1]!==c.col[2]);ok('black and white leaves no color '+c.bw,c.bw.every(x=>{const m=x.match(/\d+/g);return m[0]===m[1]&&m[1]===m[2]}))}
  // ---- Set Needs
  await ev(()=>{GroveShell.tool('needs','By Day')});await w(1500);
- if(!B){for(let k=0;k<2;k++){await L('.nd-top button:has-text("Print")').click();await w(300);ok('print options '+(k?'close':'open'),(await L('.nd-po').count()===1)===!k)}
-  await L('.nd-top button:has-text("Print")').click();await w(300);ok('one day at first',await L('.nd-po .d button.on').count()===1);let r=await grab(()=>GroveNeeds.printDay());ok(`one day fits one page (${r.n}) ${r.file}`,r.n===1&&/_D\d/.test(r.file)&&!r.over);
-  for(let k=0;k<2;k++){await L('.nd-po .d button:text-is("All")').click();await w(300);r=await grab(()=>GroveNeeds.printDay());ok(k?'All again: back to one day':'All: every day',k?r.n===1:/Day 1 ·/.test(r.t.join())&&/Day 5 ·/.test(r.t.join())&&r.t.join().split('Every Day').length===2)}
+ if(!B){for(let k=0;k<2;k++){if(k)await L('#nxPr button[aria-label=Close]').click();else await L('.nx-tp button:has-text("Print")').click();await w(300);ok('print options '+(k?'close':'open'),(await L('#nxPr').count()===1)===!k)}
+  await L('.nx-tp button:has-text("Print")').click();await w(300);ok('one day at first',await L('.nx-po .xdy button.on').count()===1);let r=await grab(()=>GroveNeeds.printDay());ok(`one day fits one page (${r.n}) ${r.file}`,r.n===1&&/_D\d/.test(r.file)&&!r.over);
+  for(let k=0;k<2;k++){await L('.nx-po .xdy button:text-is("All")').click();await w(300);r=await grab(()=>GroveNeeds.printDay());ok(k?'All again: back to one day':'All: every day',k?r.n===1:/Day 1 ·/.test(r.t.join())&&/Day 5 ·/.test(r.t.join())&&r.t.join().split('Every Day').length===2)}
   for(const d of [1,3]){await L(`button[aria-label="Print Day ${d}"]`).click();await w(200)}r=await grab(()=>GroveNeeds.printDay());ok('picked days only',/Day 1 ·/.test(r.t.join())&&/Day 3 ·/.test(r.t.join())&&!/Day 2 ·/.test(r.t.join().replace(/Goes Back/g,'')));
-  await L('.nd-po .d button:text-is("All")').click();await w(200);
-  for(const g of ['By scene','By person','By department']){await L(`.nd-seg button:text-is("${g}")`).click();await w(300);r=await grab(()=>GroveNeeds.printDay());ok(`${g}: ${r.n} pages`,!r.over&&(g!=='By scene'||/Scene \d/.test(r.t.join())))}
+  await L('.nx-po .xdy button:text-is("All")').click();await w(200);
+  for(const g of ['Scene','Person','Department']){await L(`#nxPr .gz-sw button:text-is("${g}")`).click();await w(300);r=await grab(()=>GroveNeeds.printDay());ok(`${g}: ${r.n} pages`,!r.over&&(g!=='Scene'||/Scene \d/.test(r.t.join())))}
   const S1=L('select[aria-label="Print for"]');const v=await S1.locator('option').nth(1).getAttribute('value');for(let k=0;k<2;k++){await S1.selectOption(v);await w(300);r=await grab(()=>GroveNeeds.printDay());const nm=await S1.locator('option:checked').textContent();ok(`one person’s list #${k+1}: ${nm}`,r.t[0].startsWith(nm)&&!r.over);if(!k)await shot('p2-needs');await S1.selectOption('');await w(200)}
-  await ev(()=>GroveShell.tool('people'));await w(600);await ev(()=>GroveShell.tool('needs','By Day'));await w(900);ok('come back: options as left',await L('.nd-po').count()===1);ok('no sideways scroll',await wide()<=1)}
+  await ev(()=>{closeModal();GroveShell.tool('people')});await w(600);await ev(()=>GroveShell.tool('needs','By Day'));await w(900);await L('.nx-tp button:has-text("Print")').click();await w(400);ok('come back: options as left',await L('#nxPr').count()===1);await ev(()=>closeModal());ok('no sideways scroll',await wide()<=1)}
  // ---- Scene panel
  await ev(()=>{GroveShell.tool('sched')});await w(1500);
  if(!B){const sc='14';const open=()=>ev(sc=>{go('Board');shTab='Breakdown';sel=null;pick?pick(sc):0},sc).catch(()=>0);
