@@ -54,5 +54,5 @@ SHOW ME
 WHEN I SAY YES
 - Merge, push live, bump the version (loadmap.mjs and stamp.mjs). A new file goes in SHELL in sw.js.
 - HANDOFF.md, the ledger's Budget & Needs tab and One Order, row by row. Every failure found gets a home.
-- Give me the prompt for the next build in One Order › Stage C.
+- Give me the prompt for the next build: Budget Part 4, design/budget-build/PART4.md.
 - If the chat gets too long, tell me and give me a prompt to carry on.
