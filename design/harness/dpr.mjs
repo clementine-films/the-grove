@@ -178,7 +178,7 @@ if(await has('#dqPage')){
   await page.click('.dp-tabs>button:has-text("Back")');await W(1000);
   await type('[data-k="notes"]','First note');await type('[data-k="notes"]','Second note');
   await page.click('.dq-cell[data-s="pay"] .dq-add button');await W(2000);ok(await ev(()=>GroveBoard.tool())==='budget','blank: + Payment opens the ledger');await page.keyboard.type('Deli');await page.keyboard.press('Tab');await W(300);
-  await page.fill('tr.bb-xe [data-k$=".amt"]','12.50');await page.keyboard.press('Tab');await W(600);await page.click('.gtop .gback');await W(1500);
+  await page.fill('#pp [data-k$=".amt"]','12.50');await page.keyboard.press('Tab');await W(600);await page.click('.gtop .gback');await W(1500);
   ok(/\$12\.50/.test(await txt('.dq-cell[data-s="pay"] .dqs')),'blank: payment');
   await W(600);await type('[data-k="cl:new"]','B001');await W(900);ok((await page.$$('.dq-cell[data-s="cl"] tbody tr')).length===1,'blank: card');
   for(let i=0;i<2;i++){await page.hover('.dq-cell[data-s="media"] h3');await page.click('.dq-cell[data-s="media"] .dq-col');await W(600);ok(!(await has('.dq-cell[data-s="media"]')),'blank: collapse '+i);await page.click('.dp-hid button');await W(600);ok(await has('.dq-cell[data-s="media"]'),'blank: restore '+i)}

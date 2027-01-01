@@ -394,7 +394,7 @@
     const x=X().X();const E=X().entries(x);const ed=pcCan('e');const d2=ed?'':'disabled';const iso_=(DAYS[d]||{}).iso||'';
     // 1.8 (Shoot 74): purchases are edited only in Budget & Books › Expenses › Ledger; this page shows the day's, each a way to its line
     const petty=x.cards.filter(c=>c.kind==='PETTY');const G=window.GroveGo;
-    const go=(t,r,f)=>G?G.fact(e(t),{t:'budget',p:null,f:`tr.bb-xe [data-k="x.${r.id}.${f}"]`,o:{run:['GroveBBX.at',r.id]},title:'Expenses · Ledger'}):e(t);
+    const go=(t,r,f)=>G?G.fact(e(t),{t:'budget',p:null,f:`#pp [data-k="x.${String(r.id).replace(/^dpr:/,'')}.${f}"]`,o:{run:['GroveBBX.at',r.id]},title:'Expenses · Ledger'}):e(t);
     if(petty.length)h+=`<h2 class="os-h2">Petty Cash</h2><table class="os-t"><thead><tr><th>Card</th><th style="width:90px">Envelope #</th><th style="width:120px">Float</th><th style="width:120px">Spent</th><th style="width:120px">Cash Left</th></tr></thead><tbody>${petty.map(c=>{const P=X().pettyState(x,c,E);const fl=c.float!=null&&c.float!=='';
       const nm=`<b>${e(c.name||'Petty cash')}</b>${c.holder?` · ${e(c.holder)}`:''}`;
       return `<tr><td>${G?G.fact(nm,{t:'budget',p:null,f:`[data-k="cd.${c.id}.name"]`,o:{run:['GroveBBX.cardsAt']},title:'Expenses · Cards'}):nm}</td><td>${e(c.num||'')}</td><td>${fl?money(+c.float):'No float'}</td><td>${money(P.spent)}</td><td class="${P.left<0?'os-neg':''}">${fl||P.topped?`<b>${money(P.left)}</b>`:''}</td></tr>`}).join('')}</tbody></table>`;

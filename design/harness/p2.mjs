@@ -60,16 +60,16 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
   await tap(page.locator('.dq-cell[data-s="pay"] .dq-add button'));await w(2200);
   ok('pay + Payment opens the ledger',await ev(()=>GroveBoard.tool())==='budget');
   ok('pay new line on the day',await ev(i=>GroveBBX.entries().some(r=>r.dpr&&r.dt===i&&!r.ven),iso));
-  ok('pay cursor in Vendor',await focusIs('tr.bb-xe [data-k$=".ven"]'));await shot('pay-ledger');
+  ok('pay cursor in Vendor',await focusIs('#pp [data-k$=".ven"]'));await shot('pay-ledger');
   await page.keyboard.type('Corner Deli');await page.keyboard.press('Tab');await page.keyboard.type('Lunch run');await page.keyboard.press('Tab');await w(500);
-  const amt=page.locator('tr.bb-xe [data-k$=".amt"]');await tap(amt);await amt.fill('42.50');await page.keyboard.press('Tab');await w(500);
-  const rn=page.locator('tr.bb-xe [data-k$=".rcn"]');await tap(rn);await rn.fill('R-118');await page.keyboard.press('Tab');await w(900);
+  const amt=page.locator('#pp [data-k$=".amt"]');await tap(amt);await amt.fill('42.50');await page.keyboard.press('Tab');await w(500);
+  const rn=page.locator('#pp [data-k$=".rcn"]');await tap(rn);await rn.fill('R-118');await page.keyboard.press('Tab');await w(900);
   const id=await ev(i=>(GroveBBX.entries().find(r=>r.dpr&&r.dt===i&&r.ven==='Corner Deli')||{}).id,iso);ok('pay the line saved',!!id);
   await back();ok('pay back on the DPR back',await ev(()=>GroveBoard.tool()==='dpr'&&GroveDPR.getSide()==='back'));
   const prow=page.locator('.dq-cell[data-s="pay"] tr',{hasText:'Corner Deli'});ok('pay DPR shows it',await prow.count()===1);
   ok('pay DPR shows the receipt number',await prow.locator('.ggo',{hasText:'R-118'}).count()===1,await prow.innerText().catch(()=>''));
   for(let r=1;r<3;r++){await tap(prow.locator('td:nth-child(3) .ggo'));await w(1800);
-   ok('pay amount → its ledger line '+r,await focusIs(`tr.bb-xe [data-k="x.${id}.amt"]`),await ev(()=>document.activeElement&&document.activeElement.outerHTML.slice(0,120)));
+   ok('pay amount → its ledger line '+r,await focusIs(`#pp [data-k="x.${String(id).replace(/^dpr:/,'')}.amt"]`),await ev(()=>document.activeElement&&document.activeElement.outerHTML.slice(0,120)));
    if(r===1){await page.keyboard.press('ControlOrMeta+a');await page.keyboard.type('45');await page.keyboard.press('Tab');await w(700)}
    await back();ok('pay back '+r,await ev(()=>GroveBoard.tool())==='dpr')}
   ok('pay edited in the ledger shows on the DPR',await prow.locator('.ggo',{hasText:'$45.00'}).count()===1);
@@ -77,7 +77,7 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
   await tool('onset','Purchases & Receipts');await ev(d=>GroveOnset.day(d),d1);await w(900);await shot('pay-onset');
   ok('pay On-Set: no box to type a purchase',await page.locator('#main .os-t input, #main .os-t select').count()===0);
   const orow=page.locator('#main tr',{hasText:'Corner Deli'});ok('pay On-Set shows the DPR payment',await orow.count()===1);
-  for(let r=1;r<3;r++){await tap(orow.locator('.ggo').first());await w(1800);ok('pay On-Set → its ledger line '+r,await focusIs(`tr.bb-xe [data-k="x.${id}.ven"]`));await back();
+  for(let r=1;r<3;r++){await tap(orow.locator('.ggo').first());await w(1800);ok('pay On-Set → its ledger line '+r,await focusIs(`#pp [data-k="x.${String(id).replace(/^dpr:/,'')}.ven"]`));await back();
    ok('pay On-Set back '+r,await ev(()=>GroveBoard.tool())==='onset')}
   const n0=await ev(()=>GroveBBX.entries().length);
   await tap(page.locator('#main .os-b',{hasText:'+ Return'}));await w(2000);

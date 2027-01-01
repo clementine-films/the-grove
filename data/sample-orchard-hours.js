@@ -383,7 +383,8 @@ She reads.`};
     ex.push({id:'e12',at:12,dt:d(-4),ven:'Grip & Glow NYC',desc:'Lighting package',acct:'2711',card:'c1',amt:900,rc:true,for:'ELECTRIC'});
     // card statement lines (Producer card): most match the ledger; one charge was never entered
     const stm=[{id:'s1',card:'c1',dt:d(-12),ven:'LENSWORKS RENTALS NY',amt:375},{id:'s2',card:'c1',dt:d(-9),ven:'HOLLOW CREEK ORCHARD',amt:1250},{id:'s3',card:'c1',dt:d(-6),ven:'HOME DEPOT #6177',amt:212.55},
-      {id:'s4',card:'c1',dt:d(-5),ven:'ADOBE *PREMIERE',amt:22.99},{id:'s5',card:'c1',dt:d(-3),ven:'BJS WHOLESALE #112',amt:96.4},{id:'s6',card:'c1',dt:d(-4),ven:'ZIP VAN RENTAL',amt:750}];
+      {id:'s4',card:'c1',dt:d(-5),ven:'ADOBE *PREMIERE',amt:22.99},{id:'s5',card:'c1',dt:d(-3),ven:'BJS WHOLESALE #112',amt:96.4},{id:'s6',card:'c1',dt:d(-4),ven:'ZIP VAN RENTAL',amt:750},
+      {id:'s7',card:'c2',dt:d(-4),ven:'AMAZON.COM REFUND',amt:-49.99}];
     const dpr={pd1a:{acct:'2808',card:'c3',for:'CATERING & CRAFTY'},pd1b:{acct:'3312',card:'c3',for:'TRANSPORTATION'},pd2a:{acct:'3416',card:'c1',for:'CATERING & CRAFTY'},pd2b:{acct:'2808',card:'c3',for:'CATERING & CRAFTY'},
       pd2c:{acct:'2410',card:'c4',for:'PROPS',retBy:d(6)},pd3a:{acct:'3416',card:'c1',for:'CATERING & CRAFTY'},pd3b:{acct:'2120',card:'c3',for:'PRODUCTION'},pd3c:{acct:'3409',card:'c3',for:'LOCATIONS'}};
     const pay={1:{rows:[{id:'pd1a',to:'Stop & Shop',what:'Craft · water, fruit, coffee',amt:'68.40',rc:'1'},{id:'pd1b',to:'Shell',what:'Gas · cargo van',amt:'41.20',rc:'1'},{id:'pd1c',to:'Warwick Valley Kitchen',what:'Lunch for 24',amt:'360',rc:'1'}]},

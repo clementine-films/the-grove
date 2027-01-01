@@ -1,7 +1,8 @@
 // grove-morekeys.js + K72: K58, K62 (+T), K63, K46/K47 (Needs, Credits, DPR OT, Expenses), K51, K70, K72, K49 check. Each key twice, leave and come back.
+const GroveBBX_bare=i=>String(i||'').replace(/^dpr:/,'');
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 export default async function(page,ok,shot,errs){
-  await page.addInitScript(()=>{});await page.evaluate(()=>{window.ACS=()=>[...document.querySelectorAll('tr.bb-xe select')].find(s=>/^Account/.test(s.options[0]&&s.options[0].textContent||''))});
+  await page.addInitScript(()=>{});await page.evaluate(()=>{window.ACS=()=>document.querySelector('#pp select[data-k^="x."][data-k$=".acct"]')});
   const ev=(f,a)=>page.evaluate(f,a);const key=async(k,ms)=>{await page.keyboard.press(k);await W(ms||500)};
   const blur=()=>ev(()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();const h=document.querySelector('#main h1');if(h){h.tabIndex=-1;h.focus()}});
   const goSeq=p=>ev(p=>{GroveShell.tool('seq');page=p;render()},p);
@@ -25,32 +26,32 @@ export default async function(page,ok,shot,errs){
     await shot('k72-lining')}else ok('K72 found a shot with script lines',false);
   // ---------- K62 Expenses
   await ev(()=>{GroveShell.tool('budget');GroveBB.tab('Expenses')});await W(1500);
-  const ex0=await ev(()=>document.querySelectorAll('tr.bb-xr,tr.bb-xe').length);
+  const ex0=await ev(()=>GroveBBX.every().length);
   await ev(()=>GroveBBX.add());await W(900);
   const acctInfo=await ev(()=>{const a=ACS();return a?{tag:a.tagName,type:a.type,v:a.value,html:a.outerHTML.slice(0,200)}:null});console.log('acct field',JSON.stringify(acctInfo));
   // K49: the account picker, by keys
   if(acctInfo){await ev(()=>{const a=ACS();a.focus();a.click&&a.click()});await W(400);await page.keyboard.type('camera');await W(500);
     const pop=await ev(()=>{const p=document.querySelector('.gacct-pop:not([hidden]),.bb-ac:not([hidden]),[role=listbox]:not([hidden]):not(#lnbox)');return p?p.textContent.slice(0,120):null});console.log('picker',pop);
-    await key('ArrowDown',250);await key('Enter',700);const av=await ev(()=>{const a=ACS();const r=(GroveBBX.cur()&&document.querySelector('tr.bb-xe'));return a?a.value:(r?r.textContent.slice(0,80):'')});
+    await key('ArrowDown',250);await key('Enter',700);const av=await ev(()=>{const a=ACS();const r=GroveBBX.cur()&&document.getElementById('pp');return a?a.value:(r?r.textContent.slice(0,80):'')});
     ok(`K49 account picker: type, ↓, Return picks (${av})`,!!av&&!/^camera$/i.test(av));await shot('k49-picker')}
   await ev(()=>{const a=ACS();a.value=a.options[3].value;a.dispatchEvent(new Event('change',{bubbles:true}))});await W(800);
   for(let i=0;i<2;i++){const cur=await ev(()=>{const r=GroveBBX.cur();const x=(GroveBB.LN?null:null);return r});
-    const before=await ev(()=>{const d=document.querySelector('tr.bb-xe [data-k$=".dt"]');const a=ACS();return {d:d&&d.value,a:a&&a.value,id:GroveBBX.cur()}});
-    await ev(()=>{const v=document.querySelector('tr.bb-xe [data-k$=".ven"]');if(v)v.focus()});await page.keyboard.type('Vendor '+i);await key('Meta+Enter',1200);
-    const after=await ev(()=>{const d=document.querySelector('tr.bb-xe [data-k$=".dt"]');const a=ACS();return {d:d&&d.value,a:a&&a.value,id:GroveBBX.cur()}});
+    const before=await ev(()=>{const d=document.querySelector('#pp [data-k$=".dt"]');const a=ACS();return {d:d&&d.value,a:a&&a.value,id:GroveBBX.cur()}});
+    await ev(()=>{const v=document.querySelector('#pp [data-k$=".ven"]');if(v)v.focus()});await page.keyboard.type('Vendor '+i);await key('Meta+Enter',1200);
+    const after=await ev(()=>{const d=document.querySelector('#pp [data-k$=".dt"]');const a=ACS();return {d:d&&d.value,a:a&&a.value,id:GroveBBX.cur()}});
     ok(`K62 ⌘Return: next expense carries date + account (press ${i+1}) ${JSON.stringify(before)} → ${JSON.stringify(after)}`,after.id&&after.id!==before.id&&after.d===before.d&&after.a===before.a)}
   // T for today
-  for(let i=0;i<2;i++){await ev(()=>{const d=document.querySelector('tr.bb-xe [data-k$=".dt"]');d.focus()});await key('t',600);
-    const v=await ev(()=>{const d=document.querySelector('tr.bb-xe [data-k$=".dt"]');return d&&d.value});const t=new Date();const iso=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;ok(`T in a date field puts today (${v}) press ${i+1}`,v===iso)}
+  for(let i=0;i<2;i++){await ev(()=>{const d=document.querySelector('#pp [data-k$=".dt"]');d.focus()});await key('t',600);
+    const v=await ev(()=>{const d=document.querySelector('#pp [data-k$=".dt"]');return d&&d.value});const t=new Date();const iso=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;ok(`T in a date field puts today (${v}) press ${i+1}`,v===iso)}
   // ⇧⌘D duplicate
-  for(let i=0;i<2;i++){const n0=await ev(()=>document.querySelectorAll('tr.bb-xr,tr.bb-xe').length);await ev(()=>{const v=document.querySelector('tr.bb-xe [data-k$=".ven"]');if(v)v.focus()});await key('Meta+Shift+D',1200);
-    const n1=await ev(()=>document.querySelectorAll('tr.bb-xr,tr.bb-xe').length);ok(`Expenses ⇧⌘D duplicates (press ${i+1}) ${n0}→${n1}`,n1===n0+1)}
+  for(let i=0;i<2;i++){const n0=await ev(()=>GroveBBX.every().length);await ev(()=>{const v=document.querySelector('#pp [data-k$=".ven"]');if(v)v.focus()});await key('Meta+Shift+D',1200);
+    const n1=await ev(()=>GroveBBX.every().length);ok(`Expenses ⇧⌘D duplicates (press ${i+1}) ${n0}→${n1}`,n1===n0+1)}
   await shot('k62-expenses');
   // K51 ⌘↓ to the account, ⌘↑ back to the same line
-  for(let i=0;i<2;i++){await ev(()=>{const a=ACS();if(a&&!a.value){}const v=document.querySelector('tr.bb-xe [data-k$=".desc"],tr.bb-xe [data-k$=".ven"]');if(v)v.focus()});
+  for(let i=0;i<2;i++){await ev(()=>{const a=ACS();if(a&&!a.value){}const v=document.querySelector('#pp [data-k$=".desc"],#pp [data-k$=".ven"]');if(v)v.focus()});
     const id=await ev(()=>GroveBBX.cur());const hasA=await ev(()=>{const a=ACS();return a&&a.value});
     await key('Meta+ArrowDown',1200);const dn=await ev(()=>({tab:GroveBB.tab_,lvl:GroveBB.lvl_}));ok(`K51 ⌘↓ from an expense opens its account (press ${i+1}, acct ${hasA}) ${JSON.stringify(dn)}`,dn.tab==='Budget'&&dn.lvl==='acct');
-    await blur();await key('Meta+ArrowUp',1200);const upv=await ev(()=>({tab:GroveBB.tab_,id:GroveBBX.cur()}));ok(`K51 ⌘↑ comes back to the same expense ${JSON.stringify(upv)}`,upv.tab==='Expenses'&&upv.id===id)}
+    await blur();await key('Meta+ArrowUp',1200);const upv=await ev(()=>({tab:GroveBB.tab_,id:GroveBBX.cur()}));ok(`K51 ⌘↑ comes back to the same expense ${JSON.stringify(upv)}`,upv.tab==='Expenses'&&GroveBBX_bare(upv.id)===GroveBBX_bare(id))}
   // ---------- K63 Needs
   await ev(()=>GroveShell.tool('needs'));await W(1500);
   const nrows=()=>ev(()=>document.querySelectorAll('tr.r[onclick^="GroveNeeds.pick"]').length);

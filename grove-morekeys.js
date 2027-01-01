@@ -32,10 +32,10 @@
   const onExp=()=>tool()==='budget'&&window.GroveBB&&GroveBB.tab_==='Expenses'&&window.GroveBBX;
   K.add('budget',[
     ['⌘Return','Expenses: the next expense, with the date and account carried over',(ev)=>{if(!cmdOnly(ev)||ev.key!=='Enter'||!onExp())return false;
-      const editing=!!document.querySelector('tr.bb-xe');const a=document.activeElement;if(editing&&a&&G.isTyping(a))a.blur();later(()=>editing?GroveBBX.addNext():GroveBBX.add(),40);return true}],
+      const editing=!!GroveBBX.cur();const a=document.activeElement;if(editing&&a&&G.isTyping(a))a.blur();later(()=>editing?GroveBBX.addNext():GroveBBX.add(),40);return true}],
     ['⇧⌘D','Expenses: duplicate the expense being edited',(ev)=>{if(!(ev.metaKey||ev.ctrlKey)||!ev.shiftKey||ev.altKey||ev.key.toLowerCase()!=='d'||!onExp()||!GroveBBX.cur())return false;
       const a=document.activeElement;if(a&&G.isTyping(a))a.blur();later(()=>GroveBBX.dup(),40);return true}],
-    ['⌥↑ ⌥↓','Expenses are listed by date: change the date to move one',(ev)=>{if(!ev.altKey||ev.metaKey||ev.ctrlKey||!/^Arrow(Up|Down)$/.test(ev.key)||!onExp()||!document.querySelector('tr.bb-xe'))return false;
+    ['⌥↑ ⌥↓','Expenses are listed by date: change the date to move one',(ev)=>{if(!ev.altKey||ev.metaKey||ev.ctrlKey||!/^Arrow(Up|Down)$/.test(ev.key)||!onExp()||!GroveBBX.cur())return false;
       toast2('Expenses are listed by date. Change the date to move one.');return true}]],true);
 
   // ---------- T in a date field: today (beside ⌃;)
@@ -90,7 +90,7 @@
   const rowLabel=tr=>(tr.textContent||'').replace(/\s+/g,' ').trim().slice(0,60);
   function down(ev){if(!cmdOnly(ev)||ev.key!=='ArrowDown')return false;const a=document.activeElement;
     // Expenses: the line's Budget account
-    if(onExp()&&GroveBBX.cur()&&document.querySelector('tr.bb-xe')){const ac=[...document.querySelectorAll('tr.bb-xe select')].find(x=>/^Account/.test((x.options[0]||{}).textContent||''));const code=(ac&&ac.value||'').trim().split(/\s/)[0];
+    if(onExp()&&GroveBBX.cur()){const ac=document.querySelector('#pp select[data-k^="x."][data-k$=".acct"]');const code=(ac&&ac.value||'').trim().split(/\s/)[0];
       if(!code){toast2('Pick an account first');return true}back={kind:'exp',id:GroveBBX.cur()};if(G.isTyping(a))a.blur();later(()=>GroveBB.go('Budget','acct',code),40);return true}
     const tr=a&&a.closest&&a.closest('tr');if(!tr||tr.closest('.bb-one'))return false;
     const b=[...tr.querySelectorAll('button')].find(x=>vis(x)&&/^(review|open)\b/i.test(x.textContent.trim()));
