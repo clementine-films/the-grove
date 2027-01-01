@@ -275,7 +275,7 @@
   // ---------- keys in the ledger: ↑ ↓ pick an expense, Return opens it, Esc closes it. With one open, ↑ ↓ show the next one beside it
   const onLed=()=>{try{return GroveBoard.tool()==='budget'&&B().tab_==='Expenses'}catch(z){return false}};
   const focRow=b=>{const el=document.querySelector(`#main tr[data-x="${CSS.escape(b)}"]`);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}return el};
-  document.addEventListener('keydown',ev=>{if(!onLed()||ev.metaKey||ev.ctrlKey||ev.altKey||ev.shiftKey||document.querySelector('.bb-ask,.bb-kp,#gkHelp,#gkAsk,#mbg.on'))return;const t=ev.target,k=ev.key;const stop=()=>{ev.preventDefault();ev.stopPropagation()};
+  document.addEventListener('keydown',ev=>{if(!onLed()||ev.metaKey||ev.ctrlKey||ev.altKey||ev.shiftKey||document.querySelector('.bb-ask,.bb-kp,#gkHelp,#gkAsk,#mbg.on'))return;const t=ev.target,k=ev.key;const stop=()=>{ev.preventDefault();ev.stopImmediatePropagation()};
     if(k==='Escape'&&editId){stop();if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)&&t.closest('#pp'))t.blur();api.close();return}
     if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t&&t.closest&&t.closest('#pp'))return;if(sub!=='Ledger')return;
     const R=[...document.querySelectorAll('#main tr[data-x]')];const cur=t&&t.closest&&t.closest('tr[data-x]')||(editId&&R.find(r=>r.dataset.x===bare(editId)));const i=R.indexOf(cur);
