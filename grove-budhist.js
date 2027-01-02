@@ -17,11 +17,13 @@
   const r2=n=>Math.round(n*100)/100;
   const WAIT=1300;let BASE=new Map(),SIDE=new Map(),MODE='',HX=null,T=0,ACT=null,ME=0;
   const isBud=id=>id==='bb'||id.startsWith('bbl~');
-  function saw(h,id,prev,mode){if(ME||id.startsWith('bbu~'))return;
+  /* what I wrote, and only that: a teammate's change can land between two of mine, or before the wait is over, and is theirs to log.
+     BASE id → [[before, after]…], one pair for each run of my own writes */
+  function saw(h,id,prev,mode,next){if(ME||id.startsWith('bbu~'))return;
     if(!isBud(id)){if(ACT&&ACT.side&&!SIDE.has('s:'+id))SIDE.set('s:'+id,prev);return}
     if(mode==='quiet'&&!ACT)return;if(mode==='quiet')mode='';
     if(HX&&(HX!==h||MODE!==mode)||!ACT&&BASE.size&&tool()!==FROM)flush();
-    HX=h;MODE=mode;if(!BASE.size)FROM=tool();if(!BASE.has(id))BASE.set(id,prev);clearTimeout(T);if(!ACT)T=setTimeout(flush,WAIT)}
+    HX=h;MODE=mode;if(!BASE.size)FROM=tool();{const S=BASE.get(id),z=S&&S[S.length-1];if(z&&z[1]===prev)z[1]=next;else if(S)S.push([prev,next]);else BASE.set(id,[[prev,next]])}clearTimeout(T);if(!ACT)T=setTimeout(flush,WAIT)}
   function sawR(id,cur){if(!ME&&ACT&&ACT.side&&!SIDE.has('r:'+id))SIDE.set('r:'+id,cur&&!cur.x?cur._j||JSON.stringify(cur.d):null)}
   let FROM='';const tool=()=>{try{return GroveBoard.tool()||''}catch(x){return ''}};
   const TOOLN={budget:'Typed',sched:'Schedule',seq:'Shot List Sequencer',needs:'Set Needs',people:'People',loc:'Locations',clear:'Clearances',rights:'Rights',fest:'Festival Plan',hat:'Producer Hat',call:'Call Sheets',post:'Post Schedule',onset:'On-Set Paperwork',dpr:'DPRs'};
@@ -29,7 +31,7 @@
 
   // ---------- what is different
   const LF=['d','a','u','x','y','r','f','vn','py','pp','bs','note','tg','no','ph','n','sub'];
-  function diffL(w,n){const ops=[];const ix=L=>{const m=new Map();for(const a in (L&&L.A)||{})L.A[a].forEach((r,i)=>{if(r&&r.id)m.set(r.id,{r,a,i,af:i?L.A[a][i-1].id:''})});return m};const W=ix(w),N=ix(n);
+  function diffL(w,n){const ops=[];const ix=L=>{const m=new Map();for(const a in (L&&L.A)||{})L.A[a].forEach((r,i)=>{if(r&&r.id)m.set(r.id,{r,a,i,af:i?L.A[a].slice(Math.max(0,i-12),i).map(q=>q.id).reverse():''})});return m};const W=ix(w),N=ix(n);
     const per=(M,z)=>z.r.pr&&M.get(z.r.pr)?M.get(z.r.pr).r.d||'':'';const moved=new Set();
     for(const [id,z] of N){const o=W.get(id);if(!o){ops.push({t:'i',a:z.a,id,d:z.r.d||'',pn:per(N,z),row:z.r,af:z.af});moved.add(z.a);continue}
       if(o.a!==z.a){ops.push({t:'m',id,d:z.r.d||'',a:o.a,to:z.a,af:o.af});moved.add(z.a);moved.add(o.a)}
@@ -52,14 +54,19 @@
       if(x.locked)continue;const a=B().ownFor(w,o)||{},b=x.own||B().ownFor(n,x)||{},ops=[];for(const k in OWN)walk(ops,['own'],[k],a[k],b[k],OWN[k]);if(ops.length)put(x.id,ops)}
     const sh=[];for(const k in SHR)walk(sh,[],[k],(w||{})[k],n[k],SHR[k]);const S=sh.filter(o=>!(o.p[0]==='setup'&&NOSET.has(o.p[1])));if(S.length)put(cv,S);return by}
 
+  // two runs of my writes read as one: the same field twice is its first Was and its last Now
+  function joinOps(L){const m=new Map(),out=[];for(const o of L){const k=o.t==='l'?'l'+o.id+'~'+(o.sid||''):o.t==='b'?'b'+JSON.stringify(o.p):null;const q=k&&m.get(k);if(!q){if(k)m.set(k,o);out.push(o);continue}
+      if(o.t==='b'){q.n=o.n;continue}q.d=o.d;q.a=o.a;for(const f in o.f)q.f[f]=q.f[f]?[q.f[f][0],o.f[f][1]]:o.f[f]}
+    return out.filter(o=>o.t==='b'?!same(o.w,o.n):o.t!=='l'||(Object.keys(o.f).forEach(f=>{if(same(o.f[f][0],o.f[f][1]))delete o.f[f]}),Object.keys(o.f).length))}
+
   // ---------- kept
   const chunk=()=>{const h=HX||H(),d=new Date(),k='bbu~'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0');for(let i=0;i<26;i++){const id=k+(i?String.fromCharCode(96+i):'');const r=h._sens.get(id);if(!r||(r._j||'').length<300000)return id}return k+'z'};
   function put(h,id,fn,step){const d=clone(h.sens(id))||{e:{}};d.e=d.e||{};fn(d.e);ME++;try{const go=()=>h.sensPut(id,'money',d);step?go():h.quiet(go)}finally{ME--}}
   function flush(a0){clearTimeout(T);const a=a0&&a0.d!==undefined||a0&&a0.fr?a0:ACT||{};const h=HX,W=BASE,S=SIDE,mode=MODE,from=FROM;BASE=new Map();SIDE=new Map();HX=null;MODE='';if(!h||!W.size||!B())return null;
-    const raw1=h.sens('bb')||{},raw0=W.has('bb')?parse(W.get('bb')):raw1;const on0=!!((raw0||{}).setup||{}).done,on1=!!(raw1.setup||{}).done;if(!on1)return null;
+    const raw1=h.sens('bb')||{},raw0=W.has('bb')?parse(W.get('bb')[0][0]):raw1;const on0=!!((raw0||{}).setup||{}).done,on1=!!(raw1.setup||{}).done;if(!on1)return null;
     // what a budget starts with isn't a list of changes to it
-    const by=!on0?{[raw1.cv||'v1']:[{t:'n',d:'Budget Started',nw:((raw1.vers||[]).find(z=>z.id===(raw1.cv||'v1'))||{}).name||''}]}:W.has('bb')?diffB(raw0,raw1):{};if(!on0)W.clear();
-    for(const [id,j] of W){if(id==='bb'||j==null)continue;const v=id.slice(4),x=(raw1.vers||[]).find(z=>z.id===v);if(x&&x.locked&&(((raw0||{}).vers||[]).find(z=>z.id===v)||{}).locked)continue;const o=diffL(parse(j),h.sens(id));if(o.length)by[v]=(by[v]||[]).concat(o)}
+    const by=!on0?{[raw1.cv||'v1']:[{t:'n',d:'Budget Started',nw:((raw1.vers||[]).find(z=>z.id===(raw1.cv||'v1'))||{}).name||''}]}:W.has('bb')?W.get('bb').reduce((o,[p,n])=>{const d=diffB(parse(p),parse(n));for(const v in d)o[v]=joinOps((o[v]||[]).concat(d[v]));return o},{}):{};if(!on0)W.clear();
+    for(const [id,sg] of W){if(id==='bb'||sg[0][0]==null)continue;const v=id.slice(4),x=(raw1.vers||[]).find(z=>z.id===v);if(x&&x.locked&&(((raw0||{}).vers||[]).find(z=>z.id===v)||{}).locked)continue;const o=joinOps(sg.flatMap(([p,n])=>diffL(parse(p),parse(n))));if(o.length)by[v]=(by[v]||[]).concat(o)}
     // Incoming's own list keeps what was decided (Schedule's numbers are read from it); its new lines name this change
     const had=new Set(((raw0||{}).hist||[]).map(z=>z.at+'|'+z.what)),hist=(raw1.hist||[]).filter(z=>!had.has(z.at+'|'+z.what));
     const cv=raw1.cv||'v1';const deny=hist.length&&hist.every(z=>z.st==='d');if(hist.length&&!Object.keys(by).length)by[cv]=[];
@@ -68,7 +75,7 @@
     const out=[],at=Date.now();let who='';try{who=h.myName()||''}catch(x){}
     const mk=(v,ops,o)=>{const z=Object.assign({at,by:(window.CFAccount&&CFAccount.user&&CFAccount.user()||{}).uid||'',w:who,v,fr:o&&o.fr||a.fr||(mode==='undo'?'Undo':TOOLN[from]||'Typed'),j:JSON.stringify(ops)},o||{});delete z.fr0;if(a.ref)z.ref=a.ref;out.push(z);return z};
     for(const v in by){const ops=by[v],notes=ops.filter(o=>o.t==='n'),R=ops.filter(o=>o.t!=='n');for(const o of notes)if(!a.d||o.d!=='Version Created')mk(v,[o]);if(!R.length&&!(hist.length&&v===cv))continue;
-      if(hist.length){const one=hist.length===1;mk(v,R,{fr:one?hist[0].from:'Incoming',d:one?hist[0].what:deny?'Denied':'Accepted',st:deny?'d':'a',hx:hist.map(z=>z.at+'|'+z.what),...(one?{iw:hist[0].was==null?'—':String(hist[0].was),in:String(hist[0].now??'')}:{}),...(side.length?{sd:JSON.stringify(side)}:{})});continue}
+      if(hist.length){const one=hist.length===1;mk(v,R,{fr:one?hist[0].from:'Incoming',d:one?hist[0].what:deny?'Denied':'Accept All',...(one?{st:deny?'d':'a'}:{}),hx:hist.map(z=>z.at+'|'+z.what),...(one?{iw:hist[0].was==null?'—':String(hist[0].was),in:String(hist[0].now??'')}:{}),...(side.length?{sd:JSON.stringify(side)}:{})});continue}
       if(a.d){mk(v,R,Object.assign({d:a.d},side.length?{sd:JSON.stringify(side)}:{}));continue}
       // names of tags and units go with the change that used them
       const weak=R.filter(o=>o.t==='b'&&(o.p[0]==='tags'||o.p[0]==='units')),str=R.filter(o=>!weak.includes(o));if(!str.length){mk(v,weak);continue}
@@ -84,11 +91,13 @@
   const total=(raw,L,v)=>B().withRaw(raw,()=>{const b=B().BB(v);return B().calc(Object.defineProperty(clone(L),'_v',{value:v,enumerable:false}),b).total});
 
   // ---------- taken back: in a copy of the record (raw) and of the version's lines. false = what it changed is no longer there
+  // after the nearest line that was above it and is still there; first when it was first, or when none of them are
+  const put1=(R,r,af)=>{for(const id of af||[]){const i=R.findIndex(q=>q.id===id);if(i>=0){R.splice(i+1,0,r);return}}(af||'').length>=12?R.push(r):R.unshift(r)};
   function inv(raw,L,v,o,dry){const at=id=>{for(const a in L.A)for(let i=0;i<L.A[a].length;i++)if(L.A[a][i].id===id)return [a,i,L.A[a][i]];return null};
     if(o.t==='l'){const z=at(o.id);if(!z)return false;let r=z[2];if(o.sid){r=(r.sub||[]).find(q=>q.id===o.sid);if(!r)return false}for(const k in o.f){const w=o.f[k][0];if(w==null)delete r[k];else r[k]=clone(w)}return true}
     if(o.t==='i'){const z=at(o.id);if(!z)return false;L.A[z[0]].splice(z[1],1);if(z[2].k==='person')L.A[z[0]]=L.A[z[0]].filter(r=>r.pr!==o.id);if(!L.A[z[0]].length)delete L.A[z[0]];return true}
-    if(o.t==='x'){if(at(o.id))return false;const R=L.A[o.a]=L.A[o.a]||[];const r=clone(o.row);if(r.pr&&!R.some(q=>q.id===r.pr))delete r.pr;const i=o.af?R.findIndex(q=>q.id===o.af):-1;if(!o.af)R.unshift(r);else if(i<0)R.push(r);else R.splice(i+1,0,r);return true}
-    if(o.t==='m'){const z=at(o.id);if(!z||z[0]!==String(o.to))return false;const r=L.A[z[0]].splice(z[1],1)[0];if(!L.A[z[0]].length)delete L.A[z[0]];const R=L.A[o.a]=L.A[o.a]||[];const i=R.findIndex(q=>q.id===o.af);i<0?(o.af?R.push(r):R.unshift(r)):R.splice(i+1,0,r);return true}
+    if(o.t==='x'){if(at(o.id))return false;const R=L.A[o.a]=L.A[o.a]||[];const r=clone(o.row);if(r.pr&&!R.some(q=>q.id===r.pr))delete r.pr;put1(R,r,o.af);return true}
+    if(o.t==='m'){const z=at(o.id);if(!z||z[0]!==String(o.to))return false;const r=L.A[z[0]].splice(z[1],1)[0];if(!L.A[z[0]].length)delete L.A[z[0]];const R=L.A[o.a]=L.A[o.a]||[];put1(R,r,o.af);return true}
     if(o.t==='o'){const R=L.A[o.a];if(!R)return false;const p=new Map(o.w.map((id,i)=>[id,i]));const K=R.filter(r=>p.has(r.id)).sort((x,y)=>p.get(x.id)-p.get(y.id));let i=0;L.A[o.a]=R.map(r=>p.has(r.id)?K[i++]:r);return true}
     if(o.t==='b'){const set=(root,p)=>{let t=root;for(let i=0;i<p.length-1;i++){if(t[p[i]]==null||typeof t[p[i]]!=='object'){if(o.w==null)return;t[p[i]]={}}t=t[p[i]]}const k=p[p.length-1];if(o.w==null)delete t[k];else t[k]=clone(o.w)};
       if(o.p[0]==='own'){const x=(raw.vers||[]).find(z=>z.id===v);if(!x)return false;if(!x.own)x.own=clone(B().ownFor(raw,x));set(x.own,o.p.slice(1));if(raw.cv===v)set(raw,o.p.slice(1))}else set(raw,o.p);return true}
@@ -104,7 +113,7 @@
   function still(z,i){const h=H();const raw=h.sens('bb'),L=h.sens('bbl~'+z.v);if(!raw||!L)return false;const ops=(parse(z.j)||[]).filter((o,n)=>i==null?!(z.bk||{})[n]:n===i);if(!ops.length)return !!z.sd&&i==null;const ids=new Map();for(const a in L.A)for(const r of L.A[a])ids.set(r.id,[a,r]);const back=new Set(ops.filter(o=>o.t==='x').map(o=>o.id));
     return ops.some(o=>o.t==='l'?ids.has(o.id)&&(!o.sid||((ids.get(o.id)[1].sub)||[]).some(q=>q.id===o.sid)):o.t==='i'?ids.has(o.id):o.t==='x'?!ids.has(o.id):o.t==='m'?ids.has(o.id)&&ids.get(o.id)[0]===String(o.to):o.t==='o'?!!L.A[o.a]:o.t==='b')}
   function back(id,i){const z=all().find(q=>q.id===id);const h=H();if(!z||z.old||!h)return;if(!canEd()||z.v!==B().BB().cv){try{toast('This version is locked. Pick another or unlock it.')}catch(x){}return}
-    flush();const ops=parse(z.j)||[];const pick=ops.map((o,n)=>[o,n]).filter(([,n])=>i==null?!(z.bk||{})[n]:n===i);const name=i!=null&&ops[i]?titleOf(ops[i]):z.d||(ops[0]?titleOf(ops[0]):'');
+    flush();const ops=parse(z.j)||[];const pick=ops.map((o,n)=>[o,n]).filter(([,n])=>i==null?!(z.bk||{})[n]:n===i);const name=i!=null&&ops[i]?titleOf(ops[i]):nice(z.d||'')||(ops[0]?titleOf(ops[0]):'');
     if(h.undoStep)h.undoStep();h.joinStep(()=>{
       act({fr:'Put Back',d:pick.length>1||z.sd?'Put Back: '+name:undefined,ref:i==null?id:id+'|'+i},()=>{const raw=clone(h.sens('bb')),L=clone(h.sens('bbl~'+z.v));const r0=stable(raw),l0=stable(L);
         // a person before their lines, and the last change first
@@ -121,7 +130,9 @@
   const FN={d:'Description',a:'Amount',u:'Unit',x:'X',y:'X2',r:'Rate',f:'Fringes',vn:'Vendor',py:'Pays',pp:'Payment Parts',bs:'Basis',note:'Note',tg:'Tags',no:'Still Owed',sub:'Items',ph:'Phase',n:'Group Size',pr:'Person',pid:'Person',nd:'Set Need',src:'Source',cl:'Clearance'};
   const tn=t=>B().tagName(t);
   function val(k,v,o){if(k==='no')return v?'Nothing Owed':'Still Owed';if(blank(v))return '—';if(k==='r')return B().isFx(v)?String(v):num(v)==null?String(v):money(num(v));if(k==='tg')return v.map(tn).join(', ');if(k==='sub')return `${v.length} Item${v.length===1?'':'s'}`;if(k==='f'){const p=B().pkgs().find(z=>z.id===v);return p?p.name:String(v)}if(k==='py'){const p=B().PAYS.find(z=>z[0]===v);return v==='parts'?'In Parts':p?p[1].replace(/\b[a-z]/g,c=>c.toUpperCase()):String(v)}if(k==='pp')return v.map(z=>(z.p||0)+'%').join(' / ');if(k==='bs')return tn(v);if(typeof v==='object')return 'Changed';return String(v)}
-  const gName=c=>{for(const d of B().gDefs())for(const r of d.rows)if(r[0]===c)return window.GroveBudX?GroveBudX.nmOf(r,B().BBr()):r[1];return c};
+  // "Principal cast days (PDAY)", as the other tools send it, is Principal Cast Days here
+  const nice=s=>String(s||'').replace(/ \([A-Z0-9]+\)$/,'').split(' ').map((w,i)=>i&&/^(a|an|and|at|by|for|in|of|on|or|per|the|to|with)$/.test(w)?w:w.replace(/^[a-z]/,c=>c.toUpperCase())).join(' ');
+  const gName=c=>{for(const d of B().gDefs())for(const r of d.rows)if(r[0]===c)return window.GroveBudX?GroveBudX.nmOf(r,B().BBr()):r[1];const z=(B().BB().hist||[]).find(q=>String(q.what).endsWith(`(${c})`));return z?nice(z.what):c};
   const SETN={cap:'Cap',type:'Production Type',ag:'SAG-AFTRA Agreement',pay:'Payroll Service Fee',py:'Pay Year',theme:'Theme Color',unions:'Unions',spec:'Production Specifics',dep:'Crew Counts',school:'School'};
   function bWord(o){const p=o.p[0]==='own'?o.p.slice(1):o.p,[k,a,b,c]=p;const m=v=>v==null||v===''?'—':Array.isArray(v)?v.join(', ')||'—':typeof v==='object'?v.name||'Changed':String(v);const pc=v=>v==null?'—':B().pctS(v);
     if(k==='g'||k==='gm'){const $=/^(MINW|MILE|PAW)$/.test(a);const f=v=>v==null||v===''?'—':$?money(v):String(v);return [gName(a),'Global',f(o.w),f(o.n)]}
@@ -162,10 +173,10 @@
       h+=`<div class="bb-card bu-sht"><button class="bu-sh bt" data-k="hd.${k}" aria-expanded="${!cl}" onclick="GroveHist.day('${k}',${!cl})"><span class="ar">${cl?'▸':'▾'}</span><h3>${e(d.toLocaleDateString('en-US',Object.assign({weekday:'long',month:'long',day:'numeric'},d.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})))}</h3><span class="ct">${D.length}</span>${net?`<span class="r">${sg(net)}</span>`:''}</button>${cl?'':`<table class="bb-t bu-his"><thead><tr><th class="h1">Time</th><th class="h2">Who</th><th>Change</th><th class="h4">Was → Now</th><th class="n h5">Grand Total</th><th class="h6"></th></tr></thead><tbody>${D.map(x=>row(x,ed)).join('')}</tbody></table>`}</div>`}
     return h}
   const sg=d=>`<b class="${d>0?'vup':'vdn'}">${d>0?'+':'−'}${money(Math.abs(d))}</b>`;
-  function row({z,ops},ed){const tm=new Date(z.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});const grp=ops.length>1&&!(z.st&&z.iw!=null);const kid=!grp&&ops.length===1&&!z.d?ops[0]:null;const S=kid?say(kid):null;const o=open.has(z.id);const J_=J(z.id);
+  function row({z,ops},ed){const tm=new Date(z.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});const LX=ops.filter(x=>!(x.t==='b'&&(x.p[0]==='tags'||x.p[0]==='units')));if(!LX.length)LX.push(...ops);const grp=LX.length>1&&!(z.st&&z.iw!=null);const kid=!grp&&LX.length===1&&!z.d?LX[0]:null;const S=kid?say(kid):null;const o=open.has(z.id);const J_=J(z.id);
     const st=z.st?`<span class="gz-tag ${z.st==='a'?'ok':'nc'}">${z.st==='a'?'Accepted':'Denied'}</span>`:'';const bk=z.bk&&z.bk.all;
-    const from=z.fr&&z.fr!=='Typed'?`From ${e(z.fr)}`:'';const t=kid?titleOf(kid):z.d||'Changes';const sub=[grp?`${ops.length} ${ops.every(x=>x.t!=='b')?'Lines':'Changes'}`:S?S[0]:ops.length===1&&!z.iw?say(ops[0])[0]:'',from].filter(Boolean);
-    const vals=z.iw!=null?wn([[z.iw,z.in]]):S?wn(S[1]):ops.length===1?wn(say(ops[0])[1]):'';
+    const from=z.fr&&z.fr!=='Typed'&&!(z.fr==='Put Back'&&z.d)?`From ${e(z.fr)}`:'';const t=kid?titleOf(kid):nice(z.d||'Changes');const sub=[grp?`${LX.length} ${LX.every(x=>x.t!=='b')?'Line':'Change'}${LX.length===1?'':'s'}`:S?S[0]:LX.length===1&&!z.iw?say(LX[0])[0]:'',from].filter(Boolean);
+    const vals=z.iw!=null?wn([[z.iw,z.in]]):S?wn(S[1]):LX.length===1?wn(say(LX[0])[1]):'';
     const pb=z.old||kid&&kid.t==='n'?'':bk?'<span class="gz-tag nc">Put Back</span>':!ed?'':still(z)?`<button class="bb-btn s" data-k="hb.${z.id}" aria-label="Put Back ${e(t)}" onclick="GroveHist.back(${J_})">Put Back</button>`:'';
     let h=`<tr><td class="h1">${tm}</td><td class="h2">${e(z.w||'')}</td><td class="t"><span class="ln">${grp?`<button class="bb-more bu-fold" data-k="ho.${z.id}" aria-expanded="${o}" aria-label="${o?'Close':'Open'} ${e(t)}" onclick="GroveHist.open(${J_})">${o?'▾':'▸'}</button>`:''}${e(t)} ${st}</span><span class="sb">${sub.map(x=>x.startsWith('From ')?x:e(x)).join(' · ')}</span></td><td class="h4">${vals}</td><td class="n h5">${z.eff?sg(z.eff):''}</td><td class="h6">${pb}</td></tr>`;
     if(grp&&o)h+=ops.map((x,i)=>{const s=say(x);const b1=bk||(z.bk||{})[i];return `<tr class="sub"><td class="h1"></td><td class="h2"></td><td class="t"><span class="ln">${e(titleOf(x))}</span><span class="sb">${e(s[0])}</span></td><td class="h4">${wn(s[1])}</td><td class="n h5"></td><td class="h6">${b1?'<span class="gz-tag nc">Put Back</span>':ed&&!z.sd&&still(z,i)?`<button class="bb-btn s" data-k="hb.${z.id}.${i}" aria-label="Put Back ${e(titleOf(x))}" onclick="GroveHist.back(${J_},${i})">Put Back</button>`:''}</td></tr>`}).join('');return h}

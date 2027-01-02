@@ -9,6 +9,6 @@ export default async(p,ok)=>{const ev=(f,a)=>p.evaluate(f,a);await ev(()=>GroveS
  for(const k of ['as','view','showcat']){await ev(k=>{GroveBB.lvl('top');GroveBB.pop(k)},k);await see('pop '+k);await ev(()=>document.body.click())}
  await ev(()=>{GroveBB.lvl('top');GroveBB.cmp()});await ev(()=>GroveBudX.cAll());await see('Compare, all of it');await ev(()=>GroveBB.cmp());
  await ev(()=>GroveBB.tab('Incoming'));await see('Incoming');for(const i of [0,9,20,33]){if(await ev(i=>{const r=document.querySelectorAll('#main tr[data-inc]')[i];if(!r)return false;GroveBBSetup.isel(r.dataset.inc);return true},i)){await see('Incoming, change '+i,1);await ev(()=>GroveBBSetup.isel(null))}}
- await ev(()=>{const r=document.querySelector('#main tr[data-inc]');GroveBBSetup.iAct(r.dataset.inc,'d');GroveBBSetup.isub('History')});await see('History');await ev(()=>GroveBBSetup.isub('Changes'));
+ await ev(()=>{const r=document.querySelector('#main tr[data-inc]');GroveBBSetup.iAct(r.dataset.inc,'d');GroveBB.tab('History')});await see('History');await ev(()=>GroveBB.tab('Incoming'));
  for(const s of ['Fringes','Charges','Accounts','Units & Tags','Theme','Globals']){await ev(s=>{GroveBB.tab('Setup');GroveBBSetup.sec(s)},s);if(s==='Charges')await ev(()=>{GroveBBSetup.ccAdd('Insurance');GroveBBSetup.ccEx(0,'IN-KIND')});if(s==='Fringes')await ev(()=>{GroveBBSetup.newF()});if(s==='Accounts')await ev(()=>{GroveBBSetup.tOpen('2600');GroveBBSetup.tAcct('2611')});await see('Setup › '+s)}
 }

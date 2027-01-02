@@ -625,7 +625,7 @@
     const la=RA.filter(r=>r.k==='line'),lb=RB.filter(r=>r.k==='line'),ib=new Set(lb.map(r=>r.id)),used=new Set(),m=new Map();for(const r of lb){const q=la.find(z=>z.id===r.id)||la.find(z=>!used.has(z.id)&&!ib.has(z.id)&&nm(z,pa)===nm(r,pb));if(q){used.add(q.id);m.set(r.id,q.id)}}
     return {m,gone:la.filter(q=>!used.has(q.id)).map(q=>({id:q.id,d:nm(q,pa)}))}}
   const offerRow=(id,r,nc,O)=>{if(!offer||offer.id!==id||offer.v!==V()||offer.u!==r.u)return '';const one=u=>({Days:'Day',Weeks:'Week',Hours:'Hour'})[u]||String(u).replace(/s$/,'');
-    return `<tr class="bu-ofr"><td colspan="${nc}"><div class="ox"><span>${e(offer.from)} → ${e(r.u)}</span><button class="bb-btn s o" data-k="of.y" onclick="GroveBB.offer(1)">Use ${money(offer.rate)} a ${e(one(r.u))}</button><button class="bb-btn s" data-k="of.n" onclick="GroveBB.offer(0)">Keep ${money(num(r.r))}</button></div></td>${O?'<td class="c-or"></td><td class="c-v"></td>':''}</tr>`};
+    return `<tr class="bu-ofr"><td colspan="${nc}"><div class="ox"><span>${e(offer.from)} → ${e(r.u)}</span><button class="bb-btn s o" data-k="of.y" onclick="GroveBB.offer(1)">Use ${money(offer.rate)} ${/^(hour|allow|each)/i.test(one(r.u))?"an":"a"} ${e(one(r.u))}</button><button class="bb-btn s" data-k="of.n" onclick="GroveBB.offer(0)">Keep ${money(num(r.r))}</button></div></td>${O?'<td class="c-or"></td><td class="c-v"></td>':''}</tr>`};
   const popRow=(ac,rows,nc)=>`<tr class="bu-poprow"><td colspan="${nc}">${addPopHTML(ac,rows)}</td></tr>`;
   // ---------- the "+" pop-up at detail level: built-in items (or a person's phases), new item, group
   function people(){const h=H(),out=[];try{for(const r of h.all('pp')){if(window.GroveGone&&!GroveGone.live(r.id))continue;const d=r.d||{};if(window.GrovePeople&&GrovePeople.passed(d))continue;if(d.kind==='crew'){const nm=d.name||'';(d.roles||[]).forEach(x=>out.push({id:r.id,name:nm,role:x.title||'',dept:x.dept||'',kind:'crew',union:d.union||''}))}
@@ -924,12 +924,13 @@
     copyAcct(to){if(!to)return;menu=null;copyRows(LN().A[curA]||[],to)},info,ask,
     unshow(c){mutBB(b=>{const a=b.chart.accts[c]||{};if(a.added)delete b.chart.accts[c];else b.chart.accts[c]=Object.assign({},a,{show:false})},1);lvl='cat';render2()},
     show(k,c){mutBB(b=>{if(k==='cat'){b.chart.cats[c]=Object.assign({},b.chart.cats[c],{show:true,hide:false})}else b.chart.accts[c]=Object.assign({},b.chart.accts[c],{show:true,hide:false})},1);menu=null},
-    cell(id,f,v,commit){const L=LN(),rows=L.A[curA]||[];let r;if(String(id).includes('~')){const [pid,sid]=id.split('~');const pr=rows.find(x=>x.id===pid);r=pr&&(pr.sub||[]).find(z=>z.id===sid)}else r=rows.find(x=>x.id===id);if(!r)return;
+    cell(id,f,v,commit){const L=LN(),rows=L.A[curA]||[];let r;if(String(id).includes('~')){const [pid,sid]=id.split('~');const pr=rows.find(x=>x.id===pid);r=pr&&(pr.sub||[]).find(z=>z.id===sid)}else r=rows.find(x=>x.id===id);if(!r)return;const j0=JSON.stringify(r);
       if(f==='u')r._u=r.u;if(['a','x','y','r'].includes(f)){const s=String(v).trim().replace(/^=\s*/,'');r[f]=s===''?'':(num(s)!=null&&/^[$\d.,\s-]+$/.test(s)?num(s):s.toUpperCase())}else r[f]=v;
       if(f==='u'){const was=r._u;delete r._u;offer=null;const h0=unitHours(was),h1=unitHours(v),n=num(r.r);if(commit&&was!==v&&h0>0&&h1>0&&n>0&&!isFx(r.r)&&!(r.sub&&r.sub.length))offer={id,from:was,u:v,v:V(),rate:Math.round(n/h0*h1*100)/100}}else if(f==='r')offer=null;
       if(f==='u'&&v==='Allow'&&(r.a===''||r.a==null))r.a=1;
       if(f==='a'&&commit&&!r.u&&typeof r.a==='string'){const G0=gDefs().flatMap(d=>d.rows).find(z=>z[0]===r.a);const u=G0&&UNITS.concat(BB().units||[]).find(x=>x.toLowerCase()===String(G0[5]||'').toLowerCase());if(u)r.u=u}
-      if(!canEdit()||locked())return;H().sensPut('bbl~'+V(),'money',L);clearTimeout(cT);if(commit)render2();else cT=setTimeout(render2,300)},
+      // leaving a cell that shows a global's number fires a change with nothing changed: no redraw, so Tab keeps its place
+      if(commit&&!cT&&JSON.stringify(r)===j0)return;if(!canEdit()||locked())return;H().sensPut('bbl~'+V(),'money',L);clearTimeout(cT);cT=0;if(commit)render2();else cT=setTimeout(()=>{cT=0;render2()},300)},
     spent(id){const r=(LN().A[curA]||[]).find(x=>x.id===id);const z=r&&spentOf(curA,r);if(!z)return;menu=null;if(window.GroveBBX&&GroveBBX.only)GroveBBX.only(z.ids,z.own?r.d||'Line':api.acctText(curA));api.tab('Expenses')},
     rsec(id,key){popWant=key;rowSec=key;rowId=id;newVend=null;menu=null;pop('row:'+id)},
     pclose(){const mk=menu&&menu.k;menu=null;newVend=null;popK=null;popLast=null;render2();if(mk&&mk.startsWith('row:'))setTimeout(()=>{const b=document.querySelector(`button[onclick="GroveBB.pop('${mk}',event)"]`);if(b)b.focus()},40)},

@@ -404,8 +404,8 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     H.sens=id=>{const r=H._sens.get(id);return r?r.d:null};
     // saved a moment after the last keystroke, only the fields that changed
     const SQ=new Map();let sT=0,leftOn=false;
-    function sensWrite(id,k,d){const cur=H._sens.get(id);// Budget History reads every change where it is saved, whichever tool made it
-      if(k==='money'&&!leftOn&&(H._act||id==='bb'||id.startsWith('bbl~'))&&window.GroveHist)try{H._hist=true;GroveHist.saw(H,id,cur?cur._j:null,undoing?'undo':undoOff>0?'quiet':'')}catch(x){console.error(x)}const r={k,d,up:Date.now(),_j:JSON.stringify(d),_b:cur?cur._b:null,_nf:cur?cur._nf:0};H._sens.set(id,r);SQ.set(id,r);clearTimeout(sT);sT=setTimeout(sensFlush,700)}
+    function sensWrite(id,k,d){const cur=H._sens.get(id),j1=JSON.stringify(d);// Budget History reads every change where it is saved, whichever tool made it
+      if(k==='money'&&!leftOn&&(H._act||id==='bb'||id.startsWith('bbl~'))&&window.GroveHist)try{H._hist=true;GroveHist.saw(H,id,cur?cur._j:null,undoing?'undo':undoOff>0?'quiet':'',j1)}catch(x){console.error(x)}const r={k,d,up:Date.now(),_j:j1,_b:cur?cur._b:null,_nf:cur?cur._nf:0};H._sens.set(id,r);SQ.set(id,r);clearTimeout(sT);sT=setTimeout(sensFlush,700)}
     function sensFlush(){clearTimeout(sT);const L=[...SQ];SQ.clear();for(const [id,r] of L){const ref=PROD(pid).collection('sens').doc(id);const b=parse(r._b),d=parse(JSON.stringify(r.d));const D=b?O.diff(b,d):null;if(D&&!Object.keys(D).length)continue;const fly=noteS(id,r);FLY.add(fly);
         const head={k:r.k,up:ts(),by:uid};const sent=JSON.stringify(d),b0=r._b;r._b=sent;r._j=sent;
         const ops=D||(!b&&isObj(d)&&r._j.length<60000?O.fresh(d):null);
