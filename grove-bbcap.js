@@ -91,7 +91,7 @@
   // kept for Scenarios and the other analysis pages: the same list in lever form
   function levers(){return moves().map(lever)}
   function applied(list){const b=B().BB(),L=B().LN();const LL=clone(L),bb=clone(b);
-    for(const l of list){if(l.kind==='g'){bb.g[l.g]=l.to;continue}if(l.kind==='cap'){bb.setup.cap=l.to;continue}const rows=LL.A[l.a]||[];const i=rows.findIndex(r=>r.id===l.line);if(i<0)continue;let r=rows[i];
+    for(const l of list){if(l.kind==='g'){bb.g[l.g]=l.to;continue}if(l.kind==='off'){const s=new Set(bb.off||[]);l.to?s.add(l.g):s.delete(l.g);bb.off=[...s];continue}if(l.kind==='cap'){bb.setup.cap=l.to;continue}const rows=LL.A[l.a]||[];const i=rows.findIndex(r=>r.id===l.line);if(i<0)continue;let r=rows[i];
       if(l.sub){const P=r;const q=(P.sub||[]).find(z=>z.id===l.sub);if(!q)continue;if(l.kind==='drop'||l.kind==='rent'){P.sub=P.sub.filter(z=>z.id!==l.sub);if(!P.sub.length)rows.splice(i,1);if(l.kind==='rent'&&RENT[l.a])(LL.A[RENT[l.a]]=LL.A[RENT[l.a]]||[]).push({id:B().nid(),k:'line',d:q.d,a:q.a,u:q.u,x:q.x,r:l.to,tg:['RENTAL']});continue}r=q}
       if(l.kind==='rent'){r.r=l.to;r.tg=[...new Set((r.tg||[]).concat(['RENTAL']))];if(RENT[l.a]){rows.splice(i,1);(LL.A[RENT[l.a]]=LL.A[RENT[l.a]]||[]).push(r)}continue}
       if(l.kind==='drop')rows.splice(i,1);else if(l.kind==='allow'||l.kind==='rate'||l.kind==='back')r.r=l.to;else if(l.kind==='qty'||l.kind==='days')r.a=l.to;
@@ -203,16 +203,17 @@
     return `<div class="bu-lanes">${TT.map(k=>`<section class="bu-lane" data-lane="${k}" aria-label="${tc(k)}" ondragover="GroveBBCap.over_(event,true)" ondragleave="GroveBBCap.over_(event,false)" ondrop="GroveBBCap.dropT('${k}')"><div class="bh"><h3>${tc(k)}</h3>${B().info('col',k)}<b>${money(T[k].reduce((s,x)=>s+x[2],0))}</b></div>${T[k].map(([a,nm,t])=>card(a,nm,t,k)).join('')}</section>`).join('')}</div>`}
 
   const cur=()=>{const M=moves();return M.filter(m=>sel[m.id]).map(lever)};
-  function write(L){const have=(()=>{try{return B().schedFacts()}catch(z){return {}}})();
+  function write(L,name){const have=(()=>{try{return B().schedFacts()}catch(z){return {}}})();
     // the Board already has that few (the number here was typed): it's only the budget's own number
     const own=L.filter(l=>l.kind==='g'&&have[l.g]!=null&&+have[l.g]<=+l.to);const asked=clone(cutRec());
     const st=L.filter(l=>l.kind==='g'&&!own.includes(l));for(const l of st){let who='';try{who=(H().member()||{}).n||''}catch(z){}askSched(l.g,{to:+l.to,from:+l.from,at:Date.now(),by:who})}
-    L=L.filter(l=>l.kind!=='g');if(!L.length&&!sel.fund&&!own.length){if(st.length)undo.push({q:asked});B().render2();return}
+    L=L.filter(l=>l.kind!=='g');const offs=L.filter(l=>l.kind==='off');if(!L.length&&!sel.fund&&!own.length){if(st.length)undo.push({q:asked});B().render2();return}
     const b=B().BB();const cv=b.vers.find(v=>v.id===b.cv);const before=clone(B().LN());const A=applied(L);const fundTo=sel.fund?r2(num(b.setup.cap)+(num(tgt.fund)??Math.max(0,r2(B().calc(A.L,A.b).total-num(b.setup.cap))))):null;
-    undo.push({q:st.length?asked:null,v:b.cv,L:before,g:clone(b.g),cap:b.setup.cap,done:clone(b.capdone||{})});if(undo.length>10)undo.shift();
-    B().mutBB(bb=>{let id=bb.cv;if(cv&&cv.locked){id='v'+B().nid();bb.vers.push({id,name:(cv.name||'Version')+' · fit to cap',at:Date.now()});bb.cv=id}
+    undo.push({q:st.length?asked:null,v:b.cv,L:before,off:clone(b.off||[]),g:clone(b.g),cap:b.setup.cap,done:clone(b.capdone||{})});if(undo.length>10)undo.shift();
+    const nmd=f=>window.GroveHist?GroveHist.act(name?{d:name,fr:'Scenarios'}:{d:'Cap Solver',fr:'Cap Solver'},f):f();
+    nmd(()=>B().mutBB(bb=>{let id=bb.cv;if(cv&&cv.locked){id='v'+B().nid();bb.vers.push({id,name:(cv.name||'Version')+(offs.length===L.length?' · Tag Off':' · fit to cap'),at:Date.now()});bb.cv=id}
       bb.capdone=Object.assign({},bb.capdone||{});for(const l of L){if(l.line)bb.capdone[l.sub?l.id:l.line]={was:l.from,f:l.kind==='qty'||l.kind==='days'?'a':'r',k:l.kind}}
-      for(const l of own)bb.g[l.g]=+l.to;if(fundTo!=null)bb.setup.cap=fundTo;H().sensPut('bbl~'+id,'money',A.L)},1)}
+      for(const l of own)bb.g[l.g]=+l.to;if(fundTo!=null)bb.setup.cap=fundTo;if(offs.length)bb.off=A.b.off;H().sensPut('bbl~'+id,'money',A.L)},1))}
   /* on the Schedule page: the card that asks for it. Shoot days: which day to cut (its scenes go to the boneyard, as Delete This Day
      does); company moves: taken out on the Board. It's gone once the Board has done it, or she keeps them */
   function schedCard(){const q=cutRec();const h=H();if(!h||!Object.keys(q).length||!window.GroveChange||(typeof SCN!=='undefined'&&SCN))return '';const f=B()&&B().schedFacts?B().schedFacts():{};const ed=h.canEdit(['sched']);let out='';
@@ -230,7 +231,7 @@
     capRule(v){GroveBBAn.setAN('cap',v)},ratio(v){const r=ratioOf(v);if(!r){B().render2();return}GroveBBAn.setAN('ratio',r.join(':'))},ratioOf,muOf,tc,cuts:()=>{const L=B().LN(),X=B().calc(L),b=B().BB(),c=num(b.setup.cap);return allowCuts(L,X,c==null?0:Math.max(0,X.total-c),b.capkeep||{},b.capdone||{},heldOf(),floorOf(L))},dock,state,get sel_(){return sel},
     tierTo(a,k){dragA=a;api.dropT(k)},over_(ev,on){const l=ev.currentTarget;if(on)ev.preventDefault();l.classList.toggle('ov',on)},
     tab(t){tab=t;B().render2()},kind(k){kindF=k;tab='Moves';B().render2()},
-    applyList(L){if(!L.length)return;write(L)},
+    applyList(L,name){if(!L.length)return;write(L,name)},
     cap(v){B().mutBB(b=>{const n=num(v);if(String(v).trim()===''){delete b.setup.cap;return}if(n==null)return false;b.setup.cap=n},1)},
     pick(id,on){if(on)sel[id]=1;else delete sel[id];B().render2()},
     opt(id,k){opt[id]=k;B().render2()},
@@ -244,7 +245,7 @@
     scen(L0,nm){const L=L0||cur();if(!L.length)return;if(!nm){B().ask('Name This Scenario','Under Cap '+((B().BB().scen||[]).length+1),n=>GroveBBCap.scen(L,n));return}
       B().mutBB(b=>{b.scen=(b.scen||[]).concat([{id:B().nid(),name:nm.slice(0,60),at:Date.now(),v:b.cv,levers:L.map(l=>({id:l.id,kind:l.kind,a:l.a,line:l.line||null,sub:l.sub||null,g:l.g||null,from:l.from??null,to:l.to??null,label:l.label}))}])},1);toast('Scenario Saved')},
     apply(){const L=cur();if(!L.length&&!sel.fund)return;write(L);sel={};tgt={};opt={};toast('Applied');B().render2()},
-    undo(){const u=undo.pop();if(!u)return;if(u.q)H().put('capcut',{t:'capcut',ar:'sched',w:['sched','seq','budget'],d:{q:u.q}});if(!u.v){B().render2();return}B().mutBB(b=>{b.g=u.g;if(u.cap==null)delete b.setup.cap;else b.setup.cap=u.cap;b.capdone=u.done;if(b.vers.find(v=>v.id===u.v))b.cv=u.v;H().sensPut('bbl~'+u.v,'money',u.L)},1)},
+    undo(){const u=undo.pop();if(!u)return;if(u.q)H().put('capcut',{t:'capcut',ar:'sched',w:['sched','seq','budget'],d:{q:u.q}});if(!u.v){B().render2();return}B().mutBB(b=>{b.g=u.g;if(u.off.length||b.off)b.off=u.off;if(u.cap==null)delete b.setup.cap;else b.setup.cap=u.cap;b.capdone=u.done;if(b.vers.find(v=>v.id===u.v))b.cv=u.v;H().sensPut('bbl~'+u.v,'money',u.L)},1)},
     restore(id){const r=restores().find(x=>x.id===id);if(!r)return;write([r.l]);B().mutBB(b=>{if(b.capdone)delete b.capdone[id]},1)},
     useRoute(i,save){const G=gap();const M=moves();M.forEach(m=>{m.save=r2(G.total-totalOf([lever(m)]))});const R=routes(M.filter(m=>m.save>0.004),G.total,G.cap)[i];if(!R)return;
       if(save){api.scen(R.ch.map(l=>{const o=Object.assign({},l);delete o.m;return o}));return}sel={};opt={};for(const l of R.ch){sel[l.id]=1;if(l.m.opts.length>1)opt[l.id]=l.kind}tab='Moves';kindF='All';B().render2()}};

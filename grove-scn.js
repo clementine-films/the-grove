@@ -144,8 +144,8 @@
       if(sub){const q=(r.sub||[]).find(z=>z.id===sub);if(!q)return;if(!(to>0)){r.sub=r.sub.filter(z=>z.id!==sub);if(!r.sub.length)rows.splice(i,1);return}r=q}
       else if(!(to>0)){rows.splice(i,1);return}
       if(r.sub&&r.sub.length){r.sub=[{id:nid(),d:r.d||'',a:1,u:'Flat',x:1,r:to}];return}
-      const g=safe(()=>GroveBB.G(),{});const A=r.a===''||r.a==null?1:safe(()=>GroveBB.ev(r.a,g),1),Xm=r.x===''||r.x==null?1:safe(()=>GroveBB.ev(r.x,g),1);const q=(+A||0)*(+Xm||0);
-      if(r.u==='%'||!(q>0)){r.a=1;r.x=1;r.u='Flat';r.r=to}else r.r=Math.round(to/q*100)/100;return}}
+      const g=safe(()=>GroveBB.G(),{});const A=r.a===''||r.a==null?1:safe(()=>GroveBB.ev(r.a,g),1),Xm=r.x===''||r.x==null?1:safe(()=>GroveBB.ev(r.x,g),1),Ym=r.y===''||r.y==null?1:safe(()=>GroveBB.ev(r.y,g),1);const q=(+A||0)*(+Xm||0)*(+Ym||0);
+      if(r.u==='%'||!(q>0)){r.a=1;r.x=1;delete r.y;r.u='Flat';r.r=to}else r.r=Math.round(to/q*100)/100;return}}
   function budPatch(mv,adj){if(!X().BBready())return null;const lm=mv.filter(m=>m.t==='ln'||m.t==='lv');if(!lm.length)return null;let L=GroveBB.LN(),b=GroveBB.BB();
     const lev=lm.filter(m=>m.t==='lv').map(m=>Object.assign({},m.lv,adj[m.u+'.to']!=null?{to:adj[m.u+'.to']}:{}));if(lev.length&&window.GroveBBCap){const A=safe(()=>GroveBBCap.applied(lev),null);if(A){L=A.L;b=A.b}}
     lm.filter(m=>m.t==='ln').forEach(m=>setLine(L,m.key,amtOf(m,adj)));return {L,b}}
@@ -497,7 +497,7 @@
     u.mv=movedOf(b4);u.sf=f4.flatMap(([sc,a,b])=>[['setups',a],['light',b]].filter(([k,o])=>!eqJ(S[sc][k],o)).map(([k,o])=>({sc,k,a:o,b:S[sc][k]??null})));
     u.bn=[];for(const d in BOARD)(BOARD[d]||[]).forEach(r=>{if(r&&r.t==='MOVE'&&r.sv===stamp)u.bn.push({d:String(d),l:r.label??null,o:r.ovr??null})});
     // the budget's part
-    if(needB){const A0=clone(GroveBB.LN().A),g0=clone(GroveBB.BB().g||{});const P2=budPatch(mv,scn.adj||{});if(P2){GroveBB.mutL(L=>{L.A=P2.L.A},1);const g1=JSON.stringify(P2.b.g||{});if(g1!==JSON.stringify(GroveBB.BB().g||{}))GroveBB.mutBB(b=>{b.g=P2.b.g},1)}
+    if(needB){const A0=clone(GroveBB.LN().A),g0=clone(GroveBB.BB().g||{});const P2=budPatch(mv,scn.adj||{});if(P2){const wr=()=>{GroveBB.mutL(L=>{L.A=P2.L.A},1);const g1=JSON.stringify(P2.b.g||{});if(g1!==JSON.stringify(GroveBB.BB().g||{}))GroveBB.mutBB(b=>{b.g=P2.b.g},1)};window.GroveHist?GroveHist.act({d:scn.name,fr:'Scenarios'},wr):wr()}
       M.cv=safe(()=>GroveBB.BB().cv,'')||'';M.rows=budDiff(A0,GroveBB.LN().A);const g2=GroveBB.BB().g||{};M.g=[...new Set([...Object.keys(g0),...Object.keys(g2)])].filter(k=>!eqJ(g0[k],g2[k])).map(k=>({k,a:g0[k]??null,b:g2[k]??null}))}
     // Dec 15 (call 9): the dashed numbers that have a home are written there (the day's catering Need, a rideshare as a Need, a leg home)
     u.nd=[];u.rd=[];u.lg=[];M.nd=[];const lg0=clone((safe(()=>h.get('legs').d.m,{}))||{});let ndW=false;(R.homes||[]).forEach(z=>{try{

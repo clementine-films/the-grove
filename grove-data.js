@@ -235,7 +235,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
       // opening a page writes nothing: what a tool works out on its own while opening is kept here and saved
       // with the person's first real change. An uploaded file is always the person's own, however long it took to read
       if(holding&&!FILES.has(o.t||r.t)){r._held=true;H.records.set(id,r);owedQ.set(id,r);return true}
-      undoNote(id,cur,r);H.records.set(id,r);H._q.set(id,r);payOwed();flushSoon();return true};
+      if(H._act)try{GroveHist.sawR(id,cur)}catch(x){}undoNote(id,cur,r);H.records.set(id,r);H._q.set(id,r);payOwed();flushSoon();return true};
     let holding=false;const owedQ=new Map();
     function payOwed(){if(!owedQ.size)return;for(const [id,r] of owedQ){if(H.records.get(id)===r&&!H._q.has(id)){delete r._held;H._q.set(id,r)}}owedQ.clear()}
     let holdT=0,heldAt=0;H.hold=()=>{holding=true;heldAt=Date.now();clearTimeout(holdT);holdT=setTimeout(()=>{holding=false},2500)};H.release=()=>{holding=false};
@@ -310,7 +310,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     const noteR=r=>({id:r.id,ar:r.ar,w:r.w,t:r.t,d:r.d,b:r._full?null:r._b,x:!!r.x,at:r._local||Date.now()}),noteS=(id,r)=>({s:1,id,k:r.k,d:r.d,b:r._b,at:r.up});
     // everything is in: a note made while this page was only in the background is out of date
     const landed=()=>{if(noted&&!H._q.size&&!SQ.size&&!FLY.size){noted=false;try{localStorage.removeItem(UK)}catch(e){}}};
-    const flushNow=()=>{flushActs();if(!H._q.size&&!SQ.size&&!FLY.size){landed();return}try{localStorage.setItem(UK,JSON.stringify([...FLY].concat([...H._q.values()].map(noteR),[...SQ].map(([id,r])=>noteS(id,r)))));noted=true}catch(e){}sensFlush();H.flush()};
+    const flushNow=()=>{if(H._hist)try{GroveHist.flush()}catch(x){}flushActs();if(!H._q.size&&!SQ.size&&!FLY.size){landed();return}try{localStorage.setItem(UK,JSON.stringify([...FLY].concat([...H._q.values()].map(noteR),[...SQ].map(([id,r])=>noteS(id,r)))));noted=true}catch(e){}sensFlush();H.flush()};
     const flushHid=()=>{if(document.visibilityState==='hidden')flushNow()};
     H.restoreUnsent=()=>{let L=null;try{L=JSON.parse(localStorage.getItem(UK)||'null');localStorage.removeItem(UK)}catch(e){}if(!Array.isArray(L))return 0;let n=0;
       const put1=it=>{if(!it||!it.id)return;if(it.s){sLeft.push(it);return}const cur=H.records.get(it.id);if(it.x){if(cur&&!((cur.up||0)>=it.at)&&H.remove(it.id))n++;return}
@@ -403,15 +403,16 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
           if(first){first=false;H._sensIn[k]=1;sensLeft(k);res()}else if(ch.length)emit(ch.map(i=>'$sens:'+i),'server')},()=>{if(first){first=false;res()}});H._ls.push(un)});return H._sensOn[k]};
     H.sens=id=>{const r=H._sens.get(id);return r?r.d:null};
     // saved a moment after the last keystroke, only the fields that changed
-    const SQ=new Map();let sT=0;
-    function sensWrite(id,k,d){const cur=H._sens.get(id);const r={k,d,up:Date.now(),_j:JSON.stringify(d),_b:cur?cur._b:null,_nf:cur?cur._nf:0};H._sens.set(id,r);SQ.set(id,r);clearTimeout(sT);sT=setTimeout(sensFlush,700)}
+    const SQ=new Map();let sT=0,leftOn=false;
+    function sensWrite(id,k,d){const cur=H._sens.get(id);// Budget History reads every change where it is saved, whichever tool made it
+      if(k==='money'&&!leftOn&&(H._act||id==='bb'||id.startsWith('bbl~'))&&window.GroveHist)try{H._hist=true;GroveHist.saw(H,id,cur?cur._j:null,undoing?'undo':undoOff>0?'quiet':'')}catch(x){console.error(x)}const r={k,d,up:Date.now(),_j:JSON.stringify(d),_b:cur?cur._b:null,_nf:cur?cur._nf:0};H._sens.set(id,r);SQ.set(id,r);clearTimeout(sT);sT=setTimeout(sensFlush,700)}
     function sensFlush(){clearTimeout(sT);const L=[...SQ];SQ.clear();for(const [id,r] of L){const ref=PROD(pid).collection('sens').doc(id);const b=parse(r._b),d=parse(JSON.stringify(r.d));const D=b?O.diff(b,d):null;if(D&&!Object.keys(D).length)continue;const fly=noteS(id,r);FLY.add(fly);
         const head={k:r.k,up:ts(),by:uid};const sent=JSON.stringify(d),b0=r._b;r._b=sent;r._j=sent;
         const ops=D||(!b&&isObj(d)&&r._j.length<60000?O.fresh(d):null);
         const f=ops&&Object.keys(ops).length?O.stamp(ops,tick(),DEV):null;sentOn('$'+id,f);const p=f?ref.set(Object.assign(head,{f}),{merge:true}):ref.set(Object.assign(head,{d}));
         const done=okk=>{sentOff('$'+id);const c=H._sens.get(id);if(!okk&&c&&c._b===sent)c._b=b0;if(!okk&&c&&!SQ.has(id)){SQ.set(id,c);sT=setTimeout(sensFlush,5000)}FLY.delete(fly);landed();if(okk&&(r._nf||0)>400)fold(id,true);emit([],'local')};
         p.then(()=>done(true)).catch(e=>{console.warn('save',e);done(false)})}}
-    function sensLeft(k){for(let i=0;i<sLeft.length;i++){const it=sLeft[i];if(it.k!==k)continue;sLeft.splice(i--,1);const cur=H._sens.get(it.id);const d=cur&&it.b?merge3(parse(it.b)||{},it.d,parse(cur._j)):it.d;if(cur&&!it.b&&cur.up>=it.at)continue;if(cur&&O.eq(d,parse(cur._j)))continue;sensWrite(it.id,k,d)}}
+    function sensLeft(k){for(let i=0;i<sLeft.length;i++){const it=sLeft[i];if(it.k!==k)continue;sLeft.splice(i--,1);const cur=H._sens.get(it.id);const d=cur&&it.b?merge3(parse(it.b)||{},it.d,parse(cur._j)):it.d;if(cur&&!it.b&&cur.up>=it.at)continue;if(cur&&O.eq(d,parse(cur._j)))continue;leftOn=true;try{sensWrite(it.id,k,d)}finally{leftOn=false}}}
     H.sensPut=(id,k,d)=>{if(look||!H.sensCan(k,'e'))return false;const prev=H._sens.get(id);const j=JSON.stringify(d);
       if(prev&&prev._j===j)return true;
       // an Undo step for it (nothing when the save changes nothing)

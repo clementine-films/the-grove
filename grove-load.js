@@ -32,6 +32,8 @@
     'grove-budget.js':["GroveBBMore GroveBB","render","d:focusin d!:mousedown d:focusout d:focusin d:click d:keydown d:keydown d!:keydown d!:keydown d:keydown d:focusin d!:keydown d:input d:focusout d!:scroll"],
     'grove-bbsetup.js':["GroveBBSetup","","d:keydown"],
     'grove-budx.js':["GroveBudX","",""],
+    'grove-budhist.js':["GroveHist","","d:visibilitychange"],
+    'grove-budfind.js':["GroveBudFind","","w!:keydown"],
     'grove-bbexp.js':["GroveBBX","","d!:keydown"],
     'grove-bbcost.js':["GroveBBCost","",""],
     'grove-bbcash.js':["GroveBBCash","",""],
@@ -76,7 +78,7 @@
     'grove-timeline.js':['grove-sb.js','grove-wrap.js','grove-post.js','grove-rights.js','grove-deliv.js','grove-fest.js']};
   // a method one file replaces on another's object
   const METHODS={'grove-nyuforms.js':['GroveSpecial.html','GroveSpecial.schoolsExtra']};
-  const BUDGET=['grove-bbinfo.js','grove-budget.js','grove-budx.js','grove-bbsetup.js','grove-bbexp.js','grove-bbcost.js','grove-bbcash.js','grove-bbcap.js','grove-bbanalysis.js','grove-bbprint.js','grove-bbnav.js','grove-bbkeys.js'];
+  const BUDGET=['grove-bbinfo.js','grove-budget.js','grove-budx.js','grove-budhist.js','grove-budfind.js','grove-bbsetup.js','grove-bbexp.js','grove-bbcost.js','grove-bbcash.js','grove-bbcap.js','grove-bbanalysis.js','grove-bbprint.js','grove-bbnav.js','grove-bbkeys.js'];
   const TOOLS={budget:BUDGET,people:['grove-people.js','grove-cast.js','grove-castwall.js','grove-info.js'],loc:['grove-people.js','grove-scout.js'],
     clear:['grove-clear.js','grove-pbook.js','grove-music.js'],call:['grove-call.js','grove-travel.js','grove-tmap.js','grove-remind.js','grove-sheets.js','grove-csver.js'],
     live:['grove-live.js'],dpr:['grove-dpr.js'],onset:['grove-onset.js'],needs:['grove-needs.js'],sb:['grove-sb.js'],tl:['grove-timeline.js'],wrap:['grove-wrap.js'],postsch:['grove-post.js'],

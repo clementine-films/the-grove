@@ -83,7 +83,7 @@
   function delSel(f){const T=targets();if(!T.length||!can())return;const R=rows();const after=R.slice(R.findIndex(r=>r.id===T[T.length-1])+1).find(r=>!T.includes(r.id))||R.slice().reverse().find(r=>!T.includes(r.id));
     B.mutL(L=>{L.A[B.curA_]=L.A[B.curA_].filter(r=>!T.includes(r.id))},1);S=new Set();mark();undoBar(`${T.length} lines removed`);if(after)focusCell(after.id,f)}
   function moveSel(dir,f,id){const T=targets();if(!T.length||!can())return;const R=rows();const idx=T.map(x=>R.findIndex(r=>r.id===x)).sort((a,b)=>a-b);const pr=(R[idx[0]].pr||'');
-    if(idx.some(i=>(R[i].pr||'')!==pr))return;const lo=idx[0],hi=idx[idx.length-1];const n=dir<0?R[lo-1]:R[hi+1];if(!n||n.k!=='line'||(n.pr||'')!==pr)return;
+    if(idx.some(i=>(R[i].pr||'')!==pr))return;const lo=idx[0],hi=idx[idx.length-1];const n=dir<0?R[lo-1]:R[hi+1];if(!n||n.k!=='line'&&n.k!=='sub'||(n.pr||'')!==pr)return;
     B.mutL(L=>{const X=L.A[B.curA_];const blk=X.filter(r=>T.includes(r.id));const rest=X.filter(r=>!T.includes(r.id));let j=rest.findIndex(r=>r.id===n.id);if(dir>0)j++;rest.splice(j,0,...blk);L.A[B.curA_]=rest},1);mark();focusCell(id,f,false)}
 
   // ---------- K76 T tags · K77 F fringes, on the selected lines (or the line whose ⋯ has focus)
@@ -128,7 +128,7 @@
     const t=ev.target,k=ev.key,cmd=ev.metaKey||ev.ctrlKey,typing=t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName);const lvl=B.lvl_;const ck=cellKey(t);
     const stop=()=>{ev.preventDefault();ev.stopPropagation()};
     // globals list open under a cell (K78)
-    if(gpEl()&&ck&&/^(a|x|r)$/.test(ck[1])){if(k==='ArrowDown'||k==='ArrowUp'){stop();gpMove(k==='ArrowDown'?1:-1);return}
+    if(gpEl()&&ck&&/^(a|x|y|r)$/.test(ck[1])){if(k==='ArrowDown'||k==='ArrowUp'){stop();gpMove(k==='ArrowDown'?1:-1);return}
       if((k==='Enter'||k==='Tab')&&!cmd&&!ev.altKey&&!ev.shiftKey){stop();gpPut(t);return}if(k==='Escape'){stop();gpEl().remove();return}}
     // Esc in the Globals panel goes back to the cell (K79)
     if(k==='Escape'&&backTo&&t&&t.closest&&t.closest('.bb-side')){stop();const el=document.querySelector(`.bb-t [data-k="${backTo}"]`);backTo=null;if(el){el.focus();if(el.select)el.select()}return}
@@ -153,7 +153,7 @@
     if(lvl==='acct'&&!typing&&!cmd&&(k==='['||k===']')&&!(t&&t.closest&&t.closest('.bb-drawer'))){stop();stepAcct(k===']'?1:-1,'d');return}
     if(lvl!=='acct')return;
     // inside the account's lines
-    if(t&&t.closest&&t.closest('.bb-t')&&(k==='['||k===']')&&!cmd&&ck&&(/^(a|x|r|u)$/.test(ck[1])||allSel(t))){stop();stepAcct(k===']'?1:-1,ck[1]);return}
+    if(t&&t.closest&&t.closest('.bb-t')&&(k==='['||k===']')&&!cmd&&ck&&(/^(a|x|y|r|u)$/.test(ck[1])||allSel(t))){stop();stepAcct(k===']'?1:-1,ck[1]);return}
     const id=ck?ck[0]:(t&&t.closest&&(()=>{const m=/row:([^'"]+)/.exec(t.getAttribute('onclick')||'');return m&&m[1]})());
     // ⇧Space the line, ⇧⌘Space every line (K67)
     if(k===' '&&ev.shiftKey&&ck&&(cmd||allSel(t))){stop();if(cmd){S=new Set(lineIds());selAcct=B.curA_;anchor=ck[0];mark();toast2(`${S.size} lines selected`)}else{const r=rows().find(z=>z.id===ck[0]);if(r&&r.k==='line'){S.has(ck[0])?S.delete(ck[0]):S.add(ck[0]);anchor=ck[0];selAcct=B.curA_;mark()}}return}

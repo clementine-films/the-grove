@@ -44,7 +44,11 @@
   // ---------- state
   let SHOWF=false;let tab='Budget',lvl='top',cur=null,curA=null,panel=false,ptab='Globals',pq='',hl=null,view={},cmp=null,addAt=null,addFor=null,menu=null,fs=null,curS=null;
   try{view=JSON.parse(localStorage.getItem('g.bbview')||'{}')}catch(x){}
-  const bbRaw=()=>{const h=H();return h&&h.sens('bb')};
+  // the Note column is Notes, under each line (Jan 2): whoever had the column on has them on
+  if('note' in view){if(view.note)view.notes=true;delete view.note}
+  let offer=null;// a unit was changed: the rate worked out for the new one, offered under the line
+  // History works out what a change moved by reading the budget as it was: the record it gives here stands in for the saved one
+  let RAW=null;const bbRaw=()=>{if(RAW)return RAW;const h=H();return h&&h.sens('bb')};
   // P13 (fix-1 2.5, Budget 69): which rows, groups and sections are open is your own view (GroveMine 'bb'), never
   // everyone's. What the shared record already held for these is where a person with no choice of their own starts.
   const MV=['shut','gopen','sopen','secs','adv'];
@@ -55,7 +59,7 @@
   /* Globals gap 6 (Dec 24): each version keeps its own globals, fringes and contingency (vers[i].own). b.g, b.fr… on what BB()
      returns are the current version's; the shared record's own copies stay equal to them. A version saved before this has no
      own yet and reads the shared ones; the first save after it gives every version its copy, so none can move another. */
-  const OWN=['g','gm','fr','pk','cf','cg','cont','cc'];
+  const OWN=['g','gm','fr','pk','cf','cg','cont','cc','off'];
   const DERV=['TSD','SW','RW','CREW','FED','HOTN'];
   const ownPick=o=>{const p={};for(const k of OWN)if(o&&o[k]!==undefined)p[k]=clone(o[k]);return p};
   // what a version holds: its own; a version locked before this, what it was locked with; else the shared copies
@@ -86,7 +90,7 @@
   function locked(v){const x=BB().vers.find(z=>z.id===(v||V()));return !!(x&&x.locked)}
   // a locked version keeps what it was locked with (globals, fringes, chart, contingency): it never rebuilds from today's
   // schedule or rates. What changed since then is offered as a new version (see lockBar).
-  const FROZEN=['gone','who','mx','vend','g','gm','fr','pk','cf','cg','gn','chart','setup','cont','cc','tier'];let FZ=null;
+  const FROZEN=['gone','who','mx','vend','off','g','gm','fr','pk','cf','cg','gn','chart','setup','cont','cc','tier'];let FZ=null;
   function frozenFor(v){const b=BB(v);const x=b.vers.find(z=>z.id===(v||b.cv));if(!x||!x.locked||!x.frz)return null;const f=clone(x.frz);for(const k of FROZEN)if(k in f)b[k]=f[k];b._frz=true;b._mx=+f.mx||1;return b}
   const BBr0=GroveCache.once(()=>frozenFor()||BB());
   // the budget as it stands, to read (never to change): the same copy for everyone who asks in the same moment
@@ -139,9 +143,12 @@
     if(r.byYear){const o=Object.assign({},r.byYear[year]||{},ov||{});return {pct:o.pct!=null?o.pct:(r.byYear[year]?r.pct:null),cutoff:r.noCutoff?null:o.cutoff,v:o.v,review:o.review&&!ov}}
     if(r.periods){const d=payDate();const p=r.periods.find(x=>d>=x.from&&d<=x.to)||r.periods[r.periods.length-1];return {v:ov&&ov.v!=null?ov.v:p.v,review:p.review&&!ov}}
     return {pct:ov&&ov.pct!=null?ov.pct:r.pct,cutoff:ov&&ov.cutoff!=null?ov.cutoff:(r.cutoff??null)}}
+  // Tag Off (Jan 2): a tag switched off keeps its lines, and they count as $0.00. off is each version's own
+  const offSet=()=>{const o=(FZ||BBr()).off;return o&&o.length?new Set(o):null};
+  const isOff=(off,r,p)=>!!off&&((r.tg||[]).some(t=>off.has(t))||!!p&&(p.tg||[]).some(t=>off.has(t)));
   // CR55: the wages a payroll company would pay: every line of someone with a fringe package (not a loan-out, not unpaid, not deferred)
-  function wagesOf(L,g){let t=0;try{const P=new Set(pkgs().filter(p=>(p.fringes||[]).length).map(p=>p.id));for(const a in L.A||{}){const per={};for(const r of L.A[a])if(r.k==='person')per[r.id]={r,s:0,pc:0};
-        for(const r of L.A[a]){if(r.k!=='line'||!r.pr||!per[r.pr])continue;const p=per[r.pr];if(!P.has(r.f||p.r.f)||(r.tg||[]).concat(p.r.tg||[]).includes('DEFERRED'))continue;const gn=goneOf(p.r);if(r.no&&gn&&gn.key===r.no)continue;if(r.u==='%')p.pc+=ev(r.a,g)||0;else p.s+=sub(r,g)||0}
+  function wagesOf(L,g){let t=0;try{const off=offSet();const P=new Set(pkgs().filter(p=>(p.fringes||[]).length).map(p=>p.id));for(const a in L.A||{}){const per={};for(const r of L.A[a])if(r.k==='person')per[r.id]={r,s:0,pc:0};
+        for(const r of L.A[a]){if(r.k!=='line'||!r.pr||!per[r.pr])continue;const p=per[r.pr];if(!P.has(r.f||p.r.f)||(r.tg||[]).concat(p.r.tg||[]).includes('DEFERRED'))continue;const gn=goneOf(p.r);if(r.no&&gn&&gn.key===r.no||isOff(off,r,p.r))continue;if(r.u==='%')p.pc+=ev(r.a,g)||0;else p.s+=sub(r,g)||0}
         for(const k in per)t+=per[k].s*(1+per[k].pc/100)}}catch(x){console.error(x)}return Math.round(t*100)/100}
   function G(b0){const b=b0||BBr(),y=payYear(),g={};if(b._frz)Object.assign(g,b.g);for(const {rows} of gDefs())for(const [c,,f,,d] of rows){if(b.g[c]!=null&&b.g[c]!=='')g[c]=c==='OTB'?b.g[c]:+b.g[c];else if(d!=null)g[c]=d}
     const n=k=>+g[k]||0;// Set By Hand (Dec 31): a worked-out global typed over keeps what was typed (gm), and what is worked out from it follows; cleared, the formula is back
@@ -172,7 +179,7 @@
       T=()=>{let x=F();while(toks[i]==='*'||toks[i]==='/'){const o=toks[i++],y=F();x=o==='*'?x*y:x/y}return x},
       F=()=>{const t=toks[i++];if(t==='('){const x=P();i++;return x}if(t==='-')return -F();if(/^\d/.test(t))return +t;if(t==='ROUNDUP'){i++;const x=P();i++;return Math.ceil(x)}if(!/^[A-Z]/.test(t||'')||!known(t,g))throw 0;return +(g[t]||0)};
     try{const r=P();return i>=toks.length&&isFinite(r)?r:null}catch(x){return null}}
-  const usesG=(r,c)=>[r.a,r.x,r.r].some(v=>new RegExp('\\b'+c+'\\b','i').test(String(v||'')));
+  const usesG=(r,c)=>[r.a,r.x,r.y,r.r].some(v=>new RegExp('\\b'+c+'\\b','i').test(String(v||'')));
 
   const usesAll=(r,c)=>usesG(r,c)||(r.sub||[]).some(z=>usesG(z,c));
 
@@ -205,17 +212,18 @@
 
   // ---------- the calculation
   function calc(Lx,b0){const L=Lx||LN();const prev=FZ;FZ=b0||(L._v?frozenFor(L._v):null)||(L._v?BB(L._v):null);try{return calc_(L,b0||FZ)}finally{FZ=prev}}
-  function calc_(L,b0){const C=chart(),g=G(b0);if(!(FZ&&FZ._frz))g.PWG=wagesOf(L,g);const out={gpar:{},acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};const v1=!!(FZ&&FZ._frz&&FZ._mx<2);const WH=v1?{}:FZ&&FZ._frz?FZ.who||{}:whoMap(L);const GN=FZ&&FZ._frz?FZ.gone||{}:goneMap(L);const not=r=>!!(r.no&&r.pr&&GN[r.pr]!=null&&GN[r.pr]===r.no);
+  function calc_(L,b0){const C=chart(),g=G(b0);if(!(FZ&&FZ._frz))g.PWG=wagesOf(L,g);const out={gpar:{},acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};const v1=!!(FZ&&FZ._frz&&FZ._mx<2);const WH=v1?{}:FZ&&FZ._frz?FZ.who||{}:whoMap(L);const GN=FZ&&FZ._frz?FZ.gone||{}:goneMap(L);const not=r=>!!(r.no&&r.pr&&GN[r.pr]!=null&&GN[r.pr]===r.no);const OF=offSet();
     for(const c in C){let ct=0,cf=0;for(const a in C[c].acc){const rows=(L.A[a]||[]);let at=0,af=0,ad=0,au=0;const per={};let above=0;const gab={};
         // person headers carry the fringe package and tags for their lines
         rows.forEach(r=>{if(r.k==='person')per[r.id]=r});
-        const base={};rows.forEach(r=>{if(r.k==='line'&&r.u!=='%'&&r.pr&&!not(r)){const s=sub(r,g);base[r.pr]=(base[r.pr]||0)+(s||0)}});
+        const base={};rows.forEach(r=>{if(r.k==='line'&&r.u!=='%'&&r.pr&&!not(r)&&!isOff(OF,r,per[r.pr])){const s=sub(r,g);base[r.pr]=(base[r.pr]||0)+(s||0)}});
         let gst=[];
         for(const r of rows){if(r.k!=='line'){if(r.k==='group'){const pr=r.pr||'';const par=gst.filter(g=>g.plain&&!g.pr||g.pr===pr).map(g=>g.id);out.gpar[r.id]=par;
               if(+r.n>0)gst.push({id:r.id,left:+r.n,pr});else gst=gst.filter(g=>g.left!==Infinity).concat([{id:r.id,left:Infinity,pr,plain:true}])}continue}
           const rp=r.pr||'';const gs=gst.filter(g=>(g.plain&&!g.pr)||g.pr===rp).map(g=>g.id);const grp=gs[gs.length-1]||null;
           for(const g of gst)if(g.left!==Infinity&&g.pr===rp)g.left--;gst=gst.filter(g=>g.left>0);
           const p=r.pr&&per[r.pr];const tags=[...(r.tg||[]),...((p&&p.tg)||[])];const def=tags.includes('DEFERRED');
+          if(isOff(OF,r,p)){const v=r.u==='%'?0:sub(r,g)||0;out.rows[r.id]={s:v,fr:0,t:0,unp:false,def:false,br:[],tags,pk:null,grp,gs,su:0,no:true,off:true};continue}
           if(not(r)){const v=r.u==='%'?0:sub(r,g)||0;out.rows[r.id]={s:v,fr:0,t:0,unp:false,def:false,br:[],tags,pk:null,grp,gs,su:0,no:true};continue}
           // a % line takes its share of its person's lines; under no one, of the lines above it in its group or its account (BD11).
           // A minus is a discount. A version locked before this keeps the $0.00 it was locked with
@@ -232,7 +240,14 @@
   function sub(r,g){if(r.sub&&r.sub.length)return Math.round(r.sub.reduce((t,z)=>t+(sub1(z,g)||0),0)*100)/100;return sub1(r,g)}
   // HB47: one line or sub-line priced the way the budget prices it (null = Unpriced), for every other place that shows it
   const subAmt=(r,g)=>sub1(r,g||G());
-  function sub1(r,g){const R=ev(r.r,g);if(R==null)return null;const A=r.a===''||r.a==null?1:ev(r.a,g),X=r.x===''||r.x==null?1:ev(r.x,g);if(A==null||X==null)return null;return Math.round((A||0)*(X||0)*R*100)/100}
+  function sub1(r,g){const R=ev(r.r,g);if(R==null)return null;const A=r.a===''||r.a==null?1:ev(r.a,g),X=r.x===''||r.x==null?1:ev(r.x,g),Y=r.y===''||r.y==null?1:ev(r.y,g);if(A==null||X==null||Y==null)return null;return Math.round((A||0)*(X||0)*(Y||0)*R*100)/100}
+  // X2 (r.y): a second multiplier. hasY: a line, or one of its items, uses it
+  const hasY=r=>[r].concat(r.sub||[]).some(z=>z.y!=null&&z.y!=='');
+  /* a Subtotal row (k 'sub') adds the lines above it back to the last one. It's worked out to read, never stored, and no total counts it:
+     {row id: amount} for an account's rows */
+  function subSums(rows,X){const o={};let t=0;for(const r of rows||[]){if(r.k==='line')t+=(X.rows[r.id]||{}).t||0;else if(r.k==='sub'){o[r.id]=Math.round(t*100)/100;t=0}}return o}
+  // hours in a unit (Setup › Units & Tags): typed ones in bb.uh; a day is the Standard Day, a week is that by the days per shoot week
+  function unitHours(u,b){const uh=(b||BB()).uh||{};if(uh[u]!=null&&uh[u]!=='')return +uh[u]||0;const g=G();return u==='Hours'?1:u==='Days'?+g.STDH||0:u==='Weeks'?(+g.STDH||0)*(+g.DPW||0):0}
   const inUse=(a,L,x)=>(L.A[a]||[]).length>0||x.show||x.on;
   function catInUse(c,C,L){return C[c].show||Object.values(C[c].acc).some(x=>inUse(x.code,L,x))}
 
@@ -393,7 +408,7 @@
   // ---------- render
   const TABS=['Budget','Setup'];
   // every tab, in the approved order; a tab shows once its part is built (parts register in GroveBBMore)
-  const ORDER=['Budget','Analysis','Expenses','Cost Report','Cash Flow & Financing','Setup','Print & Reports'];
+  const ORDER=['Budget','History','Analysis','Expenses','Cost Report','Cash Flow & Financing','Setup','Print & Reports'];
   const PARTS={};
   window.GroveBBMore={reg(t,o){PARTS[t]=o},tabs(){return Object.keys(PARTS)},page(t){const p=PARTS[t];return p?p.html():null},get solver(){return !!PARTS.Analysis},part:t=>PARTS[t]};
   function rerender(){if(typeof render==='function')render()}
@@ -404,7 +419,7 @@
   const TWIN={POSTWK:'POST',PUDAY:'PICK'};
   function untwin(){const h=H(),raw=bbRaw();if(!h||!raw||!canEdit())return;const rx=/\b(POSTWK|PUDAY)\b/i,fix=v=>typeof v==='string'&&rx.test(v)?v.replace(/\b(POSTWK|PUDAY)\b/gi,m=>TWIN[m.toUpperCase()]):v;let ch=false;const b=clone(raw);
     const one=o=>{if(!o)return;for(const t in TWIN){const to=TWIN[t];if(o.g&&t in o.g){if(o.g[to]==null||o.g[to]==='')o.g[to]=o.g[t];delete o.g[t];ch=true}if(o.cg&&o.cg[t]){delete o.cg[t];ch=true}}for(const c in o.cg||{}){const n=fix(o.cg[c].f);if(n!==o.cg[c].f){o.cg[c].f=n;ch=true}}};
-    one(b);for(const v of b.vers||[]){if(v.locked)continue;one(v.own);const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;const LL=clone(L);let c=false;for(const a in LL.A)for(const r of LL.A[a])for(const z of [r].concat(r.sub||[]))for(const k of ['a','x','r']){const n=fix(z[k]);if(n!==z[k]){z[k]=n;c=true}}if(c)h.sensPut('bbl~'+v.id,'money',LL)}
+    one(b);for(const v of b.vers||[]){if(v.locked)continue;one(v.own);const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;const LL=clone(L);let c=false;for(const a in LL.A)for(const r of LL.A[a])for(const z of [r].concat(r.sub||[]))for(const k of ['a','x','y','r']){const n=fix(z[k]);if(n!==z[k]){z[k]=n;c=true}}if(c)h.sensPut('bbl~'+v.id,'money',LL)}
     for(const t in TWIN)if(b.inc&&b.inc['post.'+t]){b.inc['post.'+TWIN[t]]=b.inc['post.'+t];delete b.inc['post.'+t];ch=true}
     if(ch)h.sensPut('bb','money',b)}
   // names corrected in People by someone who can't change the budget
@@ -454,18 +469,18 @@
   // the docked panel at the right: a line's details, Globals, or what waits in Incoming. Beside Scenarios it opens over the page, as before
   const rowPan=()=>menu&&String(menu.at).startsWith('row:')&&lvl==='acct'&&tab==='Budget';
   let solv=false;// Solve for Cap: the Cap Solver docked beside the Budget (rec 78). A line opened over it gives the place back when it closes
-  const panKey=()=>rowPan()?'row':solv&&tab==='Budget'&&BB().setup.done&&window.GroveBBCap?'cap':panel&&(tab==='Budget'||tab==='Setup')&&BB().setup.done?'glob':tab==='Incoming'&&window.GroveBBSetup&&GroveBBSetup.panOn()?'inc':tab==='Expenses'&&window.GroveBBX&&GroveBBX.panOn()?'exp':'';
-  function panHTML(){const k=panKey();return k==='row'?menu.html:k==='cap'?GroveBBCap.dock():k==='glob'?sideHTML():k==='inc'?GroveBBSetup.panHTML():k==='exp'?GroveBBX.panHTML():''}
+  const panKey=()=>rowPan()?'row':solv&&tab==='Budget'&&BB().setup.done&&window.GroveBBCap?'cap':panel&&(tab==='Budget'||tab==='Setup')&&BB().setup.done?'glob':tab==='Incoming'&&window.GroveBBSetup&&GroveBBSetup.panOn()?'inc':tab==='Expenses'&&window.GroveBBX&&GroveBBX.panOn()?'exp':tab==='Cash Flow & Financing'&&window.GroveBBCash&&GroveBBCash.panOn()?'crd':'';
+  function panHTML(){const k=panKey();return k==='row'?menu.html:k==='cap'?GroveBBCap.dock():k==='glob'?sideHTML():k==='inc'?GroveBBSetup.panHTML():k==='exp'?GroveBBX.panHTML():k==='crd'?GroveBBCash.panHTML():''}
   let panWas='',panTop=0;
   function drawPanel(){const p=document.getElementById('panel'),pp=document.getElementById('pp');if(!p||!pp)return;const h=H();const k=h&&h.sensCan('money','v')&&h._sensOn.money&&ITEMS?panKey():'';
     const y=p.classList.contains('open')&&panWas===k?p.scrollTop:panWas===k?panTop:0;const html=k?panHTML():'';if(html)pp.innerHTML=`<div class="bu bu-pp" style="--th:${theme()};--ti:${tint(theme())}">${html}</div>`;else if(pp.innerHTML)pp.innerHTML='';
-    p.classList.toggle('open',!!html);document.body.classList.toggle('bupan',!!html);panWas=k;if(html)p.scrollTop=y;panTop=y}
+    pp.querySelectorAll('input[data-mix]').forEach(x=>{x.indeterminate=true});p.classList.toggle('open',!!html);document.body.classList.toggle('bupan',!!html);panWas=k;if(html)p.scrollTop=y;panTop=y}
   // the parts not redrawn yet carry their own heading: Split ▾ and ⌘ Keys join its row
   function dressTop(m){if(m.querySelector('.bb-keys'))return;const h1=m.querySelector('.bb-h1');const box=h1&&h1.parentElement;if(!box)return;let r=box.querySelector(':scope>.r');if(!r||!box.classList.contains('bb-bar')){const d=document.createElement('div');d.className='bu-r solo';d.innerHTML=keysHTML();if(box.classList.contains('bb-bar'))box.appendChild(d);else m.firstElementChild.prepend(d);return}r.insertAdjacentHTML('beforeend',keysHTML())}
   function tabsHTML(){if(!inPane)return '';const T=ORDER.filter(t=>TABS.includes(t)||PARTS[t]);
     return `<nav class="bb-tabs">${T.map(t=>`<button class="${tab===t||(t==='Budget'&&tab==='Incoming')?'on':''}" onclick="GroveBB.tab('${t}')">${t}</button>`).join('')}${keysHTML()}</nav>`}
   // the side menu, as every tool has it: Incoming is a page of its own there, with its count
-  const PAGES=[['Plan',['Budget','Incoming','Analysis']],['Books',['Expenses','Cost Report','Cash Flow & Financing']],['Share',['Print & Reports']],['Set Up',['Setup']]];
+  const PAGES=[['Plan',['Budget','Incoming','History','Analysis']],['Books',['Expenses','Cost Report','Cash Flow & Financing']],['Share',['Print & Reports']],['Set Up',['Setup']]];
   function sideNav(){const sd=document.getElementById('side');if(!sd)return;let n=0;const h=H();try{if(h&&h.sensCan('money','v')&&window.GroveBBSetup)n=GroveBBSetup.incoming()}catch(x){}
     const L=PAGES.map(([g,P])=>[g,P.filter(t=>TABS.includes(t)||PARTS[t]||t==='Incoming')]).filter(x=>x[1].length);
     const html=L.map(([g,P])=>`<div class="grp">${g}</div>`+P.map(t=>`<button class="nav ${tab===t?'on':''}" data-p="${e(t)}" onclick="GroveBB.tab(this.dataset.p)">${e(t)}${t==='Incoming'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('')).join('');
@@ -473,7 +488,7 @@
   // a page's title row: its name, the version it reads, its own buttons, then Split ▾ and ⌘ Keys at the right
   const IC={lock:'<path d="M6 11h12v10H6zM8.5 11V7.500a3.500 3.500 0 0 1 7 0V11"/>',person:'<circle cx="12" cy="8" r="4.500"/><path d="M3.500 21c.5-5 4-7 8.500-7s8 2 8.500 7"/>',group:'<path d="M3 6h18M6 11h15M6 16h15M3 6v12"/>',fringe:'<path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/>',tag:'<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.500" cy="7.500" r="1.600"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',note:'<path d="M5 3h10l4 4v14H5zM8 10h8M8 14h8M8 18h5"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M15 8.500c-.8-1-2-1.500-3-1.500-2 0-3 1-3 2.300 0 3.400 6 1.700 6 5 0 1.400-1.300 2.400-3 2.400-1.300 0-2.600-.6-3.300-1.600M12 5v2M12 17v2"/>',scale:'<path d="M12 3v18M5 21h14M4 8h16M4 8l-2 7h5zM20 8l-2 7h5z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',sched:'<path d="M3 5h18v15H3zM3 9h18M8 13h3M8 16h7"/>',people:'<circle cx="8.500" cy="8" r="3.500"/><circle cx="17" cy="9.500" r="2.500"/><path d="M2 20c.4-4.500 3-6 6.500-6s6 1.500 6.500 6M16 14.500c3.500 0 5.500 1.500 6 5"/>',needs:'<path d="M4 7h16l-1.500 13h-13zM9 7a3 3 0 0 1 6 0"/>',loc:'<path d="M12 21s-7-6.500-7-12a7 7 0 0 1 14 0c0 5.500-7 12-7 12z"/><circle cx="12" cy="9" r="2.500"/>',post:'<path d="M3 6h18v12H3zM3 9h18M7 6v3M11 6v3M15 6v3M19 6v3"/>',van:'<path d="M2 7h12v9H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="1.700"/><circle cx="17" cy="18" r="1.700"/>',paper:'<path d="M5 3h14v18l-2.300-1.500L14.300 21 12 19.500 9.700 21 7.300 19.500 5 21zM8 8h8M8 12h8"/>'};
   const ico=(k,z,c)=>`<svg class="bu-g" width="${z||18}" height="${z||18}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k]||IC.note}</svg>`;
-  const verPick=()=>{const b=BB();return `<span class="bu-ver">${locked()?ico('lock',18):''}<select class="bb-fld" data-k="ver" aria-label="Version" onchange="GroveBB.ver(this.value)">${b.vers.map(v=>`<option value="${v.id}" ${v.id===b.cv?'selected':''}>${e(v.name)}${v.locked?' · Locked':''}</option>`).join('')}${canEdit()?'<option value="+">New Version…</option>':''}</select></span>`};
+  const verPick=()=>{const b=BB();return `<span class="bu-ver">${locked()?ico('lock',18):''}<select class="bb-fld" data-k="ver" aria-label="Version" onchange="GroveBB.ver(this.value)">${b.vers.map(v=>`<option value="${v.id}" ${v.id===b.cv?'selected':''}>${e(v.name)}${v.locked?' · Locked':''}${v.locked&&v.orig?' · Original':''}</option>`).join('')}${canEdit()?'<option value="+">New Version…</option>':''}</select></span>`};
   const pageTop=(t,mid,right)=>`<div class="bu-top"><h1 class="bb-h1">${t}</h1>${mid||''}<span class="bu-r">${right||''}${inPane?'':keysHTML()}</span></div>`;
   // keyboard shortcuts, shown on hover (or focus) from the tab row
   const KEYS=[['Moving',[['↑ ↓','Select a row'],['return','Open it'],['esc','Back up a level'],['tab · ⇧ tab','Next or previous field'],['⌘ ↓','Open a line’s items'],['⌘ ↑','Back to the account']]],
@@ -483,14 +498,14 @@
 
   const fig=(l,v,cls,x)=>`<div class="${cls||''}"><span class="bb-lbl">${l}</span><b>${v}</b>${x||''}</div>`;
   function statsHTML(X){const b=BB();const cap=num(b.setup.cap);const over=cap!=null?Math.round((X.total-cap)*100)/100:null;const sv=window.GroveBBMore&&GroveBBMore.solver?`<button class="bb-btn s o" data-k="solve" aria-pressed="${solv&&!inPane}" onclick="GroveBB.solve()">Solve for Cap</button>`:'';
-    return `<div class="bb-stats bu-figs">${fig('Estimate',money(X.total),'big')}${cap!=null?fig('Cap',money(cap))+fig(over>0?'Over Cap':'Under Cap',money(Math.abs(over)),over>0?'bad':'ok',sv):''}${fig('Unpriced',X.unpriced)}${X.deferred?fig('Deferred',money(X.deferred)):''}${sagWarn(X)}${cap==null&&sv?`<div class="go">${sv}</div>`:''}</div>`}
+    return `<div class="bb-stats bu-figs">${fig('Estimate',money(X.total),'big')}${(()=>{const o=origOn();if(!o)return '';const d=Math.round((X.total-o.X.total)*100)/100;return fig('Original · '+e(o.v.name),money(o.X.total))+fig('Variance',(d>0?'+':d<0?'−':'')+money(Math.abs(d)),d>0?'bad':d<0?'ok':'')})()}${cap!=null?fig('Cap',money(cap))+fig(over>0?'Over Cap':'Under Cap',money(Math.abs(over)),over>0?'bad':'ok',sv):''}${fig('Unpriced',X.unpriced)}${X.deferred?fig('Deferred',money(X.deferred)):''}${(BBr().off||[]).length?fig('Off',e(BBr().off.map(tagName).join(', '))):''}${sagWarn(X)}${cap==null&&sv?`<div class="go">${sv}</div>`:''}</div>`}
   function sagWarn(X){const a=agreement();const r=SAG&&a&&SAG.rules[a];if(!r||!r.budget_max)return '';if(X.total<r.budget_max*0.9)return '';
     return fig('SAG-AFTRA Cap',money(r.budget_max),X.total>r.budget_max?'bad':'')}
 
   function barHTML(){const b=BB();const C=chart();const crumbs=[['Topsheet',"GroveBB.lvl('top')"]];
-    if(lvl!=='top'&&C[cur])crumbs.push([`${C[cur].name} (${cur})`,"GroveBB.lvl('cat','"+cur+"')"]);if(lvl==='acct'&&curA){const ac=acctOf(curA);if(ac)crumbs.push([`${ac.name} (${curA})`,null])}
+    if(lvl==='find')crumbs.push(['Find',null]);else if(lvl!=='top'&&C[cur])crumbs.push([`${C[cur].name} (${cur})`,"GroveBB.lvl('cat','"+cur+"')"]);if(lvl==='acct'&&curA){const ac=acctOf(curA);if(ac)crumbs.push([`${ac.name} (${curA})`,null])}
     return `<div class="bu-cr bb-bar"><nav class="bb-crumb" aria-label="Where You Are">${crumbs.map(([t,f],i)=>(i?'<span>›</span>':'')+(f&&i<crumbs.length-1?`<a role="button" tabindex="0" onclick="${f}" onkeydown="if(event.key==='Enter'){event.stopPropagation();this.click()}">${e(t)}</a>`:`<span>${e(t)}</span>`)).join('')}</nav>
-      <div class="r"><button class="bb-btn s" data-k="asB" onclick="GroveBB.pop('as',event)">Assumptions</button><button class="bb-btn s" data-k="viewB" onclick="GroveBB.pop('view',event)">View ▾</button><button class="bb-btn s ${panel?'k':''}" data-k="glB" aria-pressed="${panel}" onclick="GroveBB.panel()">Globals</button>${menu&&menu.at==='bar'?menu.html:''}</div></div>`}
+      <div class="r"><button class="bb-btn s" data-k="asB" onclick="GroveBB.pop('as',event)">Assumptions</button><button class="bb-btn s ${lvl==='find'?'k':''}" data-k="findB" aria-pressed="${lvl==='find'}" onclick="GroveBB.find()">Find</button><button class="bb-btn s" data-k="viewB" onclick="GroveBB.pop('view',event)">View ▾</button><button class="bb-btn s ${panel?'k':''}" data-k="glB" aria-pressed="${panel}" onclick="GroveBB.panel()">Globals</button>${menu&&menu.at==='bar'?menu.html:''}</div></div>`}
   // a locked version shows what it was locked with; when today's schedule, globals or rates would change it, say by how much
   // a locked version with today's schedule and rates: its own typed globals, the Schedule's numbers as they are now
   function todayFor(){const b=BB();try{if(b.setup.sched==='in'||(b.hist||[]).some(z=>z.from==='Schedule'&&z.st==='a')){const fz=((b.vers.find(z=>z.id===b.cv)||{}).frz||{}).g||{};const fs=schedFacts();for(const k in fs)if(fz[k]!=null&&+fz[k]!==+fs[k])b.g[k]=fs[k]}}catch(x){}return b}
@@ -498,10 +513,10 @@
     if(Math.abs(a-t)<0.5)return '';const when=x.lat?new Date(x.lat).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
     return `<div class="bb-lockbar" data-k="lockbar">${ico('lock')}<span><b>Locked${when?' '+e(when):''} at ${money(a)}.</b> Today's schedule, globals and rates make it ${money(t)}.</span>${canEdit()?`<button class="bb-btn s k" data-k="lockrev" onclick="GroveBB.revise()">New Version From Today</button>`:''}</div>`}
 
-  function budgetHTML(){const X=calc();const C=chart();if(lvl!=='top'&&!C[cur])lvl='top';if(lvl==='acct'&&!acctOf(curA))lvl=C[cur]?'cat':'top';
-    if(lvl==='sub'){lvl='acct';if(curS)itOpen.add(curS)}const body=lvl==='top'?topHTML(X,C):lvl==='cat'?catHTML(X,C):acctHTML(X);
-    const top=pageTop('Budget',`${verPick()}<button class="bb-btn s" data-k="lockB" onclick="GroveBB.lock()" ${canEdit()?'':'disabled'}>${locked()?'Unlock':'Lock'}</button><button class="bb-btn s ${cmp?'k':''}" data-k="cmpB" aria-pressed="${!!cmp}" onclick="GroveBB.cmp()">Compare</button>`);
-    return `<div class="bb-one">${top}${lockBar()}${statsHTML(X)}</div>${cmp?cmpHTML():''}${barHTML()}<div class="l">${body}</div>${inPane&&rowPan()?menu.html:''}${inPane&&panel?`<div class="bu-over">${sideHTML()}</div>`:''}`}
+  function budgetHTML(){const X=calc();const C=chart();if(lvl!=='top'&&lvl!=='find'&&!C[cur])lvl='top';if(lvl==='acct'&&!acctOf(curA))lvl=C[cur]?'cat':'top';
+    if(lvl==='sub'){lvl='acct';if(curS)itOpen.add(curS)}const body=lvl==='find'?(window.GroveBudFind?GroveBudFind.html(X):''):lvl==='top'?topHTML(X,C):lvl==='cat'?catHTML(X,C):acctHTML(X);
+    const top=pageTop('Budget',`${verPick()}<button class="bb-btn s" data-k="lockB" onclick="GroveBB.lock()" ${canEdit()?'':'disabled'}>${locked()?'Unlock':'Lock'}</button>${locked()?`<button class="bb-btn s ${isOrig()?'k':''}" data-k="origB" aria-pressed="${isOrig()}" ${canEdit()?'':'disabled'} onclick="GroveBB.markOrig()">${isOrig()?'Original ✓':'Mark as Original'}</button>`:''}<button class="bb-btn s ${cmp?'k':''}" data-k="cmpB" aria-pressed="${!!cmp}" onclick="GroveBB.cmp()">Compare</button>`);
+    return `<div class="bb-one">${top}${lockBar()}${lvl==='find'?'':statsHTML(X)}</div>${cmp?cmpHTML():''}${barHTML()}<div class="l">${body}</div>${inPane&&rowPan()?menu.html:''}${inPane&&panel?`<div class="bu-over">${sideHTML()}</div>`:''}`}
 
   const info=(k,key,name)=>{if(view.noinfo||!window.GroveBBInfo)return '';const t=GroveBBInfo.get(k,key,name);return t?`<span class="bb-ico bb-i" tabindex="0" onclick="event.stopPropagation()"><i>i</i><span class="tip">${e(t)}</span></span>`:''};
   // opts (optional): [{l, s, fn}] things to pick instead of typing; the list narrows as you type
@@ -512,30 +527,39 @@
     w.addEventListener('click',ev=>{if(ev.target===w){done(false);return}const ob=ev.target.closest('[data-o]');if(ob){const o=opts[+ob.dataset.o];w.remove();o.fn();return}const x=ev.target.dataset&&ev.target.dataset.x;if(x!=null)done(x==='1')});
     i.addEventListener('input',draw);i.addEventListener('keydown',ev=>{ev.stopPropagation();/* Return is spent here: the button that opened this gets the cursor back and must not be pressed by it */if(ev.key==='Enter'){ev.preventDefault();done(true)}if(ev.key==='Escape')done(false)});document.body.appendChild(w);draw();i.focus();i.select()}
   function plus(where,arg){return canEdit()&&!locked()?`<button class="bb-plus" aria-label="Add here" onclick="event.stopPropagation();GroveBB.add('${where}','${arg}',event)">+</button>`:''}
-  const totRow=(l,v,f,cls)=>`<tr class="bb-tot ${cls||''}"><td></td><td>${l}</td><td class="n">${f||''}</td><td class="n">${v}</td></tr>`;
+  /* Original And Variance (Jan 2): one locked version is marked Original (vers[i].orig). The view adds what it held and the difference: two
+     columns where there's room, under the Total where there isn't (a phone, 1280, a panel open). o null = not in the Original */
+  const origV=()=>BB().vers.find(v=>v.orig&&v.locked)||null,isOrig=()=>{const v=origV();return !!v&&v.id===V()};
+  const origX=GroveCache.once(()=>{const v=origV();if(!v)return null;const L=LN(v.id);return {v,L,X:calc(L)}});
+  const origOn=()=>view.orig&&!isOrig()?origX():null;
+  const vari=(o,n)=>{const d=Math.round(((n||0)-(o||0))*100)/100;return d?`<b class="${d>0?'vup':'vdn'}">${d>0?'+':'−'}${money(Math.abs(d))}</b>`:money(0)};
+  const ovT=(O,o,n)=>!O?'':`<small class="ov">Original ${o==null?'—':money(o)}</small>${Math.abs((n||0)-(o||0))>.004?`<small class="ov">${vari(o,n)}</small>`:''}`;
+  const ovO=(O,o)=>O?`<td class="n c-or">${o==null?'—':money(o)}</td>`:'',ovV=(O,o,n)=>O?`<td class="n c-v">${vari(o,n)}</td>`:'';
+  const tagName=t=>{const s=String(t||'');return /^(SAG-AFTRA|IATSE|DGA|NYU|BG|COI|VFX|SFX)$/.test(s)?s:locTags().includes(s)?locName(s):s.split(' ').map(w=>w.charAt(0)+w.slice(1).toLowerCase()).join(' ').replace(/-kind/i,'-Kind')};
+  const totRow=(l,v,f,cls,O,o,n)=>`<tr class="bb-tot ${cls||''}"><td></td><td>${l}</td><td class="n frc">${f||''}</td>${ovO(O,o)}<td class="n">${v}${ovT(O,o,n)}</td>${ovV(O,o,n)}</tr>`;
   // a category or an account opens from anywhere on its row
   const openRow=(l,c)=>`onclick="if(!event.target.closest('button,a,.bb-ico'))GroveBB.lvl('${l}','${c}')"`;
   // a charge's name with its rate; a flat one has no rate to show
   const ccLab=c=>c.flat?c.name:`${c.name} ${pctS(c.pct)}`;
   const unpChip=n=>n?`<span class="bb-chip r">${n} Unpriced</span>`:'';
-  function topHTML(X,C){const L=LN();let h=`<div class="bb-card bu-sht"><table class="bb-t bb-nav bu-l3 ${view.nofr?'bb-nofr':''}"><thead><tr><th class="w1">Acct #</th><th>Account</th><th class="n w3">Fringes${info('col','Fringes')}</th><th class="n w4">Total</th></tr></thead><tbody>`;
-    for(const [k,label,lo,hi] of GROUPS){const cats=Object.keys(C).filter(c=>+c>=lo&&+c<=hi&&catInUse(c,C,L));if(!cats.length&&k!=='atl')continue;
-      h+=`<tr class="bb-gh"><td colspan="4">${label}${k==='atl'?info('col','Above the line'):k==='prod'?info('col','Below the line'):''}</td></tr>`;
+  function topHTML(X,C){const L=LN(),OO=origOn(),O=OO&&OO.X;const oc=c=>O?(O.cat[c]||{}).t||0:0;let h=`<div class="bb-card bu-sht"><table class="bb-t bb-nav bu-l3 ${view.nofr?'bb-nofr':''} ${O?'orig':''}"><thead><tr><th class="w1">Acct #</th><th>Account</th><th class="n w3 frc">Fringes${info('col','Fringes')}</th>${O?'<th class="n w4 c-or">Original</th>':''}<th class="n w4">Total</th>${O?'<th class="n w4 c-v">Variance</th>':''}</tr></thead><tbody>`;
+    for(const [k,label,lo,hi] of GROUPS){const cats=Object.keys(C).filter(c=>+c>=lo&&+c<=hi&&(catInUse(c,C,L)||oc(c)));if(!cats.length&&k!=='atl')continue;
+      h+=`<tr class="bb-gh"><td colspan="${O?6:4}">${label}${k==='atl'?info('col','Above the line'):k==='prod'?info('col','Below the line'):''}</td></tr>`;
       for(const c of cats){const x=C[c];
-        h+=`<tr class="bu-go ${hl&&Object.values(x.acc).some(ac=>(L.A[ac.code]||[]).some(r=>usesAll(r,hl)))?'bb-hl':''}" ${openRow('cat',c)}><td class="cd">${plus('cat',c)}<a onclick="GroveBB.lvl('cat','${c}')">${c}</a></td><td><a class="nm" onclick="GroveBB.lvl('cat','${c}')">${e(x.name)}</a>${info('cat',c)}${X.defCat[c]?`<span class="bb-chip">Deferred ${money(X.defCat[c])}</span>`:''}${unpChip(X.unpCat[c])}</td><td class="n">${X.cat[c].fr?money(X.cat[c].fr):''}</td><td class="n">${money(X.cat[c].t)}</td></tr>`}
-      h+=totRow('Total '+label,money(X.grp[k]))}
-    h+=totRow('Total Below the Line',money(X.btl))+totRow('Total Above and Below the Line',money(X.ab))+totRow(`Contingency ${pctS(X.contPct)}${info('col','Contingency')}`,money(X.cont))+X.cc.map(c=>totRow(e(ccLab(c)),money(c.amt))).join('');
-    h+=totRow('Grand Total',money(X.total),money(X.fr),'bb-grand');
-    if(X.deferred)h+=`<tr class="bu-def"><td></td><td>Deferred · Not in Total</td><td></td><td class="n">${money(X.deferred)}</td></tr>`;
+        h+=`<tr class="bu-go ${hl&&Object.values(x.acc).some(ac=>(L.A[ac.code]||[]).some(r=>usesAll(r,hl)))?'bb-hl':''}" ${openRow('cat',c)}><td class="cd">${plus('cat',c)}<a onclick="GroveBB.lvl('cat','${c}')">${c}</a></td><td><a class="nm" onclick="GroveBB.lvl('cat','${c}')">${e(x.name)}</a>${info('cat',c)}${X.defCat[c]?`<span class="bb-chip">Deferred ${money(X.defCat[c])}</span>`:''}${unpChip(X.unpCat[c])}</td><td class="n frc">${X.cat[c].fr?money(X.cat[c].fr):''}</td>${ovO(O,oc(c))}<td class="n">${money(X.cat[c].t)}${ovT(O,oc(c),X.cat[c].t)}</td>${ovV(O,oc(c),X.cat[c].t)}</tr>`}
+      h+=totRow('Total '+label,money(X.grp[k]),'','',O,O&&O.grp[k],X.grp[k])}
+    h+=totRow('Total Below the Line',money(X.btl),'','',O,O&&O.btl,X.btl)+totRow('Total Above and Below the Line',money(X.ab),'','',O,O&&O.ab,X.ab)+totRow(`Contingency ${pctS(X.contPct)}${info('col','Contingency')}`,money(X.cont),'','',O,O&&O.cont,X.cont)+X.cc.map(c=>{const q=O&&O.cc.find(z=>z.name===c.name);return totRow(e(ccLab(c)),money(c.amt),'','',O,q?q.amt:null,c.amt)}).join('')+(O?O.cc.filter(z=>!X.cc.some(c=>c.name===z.name)).map(z=>totRow(e(ccLab(z))+' <span class="gz-tag nc">Removed</span>',money(0),'','',O,z.amt,0)).join(''):'');
+    h+=totRow('Grand Total',money(X.total),money(X.fr),'bb-grand',O,O&&O.total,X.total);
+    if(X.deferred)h+=`<tr class="bu-def"><td></td><td>Deferred · Not in Total</td><td class="frc"></td>${O?'<td class="c-or"></td>':''}<td class="n">${money(X.deferred)}</td>${O?'<td class="c-v"></td>':''}</tr>`;
     const hid=Object.keys(C).filter(c=>!catInUse(c,C,L)).length;
     h+=`</tbody></table></div>`;if(hid&&canEdit())h+=`<div class="bu-rel"><button class="bb-btn s" data-k="showcatB" onclick="GroveBB.pop('showcat',event)">+ Category · ${hid} Empty, Hidden</button>${menu&&menu.at==='showcat'?menu.html:''}</div>`;
     return h}
-  function catHTML(X,C){const L=LN(),c=cur,x=C[c];const acc=Object.values(x.acc).filter(a=>inUse(a.code,L,a));
-    let h=`<div class="bu-h2"><h2>${e(x.name)}</h2><b>${c}</b>${info('cat',c)}</div><div class="bb-card bu-sht"><table class="bb-t bb-nav bu-l3 ${view.nofr?'bb-nofr':''}"><thead><tr><th class="w1">${plus('acct0',c)}Acct #</th><th>Account</th><th class="n w3">Fringes${info('col','Fringes')}</th><th class="n w4">Total</th></tr></thead><tbody>`;
+  function catHTML(X,C){const L=LN(),c=cur,x=C[c],OO=origOn(),O=OO&&OO.X;const oa=a=>O?(O.acc[a]||{}).t||0:0;const acc=Object.values(x.acc).filter(a=>inUse(a.code,L,a)||oa(a.code));
+    let h=`<div class="bu-h2"><h2>${e(x.name)}</h2><b>${c}</b>${info('cat',c)}</div><div class="bb-card bu-sht"><table class="bb-t bb-nav bu-l3 ${view.nofr?'bb-nofr':''} ${O?'orig':''}"><thead><tr><th class="w1">${plus('acct0',c)}Acct #</th><th>Account</th><th class="n w3 frc">Fringes${info('col','Fringes')}</th>${O?'<th class="n w4 c-or">Original</th>':''}<th class="n w4">Total</th>${O?'<th class="n w4 c-v">Variance</th>':''}</tr></thead><tbody>`;
     for(const a of acc){const A=X.acc[a.code]||{t:0,fr:0};
-      h+=`<tr class="bu-go ${hl&&(L.A[a.code]||[]).some(r=>usesAll(r,hl))?'bb-hl':''}" ${openRow('acct',a.code)}><td class="cd">${plus('acct',a.code)}<a onclick="GroveBB.lvl('acct','${a.code}')">${a.code}</a></td><td><a class="nm" onclick="GroveBB.lvl('acct','${a.code}')">${e(a.name)}</a>${info('acct',a.code,a.name)}${A.def?`<span class="bb-chip">Deferred ${money(A.def)}</span>`:''}${unpChip(A.unp)}</td><td class="n">${A.fr?money(A.fr):''}</td><td class="n">${money(A.t)}</td></tr>`}
-    h+=totRow('Total '+e(x.name),money(X.cat[c].t),X.cat[c].fr?money(X.cat[c].fr):'');
-    if(X.defCat[c])h+=`<tr class="bu-def"><td></td><td>Deferred · Not in Total</td><td></td><td class="n">${money(X.defCat[c])}</td></tr>`;
+      h+=`<tr class="bu-go ${hl&&(L.A[a.code]||[]).some(r=>usesAll(r,hl))?'bb-hl':''}" ${openRow('acct',a.code)}><td class="cd">${plus('acct',a.code)}<a onclick="GroveBB.lvl('acct','${a.code}')">${a.code}</a></td><td><a class="nm" onclick="GroveBB.lvl('acct','${a.code}')">${e(a.name)}</a>${info('acct',a.code,a.name)}${A.def?`<span class="bb-chip">Deferred ${money(A.def)}</span>`:''}${unpChip(A.unp)}</td><td class="n frc">${A.fr?money(A.fr):''}</td>${ovO(O,oa(a.code))}<td class="n">${money(A.t)}${ovT(O,oa(a.code),A.t)}</td>${ovV(O,oa(a.code),A.t)}</tr>`}
+    {const q=O?(O.cat[c]||{}).t||0:0;h+=totRow('Total '+e(x.name),money(X.cat[c].t),X.cat[c].fr?money(X.cat[c].fr):'','',O,q,X.cat[c].t)}
+    if(X.defCat[c])h+=`<tr class="bu-def"><td></td><td>Deferred · Not in Total</td><td class="frc"></td>${O?'<td class="c-or"></td>':''}<td class="n">${money(X.defCat[c])}</td>${O?'<td class="c-v"></td>':''}</tr>`;
     h+=`</tbody></table></div>`;const hid=Object.values(x.acc).filter(a=>!inUse(a.code,L,a));
     if((hid.length||menu&&menu.at==='showacct')&&canEdit())h+=`<div class="bu-rel"><button class="bb-btn s" data-k="showacctB" onclick="GroveBB.pop('showacct',event)">+ Account · ${hid.length} Empty, Hidden</button>${menu&&menu.at==='showacct'?menu.html:''}</div>`;return h}
 
@@ -546,46 +570,62 @@
   function acctHTML(X){const L=LN(),a=curA,ac=acctOf(a),rows=L.A[a]||[],g=G(),ed=canEdit()&&!locked();const V2=view;
     // a locked version's cells can be gone into, not typed over (Locked says so); someone who can only look sees plain text
     const off=ed?'':canEdit()?'readonly data-lk':'disabled',offS=ed?'':'disabled';const rid=menu&&String(menu.at).startsWith('row:')?menu.at.slice(4):null;
-    const nw=2+(V2.efp?1:0),nc=11+(V2.efp?1:0)+(V2.note?1:0);
+    const OO=origOn(),O=OO&&OO.X,OM=O?origLines(OO.L.A[a],rows):null;const oOf=id=>{const q=OM.m.get(id);return q?(O.rows[q]||{}).t||0:null};const oe=O?'<td class="c-or"></td>':'',ve=O?'<td class="c-v"></td>':'';
+    // X2 shows when it's asked for, and always in an account with a line that uses it, so a total never hides a number
+    const Y=!!V2.x2||rows.some(hasY),SS=subSums(rows,X);
+    const nw=2+(V2.efp?1:0)+(Y?1:0),nc=11+(V2.efp?1:0)+(Y?1:0);
     // Amount, X and Rate can be typed as a formula (SD, RW*2…); the field shows the number it works out to, the formula only while editing
-    const inp=(id,f,v,cls,ph,lab)=>{const fx=(f==='a'||f==='x'||f==='r')&&isFx(v);const val=fx?ev(v,g):0;const bad=fx&&val==null;const shown=fx?(SHOWF||bad?v:fxShow(f,val)):v;
+    const inp=(id,f,v,cls,ph,lab)=>{const fx=(f==='a'||f==='x'||f==='y'||f==='r')&&isFx(v);const val=fx?ev(v,g):0;const bad=fx&&val==null;const shown=fx?(SHOWF||bad?v:fxShow(f,val)):v;
       // a note can hold several lines (⌥Return starts a new one)
       if(f==='note')return `<textarea class="bb-ci bb-note" rows="${Math.max(1,String(v||'').split('\n').length)}" data-k="${id}.note" aria-label="Note" ${off} oninput="this.rows=Math.max(1,this.value.split('\\n').length);GroveBB.cell('${id}','note',this.value)" onchange="GroveBB.cell('${id}','note',this.value,1)">${e(v??'')}</textarea>`;
       return `<input class="bb-ci ${cls||''}${bad?' bad':''}" data-k="${id}.${f}" aria-label="${lab}" value="${e(shown??'')}" ${fx?`data-f="${e(v)}" data-v="${e(shown??'')}" onfocus="this.value=this.dataset.f" onblur="if(this.dataset.v!=null&&this.value===this.dataset.f)this.value=this.dataset.v"`:''} ${ph?`placeholder="${ph}"`:''} ${off} oninput="GroveBB.cell('${id}','${f}',this.value)" onchange="GroveBB.cell('${id}','${f}',this.value,1)">`};
     const unit=(id,u)=>ed?`<select class="bb-ci bb-usel" data-k="${id}.u" aria-label="Unit" onchange="GroveBB.cell('${id}','u',this.value,1)">${unitOpts(u)}</select>`:`<span class="bu-vo">${e(u||'')}</span>`;
     const H1=(c,cls,i)=>`<th class="${cls}">${i===0?plus('line',''):''}<span>${c}${c&&c!=='Items'?info('col',c):''}</span></th>`;
     let h=`<div class="bu-h2"><h2>${e(ac.name)}</h2><b>${a}</b>${info('acct',a,ac.name)}${isLabor(ac)?'<span class="gz-tag nc">People</span>':''}${rows.length&&ed?`<select class="bb-fld bu-copy" data-k="copyL" aria-label="Copy Lines To" onchange="GroveBB.copyAcct(this.value);this.value=''"><option value="">Copy Lines To…</option>${acctOptsAll(chart(),L)}</select>`:''}</div>
-      <div class="bb-card bu-sht"><table class="bb-t bu-lines"><thead><tr>${H1('','c-g',0)}${H1('Status','c-st')}${H1('Description','c-d')}${H1('Amount','c-a n')}${H1('Unit','c-u')}${H1('X','c-x n')}${H1('Rate','c-r n')}${V2.efp?H1('Fringe %','c-e n'):''}${H1('Subtotal','c-s n')}${H1('Total','c-t n')}${V2.note?H1('Note','c-n'):''}${H1('Items','c-i')}<th class="c-m"></th></tr></thead><tbody>`;
+      <div class="bb-card bu-sht"><table class="bb-t bu-lines ${Y?'hasy':''}"><thead><tr>${H1('','c-g',0)}${H1('Status','c-st')}${H1('Description','c-d')}${H1('Amount','c-a n')}${H1('Unit','c-u')}${H1('X','c-x n')}${Y?H1('X2','c-y n'):''}${H1('Rate','c-r n')}${V2.efp?H1('Fringe %','c-e n'):''}${H1('Subtotal','c-s n')}${O?H1('Original','c-or n'):''}${H1('Total','c-t n')}${O?H1('Variance','c-v n'):''}${H1('Items','c-i')}<th class="c-m"></th></tr></thead><tbody>`;
     const GN=goneIn(L),GO={};for(const r of rows)if(r.k==='person'){const g=goneOf(r);if(g||GN[r.id]!=null)GO[r.id]=GN[r.id]!=null?GN[r.id]:''}const shut=new Set(BB().shut||[]);const tm=view.nopri?'':tierMk(a);
     const grip=id=>ed?`<span class="bb-grip" draggable="true" title="Drag to Move" ondragstart="GroveBB.drag('${id}')" ondragover="event.preventDefault()" ondrop="GroveBB.drop('${id}')">⠿</span>`:'';
     const more=(r)=>`<button class="bb-more" aria-label="More" onclick="GroveBB.pop('row:${r.id}',event)">⋯</button>`;
     for(const r of rows){const R=X.rows[r.id]||{};
-      if(r.k==='person'||r.k==='group'){if(r.k==='group'&&((r.pr&&shut.has(r.pr))||(X.gpar[r.id]||[]).some(x=>shut.has(x))))continue;const sum=rows.filter(z=>(r.k==='person'?z.pr===r.id:X.rows[z.id]&&(X.rows[z.id].gs||[]).includes(r.id))).reduce((s,z)=>s+((X.rows[z.id]||{}).t||0),0);
+      if(r.k==='sub'){if(r.pr&&shut.has(r.pr))continue;
+        h+=`<tr class="bu-stl" data-r="${r.id}"><td class="c-g">${plus('line',r.id)}${grip(r.id)}</td><td class="c-st"></td><td class="c-d" colspan="${nw+4}"><span class="bu-dc"><span class="sg" aria-hidden="true">Σ</span>${inp(r.id,'d',r.d,'','Subtotal','Subtotal')}</span></td>${oe}<td class="n c-t"><b>${money(SS[r.id])}</b></td>${ve}<td class="c-i"></td><td class="c-m">${ed?`<button class="bb-more" data-k="${r.id}.sx" aria-label="Remove ${e(r.d||'Subtotal')}" onclick="GroveBB.del('${r.id}')">✕</button>`:''}</td></tr>`;
+        if(addAt&&addAt.acct===a&&addAt.after===r.id)h+=popRow(ac,rows,nc);continue}
+      if(r.k==='person'||r.k==='group'){if(r.k==='group'&&((r.pr&&shut.has(r.pr))||(X.gpar[r.id]||[]).some(x=>shut.has(x))))continue;const sum=rows.filter(z=>(r.k==='person'?z.pr===r.id:X.rows[z.id]&&(X.rows[z.id].gs||[]).includes(r.id))).reduce((s,z)=>s+((X.rows[z.id]||{}).t||0),0);const os=O?rows.filter(z=>r.k==='person'?z.pr===r.id:X.rows[z.id]&&(X.rows[z.id].gs||[]).includes(r.id)).reduce((s,z)=>s+(oOf(z.id)||0),0):0;
         h+=`<tr class="bu-hd ${r.k==='person'?'bb-ph':'bb-gr'} ${rid===r.id?'bu-on':''} ${GO[r.id]!=null?'gone':''}" data-r="${r.id}"><td class="c-g">${plus('line',r.id)}${grip(r.id)}</td><td class="c-st">${!view.notags&&(r.tg||[]).length?`<span class="bu-mk">${r.tg.map(tagDot).join('')}</span>`:''}</td><td class="c-d" colspan="${nw+4}"><span class="bu-pn"><button class="bb-more bu-fold" aria-label="${shut.has(r.id)?'Expand':'Collapse'}" onclick="GroveBB.shut('${r.id}')">${shut.has(r.id)?'▸':'▾'}</button>${ico(r.k==='person'?'person':'group',18)}<input class="bb-ci bu-nm" data-k="${r.id}.d" aria-label="${r.k==='person'?'Name':'Group'}" value="${e(r.d||'')}" ${off} onchange="GroveBB.cell('${r.id}','d',this.value,1)">${GO[r.id]!=null?`<span class="bu-gone">${leftTag()}${oweBtn(r.id,oweSt(rows,r.id,GO[r.id]),ed)}</span>`:''}</span></td>
-          <td class="n c-t"><b>${money(sum)}</b></td>${V2.note?'<td class="c-n"></td>':''}<td class="c-i"></td><td class="c-m">${more(r)}</td></tr>`;continue}
+          ${ovO(O,os)}<td class="n c-t"><b>${money(sum)}</b>${ovT(O,os,sum)}</td>${ovV(O,os,sum)}<td class="c-i"></td><td class="c-m">${more(r)}</td></tr>`;continue}
       if((r.pr&&shut.has(r.pr))||(R.gs||[]).some(x=>shut.has(x)))continue;
       const fi=R.br&&R.br.length?`<span class="bb-ico" aria-label="Fringes">${ico('fringe',17)}<span class="tip">${R.br.map(([n,v])=>v==null?`${e(n)} <b>Needs Review</b>`:`${e(n)} ${money(v)}`).join('<br>')}</span></span>`:'';
       const sb=r.sub&&r.sub.length?r.sub:null,op=!!sb&&itOpen.has(r.id);
-      const fxs=['a','x','r'].map(f=>r[f]).concat(sb?sb.flatMap(z=>[z.a,z.x,z.r]):[]).filter(isFx);const isHL=hl&&(usesG(r,hl)||sb&&sb.some(z=>usesG(z,hl)));
-      const marks=tm+fi+(view.notags?'':(r.tg||[]).map(tagDot).join(''))+(fxs.length?`<span class="bb-ico" aria-label="Uses a Global">${ico('globe',17)}<span class="tip">${gTip(fxs,g)||'Not a global'}</span></span>`:'')+(r.note?`<span class="bb-ico" aria-label="Note">${ico('note',17)}<span class="tip">${e(r.note)}</span></span>`:'');
+      const fxs=['a','x','y','r'].map(f=>r[f]).concat(sb?sb.flatMap(z=>[z.a,z.x,z.y,z.r]):[]).filter(isFx);const isHL=hl&&(usesG(r,hl)||sb&&sb.some(z=>usesG(z,hl)));
+      const marks=tm+fi+(view.notags?'':(r.tg||[]).map(tagDot).join(''))+(fxs.length?`<span class="bb-ico" aria-label="Uses a Global">${ico('globe',17)}<span class="tip">${gTip(fxs,g)||'Not a global'}</span></span>`:'')+(r.note&&!V2.notes?`<span class="bb-ico" aria-label="Note">${ico('note',17)}<span class="tip">${e(r.note)}</span></span>`:'');
       const who=r.pr&&rows.find(x=>x.id===r.pr);const un=unconfirmed(r,who?who.d:'');
-      const tags=`${r.vn&&!r.py&&!vendTerms(r.vn)?`<span class="gz-tag r" title="${e(r.vn)} · payment terms not known yet, so it pays at booking">Terms?</span>`:''}${un?`<span class="gz-tag a" title="Rate Library: ${e(un.what||'')} ${money(+un.amount)}${un.qb?' · quoted by '+e(un.qb):''} · not confirmed in writing">Quote</span>`:''}${r.py==='parts'&&(r.pp||[]).length&&partsSum(r)!==100?`<span class="gz-tag a" title="Paid in parts · the parts add to ${partsSum(r)}%">Parts ${partsSum(r)}%</span>`:''}${r.pr&&GO[r.pr]!=null?oweBtn(r.id,R.no?'Nothing Owed':'Still Owed',ed):''}`;
+      const tags=`${R.off?'<span class="offt">Off</span>':''}${r.vn&&!r.py&&!vendTerms(r.vn)?`<span class="gz-tag r" title="${e(r.vn)} · payment terms not known yet, so it pays at booking">Terms?</span>`:''}${un?`<span class="gz-tag a" title="Rate Library: ${e(un.what||'')} ${money(+un.amount)}${un.qb?' · quoted by '+e(un.qb):''} · not confirmed in writing">Quote</span>`:''}${r.py==='parts'&&(r.pp||[]).length&&partsSum(r)!==100?`<span class="gz-tag a" title="Paid in parts · the parts add to ${partsSum(r)}%">Parts ${partsSum(r)}%</span>`:''}${r.pr&&GO[r.pr]!=null?oweBtn(r.id,R.no&&!R.off?'Nothing Owed':'Still Owed',ed):''}`;
       h+=`<tr class="bu-ln ${r.pr?'in':''} ${isHL?'bb-hl':''} ${rid===r.id?'bu-on':''} ${R.no?'bu-no':''} ${sb?'has':''}" data-r="${r.id}" ondblclick="if(!event.target.closest('button,select'))GroveBB.pop('row:${r.id}',event)"><td class="c-g">${plus('line',r.id)}${grip(r.id)}</td><td class="c-st">${marks?`<span class="bu-mk">${marks}</span>`:''}</td>
         <td class="c-d desc"><span class="bu-dc">${inp(r.id,'d',r.d,'','Description','Description')}${tags}</span></td>
-        ${sb?`<td class="c-a" colspan="4">${R.su?`<span class="bb-chip r">${R.su} Unpriced</span>`:''}</td>`:`<td class="c-a" data-l="Amount">${inp(r.id,'a',r.a,'n',r.u==='%'?'%':'1','Amount')}</td><td class="c-u" data-l="Unit">${unit(r.id,r.u)}</td><td class="c-x" data-l="X">${inp(r.id,'x',r.x,'n','1','X')}</td><td class="c-r" data-l="Rate">${r.u==='%'?`<span class="bu-vo n">${money((R.s||0)/((ev(r.a,g)||100)/100)||0)}</span>`:inp(r.id,'r',rateShow(r.r),'n','Unpriced','Rate')}</td>`}
-        ${V2.efp?`<td class="n c-e" data-l="Fringe %">${R.s?pctS(R.fr/R.s*100):''}</td>`:''}<td class="n c-s" data-l="Subtotal">${R.unp?'':money(R.s)}</td><td class="n c-t" data-l="Total"><b>${R.def?money(R.s):money(R.t)}</b>${R.def?'<small>Deferred</small>':''}</td>${V2.note?`<td class="c-n" data-l="Note">${inp(r.id,'note',r.note,'','','Note')}</td>`:''}
+        ${sb?`<td class="c-a" colspan="${Y?5:4}">${R.su?`<span class="bb-chip r">${R.su} Unpriced</span>`:''}</td>`:`<td class="c-a" data-l="Amount">${inp(r.id,'a',r.a,'n',r.u==='%'?'%':'1','Amount')}</td><td class="c-u" data-l="Unit">${unit(r.id,r.u)}</td><td class="c-x" data-l="X">${inp(r.id,'x',r.x,'n','1','X')}</td>${Y?`<td class="c-y" data-l="X2">${inp(r.id,'y',r.y,'n','1','X2')}</td>`:''}<td class="c-r" data-l="Rate">${r.u==='%'?`<span class="bu-vo n">${money((R.s||0)/((ev(r.a,g)||100)/100)||0)}</span>`:inp(r.id,'r',rateShow(r.r),'n','Unpriced','Rate')}</td>`}
+        ${V2.efp?`<td class="n c-e" data-l="Fringe %">${R.s?pctS(R.fr/R.s*100):''}</td>`:''}<td class="n c-s" data-l="Subtotal">${R.unp?'':money(R.s)}</td>${O?ovO(O,oOf(r.id)):''}<td class="n c-t" data-l="Total"><b>${R.def?money(R.s):money(R.t)}</b>${R.def?'<small>Deferred</small>':''}${O?ovT(O,oOf(r.id),R.t):''}</td>${O?ovV(O,oOf(r.id),R.t):''}
         <td class="c-i">${r.u==='%'||!sb&&!ed?'':`<button class="bu-it ${sb?'has':''} ${op?'on':''}" data-k="${r.id}.it" aria-label="${sb?`${sb.length} Item${sb.length===1?'':'s'}`:'Break Into Items'}" ${sb?`aria-expanded="${op}"`:''} onclick="GroveBB.items('${r.id}')">${sb?`${sb.length} <span>Item${sb.length===1?'':'s'}</span>`:'+'}</button>`}</td><td class="c-m">${more(r)}</td></tr>`;
+      h+=offerRow(r.id,r,nc,O);
+      if(V2.notes&&r.note)h+=`<tr class="bu-nte ${r.pr?'in':''}"><td class="c-g"></td><td class="c-st"></td><td colspan="${nc-2}"><div class="nx">${inp(r.id,'note',r.note,'','','Note')}</div></td>${oe}${ve}</tr>`;
       if(op){for(const z of sb){const k=r.id+'~'+z.id,t=sub1(z,g);const zHL=hl&&usesG(z,hl);
-          h+=`<tr class="bu-sub ${zHL?'bb-hl':''}" data-r="${k}"><td class="c-g"></td><td class="c-st"></td><td class="c-d desc"><span class="bu-dc">${inp(k,'d',z.d,'','Item','Item')}</span></td><td class="c-a" data-l="Amount">${inp(k,'a',z.a,'n','1','Amount')}</td><td class="c-u" data-l="Unit">${unit(k,z.u)}</td><td class="c-x" data-l="X">${inp(k,'x',z.x,'n','1','X')}</td><td class="c-r" data-l="Rate">${inp(k,'r',rateShow(z.r),'n','Unpriced','Rate')}</td>${V2.efp?'<td class="c-e"></td>':''}<td class="n c-s" data-l="Subtotal">${t==null?'':money(t)}</td><td class="c-t"></td>${V2.note?'<td class="c-n"></td>':''}<td class="c-o" colspan="2">${ed?`<button class="bu-lk" onclick="GroveBB.sout('${z.id}','${r.id}')">Break Out</button><button class="bb-more" aria-label="Delete Item" onclick="GroveBB.sdel('${z.id}','${r.id}')">✕</button>`:''}</td></tr>`}
+          h+=`<tr class="bu-sub ${zHL?'bb-hl':''}" data-r="${k}"><td class="c-g"></td><td class="c-st"></td><td class="c-d desc"><span class="bu-dc">${inp(k,'d',z.d,'','Item','Item')}</span></td><td class="c-a" data-l="Amount">${inp(k,'a',z.a,'n','1','Amount')}</td><td class="c-u" data-l="Unit">${unit(k,z.u)}</td><td class="c-x" data-l="X">${inp(k,'x',z.x,'n','1','X')}</td>${Y?`<td class="c-y" data-l="X2">${inp(k,'y',z.y,'n','1','X2')}</td>`:''}<td class="c-r" data-l="Rate">${inp(k,'r',rateShow(z.r),'n','Unpriced','Rate')}</td>${V2.efp?'<td class="c-e"></td>':''}<td class="n c-s" data-l="Subtotal">${t==null?'':money(t)}</td>${oe}<td class="c-t"></td>${ve}<td class="c-o" colspan="2">${ed?`<button class="bu-lk" onclick="GroveBB.sout('${z.id}','${r.id}')">Break Out</button><button class="bb-more" aria-label="Delete Item" onclick="GroveBB.sdel('${z.id}','${r.id}')">✕</button>`:''}</td></tr>`+offerRow(k,z,nc,O)}
         if(ed)h+=`<tr class="bu-sub add"><td class="c-g"></td><td class="c-st"></td><td class="c-d" colspan="${nc-2}"><button class="bb-btn s" data-k="${r.id}.si" onclick="GroveBB.srow('${r.id}')">+ Item</button></td></tr>`}
       if(addAt&&addAt.acct===a&&addAt.after===r.id)h+=popRow(ac,rows,nc)}
-    const placed=addAt&&addAt.acct===a&&rows.some(r=>r.id===addAt.after&&r.k==='line'&&!(r.pr&&shut.has(r.pr)));
+    const placed=addAt&&addAt.acct===a&&rows.some(r=>r.id===addAt.after&&(r.k==='line'||r.k==='sub')&&!(r.pr&&shut.has(r.pr)));
     if(!rows.length)h+=`<tr class="bu-firstr"><td colspan="${nc}" class="bu-first">${ed?`<button class="bb-btn s o" aria-label="Add" onclick="GroveBB.add('line','')">+</button><button class="bb-btn s" onclick="GroveBB.unshow('${a}')">Remove Account</button>`:''}</td></tr>`;
     if(addAt&&addAt.acct===a&&!placed)h+=popRow(ac,rows,nc);
-    const A=X.acc[a]||{};const tail=`${V2.note?'<td class="c-n"></td>':''}<td class="c-i"></td><td class="c-m"></td>`;
-    h+=`<tr class="bb-tot"><td class="c-g"></td><td class="c-st"></td><td class="c-d" colspan="${nw+4}">Total ${e(ac.name)}</td><td class="n c-t">${money(A.t)}</td>${tail}</tr>`;
-    if(A.def)h+=`<tr class="bu-def"><td class="c-g"></td><td class="c-st"></td><td class="c-d" colspan="${nw+4}">Deferred · Not in Total</td><td class="n c-t">${money(A.def)}</td>${tail}</tr>`;
-    return h+`</tbody></table></div>`}
+    // what the Original had and this version doesn't, so the variance adds up
+    if(O)for(const q of OM.gone){const t=(O.rows[q.id]||{}).t||0;h+=`<tr class="bu-rmv"><td class="c-g"></td><td class="c-st"></td><td class="c-d" colspan="${nw+4}"><span class="bu-dc"><s>${e(q.d)}</s><span class="gz-tag nc">Removed</span></span></td>${ovO(O,t)}<td class="n c-t">${money(0)}${ovT(O,t,0)}</td>${ovV(O,t,0)}<td class="c-i"></td><td class="c-m"></td></tr>`}
+    const A=X.acc[a]||{t:0};const oa=O?(O.acc[a]||{}).t||0:0;const tail=`<td class="c-i"></td><td class="c-m"></td>`;
+    h+=`<tr class="bb-tot"><td class="c-g"></td><td class="c-st"></td><td class="c-d" colspan="${nw+4}">Total ${e(ac.name)}</td>${ovO(O,oa)}<td class="n c-t">${money(A.t)}${ovT(O,oa,A.t)}</td>${ovV(O,oa,A.t)}${tail}</tr>`;
+    if(A.def)h+=`<tr class="bu-def"><td class="c-g"></td><td class="c-st"></td><td class="c-d" colspan="${nw+4}">Deferred · Not in Total</td>${oe}<td class="n c-t">${money(A.def)}</td>${ve}${tail}</tr>`;
+    return h+`</tbody></table>${ed&&rows.length&&!(addAt&&addAt.acct===a)?`<div class="bu-al"><button class="bb-btn s" data-k="addL" onclick="GroveBB.add('line','${rows[rows.length-1].id}')">+ Line</button></div>`:''}</div>`}
+  // the Original's line for each line here: by its id (a version starts as a copy), else by its words under the same person. gone = the rest
+  function origLines(RA,RB){RA=RA||[];const per=R=>{const m={};R.forEach(r=>{if(r.k==='person')m[r.id]=r.d});return m},pa=per(RA),pb=per(RB);const nm=(r,p)=>(r.pr&&p[r.pr]?p[r.pr]+' · ':'')+(r.d||'Line');
+    const la=RA.filter(r=>r.k==='line'),lb=RB.filter(r=>r.k==='line'),ib=new Set(lb.map(r=>r.id)),used=new Set(),m=new Map();for(const r of lb){const q=la.find(z=>z.id===r.id)||la.find(z=>!used.has(z.id)&&!ib.has(z.id)&&nm(z,pa)===nm(r,pb));if(q){used.add(q.id);m.set(r.id,q.id)}}
+    return {m,gone:la.filter(q=>!used.has(q.id)).map(q=>({id:q.id,d:nm(q,pa)}))}}
+  const offerRow=(id,r,nc,O)=>{if(!offer||offer.id!==id||offer.v!==V()||offer.u!==r.u)return '';const one=u=>({Days:'Day',Weeks:'Week',Hours:'Hour'})[u]||String(u).replace(/s$/,'');
+    return `<tr class="bu-ofr"><td colspan="${nc}"><div class="ox"><span>${e(offer.from)} → ${e(r.u)}</span><button class="bb-btn s o" data-k="of.y" onclick="GroveBB.offer(1)">Use ${money(offer.rate)} a ${e(one(r.u))}</button><button class="bb-btn s" data-k="of.n" onclick="GroveBB.offer(0)">Keep ${money(num(r.r))}</button></div></td>${O?'<td class="c-or"></td><td class="c-v"></td>':''}</tr>`};
   const popRow=(ac,rows,nc)=>`<tr class="bu-poprow"><td colspan="${nc}">${addPopHTML(ac,rows)}</td></tr>`;
   // ---------- the "+" pop-up at detail level: built-in items (or a person's phases), new item, group
   function people(){const h=H(),out=[];try{for(const r of h.all('pp')){if(window.GroveGone&&!GroveGone.live(r.id))continue;const d=r.d||{};if(window.GrovePeople&&GrovePeople.passed(d))continue;if(d.kind==='crew'){const nm=d.name||'';(d.roles||[]).forEach(x=>out.push({id:r.id,name:nm,role:x.title||'',dept:x.dept||'',kind:'crew',union:d.union||''}))}
@@ -607,7 +647,7 @@
   function phaseDays(ph,p){const g=G();if(ph==='Shoot'){if(p&&p.ck!=null)return castDays(p.ck)||'SD';if(p&&p.kind==='dp')try{return GrovePeople.dpDays(dayE(),p.role).length||'SD'}catch(x){}return 'SD'};if(ph==='Prep')return 'PREP';if(ph==='Wrap')return 'WRAP';if(ph==='Post')return 'POST';if(ph==='Hold')return g.HOLD?'HOLD':'';if(ph==='Fitting')return g.FITD?'FITD':1;if(ph==='Rehearsal')return g.REHD?'REHD':1;if(ph==='Travel Day')return 1;return ''}
   function addPopHTML(ac,rows){const labor=isLabor(ac);const st=addAt;
     if(labor&&!st.person){const P=people();const q=(st.q||'').toLowerCase();const L=q?P.filter(p=>(p.name+' '+p.role).toLowerCase().includes(q)):forAcct(ac,P);
-      return `<div class="bb-pop" style="position:relative;margin:6px 0 6px 30px;max-width:420px"><h4>Who?</h4><input type="search" autocomplete="off" data-1p-ignore data-lpignore="true" class="bb-fld" style="width:100%" data-k="bbpq" placeholder="Name or role" value="${e(st.q||'')}" oninput="GroveBB.addQ(this.value)"><div class="lst">${L.map(p=>`<button class="it" onclick="GroveBB.addWho('${p.id}')"><b>${e(p.role)}</b>${p.name?' · '+e(p.name):''}</button>`).join('')}${st.q&&!L.length?`<button class="it" onclick="GroveBB.addWho('',GroveBB._q)"><b>${e(st.q)}</b></button>`:''}</div><div class="ft"><button class="bb-btn s" onclick="GroveBB.addCancel()">Cancel</button></div></div>`}
+      return `<div class="bb-pop" style="position:relative;margin:6px 0 6px 30px;max-width:420px"><h4>Who?</h4><input type="search" autocomplete="off" data-1p-ignore data-lpignore="true" class="bb-fld" style="width:100%" data-k="bbpq" placeholder="Name or role" value="${e(st.q||'')}" oninput="GroveBB.addQ(this.value)"><div class="lst">${L.map(p=>`<button class="it" onclick="GroveBB.addWho('${p.id}')"><b>${e(p.role)}</b>${p.name?' · '+e(p.name):''}</button>`).join('')}${st.q&&!L.length?`<button class="it" onclick="GroveBB.addWho('',GroveBB._q)"><b>${e(st.q)}</b></button>`:''}</div><div class="ft">${rows.some(r=>r.k==='line')?'<button class="bb-btn s" data-k="bbsub" onclick="GroveBB.addSub()">Subtotal</button>':''}<span style="flex:1"></span><button class="bb-btn s" onclick="GroveBB.addCancel()">Cancel</button></div></div>`}
     if(labor){const p=st.person;const ph=phOf(ac);const have=new Set(rows.filter(r=>r.pr&&r.pr===st.block).map(r=>r.ph));
       return `<div class="bb-pop" style="position:relative;margin:6px 0 6px 30px;max-width:440px"><h4>${e(p.role||'')}${p.name?' · '+e(p.name):''}</h4>
         <label><input type="checkbox" data-k="bbadd.all" ${ph.filter(x=>!have.has(x)).length&&ph.filter(x=>!have.has(x)).every(x=>st.pick.includes(x))?'checked':''} onchange="GroveBB.addAll(this.checked)"><span>All</span></label>
@@ -619,7 +659,7 @@
     return `<div class="bb-pop" style="position:relative;margin:6px 0 6px 30px;max-width:440px"><h4>${e(ac.name)}</h4>${all.length?`<label><input type="checkbox" data-k="bbadd.all" ${all.every(x=>st.pick.includes(itName(x)))?'checked':''} onchange="GroveBB.addAll(this.checked)"><span>All</span></label>`:''}
       <div class="lst">${all.map((x,xi)=>`<label><input type="checkbox" data-k="bbadd.${xi}" ${st.pick.includes(itName(x))?'checked':''} onchange="GroveBB.addPick(${e(JSON.stringify(itName(x)))},this.checked)"><span>${e(itName(x))}</span><span class="d">${e(x.unit||'')}${x.group?' · group':''}</span></label>`).join('')}</div>
       <input class="bb-fld" style="width:100%;margin-top:6px" data-k="bbnew" placeholder="New item" value="${e(st.q||'')}" oninput="GroveBB.addQ(this.value,1)" onkeydown="if(event.key==='Enter')GroveBB.addGo()">
-      <div class="ft"><button class="bb-btn s" onclick="GroveBB.addGroup()">Group</button><span style="flex:1"></span><button class="bb-btn s" onclick="GroveBB.addCancel()">Cancel</button><button class="bb-btn s o" onclick="GroveBB.addGo()" ${st.pick.length||st.q?'':'disabled'}>Add ${st.pick.length+(st.q?1:0)||''}</button></div></div>`}
+      <div class="ft"><button class="bb-btn s" onclick="GroveBB.addGroup()">Group</button>${rows.some(r=>r.k==='line')?'<button class="bb-btn s" data-k="bbsub" onclick="GroveBB.addSub()">Subtotal</button>':''}<span style="flex:1"></span><button class="bb-btn s" onclick="GroveBB.addCancel()">Cancel</button><button class="bb-btn s o" onclick="GroveBB.addGo()" ${st.pick.length||st.q?'':'disabled'}>Add ${st.pick.length+(st.q?1:0)||''}</button></div></div>`}
 
   // ---------- the docked panel's Globals (grove-budx.js). Fringes have one home, Setup › Fringes
   const sideHTML=()=>window.GroveBudX?GroveBudX.side():'';
@@ -758,7 +798,7 @@
       <div><span class="bb-lbl">Unions</span><span>${e((b.setup.unions||[]).join(' · ')||'—')}</span></div><div><span class="bb-lbl">Pay Year</span><span>${payYear()}</span></div>
       <div><span class="bb-lbl">Contingency</span><span>${pctS(b.cont)}</span></div></div>`)}
     else if(k==='view'){const o=(key,l,inv)=>`<label class="bu-ck"><input type="checkbox" ${(inv?!view[key]:view[key])?'checked':''} onchange="GroveBB.view('${key}',${inv?'!':''}this.checked)"><span>${l}</span></label>`;
-      popAt('bar',`<h4>Show</h4>${lvl==='acct'?o('nopri','Priority',1)+o('notags','Tags',1)+o('efp','Fringe %')+o('note','Note'):o('nofr','Fringes',1)}${o('noinfo','Info Dots',1)}`)}
+      popAt('bar',`<h4>Show</h4>${lvl==='acct'?o('nopri','Priority',1)+o('notags','Tags',1)+o('efp','Fringe %')+o('x2','X2')+o('notes','Notes'):o('nofr','Fringes',1)}${origV()?o('orig','Original and Variance'):''}${o('noinfo','Info Dots',1)}`)}
     else if(k==='showcat')popAt('showcat',`<h4>Show a Category</h4><div class="lst">${Object.values(C).filter(c=>!catInUse(c.code,C,L)).map(c=>`<button class="it" onclick="GroveBB.show('cat','${c.code}')"><b>${c.code}</b> ${e(c.name)}</button>`).join('')}</div>`);
     else if(k==='showacct')popAt('showacct',`<h4>Show an Account</h4><div class="lst">${Object.values(C[cur].acc).filter(a=>!inUse(a.code,L,a)).map(a=>`<button class="it" onclick="GroveBB.show('acct','${a.code}')"><b>${a.code}</b> ${e(a.name)}</button>`).join('')}</div>`);
     else if(k.startsWith('row:')){const id=k.slice(4);if(!(L.A[curA]||[]).some(x=>x.id===id))return;
@@ -795,8 +835,9 @@
   // ---------- open: the tool takes over the page
   // another production opens Budget & Books on its Budget tab at the Topsheet (the tab, account and pops belonged to the last one)
   let lastProd=null;
-  {const _r=render;render=function(){{const p=document.getElementById('panel');if(p&&p.classList.contains('open'))panTop=p.scrollTop}_r();if(typeof PROD==='undefined'||!PROD)return;if(PROD.id!==lastProd){if(lastProd!=null){tab='Budget';lvl='top';cur=null;curA=null;curS=null;menu=null;addAt=null;cmp=null;panel=solv=false;itOpen.clear();if(window.GroveBudX)GroveBudX.reset();if(window.GroveBBX)GroveBBX.reset()}lastProd=PROD.id}const on=window.GroveBoard&&GroveBoard.tool()==='budget';document.body.classList.toggle('bbmode',!!on);if(!on){document.body.classList.remove('bupan');return}addCss();
+  {const _r=render;render=function(){{const p=document.getElementById('panel');if(p&&p.classList.contains('open'))panTop=p.scrollTop}_r();if(typeof PROD==='undefined'||!PROD)return;if(PROD.id!==lastProd){if(lastProd!=null){tab='Budget';lvl='top';cur=null;curA=null;curS=null;menu=null;addAt=null;cmp=null;panel=solv=false;itOpen.clear();if(window.GroveBudX)GroveBudX.reset();if(window.GroveHist)GroveHist.reset();if(window.GroveBudFind)GroveBudFind.reset();if(window.GroveBBX)GroveBBX.reset()}lastProd=PROD.id}const on=window.GroveBoard&&GroveBoard.tool()==='budget';document.body.classList.toggle('bbmode',!!on);if(!on){document.body.classList.remove('bupan');return}addCss();
     const h=H();if(h&&h.sensCan('money','v')&&!h._sensOn.money)h.sensLoad('money').then(()=>render2());if(!ITEMS)load();
+    if(h&&h._sensIn&&h._sensIn.money&&window.GroveNeeds&&GroveNeeds.addFree)try{h.quiet(migrate);GroveNeeds.addFree(1)}catch(x){console.error(x)}
     render2()}}
   document.addEventListener('click',ev=>{const t=ev.target;if(menu&&!rowPan()&&!t.closest('.bb-pop')){menu=null;render2()}
     // a click on a line's own ground (not a field or a button) picks the line
@@ -866,7 +907,12 @@
     ver(v,nm){if(v==='+'&&!nm){render2();ask('Version Name','Prelim v'+(BB().vers.length+1),n=>api.ver('+',n));return}if(v==='+'){
         mutBB(b=>{const id='v'+nid();const L=LN(b.cv);b.vers.push({id,name:nm.slice(0,60),at:Date.now()});H().sensPut('bbl~'+id,'money',L);b.cv=id},1);return}
       mutBB(b=>{b.cv=v},1)},
-    lock(){const f=locked()?null:freezeNow();mutBB(b=>{const x=b.vers.find(z=>z.id===b.cv);if(!x)return false;x.locked=!x.locked;if(x.locked){x.frz=f;x.lat=Date.now()}else{delete x.frz;delete x.lat}},1)},
+    lock(){const f=locked()?null:freezeNow();mutBB(b=>{const x=b.vers.find(z=>z.id===b.cv);if(!x)return false;x.locked=!x.locked;if(x.locked){x.frz=f;x.lat=Date.now()}else{delete x.frz;delete x.lat;delete x.orig}},1)},
+    markOrig(){if(!locked())return;const on=!isOrig();mutBB(b=>{for(const x of b.vers){if(on&&x.id===b.cv)x.orig=true;else delete x.orig}},1)},
+    find(){const on=lvl!=='find';lvl=on?'find':'top';addAt=null;menu=null;if(on)panel=solv=false;render2();const m=document.getElementById('main');if(m)m.scrollTop=0;if(on&&window.innerWidth>700)setTimeout(()=>{const i=document.querySelector('#main [data-k="fi.q"]');if(i)i.focus()},40)},
+    offer(y){const o=offer;offer=null;if(!o)return;if(y)api.cell(o.id,'r',o.rate,1);else render2();focusCell(o.id,'r')},
+    addSub(){const at=addAt;if(!at)return;const n=nid();addAt=null;mutL(L=>{const rows=L.A[curA]=L.A[curA]||[];let i=at.after?rows.findIndex(x=>x.id===at.after):rows.length-1;if(i<0)i=rows.length-1;const p=rows[i]||{};const pr=p.k==='person'?p.id:p.pr||'';rows.splice(i+1,0,Object.assign({id:n,k:'sub',d:''},pr?{pr}:{}))},1);focusCell(n,'d')},
+    subSums,hasY,unitHours,tagName,origV,isOff,withRaw(raw,fn){const p=RAW;RAW=raw;try{return fn()}finally{RAW=p}},ownFor,clone,
     // a locked version whose schedule, globals or rates have moved on: the same lines with today's facts, as a new version
     revise(){const b=BB();const x=b.vers.find(z=>z.id===b.cv);if(!x)return;const base=String(x.name).replace(/ Rev \d+$/,'');const n=b.vers.filter(v=>v.name===base||v.name.indexOf(base+' Rev ')===0).length+1;
       render2();ask('New Version Name',base+' Rev '+n,nm=>{const t=todayFor().g;mutBB(b=>{const id='v'+nid();const L=LN(b.cv);b.vers.push({id,name:nm.slice(0,60),at:Date.now()});H().sensPut('bbl~'+id,'money',L);b.g=t;b.cv=id},1)})},
@@ -879,7 +925,8 @@
     unshow(c){mutBB(b=>{const a=b.chart.accts[c]||{};if(a.added)delete b.chart.accts[c];else b.chart.accts[c]=Object.assign({},a,{show:false})},1);lvl='cat';render2()},
     show(k,c){mutBB(b=>{if(k==='cat'){b.chart.cats[c]=Object.assign({},b.chart.cats[c],{show:true,hide:false})}else b.chart.accts[c]=Object.assign({},b.chart.accts[c],{show:true,hide:false})},1);menu=null},
     cell(id,f,v,commit){const L=LN(),rows=L.A[curA]||[];let r;if(String(id).includes('~')){const [pid,sid]=id.split('~');const pr=rows.find(x=>x.id===pid);r=pr&&(pr.sub||[]).find(z=>z.id===sid)}else r=rows.find(x=>x.id===id);if(!r)return;
-      if(['a','x','r'].includes(f)){const s=String(v).trim().replace(/^=\s*/,'');r[f]=s===''?'':(num(s)!=null&&/^[$\d.,\s-]+$/.test(s)?num(s):s.toUpperCase())}else r[f]=v;
+      if(f==='u')r._u=r.u;if(['a','x','y','r'].includes(f)){const s=String(v).trim().replace(/^=\s*/,'');r[f]=s===''?'':(num(s)!=null&&/^[$\d.,\s-]+$/.test(s)?num(s):s.toUpperCase())}else r[f]=v;
+      if(f==='u'){const was=r._u;delete r._u;offer=null;const h0=unitHours(was),h1=unitHours(v),n=num(r.r);if(commit&&was!==v&&h0>0&&h1>0&&n>0&&!isFx(r.r)&&!(r.sub&&r.sub.length))offer={id,from:was,u:v,v:V(),rate:Math.round(n/h0*h1*100)/100}}else if(f==='r')offer=null;
       if(f==='u'&&v==='Allow'&&(r.a===''||r.a==null))r.a=1;
       if(f==='a'&&commit&&!r.u&&typeof r.a==='string'){const G0=gDefs().flatMap(d=>d.rows).find(z=>z[0]===r.a);const u=G0&&UNITS.concat(BB().units||[]).find(x=>x.toLowerCase()===String(G0[5]||'').toLowerCase());if(u)r.u=u}
       if(!canEdit()||locked())return;H().sensPut('bbl~'+V(),'money',L);clearTimeout(cT);if(commit)render2();else cT=setTimeout(render2,300)},
@@ -980,7 +1027,7 @@
   let clip=null;const rowSrc=(rows,id)=>{const i=rows.findIndex(r=>r.id===id);if(i<0)return [];const r=rows[i];let src=[r];if(r.k==='person')src=src.concat(rows.filter(x=>x.pr===id));else if(r.k==='group')src=src.concat(grpRows(rows,i));return src};
   // the rows a group holds: a ⌘G group (n) its next n lines of the same person (and any groups among them); a plain group the lines up to the next group
   function grpRows(rows,i){const r=rows[i],out=[];if(+r.n>0){let left=+r.n;for(let j=i+1;j<rows.length&&left>0;j++){const z=rows[j];if((z.pr||'')!==(r.pr||'')||z.k==='person')break;out.push(z);if(z.k==='line')left--}return out}
-    for(let j=i+1;j<rows.length&&rows[j].k==='line'&&!rows[j].pr;j++)out.push(rows[j]);return out}
+    for(let j=i+1;j<rows.length&&(rows[j].k==='line'||rows[j].k==='sub')&&!rows[j].pr;j++)out.push(rows[j]);return out}
   const selAcct=()=>{const R=navRows();const r=R[selI];const m=r&&/^\+?\s*(\d{4})/.exec(r.innerText.trim());return m&&acctOf(m[1])?m[1]:null};
   document.addEventListener('keydown',ev=>{if(!window.GroveBoard||GroveBoard.tool()!=='budget'||tab!=='Budget'||!(ev.metaKey||ev.ctrlKey)||ev.shiftKey||ev.altKey)return;const k=ev.key.toLowerCase();if(k!=='c'&&k!=='v')return;
     const t=ev.target,typing=t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName);if(document.querySelector('.bb-ask'))return;
@@ -1009,17 +1056,17 @@ const t=ev.target;const cmd=(ev.metaKey||ev.ctrlKey)&&!ev.altKey&&!ev.shiftKey,o
     if(cmd&&k==='Enter'){ev.preventDefault();ev.stopPropagation();t.blur();const nw=nid();const pr=r.k==='person'?r.id:r.pr||'';mutL(L=>{const R=L.A[curA];let j=R.findIndex(x=>x.id===id);if(R[j].k==='group'){}R.splice(j+1,0,Object.assign({id:nw,k:'line',d:'',a:'',u:'',x:1,r:''},pr?{pr}:{}))},1);focusCell(nw,'d');return}
     if((ev.metaKey||ev.ctrlKey)&&ev.shiftKey&&!ev.altKey&&k.toLowerCase()==='d'){ev.preventDefault();t.blur();const nw=copyRows(rowSrc(rows,id),curA,id);if(nw)focusCell(nw,f);return}
     if(cmd&&(k==='Backspace'||k==='Delete')){ev.preventDefault();const nx=rows[i+1]||rows[i-1];t.blur();api.del(id);if(nx)focusCell(nx.id,f);return}
-    if(opt&&(k==='ArrowUp'||k==='ArrowDown')&&r.k==='line'){ev.preventDefault();ev.stopPropagation();const j=i+(k==='ArrowUp'?-1:1);const n=rows[j];if(!n||n.k!=='line'||(n.pr||'')!==(r.pr||''))return;t.blur();mutL(L=>{const R=L.A[curA];const x=R[i];R[i]=R[j];R[j]=x},1);focusCell(id,f)}},true);
+    if(opt&&(k==='ArrowUp'||k==='ArrowDown')&&(r.k==='line'||r.k==='sub')){ev.preventDefault();ev.stopPropagation();const j=i+(k==='ArrowUp'?-1:1);const n=rows[j];if(!n||n.k!=='line'&&n.k!=='sub'||(n.pr||'')!==(r.pr||''))return;t.blur();mutL(L=>{const R=L.A[curA];const x=R[i];R[i]=R[j];R[j]=x},1);focusCell(id,f)}},true);
   // ---------- globals picker: start typing a name or code in Amount, X or Rate
   let gp=null;const gpOff=()=>{if(gp){gp.remove();gp=null}};
-  document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.dataset||!t.dataset.k||!/\.(a|x|r)$/.test(t.dataset.k)||!t.closest('.bb-t')||tab!=='Budget'){return}
+  document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.dataset||!t.dataset.k||!/\.(a|x|y|r)$/.test(t.dataset.k)||!t.closest('.bb-t')||tab!=='Budget'){return}
     const m=/[A-Za-z_][A-Za-z0-9_ ]*$/.exec(t.value);gpOff();if(!m)return;const q=m[0].trim().toLowerCase();if(!q)return;const g=G();
     const b0=BBr(),nm=r=>window.GroveBudX?GroveBudX.nmOf(r,b0):r[1];const sc=r=>{const c=r[0].toLowerCase(),n=String(r[1]).toLowerCase();return c===q?0:c.startsWith(q)?1:n.startsWith(q)?2:n.includes(' '+q)?3:n.includes(q)?4:9};
     const L=gDefs().flatMap(d=>d.rows).map(r=>[sc(r),r]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]).map(x=>x[1]).slice(0,12);if(L.length===1&&L[0][0].toLowerCase()===q)return;
     gp=document.createElement('div');gp.className='bb-gp';gp.innerHTML=L.map((r,i)=>`<button data-c="${r[0]}" class="${i===0?'on':''}"><b>${r[0]}</b><span>${e(nm(r))}</span><span>${g[r[0]]==null?'':+g[r[0]]===+g[r[0]]?Math.round(+g[r[0]]*100)/100:e(g[r[0]])} ${e(r[5]&&r[5]!=='$'?r[5]:'')}</span></button>`).join('')+(canEdit()&&!locked()?`<button data-new="1" class="nw ${L.length?'':'on'}"><b>+</b><span>New Global${/^[a-z][a-z0-9_]*$/i.test(m[0].trim())?` “${e(m[0].trim().toUpperCase())}”`:''}</span></button>`:'');
     const b=t.getBoundingClientRect();gp.style.left=Math.max(6,Math.min(b.left,window.innerWidth-300))+'px';gp.style.top=(b.bottom+2)+'px';document.body.appendChild(gp);{const h=gp.offsetHeight;if(b.bottom+2+h>innerHeight-6&&b.top-h-2>60)gp.style.top=(b.top-h-2)+'px'}
     const key=t.dataset.k,val=t.value;gp.addEventListener('mousedown',e2=>{const bt=e2.target.closest('button');if(!bt)return;e2.preventDefault();if(bt.dataset.new){const q0=m[0].trim();gpOff();if(window.GroveBudX)GroveBudX.nw(q0,key);return}const el=document.querySelector('.bb-t [data-k="'+key+'"]')||t;el.value=val.slice(0,m.index)+bt.dataset.c;gpOff();el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))})});
-  document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.k&&/\.(a|x|r)$/.test(a.dataset.k)))gpOff()},160));// the page scrolling closes it; a long word scrolling inside its own field, or the list itself, doesn't
+  document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.k&&/\.(a|x|y|r)$/.test(a.dataset.k)))gpOff()},160));// the page scrolling closes it; a long word scrolling inside its own field, or the list itself, doesn't
   document.addEventListener('scroll',ev=>{const t=ev.target;if(t&&t.closest&&t.closest('input,textarea,.bb-gp'))return;gpOff()},true);
   load();
 })();

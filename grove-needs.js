@@ -72,8 +72,10 @@
   function put(n){const h=H();const d=Object.assign({},n);delete d.id;
     // how many the script called for when this need last agreed with it (BD64)
     if(d.el&&d.elq==null&&typeof EL!=='undefined'&&EL[d.el])d.elq=+EL[d.el].qty||1;
-    {const r=h.get(n.id),q0=r&&r.d&&!r.x?Math.max(1,+r.d.q||1):0;if(q0&&d.q0==null&&q0!==Math.max(1,+d.q||1))d.q0=q0}h.put(n.id,{t:'nd',ar:'needs',w:['needs'],d})}
+    {const r=h.get(n.id),q0=r&&r.d&&!r.x?Math.max(1,+r.d.q||1):0;if(q0&&d.q0==null&&q0!==Math.max(1,+d.q||1))d.q0=q0}h.put(n.id,{t:'nd',ar:'needs',w:['needs'],d});freeSoon()}
   function putM(id,m){const h=H();if(editMoney())h.sensPut(id,'money',m)}
+  // what costs nothing goes into the budget in the same step as the change that made it so, and one Undo takes back both
+  let freeT=0;function freeSoon(){clearTimeout(freeT);freeT=setTimeout(()=>{try{addFree()}catch(x){console.error(x)}},0)}
 
   // people
   const ppl=()=>{try{return GrovePeople.all().filter(p=>p.kind==='crew')}catch(x){return []}};
@@ -461,15 +463,20 @@
 
   // ---------- budget: what's waiting in Incoming
   const sig=(n,m)=>[m.acct||acctFor(n),n.n,n.q??1,budAmt(n,m),n.cut?1:0].join('|');
-  function incFacts(){if(!seeMoney())return [];const out=[];for(const n of needs()){const m=mny(n.id);const s=sig(n,m);if(s===m.bud||s===m.den)continue;if(!m.bud&&n.cut)continue;out.push({n,m,s,from:m.bud?m.bud.split('|')[0]:''})}return out}
+  /* GS99 (her answer, Jan 2): free things belong in the budget. One that's owned or borrowed goes onto its account at $0.00 by itself, with nothing
+     waiting in Incoming; so does a later change to it that costs nothing. Never into a locked version: it goes in once there's one that isn't */
+  const isFree=f=>!f.n.cut&&(f.n.src==='owned'||f.n.src==='borrow')&&(!f.m.bud||!(+f.m.bud.split('|').slice(-2)[0]>0)&&f.m.bud.split('|').pop()!=='1')&&!f.m.den;
+  function addFree(own){if(!editMoney()||!window.GroveBB||!GroveBB.BB().setup.done||(H().sens('bb')||{}).kv!==2||GroveBB.locked()||!GroveBB.canEdit())return;const L=factsAll().filter(isFree);if(!L.length)return;const h=H(),go=()=>{for(const f of L)incAcc(f.n.id,1)};const q=()=>own?h.quiet(go):h.joinStep(go);window.GroveHist?GroveHist.act({d:L.length===1?T(L[0].n.n):'Owned and Borrowed Items Added',fr:'Set Needs'},q):q();if(!own&&GroveBoard.tool()==='budget')GroveBB.render2()}
+  const incFacts=()=>factsAll().filter(f=>!isFree(f));
+  function factsAll(){if(!seeMoney())return [];const out=[];for(const n of needs()){const m=mny(n.id);const s=sig(n,m);if(s===m.bud||s===m.den)continue;if(!m.bud&&n.cut)continue;out.push({n,m,s,from:m.bud?m.bud.split('|')[0]:''})}return out}
   // the rows for Budget › Incoming (grove-bbsetup.js draws them): n0 and n1 the amounts, fnd the budget row it already has
   function incRows(){return incFacts().map(({n,m,from})=>{const a=m.acct||acctFor(n),v=budAmt(n,m);const o=m.bud?m.bud.split('|'):null;const was=o?(o[o.length-1]==='1'?0:o[o.length-2]):'';
     return {id:n.id,t:'Set Needs',what:T(n.n)+((+n.q||1)>1?' × '+n.q:''),sub:n.dept+' · '+(o&&from&&from!==a?'Account Moved':n.cut?'Cut':!o?'New':n.src==='bar'&&st(n)===5?(+n.keep?`Kept ${n.keep} of ${+n.q||1}`:'All Returned'):'Price Changed'),acct:a,opts:editMoney()&&!n.cut?'all':'',set:v=>setM(n.id,'acct',v),from:from||'',was:o?o[o.length-1]==='1'?'Cut':was===''?'Unpriced':money(+was):'—',now:n.cut?'Cut':v===''?'Unpriced':money(v),n0:was,n1:n.cut?0:v,fnd:z=>z.nd===n.id,acc:()=>incAcc(n.id),deny:()=>incDeny(n.id),go:`GroveShell.tool('needs');GroveNeeds.pick('${n.id}')`}})}
   // accept: the need becomes (or updates) an item behind one "Set Needs" line in its account; she breaks out / folds back by hand
-  function incAcc(id){const f=incFacts().find(x=>x.n.id===id);if(!f)return;const {n,m,s}=f;const a=m.acct||acctFor(n);const r=budAmt(n,m);const d=label(n);let ok=false;
+  function incAcc(id,own){const f=factsAll().find(x=>x.n.id===id);if(!f)return;const {n,m,s}=f;const a=m.acct||acctFor(n);const r=budAmt(n,m);const d=label(n);let ok=false;
     // the account changed (or Buy and Rent switched): the item leaves the old account's Set Needs line for the new one's, in one step
     GroveBB.mutL(L=>{GroveBB.putRow(L,z=>z.nd===id,a,{d,a:1,x:1,r},(M,z)=>{const R=M.A[a]=M.A[a]||[];let y=R.find(q=>gd(q.ndl)===n.dept);if(!y){y={id:nid(),k:'line',d:n.dept+' · Set Needs',a:'',u:'',x:1,r:'',ndl:n.dept,sub:[]};R.push(y)}(y.sub=y.sub||[]).push(Object.assign({u:'',nd:id},z))});ok=true},1);
-    if(ok){const m2=Object.assign({},m,{bud:s});delete m2.den;putM(id,m2);GroveBB.render2()}}
+    if(ok){const m2=Object.assign({},m,{bud:s});delete m2.den;putM(id,m2);if(!own)GroveBB.render2()}}
   function incDeny(id){const f=incFacts().find(x=>x.n.id===id);if(!f)return;putM(id,Object.assign({},f.m,{den:f.s}));GroveBB.render2()}
 
   /* ---------- Stage C (6) Part 1, Production & Set Needs' screens (Jan 1, 2027). The spec is design/needs-look.
@@ -835,7 +842,7 @@
       // keep the same "added" times, handed out again in the new order (equal times get a millisecond apart so the order holds)
       const T=R.map(z=>z.at||0);for(let k=1;k<T.length;k++)if(T[k]<=T[k-1])T[k]=T[k-1]+1;const L=R.slice();[L[i],L[i+dir]]=[L[i+dir],L[i]];
       L.forEach((z,k)=>{if((z.at||0)!==T[k])put(Object.assign({},z,{at:T[k]}))});render();return true},
-    send(id){if(!seeMoney()){toast('Only people who see money can send a need to the Budget');return false}const f=incFacts().find(z=>z.n.id===id);if(!f){toast('Already in the Budget as it is');return false}incAcc(id);render();toast('Sent to the Budget');return true},
+    send(id){if(!seeMoney()){toast('Only people who see money can send a need to the Budget');return false}const f=factsAll().find(z=>z.n.id===id);if(!f){toast('Already in the Budget as it is');return false}incAcc(id);render();toast('Sent to the Budget');return true},
     rm(id){const h=H();if(!h||!canEdit())return false;purge(id);if(sel===id)sel=null;render();return true},
     del(id){const h=H(),n=get(id);if(h&&n&&canEdit()&&sees(n)){step(()=>purge(id));sel=null;render();said(T(n.n)+' Deleted')}},
     purge,
@@ -866,7 +873,7 @@
     kitSet(id,i,v){if(!canEdit())return;const c=cfg();const x=c.school&&(c.school.items||[]).find(z=>z.id===id);if(!x)return;x.kit=x.kit||[];v=String(v).trim();if(v){x.kit[i]=v}else{if(i>=x.kit.length)return;x.kit.splice(i,1);const L=c.glink||{};for(const g in L){const [iid,ix]=String(L[g]).split('#');if(iid===id&&ix!=null){if(+ix===i)delete L[g];else if(+ix>i)L[g]=iid+'#'+(+ix-1)}}}x.ke=true;kitOpen.add(id);putCfg(c);render()},
     drop(id,f,v){const c=cfg();const x=(c.drop||[]).find(z=>z.id===id);if(!x||!canEdit())return;if(f==='x')c.drop=c.drop.filter(z=>z.id!==id);else if(f==='ren'){if(x.ren)return;x.ren=true;x.back=biz2(x.back||today())}else{x[f]=v;if(f==='done'){if(v)x.doneAt=today();else delete x.doneAt}if(f==='out'){x.back=biz2(v);x.ren=false}}putCfg(c);render();if(f==='x')said('Drop-In Removed')},
     dropAdd(){const c=cfg();if(!canEdit())return;const nw=nid();c.drop=(c.drop||[]).concat([{id:nw,for:'',item:'',out:today(),back:biz2(today()),done:false}]);gt='Drop-In';putCfg(c);render();const f=document.querySelector(`[data-k="dp.${nw}.item"]`);if(f)f.focus()},
-    incN(){try{return incFacts().length}catch(x){return 0}},incFacts,incRows,incAcc,incDeny,renPairs,
+    incN(){try{return incFacts().length}catch(x){return 0}},incFacts,incRows,incAcc,incDeny,addFree,renPairs,
     coverText,extraGear,importSheet,importGo,_parse:parseSheet,_review:review,
     // for the hub, the Sequencer and call sheets
     // P18 (Dec 21): the one test for a need that reached Ordered (or later) and isn't in Expenses yet: a buy or buy-and-return with no
@@ -878,5 +885,5 @@
     unposted(){try{return needs().filter(n=>!n.cut&&st(n)>=3&&(isBuy(n)||n.src==='rent')&&!exOf(n.id,mny(n.id))&&!vpOf(n.id,mny(n.id)))}catch(x){return []}},
     all:needs,daysOf,scenesOf,due(){try{const t=addD(today(),7);return tasks().filter(x=>!x.back&&x.when&&x.when<=t).length}catch(x){return 0}},
     covers(gid){const n=onLine(lineOf(gid)||{id:gid})[0];return n?{q:+n.q||1,st:st(n),word:LAD[n.src||'rent'][st(n)-1]}:null},
-    seed(h,o){for(const x of o.needs||[]){const d=Object.assign({},x);const id=d.id;const m=d.m;const acc=d.acc;delete d.id;delete d.m;delete d.acc;if(m&&acc)m.bud=[m.acct||acctFor(d),d.n,d.q??1,budAmt(Object.assign({},d,{id}),m),d.cut?1:0].join('|');h.put(id,{t:'nd',ar:'needs',w:['needs'],d});if(m)h.sensPut(id,'money',m)}if(o.cfg)h.put('needs',{t:'needs',ar:'needs',w:['needs'],d:o.cfg})}};
+    seed(h,o){for(const x of o.needs||[]){const d=Object.assign({},x);const id=d.id;const m=d.m;const acc=d.acc;delete d.id;delete d.m;delete d.acc;if(m&&acc&&d.src!=='borrow'&&d.src!=='owned')m.bud=[m.acct||acctFor(d),d.n,d.q??1,budAmt(Object.assign({},d,{id}),m),d.cut?1:0].join('|');h.put(id,{t:'nd',ar:'needs',w:['needs'],d});if(m)h.sensPut(id,'money',m)}if(o.cfg)h.put('needs',{t:'needs',ar:'needs',w:['needs'],d:o.cfg})}};
 })();
