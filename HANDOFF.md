@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## MOCK 4, HUB, STAGE PAGES, SINCE YOU WERE HERE AND PRODUCTION TIMELINE: APPROVED by Arsh Dhillon (Dec 27, 2:07 PM, "Approved"). Entry 4 under POLISH STAGE PLAN. NOT BUILT (Stage C).
-**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → Stage C (3) The Squeeze, all three parts, done and live → Stage C (4) Casting, done and live → Stage C (5) Budget: Part 1, Budget, Incoming and Setup, done and live → Part 2, Analysis, done and live → Part 3, the books and Print & Reports, done and live → Stage C (6) Production & Set Needs: Part 1, Needs, done and live → Part 2, Gear, done and live → **Stage C (5) Part 4, the Movie Magic items, next, mock first, `design/budget-build/PART4.md`**. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
+**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → Stage C (3) The Squeeze, all three parts, done and live → Stage C (4) Casting, done and live → Stage C (5) Budget: Part 1, Budget, Incoming and Setup, done and live → Part 2, Analysis, done and live → Part 3, the books and Print & Reports, done and live → Stage C (6) Production & Set Needs: Part 1, Needs, done and live → Part 2, Gear, done and live → Stage C (5) Part 4, the Movie Magic items, done and live → **Stage C (7) Call Sheets, next, `design/callsheets-build/PROMPT.md`**. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
 **STORYBOARD: NO MOCK (Arsh Dhillon, Dec 27, 2026).** What it does was settled on Dec 11 (mock and answers) and is live, so don't reopen it. Stage C restyles it from the live tool and the approved screens, with Sequencer With Frames, and adds rec 55 (the Shot List's folding scene header) and rec 61 (Move Up and Move Down in a panel's menu). She sees laptop and phone screenshots before it merges.
 **WRAP, CREDITS, RIGHTS & CHAIN OF TITLE, DELIVERY CHECKLIST AND FESTIVAL PLAN: NO MOCK (Arsh Dhillon, Dec 27, 2026: skip 7A and 7B).** All five are agreed and live, Festival Path and Festival Sheets included, so don't reopen them. Stage C restyles them from the live tools and the approved screens. **MOCK 6, POST SCHEDULE, IS THE LAST ONE.** For the Stage C build of these tools:
 - Draw two new layouts and get her yes before building them: Submissions as a status board with bands and a side panel (rec 129), and the Wrap Book reading as its contents page (rec 110).
@@ -75,7 +75,34 @@ Her yes: "Yes" (Dec 29, 7:12 AM). Her prompt: `design/squeeze-build/PROMPT.md`. 
 **Tested (cloud harness):** hat2 215, hat3 225, hat5 79, hat7 92, keys 47, shared 389 at 1440; hat3 219, hat7 87, shared 311 at 390; hides 97, hat5 79, shared 389 at 1280. Earlier in the build, before small later changes: hat4, hat6 177, the hh12 set, prep, wrapped, view only, two people, a blank production, the private film. New tests: `sqhide.mjs` (what each panel hides, and that nothing moves), `sqkeys.mjs`, `sqstates.mjs`, `sqtour.mjs`. hat3 to hat6 and hh12c find the new elements; checks for what was moved or removed were reworded.
 **Not tested:** Safari, a real iPhone, a press by finger right after typing, her live account.
 
-## STAGE C (6) PART 2, GEAR: BUILT AND LIVE (Jan 1, board-v1798874736). PRODUCTION & SET NEEDS IS FINISHED. NEXT: STAGE C (5) PART 4, `design/budget-build/PART4.md`
+## STAGE C (5) PART 4, THE MOVIE MAGIC ITEMS: BUILT AND LIVE (Jan 2, board-v1798912688). THE BUDGET IS FINISHED. NEXT: STAGE C (7) CALL SHEETS, `design/callsheets-build/PROMPT.md`
+Her yes to the mock Jan 2, 12:55 AM; her yes to the merge Jan 2, 9:45 AM. Her prompt: `design/budget-build/PART4.md`; the mock: `design/budget-part4-look/`. No database rules changed. New site files: `grove-budhist.js`, `grove-budfind.js`.
+
+**Closed:** gaps 16 to 27 but one (per line currency is in Final Fixes), GS99.
+
+**Her answers (Jan 2):** GS99, "Free things still need to be in the budget" · Tax Credits: the Gap stays, and Gap After Credit shows beside it · Tag Off, applied: the lines stay in their accounts, marked Off, at $0.00.
+
+**USE THESE:**
+- `GroveHist` (grove-budhist.js): reads every budget change where it is saved (`sensWrite`), so a new tool needs nothing to be in History. `GroveHist.act({d, fr}, fn)` names a change and makes it one line. Kept in `bbu~YYYYMM` money records (`bbh~` is Daily Hot Costs). It logs only what this person wrote, never a teammate's change that landed meanwhile.
+- `GroveBudFind` (grove-budfind.js): Find, Replace and Tag. ⇧⌘F.
+- A row in an account can be `k:'sub'`, a Subtotal. It has no amount: `GroveBB.subSums(rows, X)`. Every sum must ask `k==='line'`.
+- X2 is `r.y` (a letter, so the key patterns see it). `r.x` alone is no longer a line's whole multiplier: use `GroveBB.calc().rows[id]`.
+- Tag Off is `bb.off`, each version's own; such a line's row has `off:true`, `t:0`. A scenario holds it as a move, `kind:'off'`.
+- The Original is `vers[i].orig`. Hours in a unit: `GroveBB.unitHours(u)`, `bb.uh`. Tax credits: `bbf.tc`, `GroveBBCash.credits()`.
+- Print & Reports: `c.by` and `c.bv` are Budget From; `partOf(c, L, X)` is the part, always from the real budget.
+- `GroveNeeds.addFree()`: an owned or borrowed need that costs nothing goes onto its account at $0.00, in the same step as the change; opening Budget & Books adds the ones made by someone who can't change the budget. Never into a locked version.
+
+**New:** History, with Put Back · Find · Notes, X2, Original and Variance in View · Subtotal · Mark as Original · hours beside units in Setup · the Tags switches in Scenarios · Tax Credits · Budget From · Notes Under Lines. **Moved:** Incoming's History to its own page; Departments in Print & Reports into Budget From. **Renamed:** Note in View is Notes. **Removed:** nothing.
+
+**Differs from the mock (told to her before her yes):** Rules As Of starts blank · in print, notes go in a column or under the line, never both · at 1280 beside a panel, a source's numbers sit under its name.
+
+**Fixed here, older than it:** Tab from X skipped Rate (two Tab handlers, `grove-keys.js`) · with a panel open, Sources lost its names.
+
+**LEFT, EACH WITH A HOME:** nothing new. `caww` run against 8003 says "the old version really is the old one" fails when 8003 is newer than Casting: serve a version from before Dec 30 there.
+
+**Tested (cloud harness, never her account):** every total the same to the cent on both films; the budget's and the books' 18 reports the same, and Print & Reports on the Schedule; the only new rows are free needs at $0.00 · part4 and p4b on both films at 1440, 1280 and 390, p4two 25 (saved before, view only, no money, two people), p4blank 21 · books, budlook, budfit, bookfit, anlook, budblank, budtwo · needs: ndlook 266, ndtwo 45, gearlook 211, geartwo 36 · hat3 225, hat4 110, hat6 177, hat7 92, sqnap 93 · casw 225 · shared 398, hublogic 50, s10 69, post11 36, fest11 36. `budlook`, `budfit`, `books`, `ndtwo` and `geartwo` were corrected for what moved and for GS99. **Not tested:** Safari, a real iPhone, her live account.
+
+## STAGE C (6) PART 2, GEAR: BUILT AND LIVE (Jan 1, board-v1798874736). PRODUCTION & SET NEEDS IS FINISHED. THE BUDGET’S PART 4 IS LIVE TOO, ABOVE
 Her yes: "Yes" (Jan 1, 11:25 PM). Her prompt: `design/needs-build/PART2.md`. No database rules changed, no new site file.
 
 **Closed:** rec 75, GS69, the Gear half of BD69 and GS70.
@@ -121,7 +148,7 @@ Her yes: "Yes" (Jan 1, 3:59 PM). Her prompt: `design/needs-build/PROMPT.md`, spl
 
 **LEFT, EACH WITH A HOME:**
 - **GS98, Final Fixes After All Builds:** `ins` fails on "school covers it by default on NYU". The same on the version before. See whether the site or the check is wrong.
-- **GS99, Budget Part 4:** an owned or borrowed need with no price posts to Incoming at $0.00 and waits for an Accept. Older than this build. She decides.
+- **GS99, Budget Part 4:** an owned or borrowed need with no price posts to Incoming at $0.00 and waits for an Accept. Older than this build. DONE, Jan 2: it goes into the budget by itself.
 - Known already: `home2` is GS94; `sdneeds`, `tmap`'s missing file and `tmsteps` are in Final Fixes.
 
 **Tested (cloud harness, never her account):** the tests ran on Orchard Hours; every screen was also opened and looked at on the private film · every budget total the same before and after, and every print compared · ndlook 266 at 1440 and 1280, 217 at 390 · ndtwo 45 at 1440 and 390 (saved before, blank, view only, department lead, no money, two people) · shared 397, 397, 320 · needs 53, gear 57, cover 37, books 316, budlook 142, pl 63, prints5 98, prints4 77, mk 62, blogic2 43, Travel's cslogic. On the stamped copy: ndlook, needs, gear, cover, toolkeys, books, shared, ndtwo and the totals. Corrected, only how they find things: `blogic2`, `budlook`, `g2`, `home2`, `ins`, `mk`, `pl` (it read “Fee” in “Feed bags”, and a print before its pages were built), `prints4`, `prints5`, `shared`. **Not tested:** a real Mac, iPhone, Safari or paper; `g2-old` (a shallow clone doesn't have its old version).
