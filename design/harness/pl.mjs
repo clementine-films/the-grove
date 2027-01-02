@@ -92,7 +92,7 @@ export default async (page,ok,shot,errs)=>{
   const seg=async n=>{if(phone){await ev(()=>GrovePlace.pick(null));await w(300)}await click(`.cl-top .cl-seg button:has-text("${n}")`);await ev(i=>GrovePlace.pick(i),id);await w(500)};
   await ev(i=>GrovePlace.pick(i),id);await w(600);
   await seg('Director');
-  ok('Director’s view: no Deal/Value columns, no deal, contact or agreement',await ev(()=>{const th=[...document.querySelectorAll('.cl-t th')].map(x=>x.textContent);const t=document.querySelector('.clp').textContent;return !th.includes('Deal')&&!th.includes('Value')&&!/Brand contact|Signed agreement|Payments/i.test(t)&&!/Fee/.test(t)&&/Promises/.test(t)&&/Checkpoints/.test(t)&&/Credit wording/.test(t)}));
+  ok('Director’s view: no Deal/Value columns, no deal, contact or agreement',await ev(()=>{const th=[...document.querySelectorAll('.cl-t th')].map(x=>x.textContent);const t=document.querySelector('.clp').textContent;return !th.includes('Deal')&&!th.includes('Value')&&!/Brand contact|Signed agreement|Payments/i.test(t)&&!/Fee\b/.test(t)&&/Promises/.test(t)&&/Checkpoints/.test(t)&&/Credit wording/.test(t)}));
   await shot('p03-director');
   await seg('Producer');ok('back to Producer’s view',await ev(()=>/Brand contact/i.test(document.querySelector('.clp').textContent)));
   await seg('Director');await seg('Producer');ok('toggled twice more',await ev(()=>[...document.querySelectorAll('.cl-t th')].map(x=>x.textContent).includes('Deal')));
@@ -129,7 +129,7 @@ export default async (page,ok,shot,errs)=>{
   const tl=await ev(()=>GroveTL.items().filter(x=>x.src==='Placements').map(x=>x.name));console.log('timeline',JSON.stringify(tl));
   ok('Production Timeline: placement dates',tl.some(n=>/Hudson Cider Co\. · Loan returned|Hudson Cider Co\. · payment/.test(n)));
   // prints
-  const pr={b:await ev(()=>GrovePlace.printSrc().h)};
+  const pr={b:await ev(async()=>(await GrovePrint.build(GrovePlace.printSrc().h,{})).map(x=>x.textContent).join(' '))};
   ok('no Pitch Sheet button or facts (print came out Dec 21)',await ev(()=>!/Pitch Sheet/.test(document.querySelector('#main').textContent)));
   ok('Obligations sheet lists the promise by day',/Hudson Cider Co\./.test(pr.b)&&/Handled/.test(pr.b)&&/Day \d/.test(pr.b));
   await ev(h=>{const b=document.createElement('div');b.id='tstPrev';b.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;overflow:auto;padding:20px';b.innerHTML=h;document.body.appendChild(b)},pr.b);await w(500);await shot('p04-obligations');await ev(()=>document.getElementById('tstPrev').remove());
