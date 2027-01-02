@@ -93,10 +93,11 @@ Her yes: "Yes" (Jan 1, 11:25 PM). Her prompt: `design/needs-build/PART2.md`. No 
 **Fixed here, for the whole site:** Undo within half a second of a change also took back the step before it · a quick change right after an Undo lost its own Undo (the record being saved was the same object the page was editing) · Tab from a field that redraws its row goes to the next field (pages under `.nx`).
 
 **LEFT, EACH WITH A HOME:**
-- **GS100, Final Fixes After All Builds:** at phone size, Return on a role in Credits doesn't open a name box (`toolkeys` at 390). The same on the version before. See whether the site or the check is wrong.
+- **GS100, Stage C, Credits (with GS77 and GS78):** at phone size, Return on a role in Credits doesn't open a name box (`toolkeys` at 390). The same on the version before. See whether the site or the check is wrong.
+- **GS89, half closed:** an Undo pressed inside the half second now takes back only the last change, and `q18`'s "Undo puts it back in place" passes. Still in Final Fixes: two actions within half a second are saved as one step.
 - Known already: `home2` is GS94, `ins` is GS98; `tmap` still needs `yr.js`. In its place, `travgear.mjs` compared the 36 pages Equipment's lines reach (Call Sheets, Travel, On-Set Paperwork, The Squeeze) with the version before: no difference.
 
-**Tested (cloud harness, never her account):** every budget total the same to the cent; Print & Reports, the Budget's and the books' prints the same · gearlook 211 at 1440 and 1280, 167 at 390, and on the private film at 1440 and 390 · geartwo 35 and ndtwo 45 at 1440 and 390 · shared 397 and 320, gear 57, needs 53, ndlook 266 and 217, books 316 and 300, budlook 142 and 105, hat2 to hat7, prints4, prints5, mk, pl, cslogic, g2. Corrected, only how they find things: `gear`, `ndtwo`, `blogic2`, `g2`, `g2-who`, `t2`. `toolkeys`' three checks of the + Item pop-up no longer run (it is gone); `gearlook` checks the box in its place. **Not tested:** a real Mac, iPhone, Safari or paper; her live account.
+**Tested (cloud harness, never her account):** every budget total the same to the cent; Print & Reports, the Budget's and the books' prints the same · gearlook 211 at 1440 and 1280, 167 at 390, and on the private film at 1440 and 390 · geartwo 35 and ndtwo 45 at 1440 and 390 · shared 397 and 320, gear 57, needs 53, ndlook 266 and 217, books 316 and 300, budlook 142 and 105, hat2 to hat7, prints4, prints5, mk, pl, cslogic, g2. Corrected, only how they find things: `gear`, `ndtwo`, `blogic2`, `g2`, `g2-who`, `t2`, `q18` (Incoming writes Supporting Cast and its global apart now). `toolkeys`' three checks of the + Item pop-up no longer run (it is gone); `gearlook` checks the box in its place. **Not tested:** a real Mac, iPhone, Safari or paper; her live account.
 
 ## STAGE C (6) PART 1, NEEDS: BUILT AND LIVE (Jan 1, board-v1798847990). PART 2 IS LIVE TOO, ABOVE
 Her yes: "Yes" (Jan 1, 3:59 PM). Her prompt: `design/needs-build/PROMPT.md`, split in two. No database rules changed. New site file: `grove-nd.css` (everything under `.nx`).
@@ -223,7 +224,7 @@ Her yes: "Yes" (Dec 30, 10:42 PM). Her prompt: `design/casting-build/PROMPT.md`.
 
 **LEFT, EACH WITH A HOME:**
 - **GS94, Final Fixes After All Builds:** ← Back from a linked fact returns to the page, not to the open panel, in Shooting Locations (Location release → Clearances → Back) and Schedule › Elements › Cast (Actor → Roster → Back). Older than this build. The open panel (`GrovePeople.state().locSel2`, `castSel`) isn't in what `snap()` keeps in grove-go.js. `home2` step 3 and `p3`'s "book back on the Schedule panel" fail on it until it's fixed.
-- `q18`'s "Undo puts it back in place" is still GS81 and GS89.
+- `q18`'s "Undo puts it back in place" passes since Jan 1 (GS81, GS89's Undo half).
 - The Roster's Also Plays and doubles (HT260 to HT269 too): Stage C, People.
 
 **Tested (cloud harness, never her account):** casw 225 at 1440 and 1280, 205 at 390 · caww 35, 34 (saved before, view only, no contact access, two people, blank, a dual role) · nis 8 · hire 33 at 1440 and 390 (a production saved before Dec 22) · shared 389, 311 · casprints 111 · toolkeys 29 · b9loc 27 · sid 24 · People's, Clearances' and Call Sheets' tests. **Corrected, out of date:** `small`, `links2`, `casprints`, `p3` (Passed opens the role again, PL13), `hire` (its stand-in Script Desk link belonged to nobody on the production, so The Grove unlinked it, as it should: use `CFAccount.user().uid`).

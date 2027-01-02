@@ -80,7 +80,7 @@ export default async function(page,ok,shot,errs){
   const a1=await acc();console.log(a1);ok('the budget block moved to Supporting Cast',a1.p.length===a0.p.length-1&&a1.s.length===a0.s.length+1);ok('the total didn’t change',a1.t===a0.t);
   await hire('Principal');await wait(1500);const a2=await acc();ok('back to Principal',a2.p.length===a0.p.length&&a2.s.length===a0.s.length);
   await hire('Supporting');await wait(1500);await refresh();ok('refresh keeps Supporting',await ev(k=>castSup(k),who));
-  await tool('budget');await wait(1500);ok('Incoming offers the new counts',await ev(()=>{GroveBB.tab('Incoming');return true}));await wait(1200);await shot('inc');ok('Incoming lists Supporting cast',await ev(()=>/Supporting cast \(SUPP\)/.test(document.body.textContent)));
+  await tool('budget');await wait(1500);ok('Incoming offers the new counts',await ev(()=>{GroveBB.tab('Incoming');return true}));await wait(1200);await shot('inc');ok('Incoming lists Supporting cast',await ev(()=>/Supporting Cast\s*(Global\s*|\()SUPP/i.test(document.body.textContent)));
   await tool('people','Casting');await wait(600);await ev(()=>{const b=[...document.querySelectorAll('button,a')].find(b=>/^Breakdown$/.test(b.textContent.trim()));if(b)b.click()});await wait(900);ok('the casting breakdown says Supporting',await ev(()=>[...document.querySelectorAll('.cw-rb .l1')].some(x=>/^Supporting ·/.test(x.textContent))));await shot('bd');
 
   // ---------- 4. fields
