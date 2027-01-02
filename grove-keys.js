@@ -65,7 +65,7 @@
   function scope(){return toolId()||'site'}
   function undoGo(dir){const h=H();if(!h||!h.undo)return;
     // an edit still waiting to be saved becomes its own step first
-    try{if(typeof saveNow==='function')(h.joinStep?h.joinStep(()=>saveNow()):saveNow())}catch(x){}h.undoStep&&h.undoStep();
+    try{if(h.ownStep)h.ownStep();if(typeof saveNow==='function')(h.joinStep?h.joinStep(()=>saveNow()):saveNow())}catch(x){}h.undoStep&&h.undoStep();
     const ids=dir<0?h.undo(scope()):h.redo(scope());if(!ids){toast2(dir<0?'Nothing to undo':'Nothing to redo');return}
     try{if(window.GroveBoard&&GroveBoard.refresh)GroveBoard.refresh()}catch(x){}
     buttons()}
@@ -168,6 +168,8 @@
         const F=fields(row);const i=F.indexOf(a);if(!ev.shiftKey&&i===F.length-1){let r=row.nextElementSibling;while(r&&!fields(r).length)r=r.nextElementSibling;if(r){ev.preventDefault();const f=fields(r)[0];startRow=r;startCol=colIndex(f);commit(a);setTimeout(()=>{(document.contains(f)?f:refind(f)||f).focus()},0)}}
         // ⇧Tab at the start of a row wraps to the last field of the row above (K43)
         else if(ev.shiftKey&&i===0){let r=row.previousElementSibling;while(r&&!fields(r).length)r=r.previousElementSibling;if(r){ev.preventDefault();commit(a);const L=fields(r);const f=L[L.length-1];startRow=r;startCol=colIndex(f);setTimeout(()=>{const g=document.contains(f)?f:refind(f)||f;g.focus();if(g.select)try{g.select()}catch(x){}},0)}}
+        // in the middle of a row of a page that redraws as it saves: the next field is found again in the new row
+        else if(a.__dirty&&a.closest('.nx')){const nx=F[i+(ev.shiftKey?-1:1)];if(nx){ev.preventDefault();commit(a);setTimeout(()=>{const g=document.contains(nx)?nx:refind(nx);if(g){g.focus();if(g.select)try{g.select()}catch(x){}}},0)}}
         return}
       return}
     // not typing: letters, G sequences, rows

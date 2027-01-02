@@ -230,5 +230,5 @@ body.spl-drag,body.spl-drag *{cursor:col-resize!important;user-select:none!impor
 .spl.ph .spl-p{padding:10px}.spl.ph .spl-tabs,.spl.ph .spl-pb button[title="Swap sides"]{display:none}
 @media print{.spl-w,.spl-pb,.spl-d,.spl-t{display:none!important}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-  window.GroveSplit={menuOff(){if(menu){menu=false}},state:()=>SP,open:openSplit,close:()=>{SP=null;save();render()},head,active,others,withSB:()=>active()&&(SP.a==='Storyboard'||SP.b==='Storyboard')};
+  window.GroveSplit={btn,menuOff(){if(menu){menu=false}},state:()=>SP,open:openSplit,close:()=>{SP=null;save();render()},head,active,others,withSB:()=>active()&&(SP.a==='Storyboard'||SP.b==='Storyboard')};
 })();

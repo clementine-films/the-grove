@@ -8,7 +8,7 @@
   const MQ=window.matchMedia('(max-width:700px)');
   const STRIP=['seq','onset','dpr','needs'];
   const STACK=['seq','onset','dpr','needs','clear','wrap','postsch','deliv','credits','fest','rights','sb','tl'];
-  const KEEP='.slw table,.soscroll table,.stwrap table,.prpage table,.prprev table,.spg table,.sd-pv table,.dq-stage table,.keep-cols,.tl-pw table,.ps-gsc table';
+  const KEEP='.slw table,.soscroll table,.stwrap table,.prpage table,.prprev table,.spg table,.sd-pv table,.dq-stage table,.keep-cols,.tl-pw table,.ps-gsc table,.nx table';
   const css=`@media(max-width:700px){
   html .wrap.ph-strip .main{padding:14px 12px 60px}
   table.ph-st{display:block;width:100%!important;min-width:0!important}
@@ -21,7 +21,6 @@
   .ph-sq td,.ph-sq th{padding-left:5px!important;padding-right:5px!important;font-size:12px;white-space:normal!important}
   .ph-st>tbody>tr.ph-kr{padding-left:44px}.ph-st>tbody>tr>.ph-k{position:absolute!important;left:10px;top:14px}.ph-st>tbody>tr>.ph-k input{width:20px;height:20px}
   html .sp-map{grid-template-columns:minmax(0,1fr)}html .gh-top .gh-mark{white-space:nowrap}html .gh-top .tl,html .gh-top a{white-space:nowrap}html .gh-top{padding-left:10px;padding-right:10px;gap:8px}
-  html .nd-g>summary{flex-wrap:wrap;gap:8px}html .nd-g>summary .nd-lead{max-width:168px}
   .ph-sq td.ph-nw{white-space:nowrap!important}
   .ph-st .steps{display:flex;width:100%;min-width:0;flex-wrap:nowrap}.ph-st .steps>*{flex:1 1 auto;min-width:0;padding-left:4px!important;padding-right:4px!important;font-size:11.5px!important;white-space:normal}
   html .sb-add{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
