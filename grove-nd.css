@@ -66,7 +66,7 @@
 .nx .nx-bare{width:100%;min-width:0;font:400 13px/1.4 Lato,sans-serif;border:1.5px solid transparent;background:transparent;padding:4px 6px;color:#111;border-radius:0;text-overflow:ellipsis}.nx .nx-bare:is(:hover,:focus){border-color:#111;background:#fff}
 .nx .xba{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nx-emp>div{display:flex;gap:8px;flex-wrap:wrap}
 /* Equipment */
-.nx-l.xeq{--c:minmax(200px,1fr) 62px repeat(var(--d),36px) 68px minmax(130px,.7fr) 40px 28px}.nx-l.xeq :is(.nx-hr,.nx-rw){column-gap:8px}
+.nx table.xdi td.xba .gz-btn{margin-left:10px}.nx-l.xeq{--c:minmax(200px,1fr) 62px repeat(var(--d),36px) 68px minmax(130px,.7fr) 40px 28px}.nx-l.xeq :is(.nx-hr,.nx-rw){column-gap:8px}
 .nx table.xeq :is(th,td).xdc{text-align:center;justify-self:stretch}.nx table.xeq th.xdc{font-size:11px}.nx table.xeq td:is(.xqy,.xsh){text-align:right}
 .nx .xe1{display:flex;align-items:center;gap:8px;width:100%}.nx .xe2{display:grid;grid-template-columns:116px minmax(0,1fr);gap:6px;width:100%;padding-left:25px;margin-top:2px}.nx .xkin .xit{padding-left:22px}
 .nx :is(.eqn,.eqq,.eqdp,.eqnote){min-width:0;width:100%;font:400 13px/1.4 Lato,sans-serif;color:#111;background:#fff;border:1px solid #111;border-radius:0;padding:4px 7px;margin:0;height:auto}.nx .eqn{font:600 17px/1.25 "EB Garamond",serif}.nx .eqq{text-align:right}.nx .xdc .eqq{text-align:center;padding:4px 1px}.nx .eqq:not(.wo){font-weight:700}.nx .eqq.wo{border-style:dashed}.nx .eqmg{margin:4px 0 0 25px}
