@@ -17,7 +17,6 @@
   const DEPTS=['Camera','Grip','Electric','Sound','SFX','Video Village'];
   window.GEAR_DEPTS=DEPTS;
   const G=()=>{if(!SEQ.gear||!SEQ.gear.items)SEQ.gear={items:{}};if(!SEQ.gear.rej)SEQ.gear.rej={};return SEQ.gear};
-  let showHidden=false,showRej=false;
   const gid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   const days=()=>Object.keys(SEQ.days).map(Number).filter(d=>DAYS[d]&&SEQ.days[d].rows.some(r=>r.t==='SHOT')).sort((a,b)=>a-b);
   const allDays=()=>Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
@@ -93,13 +92,13 @@
     const updTxt=(it,w)=>{const a=[],p=planQ(it);if(it.ed)a.push(`Yours ${it.q} Stays · Plan ${p===w.q?w.q:p+' → '+w.q}`);else if(p!==w.q)a.push(`Qty: ${p} → ${w.q}`);for(const d of allDays()){const x=num((it.days||{})[d]),y=num(w.days[d]);if(x!==y)a.push(`Day ${d}: ${x} → ${y}${has(it.od,d)?` (Yours ${num(it.od[d])} Stays)`:''}`)}return a.join('<br>')};
     // every line can be turned down by itself, as the new ones can
     const noX=k=>`<b class="sqx" title="Reject this line" onclick="eqRejNow('${esc(k)}',true)">✕</b>`,noRow=(k,t)=>`<div class="eqdr rej"><span class="eqdn"><s>${esc(t)}</s></span><button class="eqlink" onclick="eqRejNow('${esc(k)}',false)">Undo</button></div>`;
-    const m=modal(`<h2>Send To Equipment</h2>
+    const m=modal(`<h2>Send to Equipment</h2>
       ${li('Add',D.add,addRow)}
-      ${li('Update the count',D.upd,k=>{const it=I[D.linked[k]];return rejNow[k]?noRow(k,it.name):`<div class="eqdr"><span class="eqdn"><b>${esc(it.name)}</b></span><span style="text-align:right">${updTxt(it,D.W[k])}</span>${noX(k)}</div>`})}
+      ${li('Update the Count',D.upd,k=>{const it=I[D.linked[k]];return rejNow[k]?noRow(k,it.name):`<div class="eqdr"><span class="eqdn"><b>${esc(it.name)}</b></span><span style="text-align:right">${updTxt(it,D.W[k])}</span>${noX(k)}</div>`})}
       ${li('Remove',D.rem,k=>rejNow[k]?noRow(k,I[D.linked[k]].name):`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span>${noX(k)}</div>`)}
       ${li('Needs Review',D.rev,k=>rejNow[k]?noRow(k,I[D.linked[k]].name):`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span>${noX(k)}</div>`)}
       <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="eqSend()">Send</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);
-    if(m)m.classList.add('eqbox')}
+    if(m)m.classList.add('eqbox','nx-mb','s')}
   function keepInputs(){const out={};document.querySelectorAll('.eqdr[data-k]').forEach(r=>{const k=r.dataset.k;const n=document.getElementById('eqN_'+k);if(n)out[k]={n:n.value,d:document.getElementById('eqD_'+k).value,q:document.getElementById('eqQ_'+k).value}});return out}
   let typed={};
   window.eqRejNow=(k,on)=>{rejNow[k]=on;redrawSend()};
@@ -135,40 +134,42 @@
   function mergeModal(){const I=G().items,ids=picked();if(ids.length<2)return;const a=lead(ids),T=together(ids);
     const m=modal(`<h2>Merge</h2><form onsubmit="event.preventDefault();eqMergeGo()"><div class="eqd">${ids.map(id=>`<div class="eqdr"><span class="eqdn"><b>${esc(I[id].name)}</b></span><span>${I[id].dept} · ${num(I[id].q)}</span><button type="button" class="eqlink" onclick="document.getElementById('eqmN').value=this.closest('.eqdr').querySelector('b').textContent">Use This Name</button></div>`).join('')}</div>
       <div class="f"><label for="eqmN">Name</label><input id="eqmN" value="${esc(I[a].name)}" autocomplete="off"></div><div class="eqm2"><div class="f"><label for="eqmD">Department</label><select id="eqmD">${DEPTS.map(d=>`<option ${d===I[a].dept?'selected':''}>${d}</option>`).join('')}</select></div><div class="f"><label for="eqmQ">Qty</label><input id="eqmQ" inputmode="numeric" value="${T.q}" autocomplete="off"></div></div>
-      <div style="display:flex;gap:8px;margin-top:14px"><button type="submit" class="btn or">Merge</button><button type="button" class="btn" onclick="closeModal()">Cancel</button></div></form>`);if(m)m.classList.add('eqbox');setTimeout(()=>{const i=document.getElementById('eqmN');if(i){i.focus();i.select()}},0)}
+      <div style="display:flex;gap:8px;margin-top:14px"><button type="submit" class="btn or">Merge</button><button type="button" class="btn" onclick="closeModal()">Cancel</button></div></form>`);if(m)m.classList.add('eqbox','nx-mb','s');setTimeout(()=>{const i=document.getElementById('eqmN');if(i){i.focus();i.select()}},0)}
   function mergeGo(){const ids=picked(),v=x=>document.getElementById(x).value.trim();if(ids.length<2)return closeModal();const a=lead(ids),q=v('eqmQ');join2(ids,{lead:a,name:v('eqmN')||G().items[a].name,dept:v('eqmD'),q:q===''?null:num(q)});closeModal();toast('Merged');render()}
   // a fixture renamed on the Lighting Plan takes its line with it, merged or not
   window.eqFixRename=(a,b)=>{const I=G().items,ka='fix:'+a,kb='fix:'+b;const clash=Object.values(I).some(x=>keysOf(x).includes(kb)&&!keysOf(x).includes(ka));if(clash)return;
     const one=x=>{if(!keysOf(x).includes(ka))return;if(x.key===ka)x.key=kb;if(x.keys)x.keys=x.keys.map(k=>k===ka?kb:k).filter((k,i,L)=>L.indexOf(k)===i);if(x.name===a)x.name=b;for(const y of x.mg||[])one(y.it)};for(const x of Object.values(I))one(x)};
   // a shoot day deleted or moved: the gear's days follow (the same map the Sequencer's days use)
   window.eqDayMap=rk=>{const one=x=>{if(x.days)x.days=rk(x.days);if(x.od)x.od=rk(x.od);for(const y of x.mg||[])one(y.it)};for(const x of Object.values(G().items))one(x)};
-  const picked=()=>{const I=G().items;for(const id of [...sel])if(!I[id]||I[id].review||I[id].hide&&!showHidden)sel.delete(id);return [...sel]};
+  const picked=()=>{const I=G().items;for(const id of [...sel])if(!I[id]||I[id].review||I[id].hide)sel.delete(id);return [...sel]};
 
   // kits (Arsh, Dec 4): tick items in a department → "Group as kit". The kit is a named header row; its items sit
   // indented under it and keep their own qty. It prints / goes to Production & Set Needs as one line listing its contents.
-  const sel=new Set();
-  function table(dept,ds){const I=G().items,K=G().kits||(G().kits={});const ids=Object.keys(I).filter(id=>I[id].dept===dept&&!I[id].review&&(showHidden||!I[id].hide)).sort((a,b)=>I[a].name.localeCompare(I[b].name,undefined,{numeric:true}));
-    const cols=8+ds.length;const NDS=window.GroveNeeds;
-    const row=(id,inKit)=>{const it=I[id];const plan=it.src==='plan';
-      return `<tr${it.hide?' class="eqhid"':''}><td class="c"><input type="checkbox" aria-label="Select" ${sel.has(id)?'checked':''} onchange="eqSel('${id}',this.checked)"></td><td${inKit?' class="eqin"':''}><input class="eqn" value="${esc(it.name)}" aria-label="Item" onchange="eqSet('${id}','name',this.value)">${it.mg?`<button class="eqlink eqmg" onclick="eqUnmerge('${id}')">Unmerge (${it.mg.length})</button>`:''}</td>
-        <td><select class="eqdp" aria-label="Department" onchange="eqSet('${id}','dept',this.value)">${DEPTS.map(d=>`<option ${d===it.dept?'selected':''}>${d}</option>`).join('')}</select></td>
-        <td class="r"><input class="eqq${it.ed?'':' wo'}" id="eqc_${id}_q" inputmode="numeric" autocomplete="off" aria-label="Qty" value="${num(it.q)}" onfocus="this.select()" onchange="eqSet('${id}','q',this.value)"></td>
-        ${ds.map(d=>{const n=on(it,d),ty=has(it.od,d),un=plan&&!ty&&!Object.keys(it.days||{}).length;return `<td class="r"><input class="eqq${ty?'':' wo'}" id="eqc_${id}_${d}" inputmode="numeric" autocomplete="off" aria-label="Day ${d}" value="${un?'':n||(ty?0:'')}" onfocus="this.select()" onchange="eqDay('${id}',${d},this.value)"></td>`}).join('')}
-        <td class="c"><input type="checkbox" aria-label="Confirmed" ${it.conf?'checked':''} onchange="eqSet('${id}','conf',this.checked)"></td>
-        <td class="eqcov">${NDS?NDS.coverText(Object.assign({id},it)):''}</td>
-        <td><input class="eqnote" value="${esc(it.notes||'')}" onchange="eqSet('${id}','notes',this.value)"></td>
-        <td>${it.hide?`<button class="eqlink" onclick="eqSet('${id}','hide',false)">Show</button>`:`<b class="sqx" title="${plan?'Hide':'Remove'}" onclick="eqDel('${id}')">✕</b>`}</td></tr>`};
-    const kitIds=Object.keys(K).filter(k=>K[k].dept===dept&&ids.some(id=>I[id].kit===k)).sort((a,b)=>K[a].name.localeCompare(K[b].name));
-    let rows='';for(const k of kitIds){rows+=`<tr class="eqkit"><td></td><td colspan="${cols-2}"><input class="eqn" value="${esc(K[k].name)}" aria-label="Kit name" onchange="eqKitName('${k}',this.value)"></td><td><button class="eqlink" onclick="eqUngroup('${k}')">Ungroup</button></td></tr>`;
-      rows+=ids.filter(id=>I[id].kit===k).map(id=>row(id,true)).join('')}
-    rows+=ids.filter(id=>!I[id].kit||!K[I[id].kit]).map(id=>row(id,false)).join('');
-    if(NDS)rows+=NDS.extraGear(dept).map(x=>`<tr><td></td><td><b>${esc(x.name)}</b></td><td>${dept}</td><td class="r">${esc(x.q)}</td>${ds.map(()=>'<td></td>').join('')}<td></td><td class="eqcov">${x.text}</td><td><a style="color:#bd5103;font-weight:700;cursor:pointer" onclick="GroveShell.tool('needs','Gear');GroveNeeds.pick('${x.id}')">Set Needs</a></td><td></td></tr>`).join('');
-    // an empty department is one line: its name and + Item (no empty table)
-    if(!rows)return `<div class="eqhh eqempty"><h3 class="eqh">${dept}</h3><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></div>`;
-    // a 1280 laptop: narrower columns, so the whole week still fits
-    const S=innerWidth<1360&&innerWidth>700,[wI,wD,wQ,wC,wV,wN]=S?[208,96,52,76,118,128]:[250,112,62,80,140,118];
-    return `<div class="eqhh"><h3 class="eqh">${dept}</h3></div><div class="eqw"><table class="sqt eqt" style="min-width:${74+wI+wD+wQ+wC+wV+wN+ds.length*wQ}px"><colgroup><col style="width:30px"><col style="width:${wI}px"><col style="width:${wD}px"><col style="width:${wQ}px">${ds.map(()=>`<col style="width:${wQ}px">`).join('')}<col style="width:${wC}px"><col style="width:${wV}px"><col><col style="width:44px"></colgroup><thead><tr><th></th><th>Item</th><th>Department</th><th class="r">Qty</th>${ds.map(d=>`<th class="r">Day ${d}</th>`).join('')}<th class="c">Confirmed</th><th>Covered</th><th>Notes</th><th></th></tr></thead>
-      <tbody>${rows||`<tr><td colspan="${cols}">Nothing yet.</td></tr>`}<tr><td></td><td colspan="${cols-1}"><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></td></tr></tbody></table></div>`}
+  /* ---------- the page (Stage C (6) Part 2, Jan 1): the approved mock's rows under .nx (grove-nd.css), borrowed from Production & Set
+     Needs. Each department is a real table, so every table key works in it. Each day takes a count, not only a tick. */
+  const sel=new Set(),openG=new Map();
+  const canE=()=>{const h=window.GroveBoard&&GroveBoard.handle();return !h||h.canEdit(['seq'])};
+  const TT=s=>GroveHouse.ttl(String(s||'')).replace(/\bW\//g,'w/');
+  const LM='<svg class="nx-lm" aria-hidden="true" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 7a2.5 2.5 0 0 0 3.5 0l2-2a2.5 2.5 0 0 0-3.5-3.5l-.8.8M7 5a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 5 10.5l.8-.8"/></svg>';
+  const gk=s=>String(s).replace(/\W/g,'');
+  const fold=(k,t,right,body,d)=>{const o=openG.has(k)?openG.get(k):d;return `<section class="nx-g${o?'':' shut'}" data-dept="${esc(k)}"><div class="nx-gh"><button type="button" class="nx-gb" data-k="eg.${gk(k)}" aria-expanded="${o}" onclick="eqFold('${esc(k)}',${!o})"><span class="nx-car">${o?'▾':'▸'}</span><span class="nx-gt">${esc(t)}</span></button><span class="nx-cnt">${right}</span></div>${o?body():''}</section>`};
+  const b1=(t,on,k,c)=>`<button type="button" class="gz-btn s ${c||''}" data-k="${esc(k)}" onclick="${on}">${t}</button>`;
+  function dept(dp,ds,ed){const I=G().items,K=G().kits||(G().kits={}),ND=window.GroveNeeds,h=window.GroveBoard&&GroveBoard.handle(),go=!!(ND&&h&&h.canSee('needs')),see=go||!!(ND&&h&&(h.get('needs')||h.all('nd').length));/* someone without Set Needs still reads what covers a line, without the link */
+    const ids=Object.keys(I).filter(id=>I[id].dept===dp&&!I[id].review&&!I[id].hide).sort((a,b)=>I[a].name.localeCompare(I[b].name,undefined,{numeric:true})),X=ND?ND.extraGear(dp):[];
+    const sh=see?ids.reduce((s,id)=>s+ND.shortOf(Object.assign({id},I[id])),0)+X.reduce((s,x)=>s+x.short,0):0,n=ids.length+X.length;
+    const day=(d,c,x)=>`<td class="xdc${x||''}"><small>Day ${d}</small>${c}</td>`;
+    const row=(id,inKit)=>{const it=I[id],plan=it.src==='plan',nm=esc(TT(it.name)),cov=see?ND.coverText(Object.assign({id},it)):'',s=see?ND.shortOf(Object.assign({id},it)):0;
+      const cnt=d=>{const n=on(it,d),ty=has(it.od,d),un=plan&&!ty&&!Object.keys(it.days||{}).length;return ed?`<input class="eqq${ty?'':' wo'}" id="eqc_${id}_${d}" inputmode="numeric" autocomplete="off" aria-label="Day ${d}" value="${un?'':n||(ty?0:'')}" onfocus="this.select()" onchange="eqDay('${id}',${d},this.value)">`:un||!n?'':n};
+      return `<tr class="nx-rw still${inKit?' xkin':''}" data-eq="${id}"><td class="xit">${ed?`<span class="xe1"><input type="checkbox" aria-label="Select" data-k="es.${id}" ${sel.has(id)?'checked':''} onchange="eqSel('${id}',this.checked)"><input class="eqn" data-k="en.${id}" value="${nm}" aria-label="Item" onchange="eqSet('${id}','name',this.value)"></span><span class="xe2"><select class="eqdp" data-k="ed.${id}" aria-label="Department" onchange="eqSet('${id}','dept',this.value)">${DEPTS.map(d=>`<option ${d===it.dept?'selected':''}>${d}</option>`).join('')}</select><input class="eqnote" data-k="et.${id}" value="${esc(it.notes||'')}" placeholder="Notes" aria-label="Notes" onchange="eqSet('${id}','notes',this.value)"></span>${it.mg?`<button type="button" class="nx-lk eqmg" data-k="eu.${id}" onclick="eqUnmerge('${id}')">Unmerge ${it.mg.length}</button>`:''}`:`<span class="xnm">${nm}</span>${it.notes?`<span class="xsl">${esc(it.notes)}</span>`:''}`}</td>
+        <td class="xqy"><small>Quantity</small>${ed?`<input class="eqq${it.ed?'':' wo'}" id="eqc_${id}_q" inputmode="numeric" autocomplete="off" aria-label="Quantity" value="${num(it.q)}" onfocus="this.select()" onchange="eqSet('${id}','q',this.value)">`:num(it.q)}</td>
+        ${ds.map(d=>day(d,cnt(d))).join('')}<td class="xdc xcf"><small>Confirmed</small><input type="checkbox" aria-label="Confirmed" data-k="ec.${id}" ${it.conf?'checked':''} ${ed?'':'disabled'} onchange="eqSet('${id}','conf',this.checked)"></td>
+        <td class="eqcov">${go?`<button type="button" class="nx-lk" data-k="eg.${id}" onclick="GroveNeeds.toLine('${id}')">${esc(cov)||'Nothing Yet'} ${LM}</button>`:see?esc(cov)||'Nothing Yet':''}</td><td class="xsh${s?' nx-rd xb':''}">${see?`<small>Short</small>${s}`:''}</td>
+        <td class="xxx">${ed?`<button type="button" class="nx-xb" data-k="ex.${id}" aria-label="${plan?'Hide':'Remove'} ${nm}" title="${plan?'Hide':'Remove'}" onclick="eqDel('${id}')">✕</button>`:''}</td></tr>`};
+    const only=x=>`<tr class="nx-rw still"><td class="xit"><span class="xnm">${esc(TT(x.name))}</span><span class="xsl">Only in Gear</span></td><td class="xqy"><small>Quantity</small>${esc(x.q)}</td>${ds.map(d=>day(d,x.days.includes(d)?'<b aria-label="Needed">✓</b>':'',x.days.includes(d)?'':' xno')).join('')}<td class="xdc xcf xno"></td><td class="eqcov">${go?`<button type="button" class="nx-lk" data-k="eg.${x.id}" onclick="GroveShell.tool('needs','Gear');GroveNeeds.toGear('${x.id}')">${esc(x.cov)} ${LM}</button>`:esc(x.cov)}</td><td class="xsh${x.short?' nx-rd xb':''}"><small>Short</small>${x.short}</td><td class="xxx"></td></tr>`;
+    const kits=Object.keys(K).filter(k=>K[k].dept===dp&&ids.some(id=>I[id].kit===k)).sort((a,b)=>K[a].name.localeCompare(K[b].name)),span=ds.length+6;
+    const body=()=>`<table class="nx-l xeq eqt${ds.length>9?' xmany':''}" style="--d:${ds.length}">${n?`<thead><tr class="nx-hr"><th>Item</th><th class="xr">Quantity</th>${ds.map(d=>`<th class="xdc">Day ${d}</th>`).join('')}<th class="xdc">Confirmed</th><th>${see?'Covered By':''}</th><th class="xr">${see?'Short':''}</th><th></th></tr></thead>`:''}<tbody>${kits.map(k=>`<tr class="nx-rw still eqkit"><td class="xit" colspan="${span-1}">${ed?`<input class="eqn" data-k="ek.${k}" value="${esc(K[k].name)}" aria-label="Kit Name" onchange="eqKitName('${k}',this.value)">`:`<span class="xnm">${esc(K[k].name)}</span>`}</td><td>${ed?b1('Ungroup',`eqUngroup('${k}')`,'eug.'+k):''}</td></tr>${ids.filter(id=>I[id].kit===k).map(id=>row(id,true)).join('')}`).join('')}${ids.filter(id=>!I[id].kit||!K[I[id].kit]).map(id=>row(id,false)).join('')}${X.map(only).join('')}
+      ${ed?`<tr class="nx-add"><td colspan="${span}"><input class="nx-bare eqadd" data-k="ea.${gk(dp)}" placeholder="Add an Item" aria-label="Add an Item to ${dp}" autocomplete="off" onkeydown="if(event.key==='Enter'&&this.value.trim()){event.preventDefault();const v=this.value;this.value='';eqAdd('${dp}',v)}"></td></tr>`:''}</tbody></table>`;
+    return fold(dp,dp,!n?'None Yet':!see?`${n} Item${n===1?'':'s'}`:sh?`<b class="nx-rd">${sh} Short</b>`:'Covered',body,n>0)}
   Object.assign(window,{eqSel(id,on){on?sel.add(id):sel.delete(id);render()},eqMerge:mergeModal,eqMergeGo:mergeGo,eqUnmerge(id){unmerge(id);render()},eqClear(){sel.clear();render()},
     async eqKit(){const I=G().items;const ids=picked(),dept=ids.length?I[ids[0]].dept:'';if(ids.length<2||ids.some(id=>I[id].dept!==dept))return;const n=await GroveAsk.text('Kit Name','','e.g. Lens kit');if(!n||!n.trim())return;
       const k='k'+Date.now().toString(36);G().kits[k]={name:n.trim(),dept};ids.forEach(id=>{I[id].kit=k;sel.delete(id)});render()},
@@ -183,43 +184,38 @@
   window.addEventListener('keydown',ev=>{const a=document.activeElement;if(!a||!a.closest||!a.closest('.eqt')||ev.altKey||ev.metaKey||ev.ctrlKey||!/^(INPUT|SELECT)$/.test(a.tagName))return;
     const S='.eqt input,.eqt select',L=[...document.querySelectorAll(S)],i=L.indexOf(a);let to=-1;
     if(ev.key==='Tab')to=i+(ev.shiftKey?-1:1);
+    // Return on a name or a note goes to the same field of the line below
+    else if(ev.key==='Enter'&&/eqn|eqnote/.test(a.className)){const c=a.classList.contains('eqn')?'eqn':'eqnote',C=L.filter(x=>x.classList.contains(c)),t=C[C.indexOf(a)+(ev.shiftKey?-1:1)];ev.preventDefault();ev.stopPropagation();if(!t){a.blur();return}to=L.indexOf(t)}
     else if(a.classList.contains('eqq')&&(ev.key==='Enter'||ev.key==='ArrowDown'||ev.key==='ArrowUp')){const f=a.id.split('_').pop(),C=L.filter(x=>x.id&&x.classList.contains('eqq')&&x.id.split('_').pop()===f),t=C[C.indexOf(a)+(ev.key==='ArrowUp'||ev.key==='Enter'&&ev.shiftKey?-1:1)];ev.preventDefault();ev.stopPropagation();if(!t){if(ev.key==='Enter')a.blur();return}to=L.indexOf(t)}
     else return;
-    if(to<0||to>=L.length)return;ev.preventDefault();ev.stopPropagation();const id=L[to].id;a.blur();const n=(id&&document.getElementById(id))||document.querySelectorAll(S)[to];if(n){n.focus();n.scrollIntoView({block:'nearest',inline:'nearest'})}},true);
-  window.equipHTML=function(){const ds=allDays();const I=G().items;const rev=Object.keys(I).filter(id=>I[id].review);const hid=Object.values(I).filter(x=>x.hide).length;
-    const D=diff();const pend=D.add.length+D.upd.length+D.rem.length+D.rev.length;
-    return `<div class="ph1"><h1>Equipment</h1></div>
-    <div class="sqbar"><button class="btn${pend?' or':''}" onclick="eqSendModal()">Send Lighting Plan To Equipment${pend?` (${pend})`:''}</button>${hid?`<label class="chk"><input type="checkbox" ${showHidden?'checked':''} onchange="eqHid(this.checked)"> Show ${hid} hidden</label>`:''}${Object.keys(G().rej).length?`<button class="eqlink" onclick="eqRejShow()">Rejected (${Object.keys(G().rej).length})</button>`:''}</div>
-    ${showRej&&Object.keys(G().rej).length?`<div class="eqrev"><h3>Rejected</h3>${Object.keys(G().rej).map(k=>`<div class="eqrr"><b>${esc(G().rej[k])}</b><button class="btn sm" onclick="eqRestore('${esc(k)}')">Restore</button></div>`).join('')}</div>`:''}
-    ${rev.length?`<div class="eqrev"><h3>Needs Review</h3><div class="why">Not in the Lighting Plan</div>${rev.map(id=>`<div class="eqrr"><b>${esc(I[id].name)}</b> · ${I[id].dept} · ${I[id].q}<button class="btn sm" onclick="eqKeep('${id}')">Keep</button><button class="btn sm" onclick="eqRm('${id}')">Remove</button></div>`).join('')}</div>`:''}
-    ${DEPTS.map(d=>table(d,ds)).join('')}${bar()}`};
+    if(to<0||to>=L.length)return;ev.preventDefault();ev.stopPropagation();const id=L[to].id,dk=L[to].dataset.k;a.blur();const n=(id&&document.getElementById(id))||(dk&&[...document.querySelectorAll(S)].find(x=>x.dataset.k===dk))||document.querySelectorAll(S)[to];if(n){n.focus();n.scrollIntoView({block:'nearest',inline:'nearest'})}},true);
+  window.equipHTML=function(){const ds=allDays(),I=G().items,ed=canE(),rev=Object.keys(I).filter(id=>I[id].review),hid=Object.keys(I).filter(id=>I[id].hide&&!I[id].review),rej=G().rej;
+    const D=diff(),pend=D.add.length+D.upd.length+D.rem.length+D.rev.length,sp=window.GroveSplit&&GroveSplit.btn?GroveSplit.btn('Equipment'):'';
+    const line=(t,sub,acts)=>`<div class="nx-rw still eqrr"><span class="xit"><span class="xnm">${esc(TT(t))}</span>${sub?`<span class="xsl">${sub}</span>`:''}</span><span class="xac">${ed?acts:''}</span></div>`;
+    return `<div class="nx"><div class="nx-tp eqtp"><h1>Equipment</h1><span class="nx-bt">${ed?`<button type="button" class="gz-btn eqsend" data-k="eqsend" onclick="eqSendModal()">Send Lighting Plan to Equipment${pend?` <b class="eqpn">${pend}</b>`:''}</button>`:''}<button type="button" class="gz-btn nx-keys" data-k="keys" onclick="GroveKeys.help()">⌘ Keys</button></span>${sp}</div>
+    ${rev.length?fold('rev','Needs Review',rev.length,()=>`<div class="nx-l xea">${rev.map(id=>line(I[id].name,`${I[id].dept} · ${num(I[id].q)}</span><span class="xsl"><span class="nx-pr">No Longer on the Lighting Plan</span>`,b1('Remove',`eqRm('${id}')`,'erm.'+id,'k')+b1('Keep',`eqKeep('${id}')`,'ekp.'+id))).join('')}</div>`,true):''}
+    ${DEPTS.map(d=>dept(d,ds,ed)).join('')}
+    ${hid.length?fold('hid','Hidden',hid.length,()=>`<div class="nx-l xea">${hid.map(id=>line(I[id].name,`${I[id].dept} · ${num(I[id].q)}`,b1('Show',`eqSet('${id}','hide',false)`,'esh.'+id))).join('')}</div>`,false):''}
+    ${Object.keys(rej).length?fold('rej','Rejected',Object.keys(rej).length,()=>`<div class="nx-l xea">${Object.keys(rej).map(k=>line(rej[k],'',b1('Restore',`eqRestore('${esc(k)}')`,'ers.'+k))).join('')}</div>`,false):''}${bar()}</div>`};
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('seq','eq',()=>({op:[...openG]}),o=>{for(const [k,v] of o.op||[])openG.set(k,!!v)});
   Object.assign(window,{eqSendModal:sendModal,eqSend:send,
-    eqHid(v){showHidden=v;render()},eqRejShow(){showRej=!showRej;render()},eqRestore(k){delete G().rej[k];render()},
+    eqFold(k,v){openG.set(k,v);render()},eqRestore(k){delete G().rej[k];render()},
     eqSet(id,k,v){const it=G().items[id];if(!it)return;if(k==='q'){const t=String(v).trim();if(t===''||!isFinite(+t)){if(it.src==='plan'){it.ed=false;recalc(it)}else if(t===''){it.ed=false;it.base=1;recalc(it)}}else{it.q=num(t);it.ed=true;if(it.src!=='plan')it.base=it.q}}
       else if(k==='dept'){if(it.dept===v)return;it.dept=v;it.dt=true;if(it.kit&&((G().kits||{})[it.kit]||{}).dept!==v)delete it.kit}else if(k==='name'){if(!String(v).trim())return render();it.name=String(v).trim()}else it[k]=v;render()},
     // a day typed here holds when the plan changes; cleared, the plan's count comes back (an item added by hand has no plan: cleared = not that day)
     eqDay(id,d,v){const it=G().items[id];if(!it)return;const t=String(v).trim();if(t!==''&&!isFinite(+t))return render();if(it.src!=='plan'&&it.base==null)it.base=num(it.q);it.od=Object.assign({},it.od);if(t===''&&it.src==='plan')delete it.od[d];else it.od[d]=num(t);
       if(it.src!=='plan'||!it.ed)recalc(it);else if(num(it.od[d])>num(it.q))it.q=num(it.od[d]);render()},
-    async eqAdd(dept){const n=await GroveAsk.text(`New ${dept} Item`);if(!n||!n.trim())return;G().items[gid()]={dept,name:n.trim(),q:1,days:{},src:'hand',conf:false,ed:false,hide:false,notes:''};render()},
+    eqAdd(dept,n){n=String(n||'').trim();if(!n)return;G().items[gid()]={dept,name:n,q:1,days:{},src:'hand',conf:false,ed:false,hide:false,notes:''};render()},
     eqDel(id){const it=G().items[id];if(!it)return;if(it.src==='plan')it.hide=true;else delete G().items[id];render()},
     eqKeep(id){keep(id);render()},
     eqRm(id){delete G().items[id];render()}});
   // the Lighting Plan's button opens the same step
   window.lpSendEq=sendModal;
   const st=document.createElement('style');st.textContent=`
-  .eqhh{display:flex;align-items:baseline;gap:10px;margin:18px 0 6px}.eqh{margin:0}
-  tr.eqkit td{background:#f6ece3;border-top:2px solid #111}tr.eqkit .eqn{font-weight:900;font-size:12.5px}td.eqin{padding-left:22px}.eqt{max-width:none;table-layout:fixed;width:100%}.eqempty{display:flex;align-items:baseline;gap:14px;padding:6px 0 10px;border-bottom:1px solid #d9d2c4;margin-bottom:12px}.eqempty .eqh{margin:0}.eqt td.c,.eqt th.c{text-align:center}
-  .eqn{width:100%;min-width:200px;font:700 12px Lato,sans-serif;color:#111;border:1px solid transparent;background:transparent;padding:2px 3px}.eqn:not([readonly]):hover,.eqn:focus{border-color:#bdb5a6;background:#fff}
-  .eqq{width:46px;box-sizing:border-box;text-align:right;font:700 12px Lato,sans-serif;color:#111;border:1px solid #111;background:#fff;padding:2px 4px}.eqq.wo{font-weight:400;border:1px dashed #bdb5a6}.eqq.wo:hover{border-style:solid}
-  .eqdp{width:100%;font:400 12px Lato,sans-serif;color:#111;border:1px solid transparent;background:transparent;padding:2px 0}.eqdp:hover,.eqdp:focus{border-color:#bdb5a6;background:#fff}.eqmg{margin:2px 0 0 4px}
-  .eqw{overflow-x:auto;max-width:1240px}.eqtw{display:flex;gap:8px;align-items:center;padding:0 0 6px 5px}.eqm2{display:flex;gap:12px}.eqm2 .f{flex:1}.eqbox .eqd .eqq{width:56px}
+  .eqtw{display:flex;gap:8px;align-items:center;padding:0 0 6px 5px}.eqm2{display:flex;gap:12px}.eqm2 .f{flex:1}.eqbox .eqd .eqq{width:56px}
   #eqbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:#111;color:#fff;display:flex;gap:10px;align-items:center;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:13px Lato,sans-serif;width:max-content;max-width:94vw;box-sizing:border-box}#eqbar .btn:not(.or){background:#fff;color:#111}#eqbar .btn{margin:0}.eqpad{height:80px}body:has(#eqbar) #toast{bottom:86px;z-index:61}
-  @media(max-width:700px){#eqbar{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;flex-wrap:wrap}.eqq,.eqn,.eqnote,.eqdp{font-size:16px}.eqq{height:34px}.main:has(.eqhh){padding-left:10px!important;padding-right:8px!important}}@media print{#eqbar{display:none!important}}
-  .eqnote{width:100%;font:400 12px Lato,sans-serif;color:#111;border:1px solid transparent;background:transparent;padding:2px 3px}.eqnote:hover,.eqnote:focus{border-color:#bdb5a6;background:#fff}
+  @media(max-width:700px){#eqbar{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;flex-wrap:wrap}#eqbar .btn{min-height:44px}}@media print{#eqbar{display:none!important}}
   .eqlink{background:none;border:0;padding:0;font:900 11.5px Lato,sans-serif;color:#bd5103;cursor:pointer}
-  tr.eqhid td{background:#f4f1ea}
-  .eqrev{background:#fff;border:2px solid #bd5103;padding:10px 12px;margin:8px 0;max-width:1240px}.eqrev h3{margin:0 0 2px}
-  .eqrr{display:flex;gap:8px;align-items:center;padding:4px 0}.eqrr b{margin-right:4px}
   .eqd{margin:4px 0 10px}.eqdr{display:flex;gap:8px;align-items:center;padding:3px 0}.eqdr.rej s{text-decoration-thickness:2px}
   .eqdr .eqdn{flex:1;min-width:0}input.eqdn{font:700 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:2px 4px}
   .eqdr select{font:400 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6}.mbox.eqbox{width:620px;max-width:94vw}`;document.head.appendChild(st);

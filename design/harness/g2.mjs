@@ -27,7 +27,7 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
   ok('Equipment is offered gear by setup',await ev(()=>{const D=eqDiff();return D.W['gl:C-Stand']&&D.W['gl:C-Stand'].q===3&&D.W['gl:C-Stand'].dept==='Grip'&&D.W['gl:14/3 Stinger, 25′'].dept==='Electric'}),await ev(()=>Object.keys(eqDiff().W)));
   ok('on the days it shoots',await ev(()=>+eqDiff().W['gl:C-Stand'].days[4]===3),await ev(()=>eqDiff().W['gl:C-Stand']));
   await ev(()=>{eqSendModal();eqSend()});await w(600);ok('and is a line of the plan',await ev(()=>Object.values(SEQ.gear.items).some(i=>i.key==='gl:C-Stand'&&i.src==='plan'&&i.q===3)));
-  ok('a rental, 2, no price',await ev(()=>{const n=NP().find(n=>!n.sp.ex);return n&&n.q===2&&n.src==='rent'&&n.gear&&n.dept==='Lighting'}),await ev(()=>NP()));
+  ok('a rental, 2, no price',await ev(()=>{const n=NP().find(n=>!n.sp.ex);return n&&n.q===2&&n.src==='rent'&&n.gear&&['Lighting','Electric'].includes(n.dept)}),await ev(()=>NP()));
   ok('expendables: sheets add up, a roll is shared',await ev(()=>{const g=NP().find(n=>n.n==='1/2 CTB'),t=NP().find(n=>n.n==='Gaffer Tape');return g.q===3&&g.u==='Sheet'&&t.q===1&&t.u==='Roll'&&g.dept==='Expendables'}));
   ok('needed where its setups shoot',await ev(()=>{const g=NP().find(n=>n.n==='1/2 CTB');return GroveNeeds.scenesOf(g).join()==='6,14'}));
   ok('what changes between setups is kept',await ev(()=>SEQ.key.A.rs.from==='Light ID B'&&SEQ.key.A.rs.L[0].t==='U1 Moves'));

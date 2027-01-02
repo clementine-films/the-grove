@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## MOCK 4, HUB, STAGE PAGES, SINCE YOU WERE HERE AND PRODUCTION TIMELINE: APPROVED by Arsh Dhillon (Dec 27, 2:07 PM, "Approved"). Entry 4 under POLISH STAGE PLAN. NOT BUILT (Stage C).
-**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → Stage C (3) The Squeeze, all three parts, done and live → Stage C (4) Casting, done and live → Stage C (5) Budget: Part 1, Budget, Incoming and Setup, done and live → Part 2, Analysis, done and live → Part 3, the books and Print & Reports, done and live → Stage C (6) Production & Set Needs: Part 1, Needs, done and live → **Part 2, Gear, next, `design/needs-build/PART2.md`** → Stage C (5) Part 4, the Movie Magic items, mock first, `design/budget-build/PART4.md`. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
+**MOCK 6, POST SCHEDULE, THE ROAD TO SCREEN, THE SPINE AND MUSIC: APPROVED by Arsh Dhillon (Dec 27, 3:26 PM), The Road to Screen on its own yes. Entry 6 under POLISH STAGE PLAN. NOT BUILT (Stage C). EVERY MOCK IS DONE.** Next for The Grove, one at a time: Stage B (11) and (12), done and live → (13) NYU and Unmarked Items, both parts, done and live → Stage C (1) Shared Pieces, done and live → Stage C (2) Schedule, both parts, done and live → Stage C (3) The Squeeze, all three parts, done and live → Stage C (4) Casting, done and live → Stage C (5) Budget: Part 1, Budget, Incoming and Setup, done and live → Part 2, Analysis, done and live → Part 3, the books and Print & Reports, done and live → Stage C (6) Production & Set Needs: Part 1, Needs, done and live → Part 2, Gear, done and live → **Stage C (5) Part 4, the Movie Magic items, next, mock first, `design/budget-build/PART4.md`**. Stage B (11) adds the names other builds must use to its own section here, and corrects 12 and 13 if it changed anything they say.
 **STORYBOARD: NO MOCK (Arsh Dhillon, Dec 27, 2026).** What it does was settled on Dec 11 (mock and answers) and is live, so don't reopen it. Stage C restyles it from the live tool and the approved screens, with Sequencer With Frames, and adds rec 55 (the Shot List's folding scene header) and rec 61 (Move Up and Move Down in a panel's menu). She sees laptop and phone screenshots before it merges.
 **WRAP, CREDITS, RIGHTS & CHAIN OF TITLE, DELIVERY CHECKLIST AND FESTIVAL PLAN: NO MOCK (Arsh Dhillon, Dec 27, 2026: skip 7A and 7B).** All five are agreed and live, Festival Path and Festival Sheets included, so don't reopen them. Stage C restyles them from the live tools and the approved screens. **MOCK 6, POST SCHEDULE, IS THE LAST ONE.** For the Stage C build of these tools:
 - Draw two new layouts and get her yes before building them: Submissions as a status board with bands and a side panel (rec 129), and the Wrap Book reading as its contents page (rec 110).
@@ -75,7 +75,30 @@ Her yes: "Yes" (Dec 29, 7:12 AM). Her prompt: `design/squeeze-build/PROMPT.md`. 
 **Tested (cloud harness):** hat2 215, hat3 225, hat5 79, hat7 92, keys 47, shared 389 at 1440; hat3 219, hat7 87, shared 311 at 390; hides 97, hat5 79, shared 389 at 1280. Earlier in the build, before small later changes: hat4, hat6 177, the hh12 set, prep, wrapped, view only, two people, a blank production, the private film. New tests: `sqhide.mjs` (what each panel hides, and that nothing moves), `sqkeys.mjs`, `sqstates.mjs`, `sqtour.mjs`. hat3 to hat6 and hh12c find the new elements; checks for what was moved or removed were reworded.
 **Not tested:** Safari, a real iPhone, a press by finger right after typing, her live account.
 
-## STAGE C (6) PART 1, NEEDS: BUILT AND LIVE (Jan 1, board-v1798847990). NEXT: PART 2, GEAR, `design/needs-build/PART2.md`
+## STAGE C (6) PART 2, GEAR: BUILT AND LIVE (Jan 1, board-v1798874736). PRODUCTION & SET NEEDS IS FINISHED. NEXT: STAGE C (5) PART 4, `design/budget-build/PART4.md`
+Her yes: "Yes" (Jan 1, 11:25 PM). Her prompt: `design/needs-build/PART2.md`. No database rules changed, no new site file.
+
+**Closed:** rec 75, GS69, the Gear half of BD69 and GS70.
+
+**USE THESE:**
+- `GDEPTS` (grove-needs.js) is the one list of gear departments: Camera, Grip, Electric, Sound, SFX, Video Village. `gd(dept)` reads an older record's Lighting as Electric and Grip & Electric as Grip, when it is read; nothing is rewritten, and its account and amount stay. `NYU` holds the school's own headings, used only inside School Gear and in what goes to Shot Plot (`pk()`).
+- Gear's page: `gearRows()` is one row per item (an Equipment line, a need, or both); `GroveNeeds.toLine(id)`, `toGear(id)`, `toSchool()`, `gt(tab)` open the right place; `shortOf(line)`, `coverText(line)`, `extraGear(dept)` are what Equipment shows. A line that isn't a need yet is selected as `eq:<id>`.
+- School Gear, Drop-In and Equipment are real tables drawn as rows (`table.nx-l`, `tr.nx-rw`), so the table keys keep working. grove-phone.js leaves `.nx table` alone.
+- `H.ownStep()` (grove-data.js): an Undo pressed while a change waits to be saved takes back that change only.
+
+**New:** three tabs on Gear (Gear, School Gear, Drop-In) · Needed, Covered and Short on one line · a panel for an Equipment line · search in School Gear · Add an Item in every department of Equipment, with Short, Split and ⌘ Keys. **Moved:** Match into the panel; Hidden and Rejected to groups at the foot. **Renamed:** To Source and Still Short are Short; Lighting is Electric, Grip & Electric is Grip. **Removed:** the + Item pop-up, and the one button that removed all school gear (each picksheet has its own ✕, with Undo).
+
+**Differs from the mock (told to her before her yes):** Equipment's days hold a typed count, not a tick, so no daily quantity is lost · Select, kits and merge stay · two needs covering one line keep a row each.
+
+**Fixed here, for the whole site:** Undo within half a second of a change also took back the step before it · a quick change right after an Undo lost its own Undo (the record being saved was the same object the page was editing) · Tab from a field that redraws its row goes to the next field (pages under `.nx`).
+
+**LEFT, EACH WITH A HOME:**
+- **GS100, Final Fixes After All Builds:** at phone size, Return on a role in Credits doesn't open a name box (`toolkeys` at 390). The same on the version before. See whether the site or the check is wrong.
+- Known already: `home2` is GS94, `ins` is GS98; `tmap` still needs `yr.js`. In its place, `travgear.mjs` compared the 36 pages Equipment's lines reach (Call Sheets, Travel, On-Set Paperwork, The Squeeze) with the version before: no difference.
+
+**Tested (cloud harness, never her account):** every budget total the same to the cent; Print & Reports, the Budget's and the books' prints the same · gearlook 211 at 1440 and 1280, 167 at 390, and on the private film at 1440 and 390 · geartwo 35 and ndtwo 45 at 1440 and 390 · shared 397 and 320, gear 57, needs 53, ndlook 266 and 217, books 316 and 300, budlook 142 and 105, hat2 to hat7, prints4, prints5, mk, pl, cslogic, g2. Corrected, only how they find things: `gear`, `ndtwo`, `blogic2`, `g2`, `g2-who`, `t2`. `toolkeys`' three checks of the + Item pop-up no longer run (it is gone); `gearlook` checks the box in its place. **Not tested:** a real Mac, iPhone, Safari or paper; her live account.
+
+## STAGE C (6) PART 1, NEEDS: BUILT AND LIVE (Jan 1, board-v1798847990). PART 2 IS LIVE TOO, ABOVE
 Her yes: "Yes" (Jan 1, 3:59 PM). Her prompt: `design/needs-build/PROMPT.md`, split in two. No database rules changed. New site file: `grove-nd.css` (everything under `.nx`).
 
 **Closed:** rec 74, BD53, BD59, BD63, BD64, BD67, BD68, BD70, BD71, BD73, BD74, GS61's Set Needs side, GS68, GS71, GS80, and the Needs half of BD69 and GS70. **Part 2:** rec 75, GS69, the Gear half of BD69 and GS70. Gear, School Gear, Drop-In and Equipment are as they were, and Gear opens from its group on Needs.
@@ -86,7 +109,7 @@ Her yes: "Yes" (Jan 1, 3:59 PM). Her prompt: `design/needs-build/PROMPT.md`, spl
 - `called(d)`: the headcount, counted from the call sheet as the DPR counts it. A catering need follows it until its quantity is typed.
 - Order, Done folds and open groups hold still while you're on the page (`enter()` sets them). Nothing jumps after typing.
 - A redraw waits while someone types in Needs (`GroveKeep.holds`).
-- The old `nd-` styles are still used by Gear. Take them out in Part 2.
+- The old `nd-` styles are gone (Part 2).
 - `data-k` keys are built by `kx()`, which writes odd characters as codes: two accounts or days never share one.
 
 **New:** Still to Get, Problems and Over Budget · each × quantity = total · photo · $ Owed and a second payment · catering by headcount · Ignored, with Restore · the Done fold · To Do's count in the side menu · an account picker on every Set Needs row in Incoming. **Moved:** print options to a window with a preview. **Renamed:** item names in Title Case on screen (prints as typed); a meal is Served. **Removed:** the separate Photos print; it is a tick on Set Needs.

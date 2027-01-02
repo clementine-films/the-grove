@@ -159,7 +159,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
       const cur=H.records.get(id),q=H._q.get(id);
       // an edit of ours is still on its way: what arrives is merged into it, field by field, never dropped
       if(q){if(q.x)return null;if(r.x){q._full=true;return null}
-        q._nf=nf;q.ar=r.ar||q.ar;if(q._full){return null}const m=merge3(parse(q._b),parse(JSON.stringify(q.d)),sv);q._b=b;if(O.eq(m,q.d))return null;q.d=m;q._j=JSON.stringify(m);return id}
+        q._nf=nf;q.ar=r.ar||q.ar;if(q._full){return null}const mine=q._j!=null?parse(q._j):parse(JSON.stringify(q.d));const m=merge3(parse(q._b),mine,sv);q._b=b;if(O.eq(m,mine))return null;q.d=m;q._j=JSON.stringify(m);return id}
       // GS31: a change kept back until the person's first own change (H.hold). What arrives is merged into it, and it stays kept back
       if(owedQ.get(id)===cur&&cur&&cur._held&&!cur.x&&!r.x){const m=merge3(parse(cur._b),parse(cur._j),sv);
         if(!O.eq(m,sv)){const was=cur._j,j2=JSON.stringify(m);Object.assign(r,{d:m,_j:j2,_held:true,_local:cur._local,t:r.t||cur.t});H.records.set(id,r);owedQ.set(id,r);return was===j2?null:id}}
@@ -253,10 +253,13 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     const UN={},RE={};let stepT=0,stepOpen=null,undoing=false,undoOff=0;
     const snapOf=r=>r&&!r.x?{ar:r.ar,w:r.w,t:r.t,d:r._j!=null?parse(r._j):JSON.parse(JSON.stringify(r.d===undefined?null:r.d))}:null;
     // only changes the person made are steps: a redraw after an Undo, or a background save long after any input, isn't one
-    let lastIn=0,lastUndo=0,lastAct=0,joining=0;['pointerdown','keydown','input','change','paste','drop'].forEach(t=>window.addEventListener(t,()=>{lastIn=Date.now()},true));
+    let lastIn=0,lastUndo=0,lastAct=0,prevAct=0,joining=0;['pointerdown','keydown','input','change','paste','drop'].forEach(t=>window.addEventListener(t,()=>{lastIn=Date.now()},true));
     // a new step starts with a new action (a key, a click, a paste, a drop), not with the blur or change that ends typing
-    ['pointerdown','keydown','paste','drop'].forEach(t=>window.addEventListener(t,ev=>{if(t==='keydown'&&/^(Shift|Meta|Control|Alt)$/.test(ev.key))return;lastAct=Date.now()},true));
+    ['pointerdown','keydown','paste','drop'].forEach(t=>window.addEventListener(t,ev=>{if(t==='keydown'&&/^(Shift|Meta|Control|Alt)$/.test(ev.key))return;prevAct=lastAct;lastAct=Date.now()},true));
     H.joinStep=fn=>{joining++;try{return fn()}finally{joining--}};
+    // Undo pressed while a change still waits its half second to be saved (lastAct is the Undo itself, prevAct that change): it's
+    // its own step. It used to join the step before it, and one Undo took back both (found Jan 1, 2027)
+    H.ownStep=()=>{if(stepOpen&&stepOpen.inp<prevAct&&Date.now()-stepOpen.last>350)stepOpen=null};
     // a record moved to a new id (a rename) isn't a delete: no "deleted" Undo bar for it
     let moving=0;H.moving=fn=>{moving++;try{return fn()}finally{moving--}};
     function undoNote(id,cur,r){if(undoing||undoOff>0)return;if((lastUndo&&lastAct<=lastUndo)||lastAct<=heldAt)return;const sc=H.undoScope();if(!sc)return;
@@ -288,7 +291,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
         let tgt=want;
         // someone else changed it since: take back only my change
         if(want&&now&&had&&JSON.stringify(now.d)!==JSON.stringify(had.d))tgt=Object.assign({},want,{d:merge3(had.d,want.d,now.d)});
-        if(tgt){const r={id,ar:tgt.ar,w:tgt.w,t:tgt.t,d:tgt.d,_j:JSON.stringify(tgt.d),up:Date.now(),by:uid,x:false,_local:Date.now(),_b:cur&&!cur.x?cur._b:null,_nf:cur?cur._nf:0,_full:!!(cur&&(cur.x||cur._full))};H.records.set(id,r);H._q.set(id,r)}
+        if(tgt){const r={id,ar:tgt.ar,w:tgt.w,t:tgt.t,d:tgt.d==null?tgt.d:JSON.parse(JSON.stringify(tgt.d)),_j:JSON.stringify(tgt.d),up:Date.now(),by:uid,x:false,_local:Date.now(),_b:cur&&!cur.x?cur._b:null,_nf:cur?cur._nf:0,_full:!!(cur&&(cur.x||cur._full))};H.records.set(id,r);H._q.set(id,r)}
         else if(cur&&!cur.x){const r=Object.assign({},cur,{x:true,d:null,up:Date.now(),by:uid,_local:Date.now(),_b:null,_j:"null"});H.records.set(id,r);H._q.set(id,r)}
         ids.push(id)}}finally{undoing=false}
       flushSoon();emit(ids,'undo');emitUR();return ids}
@@ -323,7 +326,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
       // Firestore takes at most 500 writes per batch
       let b=db().batch(),n=0;const commit=async()=>{if(!n)return;const c=b;b=db().batch();n=0;try{await c.commit()}catch(e){ok=false;console.warn('save',e)}};
       const big=[],sent=[];const bulk=items.filter(r=>mode(r)==='new').length>12;
-      for(const r of items){const ref=recs.doc(r.id);const head={ar:r.ar,w:r.w,t:r.t,up:ts(),by:uid};let m=mode(r);const j=r.x?'':JSON.stringify(r.d);let f=null;
+      for(const r of items){const ref=recs.doc(r.id);const head={ar:r.ar,w:r.w,t:r.t,up:ts(),by:uid};let m=mode(r);/* what was saved, not r.d: after an Undo the open page works on that same object, so a quick next edit was already in it, and that edit's own Undo was lost (found Jan 1, 2027) */const j=r.x?'':r._j!=null?r._j:JSON.stringify(r.d);let f=null;
         if(m==='ops'){const D=O.diff(parse(r._b),parse(j));if(D&&!Object.keys(D).length){r._j=j;continue}if(D)f=O.stamp(D,tick(),DEV);else m='full'}
         else if(m==='new'&&!bulk&&j.length<60000)f=O.stamp(O.fresh(parse(j)),tick(),DEV);
         if(f&&JSON.stringify(f).length>300000)f=null;

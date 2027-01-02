@@ -580,7 +580,7 @@ She reads.`};
         ...[1,2,3,4,5].map(d=>N('Craft Service & Catering','Lunch · Day '+d,24,{days:String(d),src:'buy',st:d<4?5:d===4?4:3,from:'Warwick Valley Kitchen'},{est:360})),
         N('Craft Service & Catering','Crafty run',1,{days:'4-5',src:'buy',st:1,own:P(5),by:D(0),fresh:1}),
         N('Vehicles','Cargo van',1,{days:'1-5',src:'rent',st:4,from:'Greenpoint Van Co.',ret:D(2)},{est:415}),
-        N('Lighting','Haze machine',1,{days:'4',src:'rent',st:4,gear:true,own:P(10),from:'Bowery Grip & Electric',ret:D(2),fresh:1},{est:45})];
+        N('Electric','Haze machine',1,{days:'4',src:'rent',st:4,gear:true,own:P(10),from:'Bowery Grip & Electric',ret:D(2),fresh:1},{est:45})];
       const sch=(window.GroveNYUGear||[])[0];const items=[];if(sch)for(const d in sch.depts)sch.depts[d].forEach((it,i)=>items.push(Object.assign({id:'sg'+d[0]+i,dept:d},it)));
       GroveNeeds.seed(h,{needs,cfg:{lead:{'Props':[P(17)],'Set Dressing':[P(16)],'Wardrobe':[P(18)],'Hair & Makeup':[P(19)],'Expendables':[P(5)],'Set Operations':[P(5)],'Craft Service & Catering':[P(1)],'Vehicles':[P(1)]},ign:{},gign:{},drop:[{id:'dr1',for:'Test shoot',item:'Sony FS7 M2 camera kit',out:D(-12),back:D(-10),done:true}],
         school:{id:sch.id,sheets:sch.sheets,tot:sch.tot,items,out:D(-5),back:D(4),who:P(1),got:D(-5),ret:''}}})}

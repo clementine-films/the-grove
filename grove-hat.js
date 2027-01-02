@@ -134,10 +134,12 @@
       if(i===0&&/^(INT|EXT|I\/E|INT\/EXT)\b/i.test(L[0])){out.push({k:'h',t:L.join(' ')});return}
       const c=L[0].replace(/\s*\(.*?\)\s*/g,'');if(L.length>1&&c&&c.length<40&&c===c.toUpperCase()&&/[A-Z]/.test(c)&&!/^(INT|EXT|CUT|FADE|DISSOLVE)\b/.test(c)){out.push({k:'c',t:L[0],who:c.trim()});let rest=L.slice(1);if(/^\(.*\)$/.test(rest[0]||'')){out.push({k:'p',t:rest[0]});rest=rest.slice(1)}if(rest.length)out.push({k:'d',t:rest.join(' '),who:c.trim()});return}
       out.push({k:'a',t:L.join(' ')})});return out}
-  const needs=()=>recs(/^nd~/).map(r=>Object.assign({id:r.id},r.d||{})).filter(x=>x.n);
-  const needOf=id=>{const r=safe(()=>H().get(id),null);return r&&r.d?Object.assign({id},r.d):null};
+  // gear saved under NYU's headings is read under the Sequencer's departments, as Production & Set Needs reads it (GS69)
+  const ND69={'Lighting':'Electric','Grip & Electric':'Grip'},nd69=n=>{if(n&&ND69[n.dept])n.dept=ND69[n.dept];return n};
+  const needs=()=>recs(/^nd~/).map(r=>nd69(Object.assign({id:r.id},r.d||{}))).filter(x=>x.n);
+  const needOf=id=>{const r=safe(()=>H().get(id),null);return r&&r.d?nd69(Object.assign({id},r.d)):null};
   const nMoney=id=>safe(()=>(window.GroveNeeds&&GroveNeeds.mny?GroveNeeds.mny(id):H().sens(id))||{},{});
-  const NDEPT={'Props':'PROPS','Set Dressing':'SET DRESSING','Wardrobe':'WARDROBE','Hair & Makeup':'HAIR & MAKEUP','Expendables':'ELECTRIC','Set Operations':'PRODUCTION','Craft Service & Catering':'CATERING & CRAFTY','Vehicles':'TRANSPORTATION','Camera':'CAMERA','Lighting':'ELECTRIC','Grip & Electric':'GRIP','Sound':'SOUND'};
+  const NDEPT={'Props':'PROPS','Set Dressing':'SET DRESSING','Wardrobe':'WARDROBE','Hair & Makeup':'HAIR & MAKEUP','Expendables':'ELECTRIC','Set Operations':'PRODUCTION','Craft Service & Catering':'CATERING & CRAFTY','Vehicles':'TRANSPORTATION','Camera':'CAMERA','Electric':'ELECTRIC','Grip':'GRIP','Sound':'SOUND'};
   const NLAD={buy:['Needed','Sourced','Ordered','In hand','Kept'],rent:['Needed','Sourced','Booked','Picked up','Returned'],bar:['Needed','Sourced','Ordered','In hand','Returned'],borrow:['Needed','Asked','Confirmed','In hand','Given back'],owned:['Needed','Sourced','Ordered','In hand','Kept']};
   const ndScs=n=>scNums(n.sc).filter(s=>SCN()[s]);
   const cands=()=>recs(/^cand~/).map(r=>Object.assign({id:r.id},r.d||{}));
@@ -1389,7 +1391,7 @@
   const ad1=()=>roleOf(GrovePeople.AD1);
   const gaffer=()=>roleOf(/^gaffer$/i);
   const ppName=id=>{if(!id)return '';return safe(()=>{const p=GrovePeople.get(id);return p?GrovePeople.nameOf(p)||'':''},'')||''};
-  const leadOf=dept=>{const L=safe(()=>H().get('needs').d.lead[dept],null)||[];return L.length?ppName(L[0]):''};
+  const leadOf=dept=>{const l=safe(()=>H().get('needs').d.lead,null)||{},L=l[dept]||l[{Electric:'Lighting',Grip:'Grip & Electric'}[dept]]||[];return L.length?ppName(L[0]):''};
   const sqMoney=n=>money(Math.round(n));
 
   // what an amount can be covered from, in the Brief's order (Gives first → structure → Flex → contingency above its floor)
@@ -1519,7 +1521,7 @@
   // 6 · gear that isn't on the school list or in Needs
   function gear(o,F,out){const G=Object.entries(safe(()=>(typeof GEAR!=='undefined'&&GEAR?GEAR:SEQ.gear).items,{})||{}).filter(([id,g])=>g&&!g.hide&&g.name);if(!G.length)return;const school=(safe(()=>H().get('needs').d.school.items,[])||[]).flatMap(i=>[i.name].concat(i.kit||[])).map(n=>words(n));const N=needs();
     G.forEach(([id,g])=>{const w=words(g.name);if(!w)return;if(school.some(s=>s.includes(w)||w.includes(s)))return;if(N.some(n=>n.gk===id||(g.was||[]).includes(n.gk)||(n.gear&&words(n.n).includes(w))))return;const kd=Object.keys(Object.assign({},g.days,g.od));const ds=kd.filter(d=>F.upcoming(d)&&eqOn(g,d)>0).sort((p,q)=>F.dk.indexOf(p)-F.dk.indexOf(q));if(!ds.length&&kd.length)return;
-      const dept=g.dept==='Electric'||g.dept==='Grip'?'Grip & Electric':g.dept;const SL=(safe(()=>H().get('needs').d.school.items,[])||[]).map(i=>i.name);const ww=sigW(g.name);const st2=SL.find(n=>sigW(n).some(x=>ww.includes(x)));const by=ds.length?F.dCall(ds[0]):null;const who=leadOf(dept)||(/camera/i.test(g.dept)?dpFull():gaffer())||'';
+      const dept=g.dept;const SL=(safe(()=>H().get('needs').d.school.items,[])||[]).map(i=>i.name);const ww=sigW(g.name);const st2=SL.find(n=>sigW(n).some(x=>ww.includes(x)));const by=ds.length?F.dCall(ds[0]):null;const who=leadOf(dept)||(/camera/i.test(g.dept)?dpFull():gaffer())||'';
       if(st2||!ds.length){out.q.push({id:'gear:'+id,t:`${g.name} isn’t on the school list or in Needs`,f:`${g.dept}${ds.length?' · '+dayName(ds[0]):''} · ${st2?'the school’s '+st2+' could stand in':'match it, borrow it or add a Need'}`,o:who,go:['needs','Needs'],by});return}
       // A(18): nothing on the school list stands in, so it costs money: a Trade-off (substitute or borrow before rent)
       const scs=[...new Set(ds.flatMap(dayScs))];out.d.push({id:'gear:'+id,k:'knot',t:`${g.name} isn’t on the school list or in Needs`,els:elsFor(o,{day:ds}),ask:[who].filter(Boolean),by,ev:by,evl:`${dWk(by)} · ${dayName(ds[0])}`,lanes:['sch','bud','ppl'],scs,nothing:`${dayName(ds[0])} has no ${g.name}: the shots and Light IDs that use it can’t be done as planned.`,rec:'A',

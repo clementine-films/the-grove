@@ -44,16 +44,15 @@
     if(ev.key.toLowerCase()!=='t'||ev.metaKey||ev.ctrlKey||ev.altKey)return;ev.preventDefault();ev.stopPropagation();a.value=iso();G.commit(a)},true);
 
   // ---------- K63 + K46 / K47 · Needs and Gear: rows take the keyboard
-  // Needs, By Day, To Do and Returns draw .nx-rw rows; Gear's are still table rows
-  const ROW='tr.r[onclick^="GroveNeeds.pick"],.nx .nx-rw[tabindex]';
+  const ROW='.nx .nx-rw[tabindex]';
   const ndRows=()=>q(ROW);
-  const ndId=tr=>{if(tr&&tr.dataset.nd)return tr.dataset.nd;const m=tr&&/GroveNeeds\.pick\('([^']+)'\)/.exec(tr.getAttribute('onclick')||'');return m?m[1]:null};
+  const ndId=tr=>{return tr&&tr.dataset.nd||null};
   const ndRow=id=>ndRows().find(tr=>ndId(tr)===id);
   const focusNd=id=>{for(const ms of [90,350,800])later(()=>{const a=document.activeElement;if(a&&a!==document.body&&!(a.matches&&a.matches(ROW))&&ms>90)return;const r=ndRow(id);if(r&&document.activeElement!==r){r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'})}},ms)};
-  const tabify=()=>{for(const tr of document.querySelectorAll('tr.r[onclick^="GroveNeeds.pick"]:not([tabindex])')){tr.tabIndex=0;tr.setAttribute('role','button')}};
-  new MutationObserver(tabify).observe(document.documentElement,{childList:true,subtree:true});
-  const focusedNd=()=>{const a=document.activeElement;const tr=a&&a.closest&&a.closest(ROW);if(tr)return ndId(tr);
-    const on=ndRows().find(r=>r.classList.contains('on'));const inPanel=a&&a.closest&&a.closest('#pp');return on&&(inPanel||a===document.body)?ndId(on):null};
+  // an Equipment line nothing covers yet (eq:) is a row, not a need: it can't be sent, copied, moved or removed here
+  const ndOnly=id=>id&&!/^eq:/.test(id)?id:null;
+  const focusedNd=()=>{const a=document.activeElement;const tr=a&&a.closest&&a.closest(ROW);if(tr)return ndOnly(ndId(tr));
+    const on=ndRows().find(r=>r.classList.contains('on'));const inPanel=a&&a.closest&&a.closest('#pp');return on&&(inPanel||a===document.body)?ndOnly(ndId(on)):null};
   const addBoxFor=tr=>{const t=tr&&tr.closest('table,.nx-g');return t&&t.querySelector('input.nd-add')};
   K.add('needs',[
     ['↑ ↓ · Return on a need','Move between needs · open it',(ev,t)=>{if(t||ev.metaKey||ev.ctrlKey||ev.altKey||ev.shiftKey)return false;const a=document.activeElement;
@@ -67,7 +66,7 @@
     ['Space on a need','Tick Ready (By Day) or Back (Returns)',(ev,t)=>{if(t||ev.key!==' '||ev.metaKey||ev.ctrlKey||ev.altKey)return false;const a=document.activeElement;if(!a||!a.matches||!a.matches('.nx .nx-rw[tabindex]'))return false;const b=a.querySelector('.nx-ckc input');if(!b||b.disabled)return false;const id=ndId(a);b.click();if(id)focusNd(id);return true}],
     ['⌘Return','Add the need (and keep the box open), or go to the add box',(ev)=>{if(!cmdOnly(ev)||ev.key!=='Enter')return false;const a=document.activeElement;
       if(a&&a.matches&&a.matches('input.nd-add')){const v=a.value.trim();const m=/^Add a need to (.+)$/.exec(a.getAttribute('aria-label')||'');if(!v||!m){a.focus();return true}a.value='';GroveNeeds.add(m[1],v);return true}
-      const tr=a&&a.closest&&a.closest(ROW);const box=(tr&&addBoxFor(tr))||q('input.nd-add')[0];if(!box){if(pg()!=='Needs')return false;GroveNeeds.newNeed();return true}box.focus();box.scrollIntoView({block:'nearest'});return true}],
+      const tr=a&&a.closest&&a.closest(ROW);const box=(tr&&addBoxFor(tr))||q('input.nd-add')[0];if(!box){if(pg()==='Gear'){if(a&&G.isTyping(a))G.commit(a);return GroveNeeds.addHere()}if(pg()!=='Needs')return false;GroveNeeds.newNeed();return true}box.focus();box.scrollIntoView({block:'nearest'});return true}],
     ['⌥⌘Return','Send the need to the Budget',(ev)=>{if(!(ev.metaKey||ev.ctrlKey)||!ev.altKey||ev.shiftKey||ev.key!=='Enter')return false;const id=focusedNd();if(!id)return false;GroveNeeds.send(id);focusNd(id);return true}],
     ['⇧⌘D','Duplicate the need',(ev)=>{if(!(ev.metaKey||ev.ctrlKey)||!ev.shiftKey||ev.altKey||ev.key.toLowerCase()!=='d')return false;const id=focusedNd();if(!id)return false;
       const before=new Set(ndRows().map(ndId));GroveNeeds.dup(id);later(()=>{const n=ndRows().find(tr=>!before.has(ndId(tr)));if(n)n.focus()},120);return true}],
