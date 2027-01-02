@@ -4,13 +4,13 @@ export default async function(page,ok,shot,errs){const w=ms=>page.waitForTimeout
  // ---------- BD45: a gear need whose Equipment line was deleted is flagged
  await tool('needs','Gear');
  const id=await ev(()=>{const h=GroveBoard.handle();const id='nd~t45';h.put(id,{t:'nd',ar:'needs',w:['needs'],d:{n:'Steadicam vest',q:1,dept:'Camera',src:'rent',st:1,gear:true,gk:'gone-line',at:Date.now()}});return id});
- await w(800);await tool('needs','Gear');const fl=page.locator('.nd-tg',{hasText:'ITS EQUIPMENT LINE WAS DELETED'});
+ await w(800);await tool('needs','Gear');const fl=page.locator('.nd-tg,#main .nx-rw',{hasText:/its equipment line was deleted|Equipment Line Deleted/i});
  ok('BD45: the need is flagged',await fl.count()===1);await shot('bd45');
  for(const t of [1,2]){if(t===2){await ev(()=>{const h=GroveBoard.handle();const r=h.get('nd~t45');const d=Object.assign({},r.d,{gk:'gone-line'});delete d.gkWas;h.put('nd~t45',{t:'nd',ar:'needs',w:['needs'],d})});await w(500);await tool('needs','Gear')}
-  await page.locator('button',{hasText:'Keep It'}).first().click();await w(700);
+  await page.locator('#main button',{hasText:/^Keep( It)?$/}).first().click();await w(700);
   const r=await ev(()=>GroveBoard.handle().get('nd~t45').d);ok(`Keep It keeps the need and drops the old link (${t})`,!r.gk&&r.gkWas==='gone-line'&&!r.cut);ok(`flag gone (${t})`,await fl.count()===0)}
  await ev(()=>{const h=GroveBoard.handle();const r=h.get('nd~t45');h.put('nd~t45',{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{gk:'gone-line'})})});await w(500);await tool('needs','Gear');
- await page.locator('button',{hasText:'Cut It'}).first().click();await w(700);ok('Cut It cuts it',await ev(()=>!!GroveBoard.handle().get('nd~t45').d.cut));
+ await page.locator('#main button',{hasText:/^(Cut It|Remove)$/}).first().click();await w(700);ok('Cut It cuts it',await ev(()=>!!GroveBoard.handle().get('nd~t45').d.cut));
  await tool('needs','Needs');await tool('needs','Gear');ok('still right after leaving and coming back',await fl.count()===0);
  // ---------- BD55 / BD56: a Props lead changes only Props
  const L=await ev(async()=>{const h=GroveBoard.handle();const crew=GrovePeople.all().filter(p=>p.kind==='crew');const me=crew.find(p=>(p.roles||[]).some(r=>/prop/i.test(r.title||'')))||crew[0];
@@ -19,7 +19,7 @@ export default async function(page,ok,shot,errs){const w=ms=>page.waitForTimeout
    const io=h.isOwner,mb=h.member,lv=h.level;h.isOwner=()=>false;h.member=()=>({n:me.name,name:me.name,b:true,ed:['needs'],a:{needs:'e'}});h.level=()=>'e';
    const allDepts=[...new Set(Object.keys(EL).map(k=>EL[k].cat))];const before=h.all('nd').length;let gearAdded=null;try{GroveNeeds.sdAll();await new Promise(r=>setTimeout(r,500));const after=h.all('nd').filter(x=>x.d&&x.d.at&&Date.now()-x.d.at<5000&&x.id!=='nd~t45');
      SEQ.gear=SEQ.gear||{items:{}};SEQ.gear.items=SEQ.gear.items||{};SEQ.gear.items.camT={name:'Alexa Mini',q:1,dept:'Camera'};const SG=SEQ.gear.items;const cam=Object.keys(SG).find(k=>SG[k].dept==='Camera'&&!SG[k].hide);const n0=h.all('nd').length;if(cam)GroveNeeds.gearSrc(cam);await new Promise(r=>setTimeout(r,300));gearAdded=h.all('nd').length-n0;
-     GroveShell.tool('needs','Gear');await new Promise(r=>setTimeout(r,900));const gearRows=document.querySelectorAll('#main tr.r').length;
+     GroveShell.tool('needs','Gear');await new Promise(r=>setTimeout(r,900));const gearRows=document.querySelectorAll('#main tr.r,#main .nx-rw').length;
      return {allDepts,me:me.name,depts:[...new Set(after.map(x=>x.d.dept))],gearAdded,gearRows,cam:!!cam}}finally{h.isOwner=io;h.member=mb;h.level=lv;const n0=h.all('nd').length;GroveNeeds.gearSrc('camT');await new Promise(r=>setTimeout(r,300));window._ownerAdd=h.all('nd').length-n0}});
  const oa=await ev(()=>window._ownerAdd);ok('the owner can still source it',oa===1);
  console.log('   ',JSON.stringify(L));ok('Add All by a Props lead adds Props only',L.depts.every(d=>d==='Props'));ok("a Props lead can't source Camera gear",L.gearAdded===0);ok('the Gear page shows a Props lead no camera gear',L.gearRows===0);
